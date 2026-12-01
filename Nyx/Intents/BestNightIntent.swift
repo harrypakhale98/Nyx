@@ -227,7 +227,7 @@ struct BestNightSnippetView: View {
         }
         .foregroundStyle(palette.ink)
         .padding(18)
-        .background(palette.snippetBackground,in:RoundedRectangle(cornerRadius:22))
+        .background(palette.snippetBackground,in:RoundedRectangle(cornerRadius:NyxMetrics.controlRadius))
         .environment(\.nyx,palette)
         .modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red))
         .environment(\.colorScheme,.dark)
@@ -254,7 +254,7 @@ struct BestNightEmptySnippetView: View {
         .frame(maxWidth:.infinity,alignment:.leading)
         .foregroundStyle(palette.ink)
         .padding(18)
-        .background(palette.snippetBackground,in:RoundedRectangle(cornerRadius:22))
+        .background(palette.snippetBackground,in:RoundedRectangle(cornerRadius:NyxMetrics.controlRadius))
         .environment(\.nyx,palette)
         .modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red))
         .environment(\.colorScheme,.dark)

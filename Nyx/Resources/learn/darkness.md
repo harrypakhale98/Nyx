@@ -10,6 +10,8 @@ Most parks' pages in Nyx name the towns whose light rises on their horizon, from
 
 Darkness does not mean using no light. It means light where it helps, when it is needed, no brighter than the task. A shielded light aimed at the ground serves a path better than one shining into the sky.
 
+At home, anyone can help. Shield outdoor lights so they shine down, never up. Choose warm bulbs, 3000 K or lower. Use motion sensors, and switch lights off when no one needs them.
+
 Park staff protect night skies by improving outdoor lighting and measuring sky brightness, and International Dark Sky certification recognizes that work. It is not a promise that every corner is equally dark. That is why Nyx calls each park's Bortle class an estimate: a visitor center has more light than a remote overlook.
 
 At the park, a modest red light is enough for moving around. Headlights can go off once you are safely parked, and a beam kept low stays out of other observers' eyes. A ranger can tell you where you may stay after dark.
