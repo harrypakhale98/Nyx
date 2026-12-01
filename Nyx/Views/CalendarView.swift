@@ -252,7 +252,7 @@ struct CalendarView: View {
                     heading(park); windowPanel(park,shown); monthBar(park,shown)
                     if typeSize.isAccessibilitySize { list(park,data) } else { months(park,data,others:pages.others,scale:wide && width>=640 ? 1.3 : 1) }
                     LongViewLink(park:park); legend(shown)
-                }.padding(.horizontal,24).padding(.top,short ? 16 : 24).padding(.bottom,24).clipped().readableColumn(wide ? 760 : WideLayout.readableWidth)
+                }.padding(.horizontal,NyxMetrics.pagePadding).padding(.top,short ? 16 : NyxMetrics.pagePadding).padding(.bottom,NyxMetrics.pagePadding).clipped().readableColumn(wide ? 760 : WideLayout.readableWidth)
             } else if waiting { ConstellationLoader().frame(maxWidth:.infinity).padding(.top,80) }
         }.restsDecorationWhileScrolling().background(NightBackground(seed:park?.id ?? "nyx",park:park,veil:0.45))
             // `-nyx-legend` (DEBUG): the key open, at the foot of the page, for review captures.
@@ -462,7 +462,7 @@ struct CalendarView: View {
         .onGeometryChange(for:PageHeight.self) { PageHeight(offset:offset,height:$0.size.height) } action:{ pageHeights[$0.offset]=$0.height }
         // As tall as the page in view: a taller neighbour shows its first weeks as it slides in.
         .frame(height:pagerHeight.map { CGFloat($0) },alignment:.top)
-        .padding(.horizontal,24)
+        .padding(.horizontal,NyxMetrics.pagePadding)
         .containerRelativeFrame(.horizontal) { length,_ in width>0 ? width : length }
         .accessibilityHidden(offset != monthOffset)
     }

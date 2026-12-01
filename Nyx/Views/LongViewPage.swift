@@ -72,7 +72,7 @@ struct LongViewPage: View {
                     Text("Worked out on this iPhone from the sky's geometry; the days are approximate.").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
                 } }
             }
-            .padding(24).readableColumn()
+            .padding(NyxMetrics.pagePadding).readableColumn()
         }
         .background(NightBackground(seed:park.id,park:park,veil:0.45))
         .navigationTitle(park.shortName).navigationBarTitleDisplayMode(.inline)

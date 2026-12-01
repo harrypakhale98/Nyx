@@ -33,7 +33,7 @@ struct CelestialGauge: View {
     /// Landscape on iPhone (and iPhone Duo's outer display turned): a shorter dial, so the whole
     /// score sits in the window's height rather than under its bars.
     @Environment(\.verticalSizeClass) private var verticalSize
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    private var reduceTransparency: Bool { access.reduceTransparency }
     @Environment(\.nyxAccess) private var access
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.nyxRevealHeld) private var revealHeld

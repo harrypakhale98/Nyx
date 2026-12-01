@@ -166,7 +166,7 @@ struct TonightView: View {
                     extras(hero:best.first)
                 }
                 // Less sky above the answer in landscape, where the first screen's height is the dial's.
-                .padding(.horizontal,24).padding(.bottom,24).padding(.top,verticalSizeClass == .compact ? 8 : 24).readableColumn().coordinateSpace(.named(Self.pageSpace))
+                .padding(.horizontal,NyxMetrics.pagePadding).padding(.bottom,NyxMetrics.pagePadding).padding(.top,verticalSizeClass == .compact ? 8 : NyxMetrics.pagePadding).readableColumn().coordinateSpace(.named(Self.pageSpace))
             }
         }.scrollDisabled(scrubbing).onPreferenceChange(RiverScrubbingKey.self) { scrubbing=$0 }
         // The height between the bars: `containerSize` already leaves their insets out (iOS 26 and 27); taking
@@ -1079,7 +1079,7 @@ struct PermissionExplainer: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                CalmState(symbol:symbol,title:title,message:message).padding(.horizontal,24)
+                CalmState(symbol:symbol,title:title,message:message).padding(.horizontal,NyxMetrics.pagePadding)
                 // At accessibility sizes the choices follow the reason down the page: pinned, they took
                 // most of the screen and covered the reason (on an iPhone SE all but the title).
                 if typeSize.isAccessibilitySize { choices.padding(.bottom,24) }
@@ -1098,7 +1098,7 @@ struct PermissionExplainer: View {
             // The label wraps rather than truncating ("Use my loca…" at AX5).
             Button(action:proceed) { Text(action).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true) }.secondaryAction()
             Button("Continue without it") { dismiss() }.frame(minHeight:44)
-        }.padding(.horizontal,24).padding(.vertical,12).frame(maxWidth:.infinity)
+        }.padding(.horizontal,NyxMetrics.pagePadding).padding(.vertical,12).frame(maxWidth:.infinity)
     }
 }
 #Preview("Explainer") { PermissionExplainer(symbol:"location",title:"Find dark places near you",message:"Nyx compares distances on this iPhone. Your location is never sent to a service.",action:"Use my location") {}.preferredColorScheme(.dark) }

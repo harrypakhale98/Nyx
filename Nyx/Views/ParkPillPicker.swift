@@ -7,7 +7,8 @@ import SwiftUI
 /// Transparency and with Increase Contrast, where glass costs contrast.
 struct ParkPillPicker: View {
     @Environment(\.nyx) private var palette
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.nyxAccess) private var access
+    private var reduceTransparency: Bool { access.reduceTransparency }
     @MotionReduced private var reduceMotion: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
     let park: Park

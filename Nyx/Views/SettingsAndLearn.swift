@@ -12,7 +12,8 @@ struct SettingsView:View {
     @State private var permissionMessage:String?
     @State private var replay=false
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.nyxAccess) private var access
+    private var reduceTransparency: Bool { access.reduceTransparency }
     var body:some View {
         // Open to the night, as a page's sections are: no indigo cards, a hairline between rows, serif
         // headings in starlight. Each note sits inside its control, so VoiceOver reads it with the switch.
@@ -319,7 +320,7 @@ struct AboutDataView:View {
             block("Access comes first","Nyx is a planning aid, not a guarantee. A score never confirms that a road or park is open. Park updates may be unavailable. Cached alerts and programs show their update time. Check with the park before traveling, especially when Nyx has not checked alerts.")
             block("Park-local time","Each park and place has an IANA time zone. A night runs from local noon to the following local noon, and \"tonight\" moves on to the coming evening once the Sun rises. Times shown on detail belong to that park, including changes for daylight saving time. The stars behind each screen are the real sky over that park in the middle of the night's darkness, from the Yale Bright Star Catalogue (Hoffleit and Warren, via NASA HEASARC); they show where the stars are, not whether clouds will hide them. Star names come from the IAU Working Group on Star Names (IAU WGSN); the constellation figures are drawn for Nyx between catalog stars.")
             block("Independent","One independent developer makes Nyx. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International, and no organization credited here endorses it.")
-        }.padding(24).readableColumn(WideLayout.proseWidth) }
+        }.padding(NyxMetrics.pagePadding).readableColumn(WideLayout.proseWidth) }
         // `-nyx-scroll 0.5` (DEBUG) opens partway down, for review captures of the lower blocks.
         .defaultScrollAnchor(DebugScenario.number("-nyx-scroll").map { UnitPoint(x:0.5,y:$0) })
         .background(NightBackground(veil:0.6)).navigationTitle("About the data").navigationBarTitleDisplayMode(.inline)

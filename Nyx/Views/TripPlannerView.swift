@@ -77,7 +77,7 @@ struct TripPlannerView: View {
                     startingPoint
                     Panel { controls }
                     results
-                }.padding(24).readableColumn()
+                }.padding(NyxMetrics.pagePadding).readableColumn()
             }
         }
         // DEBUG store capture (`-nyx-trip-route`): the route card at the top, once the plan is in.

@@ -84,7 +84,7 @@ struct PlanView: View {
         }
         .frame(maxWidth:fold.flatMap { $0.dividesWidth && $0.minX>300 ? $0.minX-48 : nil } ?? .infinity).frame(maxWidth:.infinity,alignment:.leading)
         // As wide as the page under it (the month's column, or the planner's), set by whoever places it.
-        .padding(.horizontal,24).padding(.vertical,8)
+        .padding(.horizontal,NyxMetrics.pagePadding).padding(.vertical,8)
         .accessibilityHint("The best nights in reach this month, one park's month, or the best park for each night you are free.")
     }
     private static func name(_ mode:Mode)->LocalizedStringKey {
