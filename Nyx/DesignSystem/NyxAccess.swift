@@ -203,7 +203,7 @@ private struct CapsuleActionLabel: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// A rounded rectangle at accessibility sizes: a capsule around several wrapped lines has so large
     /// a radius that its rim cuts through the first and last.
-    private var shape: AnyShape { rounded || typeSize.isAccessibilitySize ? AnyShape(RoundedRectangle(cornerRadius:22,style:.continuous)) : AnyShape(Capsule()) }
+    private var shape: AnyShape { rounded || typeSize.isAccessibilitySize ? AnyShape(RoundedRectangle(cornerRadius:NyxMetrics.controlRadius,style:.continuous)) : AnyShape(Capsule()) }
     var body: some View {
         configuration.label
             .font(.subheadline).foregroundStyle(palette.ink).padding(.vertical,10).padding(.horizontal,16).frame(minHeight:44)

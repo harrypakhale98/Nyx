@@ -67,7 +67,7 @@ struct ParkPillPicker: View {
                 }
                 .padding(.vertical,4)
                 .frame(maxWidth:360)
-                .nyxGlass(RoundedRectangle(cornerRadius:22),role:.pill,id:"list",in:glass)
+                .nyxGlass(RoundedRectangle(cornerRadius:NyxMetrics.controlRadius),role:.pill,id:"list",in:glass)
                 .transition(.opacity)
             }
         }
@@ -96,7 +96,7 @@ extension ParkPillPicker {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true)
             .frame(maxWidth:.infinity).padding(.vertical,14).padding(.horizontal,16)
-            .nyxGlass(RoundedRectangle(cornerRadius:22,style:.continuous),role:.pill,id:"pill",in:glass)
+            .nyxGlass(RoundedRectangle(cornerRadius:NyxMetrics.controlRadius,style:.continuous),role:.pill,id:"pill",in:glass)
     }
     @ViewBuilder private var toggle: some View {
         if !others.isEmpty {

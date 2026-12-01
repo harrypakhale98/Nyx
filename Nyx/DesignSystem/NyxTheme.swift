@@ -48,6 +48,9 @@ enum NyxMetrics {
     static let rowRadius=18.0
     /// A hero's card: the sky window, the map's place card.
     static let heroRadius=24.0
+    /// A control that floats in glass over the sky (the park pill, a guide's caption) or a capsule
+    /// that wraps to more than one line at accessibility sizes.
+    static let controlRadius=22.0
     static let cardPadding=20.0
     static let pagePadding=24.0
     /// Between a wide page's two columns, the same on every tab.

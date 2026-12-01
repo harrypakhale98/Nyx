@@ -60,8 +60,8 @@ struct NightCell: View {
             // Medium weight: at 11 pt the thin diagonals of a regular "7" fade into the sky.
             else { Text("\(night.score.value)").font(.caption2.monospacedDigit().weight(.medium)).foregroundStyle(palette.muted) }
         }.frame(maxWidth:.infinity,minHeight:78*scale)
-            .background { if selected { RoundedRectangle(cornerRadius:14).fill(palette.ink.opacity(palette.nightVision ? 0.16 : 0.1)).overlay(RoundedRectangle(cornerRadius:14).stroke(palette.ink.opacity(0.45),lineWidth:0.8*palette.stroke)) } }
-            .contentShape(.hoverEffect,RoundedRectangle(cornerRadius:14)).contentShape(Rectangle())
+            .background { if selected { RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(palette.nightVision ? 0.16 : 0.1)).overlay(RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).stroke(palette.ink.opacity(0.45),lineWidth:0.8*palette.stroke)) } }
+            .contentShape(.hoverEffect,RoundedRectangle(cornerRadius:NyxMetrics.chipRadius)).contentShape(Rectangle())
             .accessibilityElement(children:.ignore)
             .accessibilityLabel(spoken)
     }

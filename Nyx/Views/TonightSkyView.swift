@@ -295,12 +295,12 @@ struct TonightSkyView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .frame(width:large ? (screen.width*0.5).rounded() : min(360,max(320,(screen.width*0.38).rounded())))
-        .nyxGlass(RoundedRectangle(cornerRadius:26))
+        .nyxGlass(RoundedRectangle(cornerRadius:NyxMetrics.controlRadius))
         .padding(.vertical,8).padding(.trailing,8)
     }
     private func controls(sky:HorizonSky)->some View {
         ScrollView { controlRows(sky:sky).padding(16) }.scrollBounceBehavior(.basedOnSize).frame(maxHeight:max(240,screenHeight*0.5)).fixedSize(horizontal:false,vertical:true)
-        .nyxGlass(RoundedRectangle(cornerRadius:26))
+        .nyxGlass(RoundedRectangle(cornerRadius:NyxMetrics.controlRadius))
         .padding(.horizontal,12).padding(.bottom,8)
         .readableColumn(WideLayout.proseWidth)
     }
@@ -555,7 +555,7 @@ struct SkyWindowCard: View {
     nonisolated static func moment(_ sky:SkyConditions)->Date { SkyAlmanac.nightWindow(sky).start.addingTimeInterval(TonightSkyView.defaultMinutes(sky)*60) }
     var body: some View {
         let sky=HorizonSkies.shared.sky(park:night.park,night:night.id,at:Self.moment(night.sky))
-        let shape=RoundedRectangle(cornerRadius:24)
+        let shape=RoundedRectangle(cornerRadius:NyxMetrics.heroRadius)
         // Keyed by the sky, so another night cross-fades in on the transaction that chose it (the
         // shared spring) rather than cutting; without an animation it simply changes.
         let picture=ZStack {

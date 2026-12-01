@@ -190,7 +190,7 @@ struct GuideView:View {
     }
     /// A glass bar floating over the night, pinned to the bottom; solid where glass would cost contrast.
     private var inputBar:some View {
-        let shape=RoundedRectangle(cornerRadius:24,style:.continuous)
+        let shape=RoundedRectangle(cornerRadius:NyxMetrics.heroRadius,style:.continuous)
         return HStack(alignment:.bottom,spacing:10) {
             // A placeholder never wraps: at accessibility sizes the long one was cut off mid-word.
             TextField(typeSize.isAccessibilitySize ? "Ask Nyx" : mode.isPlanning ? "Ask about parks and nights" : "Ask about this essay",text:$question,axis:.vertical)
@@ -399,7 +399,7 @@ private struct GuideAnswerBlock: View {
 private struct GuideChip: View {
     @Environment(\.nyx) private var palette
     let text:Text
-    private let shape=RoundedRectangle(cornerRadius:22,style:.continuous)
+    private let shape=RoundedRectangle(cornerRadius:NyxMetrics.controlRadius,style:.continuous)
     var body: some View {
         text.font(.subheadline).foregroundStyle(palette.ink).multilineTextAlignment(.leading)
             .padding(.vertical,8).padding(.horizontal,14).frame(minHeight:44)
@@ -535,7 +535,7 @@ struct GuideRecordRow: View {
             }
         }
         .padding(.vertical,12).padding(.horizontal,8)
-        .background { if lit { RoundedRectangle(cornerRadius:14).fill(palette.ink.opacity(palette.nightVision ? 0.2 : 0.1)) } }
+        .background { if lit { RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(palette.nightVision ? 0.2 : 0.1)) } }
         .contentShape(Rectangle())
     }
     private var badge:some View {

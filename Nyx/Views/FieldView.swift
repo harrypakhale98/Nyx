@@ -313,8 +313,8 @@ struct FieldResetNotice: View {
             }
         }
         .padding(18).frame(maxWidth:.infinity,alignment:.leading)
-        .background(RoundedRectangle(cornerRadius:20).fill(palette.panel))
-        .overlay(RoundedRectangle(cornerRadius:20).strokeBorder(palette.line,lineWidth:palette.stroke*0.5))
+        .background(RoundedRectangle(cornerRadius:NyxMetrics.rowRadius).fill(palette.panel))
+        .overlay(RoundedRectangle(cornerRadius:NyxMetrics.rowRadius).strokeBorder(palette.line,lineWidth:palette.stroke*0.5))
         .accessibilityElement(children:.contain)
     }
     @ViewBuilder private var buttons: some View {

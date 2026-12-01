@@ -25,7 +25,7 @@ struct LightsOutFigure: View {
     var body: some View {
         VStack(alignment:.leading,spacing:12) {
             Eyebrow(text:"With the lights out")
-            let shape=RoundedRectangle(cornerRadius:18)
+            let shape=RoundedRectangle(cornerRadius:NyxMetrics.rowRadius)
             Group {
                 if onScreen { GlowComparisonSky(sky:CityLightFigure.sky(target.place),base:BortleFigure.options(target.place,bortle:drawnClass),bortle:drawnClass) }
                 else { Color.black }

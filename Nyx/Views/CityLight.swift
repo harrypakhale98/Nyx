@@ -53,7 +53,7 @@ struct CityLightFigure: View {
     }
     var body: some View {
         VStack(alignment:.leading,spacing:12) {
-            let shape=RoundedRectangle(cornerRadius:18)
+            let shape=RoundedRectangle(cornerRadius:NyxMetrics.rowRadius)
             Group {
                 if onScreen { GlowComparisonSky(sky:Self.sky(park),base:BortleFigure.options(park,bortle:drawnClass),bortle:drawnClass) }
                 else { Color.black }

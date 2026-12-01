@@ -363,7 +363,7 @@ private struct SaveButtonWords: ViewModifier {
         if spot {
             content.accessibilityLabel(SaveWords.title(saved:saved,spot:true,place:false))
                 .accessibilityHint("Spots you add appear in widgets, reminders and on Apple Watch.")
-                .accessibilityInputLabels(saved ? [Text("Remove"),Text("Stop following"),Text("Unsave")] : [Text("Add"),Text("Follow"),Text("Save")])
+                .accessibilityInputLabels(saved ? [Text("Remove"),Text("Unsave")] : [Text("Add"),Text("Save")])
         } else if place {
             content.accessibilityLabel(SaveWords.title(saved:saved,spot:false,place:true))
                 .accessibilityInputLabels(saved ? [Text("Remove from saved places"),Text("Unsave")] : [Text("Save"),Text("Save place")])
