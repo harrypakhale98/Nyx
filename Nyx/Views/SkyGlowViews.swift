@@ -322,12 +322,6 @@ private struct AccessSource: View {
 struct ProtectThisSky: View {
     @Environment(\.nyx) private var palette
     let park: Park
-    private let habits:[(symbol:String,text:LocalizedStringKey)]=[
-        // An outline lamp shining down: the filled recessed light read as a solid blob at this size.
-        ("lamp.ceiling","Shield outdoor lights so they shine down, never up."),
-        ("lightbulb.min","Choose warm bulbs, 3000 K or lower."),
-        ("sensor","Use motion sensors, and switch lights off when no one needs them."),
-    ]
     var body: some View {
         VStack(alignment:.leading,spacing:16) {
             Eyebrow(text:"Protect this sky")
@@ -341,16 +335,13 @@ struct ProtectThisSky: View {
                     Text("NASA satellite night lights within \(Measurement(value:150,unit:UnitLength.kilometers).formatted(.measurement(width:.wide,usage:.road))), compared across parks. The sensor misses much of the blue light of white LEDs, and older and newer data were processed differently, so Nyx shows only the comparison.").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
                 }.accessibilityElement(children:.combine)
             }
-            VStack(alignment:.leading,spacing:10) {
+            // The how (shielding, warm bulbs, sensors) lives in the essay; the park page only points to it.
+            VStack(alignment:.leading,spacing:2) {
                 Text("At home, anyone can help").font(.subheadline.weight(.medium))
-                ForEach(habits,id:\.symbol) { habit in
-                    Label { Text(habit.text).fixedSize(horizontal:false,vertical:true) } icon:{ Image(systemName:habit.symbol).foregroundStyle(palette.ink).accessibilityHidden(true) }
-                        .font(.subheadline).foregroundStyle(palette.ink)
-                }
+                NavigationLink { EssayView(essay:.darkness) } label:{
+                    HStack { Text("Read \"\(Essay.darkness.title)\"").fixedSize(horizontal:false,vertical:true); Spacer(); Image(systemName:"chevron.forward").font(.footnote).accessibilityHidden(true) }.frame(minHeight:44).contentShape(Rectangle())
+                }.font(.subheadline).foregroundStyle(palette.ink)
             }
-            NavigationLink { EssayView(essay:.darkness) } label:{
-                HStack { Text("Read \"\(Essay.darkness.title)\"").fixedSize(horizontal:false,vertical:true); Spacer(); Image(systemName:"chevron.forward").font(.footnote).accessibilityHidden(true) }.frame(minHeight:44).contentShape(Rectangle())
-            }.font(.subheadline).foregroundStyle(palette.ink)
         }
     }
 }
