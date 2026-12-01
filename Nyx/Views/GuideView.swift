@@ -112,7 +112,7 @@ struct GuideView:View {
                 } else {
                     GuideRecords(all:(shown+guide.lookedUp.map(\.fact)).map { GuideRecord($0) },citations:checkedCitations,lit:lit,othersOpen:$othersOpen)
                 }
-            }.padding(24).readableColumn() }
+            }.padding(NyxMetrics.pagePadding).readableColumn() }
             .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(DebugScenario.number("-nyx-scroll").map { UnitPoint(x:0.5,y:$0) } ?? (DebugScenario.isEnabled("bottom") ? .bottom : .top))
             .onChange(of:lit) { _,index in

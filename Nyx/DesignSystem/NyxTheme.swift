@@ -18,7 +18,7 @@ extension EnvironmentValues {
 /// Motion, Reduce Transparency, Increase Contrast, Dynamic Type). Read once near the root from the
 /// system, newest settings behind availability, so every screen asks one question instead of four.
 /// DEBUG launch flags force each one for screenshots: `-nyx-differentiate`, `-nyx-reduce-highlighting`,
-/// `-nyx-crossfade`, `-nyx-reduced-resources`.
+/// `-nyx-crossfade`, `-nyx-reduced-resources`, `-nyx-reduce-transparency`.
 nonisolated struct NyxAccess: Equatable, Sendable {
     /// Differentiate Without Color: meaning carried by colour alone gains a shape or a word.
     var differentiate=false
@@ -33,6 +33,9 @@ nonisolated struct NyxAccess: Equatable, Sendable {
     /// Controls that rely on a long, continuous drag (the time river) offer buttons too:
     /// "Prefers action slider alternative" (iOS 26.1) or Switch Control.
     var preferSteps=false
+    /// Reduce Transparency: glass and veils over the sky become solid. Widgets and the watch, which
+    /// have no reader, take the system value directly (`RealSky`).
+    var reduceTransparency=false
     /// How strong a decorative glow may be.
     var glow: Double { reduceHighlighting ? 0.35 : 1 }
 }
@@ -213,7 +216,7 @@ struct CalmState: View {
                 .background(Circle().stroke(palette.line,lineWidth:0.5)).accessibilityHidden(true)
             Text(title).font(.system(.title2,design:.serif)).multilineTextAlignment(.center)
             Text(message).font(.body).foregroundStyle(palette.muted).multilineTextAlignment(.center)
-        }.frame(maxWidth:.infinity).padding(.vertical,38).padding(.horizontal,24)
+        }.frame(maxWidth:.infinity).padding(.vertical,38).padding(.horizontal,NyxMetrics.pagePadding)
     }
 }
 #Preview("Empty") { CalmState(symbol:"sparkles",title:"A night to remember",message:"Your observations will live here.").background(.black).preferredColorScheme(.dark) }

@@ -15,7 +15,8 @@ struct NyxGlass<S: Shape>: ViewModifier {
         case bar
     }
     @Environment(\.nyx) private var palette
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.nyxAccess) private var access
+    private var reduceTransparency: Bool { access.reduceTransparency }
     let shape: S
     let role: Role
     /// A pill's glass id, so the list grows out of the pill (`glassEffectID`).

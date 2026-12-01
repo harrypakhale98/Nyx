@@ -53,7 +53,7 @@ struct OnboardingView:View {
                             HStack(spacing:0) {
                                 art(index).frame(maxWidth:320).padding(.horizontal,20).frame(width:halves.leading)
                                 Color.clear.frame(width:halves.gap)
-                                words(index).padding(.horizontal,24).frame(width:halves.trailing)
+                                words(index).padding(.horizontal,NyxMetrics.pagePadding).frame(width:halves.trailing)
                             }.padding(.vertical,12)
                         } else {
                             let layout=beside ? AnyLayout(HStackLayout(spacing:36)) : AnyLayout(VStackLayout(spacing:gap(index)))

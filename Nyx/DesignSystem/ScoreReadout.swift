@@ -12,7 +12,6 @@ struct ScoreReadout: View {
     @Environment(\.nyx) private var palette
     @Environment(\.dynamicTypeSize) private var typeSize
     @MotionReduced private var reduceMotion: Bool
-    @Environment(\.legibilityWeight) private var legibilityWeight
     /// The meters' width, for fitting the four titles (`titleStyle`).
     @State private var gridWidth=0.0
     /// The meters fill from empty once the page can be watched, a beat into the dial's count and
@@ -140,7 +139,7 @@ struct ScoreReadout: View {
     private var titleStyle:SubscoreTitles.Style {
         // Sentence case, as every heading now is: four spaced-capital labels in a row read as a dashboard.
         guard gridWidth>0 else { return SubscoreTitles.Style(spaced:false,scale:1,columns:4) }
-        let bold=legibilityWeight == .bold, titles=parts.map(\.title)
+        let bold=palette.boldText, titles=parts.map(\.title)
         // Every title on one line when the four can share a size of at least 85%, so the four meters
         // and numbers sit on one line with no title standing taller ("True darkness" on two lines).
         if let whole=SubscoreTitles.wholeLine(widest:SubscoreTitles.widestWord(titles,typeSize:typeSize,spaced:false,bold:bold,whole:true),width:gridWidth,spacing:Self.columnSpacing) { return whole }

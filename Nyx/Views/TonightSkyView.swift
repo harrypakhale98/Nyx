@@ -28,7 +28,7 @@ struct TonightSkyView: View {
     @Environment(\.nyxAccess) private var access
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    private var reduceTransparency: Bool { access.reduceTransparency }
     @MotionReduced private var reduceMotion: Bool
     let night: Night
     var isTonight=true

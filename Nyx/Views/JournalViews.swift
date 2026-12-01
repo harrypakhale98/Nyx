@@ -243,7 +243,7 @@ private struct WorkingNote: View {
     let title:LocalizedStringKey
     var body: some View {
         ProgressView { Text(title) }.tint(palette.ink).foregroundStyle(palette.ink)
-            .padding(.vertical,18).padding(.horizontal,24)
+            .padding(.vertical,18).padding(.horizontal,NyxMetrics.pagePadding)
             .nyxCard(radius:NyxMetrics.rowRadius,fill:palette.nightVision ? Color.black : palette.panel)
             .accessibilityElement(children:.combine)
     }

@@ -361,7 +361,7 @@ struct ParksMapView: View {
                 if let note=UsualCloudsNote(map.darkest.prefix(5).compactMap { byID[$0.id].map { model.night($0) } }) {
                     Text(note.estimate).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
                 }
-            }.padding(24).readableColumn(1100)
+            }.padding(NyxMetrics.pagePadding).readableColumn(1100)
         }
         .background(NightBackground()).navigationTitle("Parks").navigationBarTitleDisplayMode(.inline)
         // Clouds for the curated parks in one request, and the one bulk alerts request for the closure marks.

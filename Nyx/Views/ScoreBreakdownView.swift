@@ -21,7 +21,7 @@ struct ScoreBreakdownView: View {
     var body: some View {
         if inline { content }
         else {
-            ScrollView { content.padding(24).readableColumn() }
+            ScrollView { content.padding(NyxMetrics.pagePadding).readableColumn() }
                 // `-nyx-bottom` (DEBUG) opens at the end, for review captures of the actions.
                 .defaultScrollAnchor(DebugScenario.isEnabled("bottom") ? .bottom : .top)
                 .background(NightBackground(score:night.score.value,park:night.park,night:night.id)).foregroundStyle(palette.ink).navigationTitle("Score breakdown").navigationBarTitleDisplayMode(.inline)

@@ -285,7 +285,7 @@ struct YearRecapView: View {
             }
             if let recap, recap.year==year { facts(recap,layout:layout,places:places) }
             else { ConstellationLoader().frame(maxWidth:.infinity) }
-        }.padding(24).readableColumn() }
+        }.padding(NyxMetrics.pagePadding).readableColumn() }
         .defaultScrollAnchor(DebugScenario.isEnabled("bottom") ? .bottom : .top)
         .background(NightBackground()).navigationTitle("Year under the stars").navigationBarTitleDisplayMode(.inline)
         // Again for a night logged while the page is open.

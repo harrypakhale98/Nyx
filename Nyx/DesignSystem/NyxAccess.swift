@@ -10,6 +10,7 @@ private struct NyxAccessReader: ViewModifier {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
     @Environment(\.accessibilityShowBorders) private var showBorders
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     /// iOS 26.1's "prefers action slider alternative", read at appear and whenever it changes.
     @State private var actionSliderAlternative=ActionSliderPreference.current
     @ViewBuilder func body(content:Content)->some View {
@@ -18,7 +19,8 @@ private struct NyxAccessReader: ViewModifier {
                            crossFade:DebugScenario.isEnabled("crossfade"),
                            reducedResources:DebugScenario.isEnabled("reduced-resources"),
                            showBorders:showBorders || DebugScenario.isEnabled("borders"),
-                           preferSteps:actionSliderAlternative || switchControl || DebugScenario.isEnabled("steps"))
+                           preferSteps:actionSliderAlternative || switchControl || DebugScenario.isEnabled("steps"),
+                           reduceTransparency:reduceTransparency || DebugScenario.isEnabled("reduce-transparency"))
         Group {
             if #available(iOS 26.4, *) { content.modifier(NyxAccessReader264(base:base)) }
             else { content.environment(\.nyxAccess,base) }

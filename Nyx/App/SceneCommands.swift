@@ -408,7 +408,7 @@ private struct RefreshNote: View {
         .foregroundStyle(palette.ink).tint(palette.ink)
         .padding(.horizontal,16).padding(.vertical,10).frame(minHeight:36)
         .nyxCard(radius:NyxMetrics.rowRadius,fill:palette.panel)
-        .frame(maxWidth:460).padding(.horizontal,24).padding(.top,8)
+        .frame(maxWidth:460).padding(.horizontal,NyxMetrics.pagePadding).padding(.top,8)
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 }

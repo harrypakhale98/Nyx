@@ -40,7 +40,7 @@ struct BestNightsView: View {
                     if typeSize.isAccessibilitySize { answer; intro } else { intro; answer }
                     others
                     startingPoint
-                }.padding(24).readableColumn()
+                }.padding(NyxMetrics.pagePadding).readableColumn()
             }
         }
         .measuringWidth($width)

@@ -205,7 +205,8 @@ struct NightInProgressAccessory: ViewModifier {
 struct NightInProgressStrip: View {
     @Environment(\.nyx) private var palette
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.nyxAccess) private var access
+    private var reduceTransparency: Bool { access.reduceTransparency }
     let followed: NightFollowing.Followed
     let open: () -> Void
     var body: some View {

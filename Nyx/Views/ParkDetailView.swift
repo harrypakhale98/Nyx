@@ -116,11 +116,11 @@ struct ParkDetailView: View {
                     // other wide page's; across a fold each keeps its full padding off the crease.
                     let inner=folded == nil ? NyxMetrics.columnGap/2 : 24
                     HStack(alignment:.top,spacing:folded?.gap ?? 0) {
-                        ScrollView { VStack(spacing:26) { tonightChapter(proxy) }.padding([.vertical,.leading],24).padding(.trailing,inner) }
+                        ScrollView { VStack(spacing:26) { tonightChapter(proxy) }.padding([.vertical,.leading],NyxMetrics.pagePadding).padding(.trailing,inner) }
                             .contentMargins(.leading,side,for:.scrollContent)
                             .scrollDisabled(scrubbing || holdingArc).restsDecorationWhileScrolling().frame(width:folded?.leading ?? WideLayout.leadingWidth(width)+side)
                         // The sky arc lives here, so its held finger holds this column still too.
-                        ScrollView { VStack(spacing:26) { skyChapter; placeChapter }.padding([.vertical,.trailing],24).padding(.leading,inner) }
+                        ScrollView { VStack(spacing:26) { skyChapter; placeChapter }.padding([.vertical,.trailing],NyxMetrics.pagePadding).padding(.leading,inner) }
                             .contentMargins(.trailing,side,for:.scrollContent)
                             .scrollDisabled(scrubbing || holdingArc).restsDecorationWhileScrolling()
                     }
@@ -132,7 +132,7 @@ struct ParkDetailView: View {
                             placeChapter.modifier(ChapterTop(chapter:.place,report:report))
                         }
                         // Under the pinned index the page's own top margin is half, so the score sits higher.
-                        .padding(.horizontal,24).padding(.bottom,24).padding(.top,showsIndex ? 12 : 24).readableColumn()
+                        .padding(.horizontal,NyxMetrics.pagePadding).padding(.bottom,NyxMetrics.pagePadding).padding(.top,showsIndex ? 12 : NyxMetrics.pagePadding).readableColumn()
                     }
                     .scrollDisabled(scrubbing || holdingArc).restsDecorationWhileScrolling()
                     .safeAreaBar(edge:.top) { if showsIndex { index(proxy) } }
@@ -292,7 +292,7 @@ struct ParkDetailView: View {
     private func index(_ proxy:ScrollViewProxy)->some View {
         Picker("Chapter",selection:chapterSelection(proxy)) { ForEach(ParkChapter.allCases) { Text($0.title).tag($0) } }
         .pickerStyle(.segmented)
-        .padding(.horizontal,24).padding(.vertical,6)
+        .padding(.horizontal,NyxMetrics.pagePadding).padding(.vertical,6)
         .frame(maxWidth:WideLayout.proseWidth)
         .frame(maxWidth:.infinity)
         // The page fades out under the picker and the bar above it, so no line reads through the

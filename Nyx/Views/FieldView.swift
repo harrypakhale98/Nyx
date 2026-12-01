@@ -70,7 +70,7 @@ struct FieldView: View {
             // At accessibility sizes it scrolls with the page instead, so the page keeps its room.
             if let basisNote, !inline {
                 Text(basisNote).font(.caption)
-                    .fixedSize(horizontal:false,vertical:true).frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,24)
+                    .fixedSize(horizontal:false,vertical:true).frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,NyxMetrics.pagePadding)
             }
             // In the flow, not over it: the countdown under it stays readable.
             if let reset=session.reset, !resetInPage { FieldResetNotice(session:session,reset:reset).padding(.horizontal,16).padding(.top,8).transition(.opacity.combined(with:.move(edge:.top))) }
@@ -137,7 +137,7 @@ struct FieldView: View {
         .sensoryFeedback(.impact(weight:.medium),trigger:session.darknessBegan)
         .sheet(isPresented:alarms) {
             NavigationStack {
-                ScrollView { FieldAlarmRows(park:session.park,options:session.night.alarmOptions(at:session.now),rowHeight:60).padding(24) }
+                ScrollView { FieldAlarmRows(park:session.park,options:session.night.alarmOptions(at:session.now),rowHeight:60).padding(NyxMetrics.pagePadding) }
                     .background(Color.black).navigationTitle("Wake me").navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement:.cancellationAction) { Button(role:.close) { alarms.wrappedValue=false } } }.singleControlBar()
             }
@@ -159,7 +159,7 @@ struct FieldView: View {
         .accessibilityElement(children:.ignore)
         .accessibilityLabel("\(session.park.shortName). Darkness score \(session.score.value), \(session.score.band.label)")
         .frame(maxWidth:.infinity,alignment:.leading)
-        .padding(.horizontal,24).padding(.top,12)
+        .padding(.horizontal,NyxMetrics.pagePadding).padding(.top,12)
     }
     // MARK: Footer: the eye's clock, then leave, the two pages and the night's options
 
@@ -381,7 +381,7 @@ struct FieldNightPager: View {
                 .gesture(SpatialTapGesture(coordinateSpace:.named(Self.space)).onEnded { tap in step(tap.location.y<height/2 ? -1 : 1,through:stops) },isEnabled:!voiceOver)
                 // VoiceOver: step through what is still to come tonight, one milestone at a time.
                 .accessibilityRotor(Text("Milestones"),entries:ahead.map { MilestoneStop(id:$0.id,label:String(localized:"\($0.title), \(session.night.park.time($0.date))")) },entryID:\.id,entryLabel:\.label)
-                .padding(.horizontal,24)
+                .padding(.horizontal,NyxMetrics.pagePadding)
                 // An iPad in landscape: one milestone at a time, at a reading width.
                 .readableColumn(WideLayout.proseWidth)
             }

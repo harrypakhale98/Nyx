@@ -123,7 +123,7 @@ struct FieldCompassView: View {
                     }
                     if !sensing { Text("This iPhone can't sense where it is pointing, so the sky is listed instead.").font(.footnote).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
                     if let eyeClock { EyeClock(session:session,expanded:eyeClock).padding(.top,12) }
-                }.padding(.horizontal,24).padding(.vertical,12).readableColumn(WideLayout.proseWidth)
+                }.padding(.horizontal,NyxMetrics.pagePadding).padding(.vertical,12).readableColumn(WideLayout.proseWidth)
                 // The list's own top, margin included, so a list already there does not move.
                 .id("listTop")
             }

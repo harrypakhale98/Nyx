@@ -26,7 +26,7 @@ struct RiverScrubbingKey:PreferenceKey {
 struct TimeRiver: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.nyx) private var palette
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    private var reduceTransparency: Bool { access.reduceTransparency }
     @MotionReduced private var reduceMotion: Bool
     @Environment(\.nyxAccess) private var access
     @Environment(\.locale) private var locale
