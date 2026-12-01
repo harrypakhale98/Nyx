@@ -212,7 +212,7 @@ struct ParkDetailView: View {
         .onAppear { KeepThisNight.container=context.container }
         // Handoff to another device, and the park Siri sees on screen.
         .parkHandoff(park,night:night.id)
-        .defaultScrollAnchor(DebugScenario.isEnabled("bottom") ? .bottom : .top).background(NightBackground(seed:park.id,score:skyNight.score.value,park:park,night:skyNight.id))
+        .defaultScrollAnchor(DebugScenario.number("-nyx-scroll").map { UnitPoint(x:0.5,y:$0) } ?? (DebugScenario.isEnabled("bottom") ? .bottom : .top)).background(NightBackground(seed:park.id,score:skyNight.score.value,park:park,night:skyNight.id))
             // Under the full-screen sky the page's own stars and dial rest, so the turning sky has the frames.
             .environment(\.skyResting,showsSky)
             .navigationTitle(park.shortName).navigationBarTitleDisplayMode(.inline)

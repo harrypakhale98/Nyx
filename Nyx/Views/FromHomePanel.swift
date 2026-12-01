@@ -13,6 +13,7 @@ struct FromHomePanel: View {
     /// The darkest place in reach, for "With the lights out" at the foot (`LightsOutFigure`).
     var lightsOut: LightsOut.Target?=nil
     @State private var sky: HomeSky?
+    @State private var showsPlanets=false
     var body: some View {
         Panel { VStack(alignment:.leading,spacing:16) {
             Eyebrow(text:"From \(origin.name) tonight")
@@ -78,12 +79,28 @@ struct FromHomePanel: View {
                 row(title:Text("Planets"),value:nil,detail:String(localized:"No bright planets up in true darkness tonight.")) {
                     SkyGlyph(.planet,color:palette.muted)
                 }
+            } else if sky.planets.count==1 {
+                planetRows(sky.planets)
             } else {
-                ForEach(sky.planets) { planet in
-                    // The sentence already gives the time ("Rises at 1:39 AM in the east…"): no figure beside the name.
-                    row(title:Text([planet.title,planet.note].compactMap { $0 }.joined(separator:" · ")),value:nil,detail:planet.detail,spoken:planet.spoken) {
-                        PlanetGlyph(id:planet.id)
-                    }
+                // Which planets, at a glance; when and where each one rises behind a disclosure, as in
+                // What's up on a park's page (DECISIONS "Density rule"). Four planets were twelve lines.
+                DisclosureGroup(isExpanded:$showsPlanets) {
+                    planetRows(sky.planets).padding(.top,14)
+                } label:{
+                    row(title:Text("Planets"),value:nil,detail:sky.planets.map(\.title).formatted(.list(type:.and))) {
+                        SkyGlyph(.planet,color:palette.accent)
+                    }.frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
+                }
+                .tint(palette.ink)
+            }
+        }
+    }
+    private func planetRows(_ planets:[WhatsUp.Item])->some View {
+        VStack(alignment:.leading,spacing:14) {
+            ForEach(planets) { planet in
+                // The sentence already gives the time ("Rises at 1:39 AM in the east…"): no figure beside the name.
+                row(title:Text([planet.title,planet.note].compactMap { $0 }.joined(separator:" · ")),value:nil,detail:planet.detail,spoken:planet.spoken) {
+                    PlanetGlyph(id:planet.id)
                 }
             }
         }
