@@ -265,7 +265,7 @@ struct SkyArc: View {
                     // inside the chart (6 pt from each edge) instead of being cut at both ends.
                 Text(caption).font(.caption2.weight(.semibold)).monospacedDigit().foregroundStyle(palette.ink).multilineTextAlignment(.center)
                     .padding(.horizontal,8).padding(.vertical,3)
-                    .background(RoundedRectangle(cornerRadius:10).fill(palette.panel)).overlay(RoundedRectangle(cornerRadius:10).stroke(palette.line,lineWidth:0.5*palette.stroke))
+                    .background(RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.panel)).overlay(RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).stroke(palette.line,lineWidth:0.5*palette.stroke))
                     .padding(.horizontal,6)
                     .fixedSize(horizontal:false,vertical:true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)

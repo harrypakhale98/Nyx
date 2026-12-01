@@ -341,7 +341,7 @@ struct JournalThumbnail:View {
         Color.black.frame(height:150).overlay {
             if let data { PhotoView(data:data,maxPixels:900,fill:true) } else { Color.black.accessibilityIgnoresInvertColors() }
         }
-            .clipShape(RoundedRectangle(cornerRadius:16))
+            .clipShape(RoundedRectangle(cornerRadius:NyxMetrics.rowRadius))
             .accessibilityHidden(true)
     }
 }
@@ -740,7 +740,7 @@ struct JournalDetailView:View {
     }
     private var notes:some View { Text(entry.notes).font(.system(.body,design:.serif)).lineSpacing(7) }
     @ViewBuilder private var photos:some View {
-        ForEach(Array(entry.orderedPhotos.enumerated()),id:\.offset) { i,photo in PhotoView(data:photo.data,maxPixels:1600).clipShape(RoundedRectangle(cornerRadius:20)).accessibilityLabel(JournalPhotoLabel.text(photo.altText,index:i)) }
+        ForEach(Array(entry.orderedPhotos.enumerated()),id:\.offset) { i,photo in PhotoView(data:photo.data,maxPixels:1600).clipShape(RoundedRectangle(cornerRadius:NyxMetrics.heroRadius)).accessibilityLabel(JournalPhotoLabel.text(photo.altText,index:i)) }
     }
     /// The stars as they stood over that park on that night: under the same sky, literally.
     private var entrySky:some View {

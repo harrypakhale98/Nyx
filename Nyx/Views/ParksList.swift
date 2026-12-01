@@ -437,8 +437,8 @@ struct ParksView: View {
         if let selection {
             let chosen=selection.wrappedValue==park.id
             Button { selection.wrappedValue=park.id } label:{
-                row.padding(.horizontal,12).background(RoundedRectangle(cornerRadius:16).fill(palette.ink.opacity(chosen ? (palette.nightVision ? 0.22 : 0.1) : 0))).padding(.horizontal,-12)
-                    .contentShape(.hoverEffect,RoundedRectangle(cornerRadius:16).inset(by:-2))
+                row.padding(.horizontal,12).background(RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(chosen ? (palette.nightVision ? 0.22 : 0.1) : 0))).padding(.horizontal,-12)
+                    .contentShape(.hoverEffect,RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).inset(by:-2))
             }.buttonStyle(.plain)
                 .accessibilityAddTraits(chosen ? .isSelected : [])
                 .parkRowActions(park,deleteSpot:{ deletingSpot=$0 }) { saveFailed=true }

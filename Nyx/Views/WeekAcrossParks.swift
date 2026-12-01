@@ -166,8 +166,8 @@ struct WeekAcrossParksPanel: View {
                 else { Text("\(night.score.value)").font(.caption.monospacedDigit()).foregroundStyle(isBest ? palette.accent : palette.ink) }
             }
             .frame(maxWidth:.infinity,minHeight:58)
-            .background { if isBest { RoundedRectangle(cornerRadius:12).fill(palette.ink.opacity(palette.nightVision ? 0.18 : 0.08)) } }
-            .contentShape(.hoverEffect,RoundedRectangle(cornerRadius:12)).contentShape(Rectangle())
+            .background { if isBest { RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(palette.nightVision ? 0.18 : 0.08)) } }
+            .contentShape(.hoverEffect,RoundedRectangle(cornerRadius:NyxMetrics.chipRadius)).contentShape(Rectangle())
         }
         .buttonStyle(.plain).hoverEffect(.highlight)
         .accessibilityElement(children:.ignore)

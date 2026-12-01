@@ -64,13 +64,13 @@ struct FittingPicker<Segmented: View, Menu: View>: View {
 
 #Preview("Glass • control and pill") {
     VStack(spacing:20) {
-        Label("Facing south",systemImage:"location.north.line").padding(14).nyxGlass(RoundedRectangle(cornerRadius:26))
+        Label("Facing south",systemImage:"location.north.line").padding(14).nyxGlass(RoundedRectangle(cornerRadius:NyxMetrics.controlRadius))
         Text(verbatim:"Joshua Tree").padding(.horizontal,18).padding(.vertical,10).nyxGlass(Capsule(),role:.pill)
     }.padding(30).background(NyxPalette.indigo).preferredColorScheme(.dark)
 }
 #Preview("Glass • solid (Increase Contrast)") {
     VStack(spacing:20) {
-        Label("Facing south",systemImage:"location.north.line").padding(14).nyxGlass(RoundedRectangle(cornerRadius:26))
+        Label("Facing south",systemImage:"location.north.line").padding(14).nyxGlass(RoundedRectangle(cornerRadius:NyxMetrics.controlRadius))
         Text(verbatim:"Joshua Tree").padding(.horizontal,18).padding(.vertical,10).nyxGlass(Capsule(),role:.pill)
     }.padding(30).background(NyxPalette.indigo).environment(\.nyx,NyxPalette(nightVision:false,highContrast:true)).preferredColorScheme(.dark)
 }

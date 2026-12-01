@@ -290,7 +290,7 @@ struct TripStayRow: View {
                     .accessibilityLabel(several ? String(localized:"Add \(stay.stops.count) nights at \(park.shortName) to Calendar") : String(localized:"Add \(park.shortName) on \(park.dayLabel(night.id)) to Calendar"))
                     .accessibilityInputLabels([Text("Add to Calendar"),Text("Add \(park.shortName) to Calendar")])
             }.padding(.vertical,14)
-            .background { if stay.isBest { RoundedRectangle(cornerRadius:18).fill(palette.ink.opacity(palette.nightVision ? 0.1 : 0.06)).padding(.horizontal,-12) } }
+            .background { if stay.isBest { RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(palette.nightVision ? 0.1 : 0.06)).padding(.horizontal,-12) } }
         }
     }
     /// The dates, the park, why, and what to check.
