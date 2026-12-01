@@ -89,7 +89,10 @@ struct FromHomePanel: View {
                 } label:{
                     row(title:Text("Planets"),value:nil,detail:sky.planets.map(\.title).formatted(.list(type:.and))) {
                         SkyGlyph(.planet,color:palette.accent)
-                    }.frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
+                    }
+                    // A disclosure label centres wrapped lines; the rows around it read from the leading edge.
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
                 }
                 .tint(palette.ink)
             }

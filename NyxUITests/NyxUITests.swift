@@ -120,7 +120,9 @@ final class NyxUITests:XCTestCase {
     func testMonthFollowsTheFinger() {
         continueAfterFailure=false
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","plan","-nyx-state","no-forecast"]
+        // A fixed evening early in a month: on a real date after the 28th's week, that week has folded
+        // away as past and the night this test reads for tonight's month is not on the page.
+        app.launchArguments=["-nyx-screen","plan","-nyx-state","no-forecast","-nyx-date","2026-11-10"]
         app.launch()
         let next=app.buttons["Next month"].firstMatch
         XCTAssertTrue(next.waitForExistence(timeout:20),"No month bar")
