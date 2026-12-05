@@ -936,8 +936,9 @@ struct TonightView: View {
             capsule(text:NightVerdict.capsule(ahead,here:ahead.park.id==tonight.park.id),hint:"Opens that night at the park.") {
                 ParkDetailView(park:ahead.park,initialDate:ahead.id)
             } icon:{ Image(systemName:"moon.stars").imageScale(.small) }
-            // A darker night somewhere the car cannot go says so before the tap, not after.
-            if !ahead.park.drivable { AccessNoteLabel(park:ahead.park,alignment:.center).padding(.horizontal,12) }
+            // A darker night somewhere the car cannot go says so before the tap, not after. At the
+            // answer's own park the dial's notes already said it (`NightNotes`), so it is not said twice.
+            if !ahead.park.drivable, ahead.park.id != tonight.park.id { AccessNoteLabel(park:ahead.park,alignment:.center).padding(.horizontal,12) }
             // Darker is the sky alone: a closure there is said beside it, never weighed into it. At the
             // answer's own park it is already said under the dial, and is not said twice.
             if ahead.park.id != tonight.park.id, let closure=model.closure(ahead.park) {
