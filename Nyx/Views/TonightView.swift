@@ -136,8 +136,8 @@ struct TonightView: View {
                     // The two columns meet at iPhone Duo's fold on its inner display, half open or flat.
                     FoldColumns(narrow:.trailing,narrowMax:500,spacing:NyxMetrics.columnGap) {
                         // On a fold the week's grid stays in the first column, so no night sits on the crease.
-                        VStack(spacing:26) { GoingPanel(hero:offset==0 ? park : nil); hero(night,others:Array(shown.dropFirst()),offset:offset,ready:ready); if offset==0 { farther(than:park,shortlist:widerList) }; darkArea(all); ahead(night.park,held:offset>0 ? night.id : nil); if folded { weekAcross } }.frame(maxWidth:.infinity)
-                        VStack(alignment:.leading,spacing:22) { StartingPointPanel(rule:false,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID); more(shown,offset:offset); fromHome(hero:park); LookingBackPanel(); extras(hero:park) }.frame(maxWidth:.infinity,alignment:.leading)
+                        VStack(spacing:26) { GoingPanel(hero:night); hero(night,others:Array(shown.dropFirst()),offset:offset,ready:ready); if offset==0 { farther(than:park,shortlist:widerList) }; darkArea(all); ahead(night.park,held:offset>0 ? night.id : nil); if folded { weekAcross } }.frame(maxWidth:.infinity)
+                        VStack(alignment:.leading,spacing:22) { StartingPointPanel(rule:false,askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID); more(shown,offset:offset); fromHome(hero:park); LookingBackPanel(); extras(hero:park) }.frame(maxWidth:.infinity,alignment:.leading)
                     }
                     // Where, then when: the week at every park in reach fills the window's lower half.
                     if !folded { weekAcross }
@@ -148,18 +148,18 @@ struct TonightView: View {
                     if !model.startChosen { firstRun }
                     // A night the person said they are going to leads: their own plan before tonight's answer.
                     // At accessibility sizes it follows the answer, so the score stays on the first screen.
-                    if !loading, !typeSize.isAccessibilitySize { GoingPanel(hero:offset==0 ? best.first : nil) }
+                    if !loading, !typeSize.isAccessibilitySize { GoingPanel(hero:shown.first) }
                     if loading { ConstellationLoader().frame(maxWidth:.infinity) }
-                    else if empty { CalmState(symbol:"moon.stars",title:"A little farther from here",message:emptyMessage);farther(than:nil,shortlist:widerList);darkArea(all);StartingPointPanel(choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID);fromHome(hero:nil) }
+                    else if empty { CalmState(symbol:"moon.stars",title:"A little farther from here",message:emptyMessage);farther(than:nil,shortlist:widerList);darkArea(all);StartingPointPanel(askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID);fromHome(hero:nil) }
                     else if let park=best.first, let night=shown.first {
                         hero(night,others:Array(shown.dropFirst()),offset:offset,ready:ready)
-                        if typeSize.isAccessibilitySize { GoingPanel(hero:offset==0 ? park : nil) }
+                        if typeSize.isAccessibilitySize { GoingPanel(hero:night) }
                         // "Darker within …" is weighed from tonight, so it waits while the dial holds a later night.
                         if offset==0 { farther(than:park,shortlist:widerList) }
                         darkArea(all)
                         // The answer, then the alternatives; then where "within reach" is measured from.
                         more(shown,offset:offset)
-                        StartingPointPanel(heading:best.count>1,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID)
+                        StartingPointPanel(heading:best.count>1,askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID)
                         fromHome(hero:park)
                         LookingBackPanel()
                     }

@@ -328,12 +328,17 @@ struct YearRecapView: View {
             Label { Text(event).fixedSize(horizontal:false,vertical:true) } icon:{ SkyGlyph(.meteors,color:palette.accent).frame(width:16,height:16) }.font(.subheadline)
         }
         if !layout.stars.isEmpty { Panel { VStack(alignment:.leading,spacing:12) { Eyebrow(text:"This year's constellation"); SkyMapView(content:layout.content(parks:places),summary:layout.summary()) } } }
-        VStack(alignment:.leading,spacing:10) {
-            Eyebrow(text:"In a few words")
-            if reflecting { ConstellationLoader().frame(maxWidth:.infinity) }
-            else {
-                Text(reflection ?? recap.template).font(.system(.body,design:.serif)).lineSpacing(6).fixedSize(horizontal:false,vertical:true)
-                Text(reflection == nil ? String(localized:"From your journal, on this iPhone.") : String(localized:"Written on this iPhone from your journal. The figures above are the facts.")).font(.caption).foregroundStyle(palette.muted)
+        // The words are the on-device model's reflection. Without one, the template would only say again,
+        // sentence by sentence, the figures, darkest sky, phases and event above, so the page ends on them;
+        // the template stays what the share card speaks (`RecapCard`) and what an empty year says.
+        if reflecting || reflection != nil || recap.nights == 0 {
+            VStack(alignment:.leading,spacing:10) {
+                Eyebrow(text:"In a few words")
+                if reflecting { ConstellationLoader().frame(maxWidth:.infinity) }
+                else {
+                    Text(reflection ?? recap.template).font(.system(.body,design:.serif)).lineSpacing(6).fixedSize(horizontal:false,vertical:true)
+                    Text(reflection == nil ? String(localized:"From your journal, on this iPhone.") : String(localized:"Written on this iPhone from your journal. The figures above are the facts.")).font(.caption).foregroundStyle(palette.muted)
+                }
             }
         }
         if recap.nights>0 { RecapShareButton(recap:recap,layout:layout) }

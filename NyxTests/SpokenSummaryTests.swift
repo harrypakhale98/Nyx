@@ -80,8 +80,12 @@ import Testing
                     let tonight=String(localized:"Tonight")
                     body=String(localized:"\(tonight) at \(park.shortName): \(score.value), \(score.band.label).")+basis
                 }
-                else if let caption=night.basisCaption() { body=String(localized:"\(park.shortName): \(score.value) out of 100, \(score.band.label). \(caption) Confirm conditions and park access before traveling.") }
-                else { body=String(localized:"\(park.shortName): \(score.value) out of 100, \(score.band.label). \(String(localized:"Includes cloud forecast.")) Confirm conditions and park access before traveling.") }
+                else {
+                    let caption=night.basisCaption() ?? String(localized:"Includes cloud forecast.")
+                    // A place the Park Service does not run ends on `ClosureLine.unknown`, which says to check access itself.
+                    body=ClosureLine.unknown(park) == nil ? String(localized:"\(park.shortName): \(score.value) out of 100, \(score.band.label). \(caption) Confirm conditions and park access before traveling.")
+                        : String(localized:"\(park.shortName): \(score.value) out of 100, \(score.band.label). \(caption)")
+                }
                 // One answer on every device (`TonightAnswer`), which the iPhone's intent says.
                 #expect(TonightAnswer(night: night).dialog(voiceOnly: voiceOnly) == body)
                 #expect(DarknessAnswer.dialog(night, closure: nil, voiceOnly: voiceOnly) == body)
@@ -106,6 +110,7 @@ import Testing
             return String(localized:"No true darkness at \(park.shortName) in the next \(answer.count) nights. The best is \(day), \(night.score.value) out of 100.")
         }
         let basis=night.basisCaption(typical:true) ?? String(localized:"Includes cloud forecast.")
+        if ClosureLine.unknown(park) != nil { return String(localized:"The best of the next \(answer.count) nights: \(day) at \(park.shortName), \(night.score.value) out of 100, \(night.score.band.label). \(basis)") }
         return String(localized:"The best of the next \(answer.count) nights: \(day) at \(park.shortName), \(night.score.value) out of 100, \(night.score.band.label). \(basis) Confirm conditions and park access before traveling.")
     }
 

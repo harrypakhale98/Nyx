@@ -15,6 +15,9 @@ struct StartingPointPanel: View {
     var heading=false
     /// Off where the panel opens a column (Tonight's right column on a wide iPad).
     var rule=true
+    /// On where the screen already asks "Where do you start from?" above (Tonight's first run), which
+    /// says location is off itself: the panel then does not say it a second time.
+    var askedAbove=false
     /// Opens the starting-point picker.
     let choose:()->Void
     /// Near me: the explainer first, or the location itself (`StartingPointSheets.nearMe`).
@@ -39,7 +42,7 @@ struct StartingPointPanel: View {
             }
             crowFlies
             // Said until a place is chosen; after that the row above already names it.
-            if (location.denied && !model.startChosen) || DebugScenario.state=="no-location" { Text("Location is off. Choose your city or the park closest to you.").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true).padding(.top,8) }
+            if !askedAbove, (location.denied && !model.startChosen) || DebugScenario.state=="no-location" { Text("Location is off. Choose your city or the park closest to you.").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true).padding(.top,8) }
             if let message=location.message { Text(message).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true).padding(.top,8) }
         }
         // The layouts settle on their first pass; a surrounding animation must not morph one into another.

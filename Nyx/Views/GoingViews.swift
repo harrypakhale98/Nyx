@@ -89,9 +89,11 @@ struct GoingExplainer: View {
 /// against when it was chosen, any closure, when to leave, what is saved for offline use, and the
 /// plan to send to someone. The soonest night only; the rest are a tap away on their own pages.
 struct GoingPanel: View {
-    /// The park Tonight's answer shows: when the kept night is tonight there, its name, score and
-    /// closure are already on screen just below, and the card keeps only what is its own.
-    var hero: Park?=nil
+    /// The night Tonight's dial shows, tonight or a later one stepped to: when the kept night is that
+    /// night, its name, score and model spread are already on screen just below, and the card keeps only
+    /// what is its own. A closure is the park's, not the night's, so it is said once whenever the dial
+    /// shows the kept park, on any night.
+    var hero: Night?=nil
     @Environment(PlanModel.self) private var model
     @Environment(\.nyx) private var palette
     @AppStorage("notificationsEnabled") private var notificationsEnabled=false
@@ -125,7 +127,7 @@ struct GoingPanel: View {
         // First on Tonight, under the navigation bar: no horizon rule above it.
         return Panel(rule:false) { VStack(alignment:.leading,spacing:14) {
             Eyebrow(text:"Your night")
-            let repeated=hero?.id==park.id && night.id==model.tonight(park)
+            let repeated=hero?.park.id==park.id && hero?.id==night.id
             if !repeated {
             NavigationLink { ParkDetailView(park:park,initialDate:night.id) } label:{
                 HStack(alignment:.firstTextBaseline,spacing:12) {
@@ -145,12 +147,12 @@ struct GoingPanel: View {
             .accessibilityLabel(String(localized:"\(park.shortName), \(park.dayLabel(night.id)): \(night.score.value), \(night.score.band.label)"))
             .accessibilityHint("Opens that night at the park.")
             }
-            Label { Text(statusLine(status,going:going,night:night,agreement:outlook?.agreement)).fixedSize(horizontal:false,vertical:true) } icon:{
+            Label { Text(statusLine(status,going:going,night:night,agreement:outlook?.agreement,spreadShown:repeated)).fixedSize(horizontal:false,vertical:true) } icon:{
                 // A fall is a caution: the glyph in its own red, the words in starlight, amber left to the score.
                 Image(systemName:status == .worse ? "exclamationmark.circle" : status == .uncertain ? "questionmark.circle" : "checkmark.circle").foregroundStyle(status == .worse ? palette.caution : palette.ink).accessibilityHidden(true)
             }
             .font(.subheadline).foregroundStyle(palette.ink)
-            if let closure, !repeated {
+            if let closure, hero?.park.id != park.id {
                 ClosureLabel(closure)
             }
             // The time to leave is also the way to the drive time: one row, no extra button.
@@ -178,11 +180,18 @@ struct GoingPanel: View {
         } }
         .sheet(item:$editingDrive) { going in DriveTimeSheet(going:going,park:park).nyxPresentation() }
     }
-    private func statusLine(_ status: GoingCheck.Status, going: GoingNight, night: Night, agreement: ModelAgreement?) -> String {
+    /// `spreadShown`: the dial above shows this very night, and its notes already give the models' spread
+    /// (`ForecastSpread`), so an uncertain night recalls the score it was chosen at instead (which it may sit a few
+    /// points under without counting as a fall, so never "no lower").
+    private func statusLine(_ status: GoingCheck.Status, going: GoingNight, night: Night, agreement: ModelAgreement?, spreadShown: Bool=false) -> String {
         switch status {
         case .worse: return GoingCheck.summary(going,night:night,alternative:GoingWatch.alternative(model,night:night))
         case .uncertain:
             if night.basis != .forecast { return String(localized:"Too early to call. The full cloud forecast reaches a night about three days ahead.") }
+            if spreadShown, agreement?.band == .disagree {
+                return night.id==model.tonight(night.park) ? String(localized:"You chose it at \(going.chosenScore). Check again before you leave.")
+                    : String(localized:"You chose it at \(going.chosenScore). Check again tomorrow.")
+            }
             return agreement?.sentence(tonight:night.id==model.tonight(night.park)) ?? String(localized:"Too early to call.")
         // Unchanged is only good news for a night that was worth going for: a Poor night that stays Poor is said plainly.
         case .good:

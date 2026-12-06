@@ -53,6 +53,8 @@ struct OneVoiceTests {
                               (Self.spot, String(localized: "Nyx has no alerts for this place. Check access, local rules and closures before you go."))] {
             #expect(ClosureLine.unknown(place) == line)
             for voiceOnly in [false, true] { #expect(TonightAnswer(night: tonight(place)).dialog(voiceOnly: voiceOnly).hasSuffix(line)) }
+            // That line says to check access, so the answer does not also say "Confirm … park access".
+            #expect(!TonightAnswer(night: tonight(place)).dialog().contains("Confirm conditions and park access"))
         }
         let jotr = try park("jotr")
         #expect(ClosureLine.unknown(jotr) == nil)

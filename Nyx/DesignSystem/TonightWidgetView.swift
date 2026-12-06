@@ -394,12 +394,32 @@ struct TonightWidgetView:View {
     }
     /// What the score rests on ("Early look", "Haze or smoke"), muted, on a line of its own; nothing
     /// on a night with a full forecast.
-    @ViewBuilder private func basisNote(_ night:Night,_ font:Font)->some View {
-        if let note=night.basisNote { Text(note).font(font).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true).modifier(NightTurn(reduceMotion:reduceMotion)) }
+    /// `keyed` draws the month's hollow dot before it, where the note is also the hollow nights' key
+    /// (`keysHollow`), so the same words are not said again at the foot of the month.
+    @ViewBuilder private func basisNote(_ night:Night,_ font:Font,keyed:Bool=false)->some View {
+        if let note=night.basisNote {
+            HStack(alignment:.center,spacing:5) {
+                if keyed { Circle().stroke(accent,lineWidth:1).frame(width:6,height:6).accessibilityHidden(true) }
+                Text(note).font(font).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+            }.modifier(NightTurn(reduceMotion:reduceMotion))
+        }
     }
     /// The band beside a numeral, with the note under it.
-    private func bandBeside(_ night:Night,_ style:Font.TextStyle,note:Font)->some View {
-        VStack(alignment:.leading,spacing:0) { band(night,style); basisNote(night,note) }
+    private func bandBeside(_ night:Night,_ style:Font.TextStyle,note:Font,keyed:Bool=false)->some View {
+        VStack(alignment:.leading,spacing:0) { band(night,style); basisNote(night,note,keyed:keyed) }
+    }
+    /// The night on the face rests on the usual clouds and its note says just what the month's key
+    /// would ("Cloud forecast unavailable"): the note carries the hollow dot, and the key is not drawn.
+    private func keysHollow(_ night:Night,_ month:NightPlanner.Month)->Bool {
+        night.basis == .usual && night.smokeLabel == nil && night.standaloneBasisLabel != nil && night.standaloneBasisLabel == hollowLabel(month)
+    }
+    /// The hollow nights' key at the foot of the month, unless the score's own note is the key (`keysHollow`).
+    private func hollowKey(_ month:NightPlanner.Month,night:Night)->String? { keysHollow(night,month) ? nil : hollowLabel(month) }
+    /// The month's best night under the grid: its day and score, or, when it is the night the face
+    /// already scores, "tonight" (as `WeekBest` says it), so the numeral is not given twice.
+    static func bestLine(_ top:Night,shown:Night,tonightShown:Bool)->String {
+        guard top.id == shown.id else { return String(localized:"Best: \(top.park.dayLabel(top.id)) · \(top.score.value)") }
+        return tonightShown ? String(localized:"Best: tonight") : String(localized:"Best: this night")
     }
     /// The month grid's key for its hollow nights, in the words the app gives the first of them
     /// (`Night.basisLabel`): "Cloud forecast unavailable" when a forecast should reach it, else
@@ -595,7 +615,7 @@ struct TonightWidgetView:View {
                         HStack(alignment:.firstTextBaseline,spacing:8) {
                             Text("\(night.score.value)").scoreNumeral(size:44,accent:accent).widgetAccentable()
                                 .modifier(NightTurn(value:night.score.value,reduceMotion:reduceMotion))
-                            bandBeside(night,.subheadline,note:.caption)
+                            bandBeside(night,.subheadline,note:.caption,keyed:keysHollow(night,month))
                         }
                     }
                     Spacer(minLength:4)
@@ -610,10 +630,10 @@ struct TonightWidgetView:View {
                     // The ring already marks the best night; a closure the header cannot hold takes its line.
                     if !isTonight(night), entry.closure != nil { closureMark(.caption2) }
                     else if let best=month.best, let top=month.nights.compactMap({ $0 }).first(where:{ $0.id==best }) {
-                        Text("Best: \(top.park.dayLabel(top.id)) · \(top.score.value)").font(.caption2).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(Self.bestLine(top,shown:night,tonightShown:isTonight(night))).font(.caption2).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     Spacer(minLength:4)
-                    if let hollow=hollowLabel(month) {
+                    if let hollow=hollowKey(month,night:night) {
                         Circle().stroke(accent,lineWidth:1).frame(width:6,height:6)
                         Text(hollow).font(.caption2).foregroundStyle(muted).lineLimit(1)
                     }
@@ -633,7 +653,7 @@ struct TonightWidgetView:View {
                 Text("Tonight's sky").textCase(Lettering.spaced ? .uppercase : nil).font(.caption.weight(.medium)).tracking(Lettering.spaced ? 1.4 : 0).foregroundStyle(muted)
                 Text(night.park.shortName).font(.system(.title3,design:.serif)).lineLimit(2).minimumScaleFactor(0.8)
                 Text("\(night.score.value)").scoreNumeral(size:72,accent:accent).widgetAccentable().modifier(NightTurn(value:night.score.value,reduceMotion:reduceMotion))
-                VStack(alignment:.leading,spacing:0) { band(night,.title3); basisNote(night,.subheadline) }
+                VStack(alignment:.leading,spacing:0) { band(night,.title3); basisNote(night,.subheadline,keyed:keysHollow(night,month)) }
                 // Directly under the score, before the Moon and the month's best, as the spoken summary says it.
                 closureLine(.caption).padding(.top,4)
                 HStack(alignment:.center,spacing:10) {
@@ -644,14 +664,14 @@ struct TonightWidgetView:View {
                     }
                 }.padding(.top,10)
                 if let best=month.best, let top=month.nights.compactMap({ $0 }).first(where:{ $0.id==best }) {
-                    Text("Best: \(top.park.dayLabel(top.id)) · \(top.score.value)").font(.caption).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(Self.bestLine(top,shown:night,tonightShown:isTonight(night))).font(.caption).lineLimit(1).minimumScaleFactor(0.8)
                 }
             }.frame(width:200,alignment:.leading)
             VStack(alignment:.leading,spacing:8) {
                 // Room for the "2 of 3" button laid over the top corner.
                 Color.clear.frame(height:entry.savedCount>1 ? 18 : 0)
                 monthGrid(night.park,month:month)
-                if let hollow=hollowLabel(month) {
+                if let hollow=hollowKey(month,night:night) {
                     HStack(spacing:6) { Circle().stroke(accent,lineWidth:1).frame(width:6,height:6); Text(hollow).font(.caption2).foregroundStyle(muted) }
                 }
             }
@@ -670,7 +690,7 @@ struct TonightWidgetView:View {
                     Text(night.park.shortName).font(.system(.title2,design:.serif)).lineLimit(2).minimumScaleFactor(0.8)
                     HStack(alignment:.firstTextBaseline,spacing:10) {
                         Text("\(night.score.value)").scoreNumeral(size:80,accent:accent).widgetAccentable().modifier(NightTurn(value:night.score.value,reduceMotion:reduceMotion))
-                        bandBeside(night,.title3,note:.subheadline)
+                        bandBeside(night,.title3,note:.subheadline,keyed:keysHollow(night,month))
                     }
                 }
                 Spacer(minLength:8)
@@ -686,10 +706,10 @@ struct TonightWidgetView:View {
             Spacer(minLength:0)
             HStack(spacing:6) {
                 if let best=month.best, let top=month.nights.compactMap({ $0 }).first(where:{ $0.id==best }) {
-                    Text("Best: \(top.park.dayLabel(top.id)) · \(top.score.value)").font(.caption).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(Self.bestLine(top,shown:night,tonightShown:isTonight(night))).font(.caption).lineLimit(1).minimumScaleFactor(0.8)
                 }
                 Spacer(minLength:4)
-                if let hollow=hollowLabel(month) {
+                if let hollow=hollowKey(month,night:night) {
                     Circle().stroke(accent,lineWidth:1).frame(width:6,height:6)
                     Text(hollow).font(.caption2).foregroundStyle(muted).lineLimit(1)
                 }
@@ -742,6 +762,13 @@ struct TonightWidgetView:View {
     /// in every family (the Lock Screen and the small widget show only its mark), right after the
     /// score it stands beside, as the watch says it; then what the score rests on, and what the
     /// larger families add.
+    /// The month's best, spoken after the night's own score: when it is that night, it is named
+    /// as tonight (or this night) rather than given the same score again.
+    private static func bestSpoken(_ top:Night,shown:Night,ahead:Bool,count:Int)->String {
+        guard top.id == shown.id else { return String(localized:"Best of the next \(count) nights: \(top.park.dayLabel(top.id)), \(top.score.value).") }
+        // No count here, so the sentence needs no plural forms.
+        return ahead ? String(localized:"This night is the best of the coming nights.") : String(localized:"Tonight is the best of the coming nights.")
+    }
     static func summary(_ night:Night,entry:TonightEntry,family:WidgetFamily)->String {
         // Another night of the week, moved to with the night buttons: its date, then its Moon.
         let ahead=entry.night.map { $0.id != night.id } ?? false
@@ -755,7 +782,7 @@ struct TonightWidgetView:View {
                 .map { night in String(localized:"\(month.events[night.id] == .eclipse ? String(localized:"Lunar eclipse") : String(localized:"Meteor shower peak")), \(night.park.dayLabel(night.id))") }
             // Each event closed here: a day that ends in "Okt." takes no second period.
             return Sentences.join([tonight,Sentences.end(night.sky.moon.spoken),
-                                   String(localized:"Best of the next \(count) nights: \(top.park.dayLabel(top.id)), \(top.score.value).")]+events.map(Sentences.end))
+                                   bestSpoken(top,shown:night,ahead:ahead,count:count)]+events.map(Sentences.end))
         }
         if ahead { tonight=Sentences.join([tonight,Sentences.end(night.sky.moon.spoken)]) }
         // The week's best as the strip shows it (`WeekBest`), "every night" included.

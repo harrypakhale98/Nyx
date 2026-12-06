@@ -130,6 +130,10 @@ import WidgetKit
         #expect(paused.line(countdownTitle: "Snoozing", pausedTitle: nil, park: "Joshua Tree") == "Snooze paused · Joshua Tree")
         #expect(paused.word(countdownTitle: nil, pausedTitle: "Held") == "Held")
         #expect(ringing.line(countdownTitle: "Snoozing", pausedTitle: nil, park: "Joshua Tree") == "Joshua Tree")
+        // Under a title that already names the park, the park is not said again.
+        let title = "True darkness at Joshua Tree"
+        #expect(snoozing.line(countdownTitle: "Snoozing", pausedTitle: nil, park: "Joshua Tree", title: title) == "Snoozing")
+        #expect(ringing.line(countdownTitle: "Snoozing", pausedTitle: nil, park: "Joshua Tree", title: title).isEmpty)
         #expect([snoozing, paused, ringing].map(\.symbol) == ["zzz", "pause.fill", "alarm"])
         // A paused snooze's time is rounded up, never down to nothing, and never negative.
         #expect(FieldAlarmStatus.left(370) == "7 min")

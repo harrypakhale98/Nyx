@@ -3956,6 +3956,41 @@
         }
       }
     },
+    "%@: %lld out of 100, %@. %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %lld von 100, %@. %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %lld out of 100, %@. %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: %lld de 100, %@. %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : %lld sur 100, %@. %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@：100点中%2$lld点、%3$@。%4$@"
+          }
+        }
+      }
+    },
     "%@: %lld out of 100, %@. %@ Confirm conditions and park access before traveling.": {
       "extractionState": "manual",
       "localizations": {
@@ -15226,6 +15261,76 @@
         }
       }
     },
+    "Best: this night": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am besten: diese Nacht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best: this night"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor: la mostrada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meilleure : cette nuit-là"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いちばん：この夜"
+          }
+        }
+      }
+    },
+    "Best: tonight": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am besten: heute Nacht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best: tonight"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor: esta noche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meilleure : ce soir"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いちばん：今夜"
+          }
+        }
+      }
+    },
     "Beyond about three days it is eased toward the park's usual clouds around the nearest new moon; with no forecast, the usual clouds count alone.": {
       "extractionState": "manual",
       "localizations": {
@@ -16996,41 +17101,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Choose warm bulbs, 3000 K or lower.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wähle warmweiße Leuchtmittel, 3000 K oder weniger."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose warm bulbs, 3000 K or lower."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige focos de luz cálida, de 3000 K o menos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez des ampoules à lumière chaude, 3000 K ou moins."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3000 K以下の暖色の電球を選んでください。"
           }
         }
       }
@@ -59682,41 +59752,6 @@
         }
       }
     },
-    "Shield outdoor lights so they shine down, never up.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schirme Außenleuchten ab, damit sie nach unten leuchten, nie nach oben."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shield outdoor lights so they shine down, never up."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cubre las luces exteriores para que alumbren hacia abajo, nunca hacia arriba."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Équipez les éclairages extérieurs d’abat-jour, pour qu’ils éclairent vers le bas, jamais vers le haut."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "屋外の照明にはシェードを付けて、上ではなく下を照らすようにしましょう。"
-          }
-        }
-      }
-    },
     "Short essays on the darkness score, the Milky Way, meteors and staying safe.": {
       "extractionState": "manual",
       "localizations": {
@@ -67842,6 +67877,145 @@
         }
       }
     },
+    "The best of the next %lld nights: %@ at %@, %lld out of 100, %@. %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@nights@: %2$@ in %3$@, %4$lld von 100, %5$@. %6$@"
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Die nächste Nacht"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Die beste der nächsten %arg Nächte"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The best of the next %#@nights@: %2$@ at %3$@, %4$lld out of 100, %5$@. %6$@"
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg night"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg nights"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mejor de %#@nights@: %2$@ en %3$@, %4$lld de 100, %5$@. %6$@"
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "la próxima noche"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "las próximas %arg noches"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La meilleure des %#@nights@ : %2$@ à %3$@, %4$lld sur 100, %5$@. %6$@"
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg prochaine nuit"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg prochaines nuits"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この先%#@nights@夜でいちばんよいのは、%2$@の%3$@で、100点中%4$lld点、%5$@。%6$@"
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "The best of the next %lld nights: %@ at %@, %lld out of 100, %@. %@ Confirm conditions and park access before traveling.": {
       "extractionState": "manual",
       "localizations": {
@@ -71766,6 +71940,41 @@
         }
       }
     },
+    "This night is the best of the coming nights.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Nacht ist die beste der kommenden Nächte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This night is the best of the coming nights."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta es la mejor de las próximas noches."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette nuit-là est la meilleure des nuits à venir."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この夜がこの先の夜でいちばんよい夜です。"
+          }
+        }
+      }
+    },
     "This night's sky": {
       "extractionState": "manual",
       "localizations": {
@@ -73162,6 +73371,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "今夜が今週いちばんよい夜です。"
+          }
+        }
+      }
+    },
+    "Tonight is the best of the coming nights.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute Nacht ist die beste der kommenden Nächte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonight is the best of the coming nights."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta noche es la mejor de las próximas noches."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette nuit est la meilleure des nuits à venir."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜がこの先の夜でいちばんよい夜です。"
           }
         }
       }
@@ -76213,41 +76457,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "34.01のような10進数の度で入力してください。"
-          }
-        }
-      }
-    },
-    "Use motion sensors, and switch lights off when no one needs them.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nutze Bewegungsmelder und schalte Licht aus, wenn es niemand braucht."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use motion sensors, and switch lights off when no one needs them."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa sensores de movimiento y apaga las luces cuando nadie las necesite."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utilisez des détecteurs de mouvement, et éteignez les lumières quand personne n’en a besoin."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "人感センサーを使い、誰も必要としないときは明かりを消しましょう。"
           }
         }
       }
@@ -80538,6 +80747,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "フォローしている夜はありません。"
+          }
+        }
+      }
+    },
+    "You chose it at %lld. Check again before you leave.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewählt hast du sie bei %lld. Sieh vor dem Aufbruch noch einmal nach."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You chose it at %lld. Check again before you leave."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La elegiste con %lld. Vuelve a revisar antes de salir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous l’avez choisie à %lld. Vérifiez à nouveau avant de partir."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選んだときは%lld点でした。出発前にもう一度確認してください。"
+          }
+        }
+      }
+    },
+    "You chose it at %lld. Check again tomorrow.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewählt hast du sie bei %lld. Sieh morgen noch einmal nach."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You chose it at %lld. Check again tomorrow."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La elegiste con %lld. Vuelve a revisar mañana."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous l’avez choisie à %lld. Vérifiez à nouveau demain."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選んだときは%lld点でした。明日もう一度確認してください。"
           }
         }
       }

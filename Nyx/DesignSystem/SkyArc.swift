@@ -25,6 +25,9 @@ struct SkyArc: View {
     var isTonight=true
     /// The Milky Way core's line from What's up, so VoiceOver hears the same times the panel shows.
     var core:WhatsUp.Item?=nil
+    /// Whether the core's window is written out under the picture. False where What's up follows with
+    /// the core's own row (the park page), so the window is said once; the picture and VoiceOver keep it.
+    var writesCore=true
     /// The chart's width, so a wide column draws a taller night instead of a flatter one.
     @State private var chartWidth=0.0
     /// About 2.4:1 wherever the column allows (168 pt tall on iPhone, as before; up to 300 pt on a wide iPad).
@@ -130,7 +133,7 @@ struct SkyArc: View {
             case let (nil,set?): timeLabel("Moonset",value:night.park.time(set))
             case (nil,nil): EmptyView()
             }
-            if let value=core?.value { timeLabel("Milky Way core",value:value) }
+            if writesCore, let value=core?.value { timeLabel("Milky Way core",value:value) }
             Text("Times in \(night.park.timeZoneName)").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
         }
             // The whole element answers the finger, as VoiceOver hands the whole element to it: below

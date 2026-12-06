@@ -581,17 +581,21 @@ nonisolated struct FieldAlarmStatus: Equatable, Sendable {
         }
     }
     /// The line under the alarm's title: "Snoozing · Joshua Tree", "Snooze paused · Joshua Tree",
-    /// the park alone while it rings. The time itself stands apart (`FieldAlarmClock`).
-    func line(countdownTitle: String?, pausedTitle: String?, park: String?) -> String {
+    /// the park alone while it rings. The park is left out when the `title` already names it ("True
+    /// darkness at Joshua Tree", as every Nyx alarm's does), so a ringing alarm has no line at all.
+    /// The time itself stands apart (`FieldAlarmClock`).
+    func line(countdownTitle: String?, pausedTitle: String?, park: String?, title: String?=nil) -> String {
         let word: String?=phase == .ringing ? nil : self.word(countdownTitle: countdownTitle, pausedTitle: pausedTitle)
-        return [word, park].compactMap { $0 }.joined(separator: " · ")
+        let named=park.flatMap { park in title.map { $0.localizedStandardContains(park) } } ?? false
+        return [word, named ? nil : park].compactMap { $0 }.joined(separator: " · ")
     }
     /// The same, from the alarm's presentation.
     func word(_ presentation: AlarmPresentation) -> String {
         word(countdownTitle: presentation.countdown.map { String(localized: $0.title) }, pausedTitle: presentation.paused.map { String(localized: $0.title) })
     }
     func line(_ presentation: AlarmPresentation, park: String?) -> String {
-        line(countdownTitle: presentation.countdown.map { String(localized: $0.title) }, pausedTitle: presentation.paused.map { String(localized: $0.title) }, park: park)
+        line(countdownTitle: presentation.countdown.map { String(localized: $0.title) }, pausedTitle: presentation.paused.map { String(localized: $0.title) }, park: park,
+             title: String(localized: presentation.alert.title))
     }
     var symbol: String {
         switch phase {
@@ -631,7 +635,7 @@ struct FieldAlarmFace: View {
         }
     }
 }
-/// The Lock Screen: the alarm's title, what it is doing and for which park, and the time.
+/// The Lock Screen: the alarm's title (which names the park), what it is doing, and the time.
 struct FieldAlarmLockView: View {
     let attributes: AlarmAttributes<FieldAlarmMetadata>
     let state: AlarmPresentationState
@@ -640,7 +644,8 @@ struct FieldAlarmLockView: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(attributes.presentation.alert.title).font(.system(.headline, design: .serif)).lineLimit(2).minimumScaleFactor(0.8)
-                Text(status.line(attributes.presentation, park: attributes.metadata?.parkName)).font(.caption).lineLimit(2)
+                let line=status.line(attributes.presentation, park: attributes.metadata?.parkName)
+                if !line.isEmpty { Text(line).font(.caption).lineLimit(2) }
             }
             Spacer(minLength: 8)
             FieldAlarmClock(status: status).font(.system(.title2, design: .serif)).monospacedDigit()

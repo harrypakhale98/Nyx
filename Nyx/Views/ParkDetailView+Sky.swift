@@ -15,7 +15,8 @@ extension ParkDetailView {
         chapterHeading(.sky,detail:park.dayLabel(night.id))
         SkyWindowCard(night:night,isTonight:isTonight) { showsSky=true }
         Panel { VStack(alignment:.leading,spacing:16) {
-            SkyArc(night:night,isTonight:isTonight,core:model.whatsUp(night).core)
+            // What's up, just below, leads with the core's row: its window is written there, once.
+            SkyArc(night:night,isTonight:isTonight,core:model.whatsUp(night).core,writesCore:false)
             Divider().overlay(palette.line)
             SoundAndTouchRow(night:night,isTonight:isTonight,expanded:DebugScenario.isEnabled("listen"))
         } }.id("sky")

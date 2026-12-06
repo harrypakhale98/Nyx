@@ -175,11 +175,12 @@ struct TripPlannerView: View {
                 } }.id("route")
                 VStack(spacing:0) {
                     // Back-to-back nights at one park are one stay: one row, one calendar event.
-                    // The access note once per park, on its first stay, rather than on every row.
-                    let stays=TripPlanner.stays(plan.stops).compactMap(TripStay.init)
-                    let firsts=Set(stays.reduce(into:[String:String]()) { seen,stay in if seen[stay.park.id]==nil { seen[stay.park.id]=stay.id } }.values)
+                    // A park's closure and access note once, on its first stay, rather than on every row;
+                    // never for the best night's park, whose hero above has said both.
+                    let stays=TripPlanner.stays(plan.stops).compactMap(TripStay.init), heroPark=plan.best?.night.park.id
+                    let firsts=Set(stays.filter { $0.park.id != heroPark }.reduce(into:[String:String]()) { seen,stay in if seen[stay.park.id]==nil { seen[stay.park.id]=stay.id } }.values)
                     ForEach(stays) { stay in
-                        TripStayRow(stay:stay,addToCalendar:{ calendarStay=stay },distance:Self.miles,showsAccess:firsts.contains(stay.id))
+                        TripStayRow(stay:stay,addToCalendar:{ calendarStay=stay },distance:Self.miles,saysPlace:firsts.contains(stay.id))
                         if stay.id != stays.last?.id { Divider().overlay(palette.line) }
                     }
                 }
@@ -253,7 +254,9 @@ struct TripStayRow: View {
     let stay: TripStay
     let addToCalendar: ()->Void
     let distance: (Double)->String
-    var showsAccess=true
+    /// Shows the park's closure and access note: on its first stay only, and on none for the best
+    /// night's park, whose hero says them (the spoken label keeps them, read row by row).
+    var saysPlace=true
     var body: some View {
         if let first=stay.stops.first, let last=stay.stops.last, let lead=stay.best {
             let park=stay.park, night=lead.night, several=stay.stops.count>1
@@ -304,11 +307,14 @@ struct TripStayRow: View {
             }
             Text(several ? String(localized:"\(stay.stops.count) nights at \(park.shortName)") : park.shortName).font(.system(.title3,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
             if several { Text(nightly).font(.caption.monospacedDigit()).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) }
-            Text(lead.reason).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+            // The best stay's why is the hero's, said just above it; the row keeps its place in the itinerary.
+            if !stay.isBest { Text(lead.reason).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             if let hop=first.hopMeters, hop>1000 { Label(String(localized:"\(distance(hop)) from the night before"),systemImage:"arrow.triangle.turn.up.right.diamond").font(.caption).foregroundStyle(palette.muted) }
-            if let label=night.standaloneBasisLabel { Text(label).font(.caption).foregroundStyle(palette.muted) }
-            if let closure=stay.stops.compactMap(\.closure).first { ClosureLabel(closure,named:true) }
-            if showsAccess { AccessNoteLabel(park:park) }
+            // Not the word already under the score: "Early look" there (`basisWord`, and `compactBandLabel`
+            // at accessibility sizes) is not said again; "No cloud forecast yet" and "Moon and darkness only" say more.
+            if let label=night.standaloneBasisLabel, label != basisWord(night) { Text(label).font(.caption).foregroundStyle(palette.muted) }
+            if saysPlace, let closure=stay.stops.compactMap(\.closure).first { ClosureLabel(closure,named:true) }
+            if saysPlace { AccessNoteLabel(park:park) }
         }
     }
     /// The dates and the best-night badge: side by side, or the badge under the dates at accessibility sizes.

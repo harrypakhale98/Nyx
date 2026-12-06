@@ -75,7 +75,9 @@ struct FieldAlarmLiveActivity: Widget {
                     FieldAlarmClock(status:status).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth:90,alignment:.trailing).foregroundStyle(tint)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Text(status.line(presentation,park:context.attributes.metadata?.parkName)).font(.caption2).lineLimit(1).foregroundStyle(tint)
+                    // Empty while it rings: the title above already names the park.
+                    let line=status.line(presentation,park:context.attributes.metadata?.parkName)
+                    if !line.isEmpty { Text(line).font(.caption2).lineLimit(1).foregroundStyle(tint) }
                 }
             } compactLeading: { Image(systemName:status.symbol).accessibilityLabel(status.word(presentation)).foregroundStyle(tint) }
               compactTrailing: { FieldAlarmClock(status:status,compact:true).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth:52).foregroundStyle(tint) }

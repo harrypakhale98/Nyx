@@ -124,10 +124,13 @@ extension ParkDetailView {
             let river=model.nights(park,from:riverStart,count:NightPlanner.horizon)
             TimeRiver(nights:river,selected:Binding(get:{selected ?? initialDate ?? model.tonight(park)},set:{selected=$0}),startsTonight:riverStart==model.tonight(park),outlooks:model.outlooks(river),markers:model.markers(river),open:{ _ in showBreakdown() },hold:$heldNight)
             if model.detailPausedForLowData { Label("Forecast detail paused in Low Data Mode.",systemImage:"antenna.radiowaves.left.and.right.slash").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true).padding(.top,8) }
-            Divider().overlay(palette.line).padding(.top,10)
-            // Where the night is decided, the way there: a quiet row, or the access note for a roadless park.
+            // Where the night is decided, the way there: a quiet row. A roadless park's access note is
+            // already said under the dial (`NightNotes`), so nothing follows the river for it here.
             // Committing to the night ("I'm going") sits up with the score it commits to (`commit`).
-            NightDirections(park:park)
+            if NightDirections.offer(for:park) != .accessNote {
+                Divider().overlay(palette.line).padding(.top,10)
+                NightDirections(park:park)
+            }
         }.id("river")
     }
     @ViewBuilder private var alerts: some View {
@@ -145,7 +148,13 @@ extension ParkDetailView {
         Panel { VStack(alignment:.leading,spacing:8) {
             // One count on the card, the one beside "All park alerts", so two numbers never seem to disagree.
             Label("Before you go",systemImage:"exclamationmark.shield").font(.subheadline.weight(.medium)).accessibilityAddTraits(.isHeader)
-            Text(model.alertSummary(park)).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+            // A closure's headline is said under the score, and that line leads here: what it says
+            // next is the closure's own details, not the headline again (`AlertRanking.summary`).
+            if let data=model.enrichments[park.id], let closure=AlertRanking.closure(data.alerts) {
+                if !closure.description.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty { Text(closure.description).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+            } else {
+                Text(model.alertSummary(park)).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+            }
             if model.alertsBusy { AlertsBusyNote(park:park,summarySaysBusy:model.enrichments[park.id] == nil,refused:model.alertsRefusal) }
             if let data=model.enrichments[park.id],!data.alerts.isEmpty {
                 DisclosureGroup {

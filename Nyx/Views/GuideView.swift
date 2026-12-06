@@ -239,20 +239,22 @@ struct GuideRecords: View {
         // One basis for every scored night is said once, above the records, not in each row.
         let bases=Set(nights.compactMap { $0.map(GuideRecordRow.basis) })
         let shared=bases.count == 1 && nights.compactMap({ $0 }).count>1 ? bases.first : nil
-        let rows=Array(all.enumerated())
+        let rows=Array(all.enumerated()), order=citations.flatMap { GuideRecords.order(count:all.count,citations:$0) }
+        // A park's closure and way there on its first row as read (cited rows first), not on each of its nights.
+        let firsts=GuideRecords.firstPerPark(all,shown:order.map { $0.cited+$0.folded } ?? Array(all.indices))
         VStack(alignment:.leading,spacing:0) {
             Eyebrow(text:"The records").padding(.bottom,shared == nil ? 8 : 4)
             if let shared {
                 Text(GuideRecordRow.sharedCaption(shared,nights:nights.compactMap { $0 })).font(.caption).foregroundStyle(palette.muted)
                     .fixedSize(horizontal:false,vertical:true).padding(.bottom,8)
             }
-            if let order=citations.flatMap({ GuideRecords.order(count:all.count,citations:$0) }) {
+            if let order {
                 let first=order.cited.map { rows[$0] }, others=order.folded.map { rows[$0] }
-                recordRows(first,nights:nights,shared:shared)
+                recordRows(first,nights:nights,shared:shared,firsts:firsts)
                 if !others.isEmpty {
                     Divider().overlay(palette.line)
                     DisclosureGroup(isExpanded:$othersOpen) {
-                        VStack(alignment:.leading,spacing:0) { Divider().overlay(palette.line); recordRows(others,nights:nights,shared:shared) }
+                        VStack(alignment:.leading,spacing:0) { Divider().overlay(palette.line); recordRows(others,nights:nights,shared:shared,firsts:firsts) }
                     } label:{
                         Text("\(others.count) other records").font(.subheadline.weight(.medium)).foregroundStyle(palette.ink)
                             .fixedSize(horizontal:false,vertical:true).frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
@@ -260,7 +262,7 @@ struct GuideRecords: View {
                     .disclosureGroupStyle(RecordsDisclosureStyle()).padding(.horizontal,8)
                 }
             } else {
-                recordRows(rows,nights:nights,shared:shared)
+                recordRows(rows,nights:nights,shared:shared,firsts:firsts)
             }
         }
     }
@@ -273,10 +275,16 @@ struct GuideRecords: View {
         let indices=Array(0..<max(0,count))
         return (indices.filter { cited.contains($0) },indices.filter { !cited.contains($0) })
     }
-    private func recordRows(_ rows:[(offset:Int,element:GuideRecord)],nights:[Night?],shared:String?)->some View {
+    /// The record that says each park's closure and access note: the first of that park's records in
+    /// the order they are shown (`shown`, record indices). Records with no park say nothing of the kind.
+    static func firstPerPark(_ records:[GuideRecord],shown:[Int])->Set<Int> {
+        var seen=Set<String>()
+        return Set(shown.filter { index in records.indices.contains(index) && records[index].park.map { seen.insert($0.id).inserted } == true })
+    }
+    private func recordRows(_ rows:[(offset:Int,element:GuideRecord)],nights:[Night?],shared:String?,firsts:Set<Int>)->some View {
         ForEach(Array(rows.enumerated()),id:\.element.offset) { position,item in
-            let index=item.offset, record=item.element
-            GuideRecordRow(number:index+1,record:record,night:nights[index],showsBasis:shared == nil,closure:record.park.flatMap { model.closure($0) },lit:lit==index)
+            let index=item.offset, record=item.element, says=firsts.contains(index)
+            GuideRecordRow(number:index+1,record:record,night:nights[index],showsBasis:shared == nil,closure:says ? record.park.flatMap { model.closure($0) } : nil,showsAccess:says,lit:lit==index)
                 .id("record-\(index)")
             if position<rows.count-1 { Divider().overlay(palette.line) }
         }
@@ -473,6 +481,8 @@ struct GuideRecordRow: View {
     var night:Night?=nil
     var showsBasis=true
     var closure:String?=nil
+    /// The park's access note: on the park's first record only (`GuideRecords.firstPerPark`).
+    var showsAccess=true
     var lit=false
     /// What a night's clouds rest on, in the app's short words.
     static func basis(_ night:Night)->String {
@@ -575,7 +585,7 @@ struct GuideRecordRow: View {
             Label { Text(closure).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) } icon:{ Image(systemName:"exclamationmark.triangle.fill").foregroundStyle(palette.caution).accessibilityHidden(true) }
                 .font(.subheadline.weight(.medium)).labelStyle(GuideLineLabelStyle())
         }
-        if let park=record.park { AccessNoteLabel(park:park) }
+        if showsAccess, let park=record.park { AccessNoteLabel(park:park) }
     }
 }
 /// An icon and its line on one baseline, the icon in a fixed column so lines align.
