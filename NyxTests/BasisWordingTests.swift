@@ -48,6 +48,30 @@ import Testing
         #expect(bare.basisCaption(opening: false) == "This score counts the Moon and darkness only.")
         #expect(tonight.basisCaption() == Sentences.join([tonight.noForecastSentence ?? "", caption]))
     }
+    /// The score breakdown says what the clouds rest on once: the Clouds part opens with it, and the
+    /// note under the parts adds only what the part did not say.
+    @Test func theBreakdownSaysTheBasisOnce() throws {
+        let jotr = try park("jotr")
+        let usual = night(jotr), bare = night(jotr, climate: CloudClimate(parks: [:]))
+        let fact = ScoreBreakdownView.cloudFact(usual), note = try #require(ScoreBreakdownView.basisNote(usual))
+        #expect(fact.hasPrefix("Cloud forecast unavailable.") && !note.contains("Cloud forecast unavailable") && note.hasPrefix("This score uses the usual"))
+        #expect(ScoreBreakdownView.cloudFact(bare).contains("This score counts the Moon and darkness only."))
+        #expect(ScoreBreakdownView.basisNote(bare) == "The score will change as a forecast arrives.")
+        let detail = ScoreBreakdownView.cloudDetail(usualClouds: false, context: false, noForecast: true)
+        #expect(detail == "The hourly forecast averaged over true darkness.")
+        // An early look the part gives in full (its forecast and the share counted) has no note at all.
+        let first = (floor(now.timeIntervalSince1970/3600)-24)*3600
+        let hours = (0..<(17*24)).map { first+Double($0)*3600 }
+        let early = night(jotr, daysAhead: 6, forecast: Forecast(updated: now, times: hours, clouds: hours.map { _ in 40 }))
+        try #require(early.basis.isEarlyLook && early.cloudCover != nil && early.score.cloudUsed != nil)
+        #expect(ScoreBreakdownView.basisNote(early) == nil && ScoreBreakdownView.cloudFact(early).hasPrefix("Early look: "))
+        #expect(ScoreBreakdownView.basisNote(night(jotr, forecast: Forecast(updated: now, times: hours, clouds: hours.map { _ in 40 }))) == nil)
+    }
+    /// The Moonlight panel's glance words are left out where they would only repeat a rise or set time.
+    @Test func theMoonGlanceNeverRepeatsATime() {
+        #expect(ParkDetailView.repeatsMoonTimes(.setsAt(now)) && ParkDetailView.repeatsMoonTimes(.risesAt(now)))
+        for moon in [MoonInDarkness.allFree, .allUp, .negligible, .noDarkness, .partial(percentFree: 40)] { #expect(!ParkDetailView.repeatsMoonTimes(moon)) }
+    }
     @Test func withoutUsualCloudsTheScoreSaysMoonAndDarknessOnly() throws {
         let bare = night(try park("jotr"), climate: CloudClimate(parks: [:]))
         #expect(bare.usualCloud == nil && bare.score.cloudPoints == nil)

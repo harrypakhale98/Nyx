@@ -137,7 +137,7 @@ struct TonightView: View {
                     FoldColumns(narrow:.trailing,narrowMax:500,spacing:NyxMetrics.columnGap) {
                         // On a fold the week's grid stays in the first column, so no night sits on the crease.
                         VStack(spacing:26) { GoingPanel(hero:night); hero(night,others:Array(shown.dropFirst()),offset:offset,ready:ready); if offset==0 { farther(than:park,shortlist:widerList) }; darkArea(all); ahead(night.park,held:offset>0 ? night.id : nil); if folded { weekAcross } }.frame(maxWidth:.infinity)
-                        VStack(alignment:.leading,spacing:22) { StartingPointPanel(rule:false,askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID); more(shown,offset:offset); fromHome(hero:park); LookingBackPanel(); extras(hero:park) }.frame(maxWidth:.infinity,alignment:.leading)
+                        VStack(alignment:.leading,spacing:22) { StartingPointPanel(rule:false,askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID); more(shown,offset:offset); fromHome(hero:park,darker:shownDarker(night,offset:offset)); LookingBackPanel(); extras(hero:park) }.frame(maxWidth:.infinity,alignment:.leading)
                     }
                     // Where, then when: the week at every park in reach fills the window's lower half.
                     if !folded { weekAcross }
@@ -160,7 +160,7 @@ struct TonightView: View {
                         // The answer, then the alternatives; then where "within reach" is measured from.
                         more(shown,offset:offset)
                         StartingPointPanel(heading:best.count>1,askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID)
-                        fromHome(hero:park)
+                        fromHome(hero:park,darker:shownDarker(night,offset:offset))
                         LookingBackPanel()
                     }
                     extras(hero:best.first)
@@ -610,7 +610,7 @@ struct TonightView: View {
             // "Darker on…", an eclipse or shower ahead, and field mode are tonight's: weighed against tonight
             // and said from it, they would contradict a later night on the dial, so they wait for its return.
             if !later {
-                nudge(park:park,tonight:night)
+                nudge(park:park,tonight:night,listed:Set(others.map(\.park.id)))
                 fieldOffer(best:park)
             }
         }.frame(maxWidth:.infinity)
@@ -831,20 +831,23 @@ struct TonightView: View {
     /// location only when Near me is already in use, else the chosen city or park. Not on first
     /// run, where the starting point is only an example. Not when the starting point is the park the
     /// answer already shows: its sky is that park's, one tap away, and would only be said twice.
-    @ViewBuilder private func fromHome(hero:Park?)->some View {
+    /// `darker`: the night "Darker on…" names under the dial, which the panel's own best night does not repeat.
+    @ViewBuilder private func fromHome(hero:Park?,darker:Night?=nil)->some View {
         let here=location.latitude.flatMap { lat in location.longitude.map { (latitude:lat,longitude:$0) } }
         if model.startChosen, let origin=HomeSky.origin(location:here,place:model.homePlace,park:model.home), !FromHomePanel.repeats(origin,hero:hero) {
-            FromHomePanel(origin:origin,now:model.today,lightsOut:lightsOut(origin))
+            FromHomePanel(origin:origin,now:model.today,lightsOut:lightsOut(origin,darker:darker))
         }
     }
     /// The darkest place in reach of a town or of where the person is (never of a park), when it is
     /// plainly darker, with its best night in the next two weeks.
-    private func lightsOut(_ origin:HomeSky.Origin)->LightsOut.Target? {
+    /// Its best night is left out when it is the very night "Darker on…" already names (`darker`).
+    private func lightsOut(_ origin:HomeSky.Origin,darker:Night?=nil)->LightsOut.Target? {
         guard origin.source != .park else { return nil }
         let home=LightsOut.homeClass(latitude:origin.latitude,longitude:origin.longitude)
         guard let dark=LightsOut.darkest(candidates,latitude:origin.latitude,longitude:origin.longitude,homeClass:home.bortle) else { return nil }
         let nights=model.nights(dark.place,from:model.tonight(dark.place),count:NightPlanner.horizon)
-        return LightsOut.Target(place:dark.place,meters:dark.meters,homeClass:home.bortle,homeKnown:home.known,best:NightPlanner.best(nights))
+        let best=NightPlanner.best(nights).flatMap { best in best.park.id==darker?.park.id && best.id==darker?.id ? nil : best }
+        return LightsOut.Target(place:dark.place,meters:dark.meters,homeClass:home.bortle,homeKnown:home.known,best:best)
     }
     /// Forecasts older than they should be: offline; held back because the service asked Nyx to wait
     /// or this iPhone's request budget is spent, said as a refresh says it, in the answer's own time;
@@ -860,15 +863,21 @@ struct TonightView: View {
             Panel { Label(RefreshOutcome.unreachable.line,systemImage:"clock.arrow.circlepath").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
         }
     }
+    /// The night "Darker on…" shows under the dial: tonight's dial only, and only when no eclipse or
+    /// shower takes that line (`nudge`).
+    private func shownDarker(_ night:Night,offset:Int)->Night? {
+        offset==0 && upcomingEvent(night.park)==nil ? darkerVerdict(than:night) : nil
+    }
     /// One quiet line under the hero, never more, the most significant first: a lunar eclipse the
     /// best park can see within the next three nights, then a major meteor shower's peak worth the
     /// trip there (at least 20 an hour with the Moon down), then a clearly darker night ahead.
-    @ViewBuilder private func nudge(park:Park,tonight:Night)->some View {
+    /// `listed`: the parks with a row in "Other dark places" below, which say their own access and closure.
+    @ViewBuilder private func nudge(park:Park,tonight:Night,listed:Set<String>)->some View {
         if let event=upcomingEvent(park) {
             capsule(text:event.text,hint:"Opens that night at the park.") { ParkDetailView(park:park,initialDate:event.night.id) } icon:{
                 SkyGlyph(SkyGlyph.Kind(event.glyph),color:palette.ink).frame(width:15,height:15)
             }
-        } else { darkerAhead(than:tonight) }
+        } else { darkerAhead(than:tonight,listed:listed) }
     }
     /// Field mode, offered after sunset when this iPhone is already known to be in or near a park
     /// (location is never asked for just for this), or while a Stargazing Focus is on.
@@ -919,31 +928,36 @@ struct TonightView: View {
     /// Tonight answers where; this answers when (`NightVerdict.darkerAhead`): the answer's own park's
     /// best night when it is clearly darker (its page's "Darker on…"), else Best nights' best night in
     /// reach, a closed park after the open ones. Said with what it rests on ("77, usual clouds").
-    @ViewBuilder private func darkerAhead(than tonight:Night)->some View {
-        if aheadPrepared == TonightReach.key(aheadPool) { darkerCapsule(than:tonight) }
+    @ViewBuilder private func darkerAhead(than tonight:Night,listed:Set<String>)->some View {
+        if let ahead=darkerVerdict(than:tonight) { darkerCapsule(ahead,than:tonight,listed:listed) }
     }
-    @ViewBuilder private func darkerCapsule(than tonight:Night)->some View {
+    /// The night "Darker on…" names, nil until the pool's details are in (`aheadPrepared`) or when no
+    /// night is clearly darker. Worked out once per set of inputs (`DarkerMemo`), so the From-home panel
+    /// can ask which night it is without weighing the nights again.
+    private func darkerVerdict(than tonight:Night)->Night? {
         let pool=aheadPool
+        guard aheadPrepared == TonightReach.key(pool) else { return nil }
         // `dataRevision` moves with every forecast, detail and closure the verdict reads, so a kept verdict is never an old one.
         let key=DarkerMemo.Key(pool:TonightReach.key(pool),night:tonight.id,park:tonight.park.id,score:tonight.score.value,
                                revision:model.dataRevision,today:model.today,minute:Int(model.present.timeIntervalSince1970/60))
-        let ahead=darkerMemo.verdict(for:key) {
+        return darkerMemo.verdict(for:key) {
             let closures=Dictionary(pool.compactMap { park in model.closure(park).map { (park.id,$0) } },uniquingKeysWith:{ first,_ in first })
             let here=model.nights(tonight.park,from:model.tonight(tonight.park),count:NightPlanner.horizon)
             return NightVerdict.darkerAhead(than:tonight,here:here,across:pool.map { model.nights($0,from:model.tonight($0),count:NightPlanner.horizon) },closures:closures)
         }
-        if let ahead {
-            capsule(text:NightVerdict.capsule(ahead,here:ahead.park.id==tonight.park.id),hint:"Opens that night at the park.") {
-                ParkDetailView(park:ahead.park,initialDate:ahead.id)
-            } icon:{ Image(systemName:"moon.stars").imageScale(.small) }
-            // A darker night somewhere the car cannot go says so before the tap, not after. At the
-            // answer's own park the dial's notes already said it (`NightNotes`), so it is not said twice.
-            if !ahead.park.drivable, ahead.park.id != tonight.park.id { AccessNoteLabel(park:ahead.park,alignment:.center).padding(.horizontal,12) }
-            // Darker is the sky alone: a closure there is said beside it, never weighed into it. At the
-            // answer's own park it is already said under the dial, and is not said twice.
-            if ahead.park.id != tonight.park.id, let closure=model.closure(ahead.park) {
-                ClosureLabel(closure,centered:true).padding(.horizontal,12)
-            }
+    }
+    @ViewBuilder private func darkerCapsule(_ ahead:Night,than tonight:Night,listed:Set<String>)->some View {
+        // Its access and closure are said once: under the dial at the answer's own park (`NightNotes`),
+        // on its row when it is one of the other dark places below, else here, before the tap.
+        let saysPlace=ahead.park.id != tonight.park.id && !listed.contains(ahead.park.id)
+        capsule(text:NightVerdict.capsule(ahead,here:ahead.park.id==tonight.park.id),hint:"Opens that night at the park.") {
+            ParkDetailView(park:ahead.park,initialDate:ahead.id)
+        } icon:{ Image(systemName:"moon.stars").imageScale(.small) }
+        // A darker night somewhere the car cannot go says so before the tap, not after.
+        if !ahead.park.drivable, saysPlace { AccessNoteLabel(park:ahead.park,alignment:.center).padding(.horizontal,12) }
+        // Darker is the sky alone: a closure there is said beside it, never weighed into it.
+        if saysPlace, let closure=model.closure(ahead.park) {
+            ClosureLabel(closure,centered:true).padding(.horizontal,12)
         }
     }
     private func capsule<Destination:View,Icon:View>(text:String,hint:LocalizedStringKey,@ViewBuilder destination:@escaping ()->Destination,@ViewBuilder icon:()->Icon)->some View {

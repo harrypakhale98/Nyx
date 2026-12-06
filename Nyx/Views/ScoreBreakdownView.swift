@@ -52,10 +52,10 @@ struct ScoreBreakdownView: View {
             row("Moonlight",points:Double(shown.moon),of:40,fact:moonFact,detail:night.sky.darkHours>0 ? String(localized:"How bright the Moon is by phase and how high it stands, through true darkness. A low Moon counts for less than a high one.")
                 : String(localized:"With no true darkness, the Moon counts by how much of it is lit."))
             row("Clouds",points:shown.cloud.map(Double.init),of:25,fact:Self.cloudFact(night),
-                context:cloudContext,detail:Self.cloudDetail(usualClouds:night.usualCloud != nil,context:!cloudContext.isEmpty,hours:night.sky.cloudHours))
+                context:cloudContext,detail:Self.cloudDetail(usualClouds:night.usualCloud != nil,context:!cloudContext.isEmpty,hours:night.sky.cloudHours,noForecast:night.basis == .usual))
             row("Sky glow",points:Double(shown.glow),of:20,fact:String(localized:"Bortle class \(night.park.bortleEstimate) of 9 (1 is the darkest), estimated."),context:lightContext,dipper:LittleDipper.reading(night),detail:String(localized:"Artificial light in the sky, as a conservative Bortle estimate. It is not a measurement."))
-            row("True darkness",points:Double(shown.length),of:15,fact:night.sky.darkHours>0 ? String(localized:"\(darkness) of true darkness.") : String(localized:"No true darkness."),detail:String(localized:"True darkness: the Sun more than 18° below the horizon. Ten hours earn full credit."))
-            if let caption=night.basisCaption(typical:true) { Text(Sentences.join([caption,String(localized:"The score will change as a forecast arrives.")])).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+            row("True darkness",points:Double(shown.length),of:15,fact:Self.darknessFact(night,tonight:isTonight),detail:String(localized:"True darkness: the Sun more than 18° below the horizon. Ten hours earn full credit."))
+            if let note=Self.basisNote(night) { Text(note).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             // What the score leaves out, said once and quietly: smoke switched off, or no smoke forecast reaching the night.
             if let smoke=model.smokeNote(night) { Text(smoke).font(.footnote).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             if let note=Self.darknessNote(night,tonight:isTonight) { figures(note) }
@@ -101,32 +101,58 @@ struct ScoreBreakdownView: View {
         }
         return lit
     }
-    /// The darkness cap, said once: in full when another limit binds or none does, and only the plain
-    /// "No true darkness … at this latitude." when the limit line above already names it (nil for a
-    /// short night then).
+    /// Whether the limit line above the parts already names the darkness cap.
+    nonisolated private static func darknessSaid(_ night:Night,tonight:Bool)->Bool {
+        if case .darkness? = night.score.limit, night.score.limitSentence(tonight:tonight) != nil { return true }
+        return false
+    }
+    /// The True darkness part's fact. With none, the part itself says so, once: with the cap when no
+    /// line above names it, plainly when the limit line already does ("With no true darkness, tonight
+    /// can reach only 39."), never again in the footer (`darknessNote`).
+    nonisolated static func darknessFact(_ night:Night,tonight:Bool)->String {
+        guard night.sky.darkHours==0 else { return String(localized:"\(darknessText(night.sky.darkHours)) of true darkness.") }
+        if darknessSaid(night,tonight:tonight) { return String(localized:"No true darkness.") }
+        return tonight ? String(localized:"No true darkness tonight at this latitude. The score is capped below 40.") : String(localized:"No true darkness on this night at this latitude. The score is capped below 40.")
+    }
+    /// A short night's darkness cap, said once, in the footer, when another limit binds or none does;
+    /// nil when the limit line above already names it, and for a night with no true darkness at all,
+    /// which its part says (`darknessFact`).
     nonisolated static func darknessNote(_ night:Night,tonight:Bool)->String? {
         let hours=night.sky.darkHours, cap=ScoreEngine.cap(darkHours:hours)
-        var said=false
-        if case .darkness? = night.score.limit, night.score.limitSentence(tonight:tonight) != nil { said=true }
-        if hours==0 {
-            if said { return SkyConditions.noDarknessMessage(tonight:tonight) }
-            return tonight ? String(localized:"No true darkness tonight at this latitude. The score is capped below 40.") : String(localized:"No true darkness on this night at this latitude. The score is capped below 40.")
-        }
-        guard cap<100, !said else { return nil }
+        guard hours>0, cap<100, !darknessSaid(night,tonight:tonight) else { return nil }
         let darkness=darknessText(hours)
         return tonight ? String(localized:"True darkness lasts only \(darkness) tonight, so the score is held to \(cap) or less.") : String(localized:"True darkness lasts only \(darkness) on this night, so the score is held to \(cap) or less.")
+    }
+    /// What the clouds rest on, past the Clouds part's own fact, which already opens "No cloud forecast
+    /// yet." or "Early look: the forecast says …": the usual-clouds month and how often it is clear, then
+    /// that the score will move. Nil for a full forecast, and for an early look the part has already
+    /// given in full (its forecast and the share counted).
+    nonisolated static func basisNote(_ night:Night)->String? {
+        let moves=String(localized:"The score will change as a forecast arrives.")
+        switch night.basis {
+        case .forecast: return nil
+        case .blended:
+            guard night.cloudCover == nil || night.score.cloudUsed == nil, let caption=night.basisCaption(typical:true) else { return nil }
+            return Sentences.join([caption,moves])
+        case .usual:
+            guard night.usualCloud != nil, let caption=night.basisCaption(typical:true,opening:false) else { return moves }
+            return Sentences.join([caption,moves])
+        }
     }
     /// Whole points that add up to the score's `partsSum`, so the rows make the sum the caption names.
     private var shown:(moon:Int,cloud:Int?,glow:Int,length:Int) { night.score.displayedParts }
     /// How the clouds are scored: over which hours (`SkyConditions.cloudHours`, true darkness only when
     /// the night has some), then how. Where the place has no usual clouds for the month there is nothing
-    /// to ease toward: an early look counts its forecast as it stands (`NightPlanner.night`).
-    nonisolated static func cloudDetail(usualClouds:Bool,context:Bool,hours:SkyConditions.CloudHours = .darkness)->String {
+    /// to ease toward: an early look counts its forecast as it stands (`NightPlanner.night`). With
+    /// `noForecast` and no usual clouds the part's fact has just said the score counts the Moon and
+    /// darkness only, so only the averaging is said.
+    nonisolated static func cloudDetail(usualClouds:Bool,context:Bool,hours:SkyConditions.CloudHours = .darkness,noForecast:Bool=false)->String {
         let averaged=switch hours {
         case .darkness: String(localized:"The hourly forecast averaged over true darkness.")
         case .sunsetToSunrise: String(localized:"With no true darkness, the hourly forecast is averaged from sunset to sunrise.")
         case .darkestHours: String(localized:"With no true darkness, the hourly forecast is averaged over the four darkest hours.")
         }
+        if noForecast, !usualClouds, !context { return averaged }
         let how=switch (usualClouds,context) {
         case (true,false): String(localized:"Beyond about three days it is eased toward the park's usual clouds around the nearest new moon; with no forecast, the usual clouds count alone.")
         case (true,true): String(localized:"Beyond about three days it is eased toward the park's usual clouds. Model agreement and cloud layers are context; smoke or haze can cap the score.")
@@ -185,7 +211,6 @@ struct ScoreBreakdownView: View {
         return [("globe.americas",lights),
                 ("camera.aperture",String(localized:"Measured by the Park Service at its darkest site here, \(darkest.name): \(MeasuredSky.reading(measured.sqm)) in \(MeasuredSky.span(year...year)) (higher is darker). Context only; not part of the score."))]
     }
-    private var darkness:String { Self.darknessText(night.sky.darkHours) }
     nonisolated static func darknessText(_ hours:Double)->String { Duration.seconds(hours*3600).formatted(.units(allowed:[.hours,.minutes],width:.wide)) }
     /// `weight` is the component's share of 100; with no cloud figure at all the others are scaled up to fill it.
     /// Each part states the fact it was scored from, then how it is scored.

@@ -33,7 +33,7 @@ extension ParkDetailView {
             if large { Eyebrow(text:"\(eyebrow)",meta:true).multilineTextAlignment(align) }
             darkerCapsule
             commit.padding(.top,4)
-            ScoreReadout(score:night.score,agreement:outlook?.agreement,isTonight:isTonight) { showBreakdown() }.padding(.top,typeSize.isAccessibilitySize ? 8 : 18)
+            ScoreReadout(score:night.score,agreement:outlook?.agreement,isTonight:isTonight,basisSaid:true) { showBreakdown() }.padding(.top,typeSize.isAccessibilitySize ? 8 : 18)
                 // Held with the dial (the zoom in, a forecast still loading), so its parts fill as it counts.
                 .environment(\.nyxRevealHeld,heroHeld)
                 // Offered once the readout itself is on screen, so the tip points at it, not past the fold.
@@ -122,7 +122,7 @@ extension ParkDetailView {
     private var river: some View {
         Panel {
             let river=model.nights(park,from:riverStart,count:NightPlanner.horizon)
-            TimeRiver(nights:river,selected:Binding(get:{selected ?? initialDate ?? model.tonight(park)},set:{selected=$0}),startsTonight:riverStart==model.tonight(park),outlooks:model.outlooks(river),markers:model.markers(river),open:{ _ in showBreakdown() },hold:$heldNight)
+            TimeRiver(nights:river,selected:Binding(get:{selected ?? initialDate ?? model.tonight(park)},set:{selected=$0}),startsTonight:riverStart==model.tonight(park),outlooks:model.outlooks(river),markers:model.markers(river),open:{ _ in showBreakdown() },hold:$heldNight,saidAbove:night.id)
             if model.detailPausedForLowData { Label("Forecast detail paused in Low Data Mode.",systemImage:"antenna.radiowaves.left.and.right.slash").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true).padding(.top,8) }
             // Where the night is decided, the way there: a quiet row. A roadless park's access note is
             // already said under the dial (`NightNotes`), so nothing follows the river for it here.

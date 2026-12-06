@@ -59,11 +59,13 @@ struct BestNightsView: View {
         }
     }
     /// One plain line on what this mode answers; Plan's bar already names the page. Before a starting
-    /// point is chosen the answer is from the example town, and says so, as Tonight does.
+    /// point is chosen the answer is from the example town, and says so, as Tonight does; the town's
+    /// name is left to the starting point panel under it.
     private var intro:some View {
         VStack(alignment:.leading,spacing:6) {
             Text("The darkest night at each place in reach, over the next 30 nights.").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
-            if !model.startChosen { Text("Example: from \(model.originName)").font(.caption.weight(.medium)).foregroundStyle(palette.ink) }
+            // The place itself is named once, by the starting point panel just below ("From …").
+            if !model.startChosen { Text("An example until you choose where you start from.").font(.caption.weight(.medium)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) }
         }
     }
     private var startingPoint:some View {

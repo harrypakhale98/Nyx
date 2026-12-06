@@ -108,7 +108,9 @@ import Testing
         // Ask Nyx's record and the breakdown say it the same way, and say the cap once.
         let night = Night(park: dena, sky: sky, score: score, cloudCover: 4, forecastUpdated: .now)
         #expect(NightLookup.basis(night) == "cloud forecast included, 4% cloud; With no true darkness, this night can reach only 39.")
-        #expect(ScoreBreakdownView.darknessNote(night, tonight: true) == "No true darkness tonight at this latitude.")
+        // With no true darkness the part says it, plainly where the limit line already names the cap, and the footer says nothing.
+        #expect(ScoreBreakdownView.darknessFact(night, tonight: true) == "No true darkness.")
+        #expect(ScoreBreakdownView.darknessNote(night, tonight: true) == nil)
         let glac = try park("glac"), early = try #require(glac.calendar.date(from: DateComponents(year: 2026, month: 6, day: 1, hour: 13)))
         let shortSky = AstronomyEngine().conditions(for: glac, on: glac.evening(early))
         try #require(shortSky.darkHours > 0 && ScoreEngine.cap(darkHours: shortSky.darkHours) < 100)
@@ -117,8 +119,10 @@ import Testing
         // When another cap binds, the darkness cap is still said, once, in the footer.
         let clouded = DarknessScore(value: 30, moonPoints: 30, cloudPoints: 5, bortlePoints: 15, lengthPoints: 1, limit: .clouds(30))
         #expect(ScoreBreakdownView.darknessNote(Night(park: glac, sky: shortSky, score: clouded, cloudCover: 80, forecastUpdated: .now), tonight: true)?.hasPrefix("True darkness lasts only ") == true)
-        #expect(ScoreBreakdownView.darknessNote(Night(park: dena, sky: sky, score: clouded, cloudCover: 80, forecastUpdated: .now), tonight: false)
-                == "No true darkness on this night at this latitude. The score is capped below 40.")
+        // Another cap binds and the night has no true darkness: its part says so, with the cap, once.
+        let dark = Night(park: dena, sky: sky, score: clouded, cloudCover: 80, forecastUpdated: .now)
+        #expect(ScoreBreakdownView.darknessFact(dark, tonight: false) == "No true darkness on this night at this latitude. The score is capped below 40.")
+        #expect(ScoreBreakdownView.darknessNote(dark, tonight: false) == nil)
     }
     /// A night with no true darkness averages its clouds over other hours, and says which: Denali sets
     /// and rises in June (sunset to sunrise), Gates of the Arctic has the midnight Sun (four darkest hours).

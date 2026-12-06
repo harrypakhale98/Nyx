@@ -45,6 +45,10 @@ struct TimeRiver: View {
     /// set to the night the scrub began on, cleared when the finger lifts, so they change once, on
     /// release, rather than on every detent. Nil where nothing needs holding.
     var hold:Binding<Date?>?=nil
+    /// The night whose basis and smoke the page already says in words above the river (a park page's
+    /// `NightNotes`, for the night its dial shows): the caption under the river leaves those out for that
+    /// night, so an early look or haze is said once. VoiceOver's value keeps them (`spokenValue`).
+    var saidAbove:Date?=nil
     /// Whether the current drag is a horizontal scrub; reset by the system even when a drag is cancelled.
     @GestureState private var scrubbing: Bool?=nil
     /// Haptic ticks follow a person's choice, never a data refresh.
@@ -217,9 +221,13 @@ struct TimeRiver: View {
                     Text("\(current.score.value)").scoreNumeral(.title3,accent:palette.accent).contentTransition(.numericText(value:Double(current.score.value)))
                     Text(current.score.band.label).bandWord(.subheadline,ink:palette.ink)
                 }
-                HStack(alignment:.firstTextBaseline,spacing:6) {
-                    if let marker=markers[current.id] { SkyGlyph(SkyGlyph.Kind(marker.glyph),color:palette.accent).frame(width:12,height:12) }
-                    Text(caption(current)).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+                // Nothing left to say once the page has said it (an early look, said above): no empty line.
+                let line=caption(current,basis:current.id != saidAbove)
+                if !line.isEmpty {
+                    HStack(alignment:.firstTextBaseline,spacing:6) {
+                        if let marker=markers[current.id] { SkyGlyph(SkyGlyph.Kind(marker.glyph),color:palette.accent).frame(width:12,height:12) }
+                        Text(line).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+                    }
                 }
             }
         }.accessibilityHidden(true)
@@ -227,9 +235,11 @@ struct TimeRiver: View {
     /// "No cloud forecast yet" ("Moon and darkness only" for a night that counts no clouds), "Early
     /// look", "Cloud forecast · models range 62–88", then a shower or an eclipse. At accessibility sizes each part takes a line of its own (`separator: "\n"`) and
     /// the range is the shorter "models 62–88", which fits one line at AX5 on a 6.3-inch iPhone, so
-    /// it is read as one phrase (`lineCaptionView`).
-    func caption(_ night:Night,separator:String=" · ")->String {
-        var parts=[night.standaloneBasisLabel ?? String(localized:"Cloud forecast")]+[night.smokeLabel].compactMap { $0 }
+    /// it is read as one phrase (`lineCaptionView`). Without `basis` (`saidAbove`), an early look, a
+    /// missing forecast and smoke are left out; a full forecast is still named, being no caveat.
+    func caption(_ night:Night,separator:String=" · ",basis:Bool=true)->String {
+        var parts=basis ? [night.standaloneBasisLabel ?? String(localized:"Cloud forecast")]+[night.smokeLabel].compactMap { $0 }
+            : night.basis == .forecast ? [String(localized:"Cloud forecast")] : []
         if let outlook=outlooks[night.id], outlook.agreement.map({ $0.band != .agree }) == true, let range=outlook.scoreRange, range.upperBound>range.lowerBound {
             parts.append(separator == "\n" ? String(localized:"models \(range.lowerBound)–\(range.upperBound)") : String(localized:"models range \(range.lowerBound)–\(range.upperBound)"))
         }
@@ -334,7 +344,8 @@ struct TimeRiver: View {
                         HStack(alignment:.firstTextBaseline,spacing:10) { stepperScore(current) }
                         VStack(alignment:.leading,spacing:2) { stepperScore(current) }
                     }
-                    lineCaptionView(caption(current,separator:"\n"))
+                    let lines=caption(current,separator:"\n",basis:current.id != saidAbove)
+                    if !lines.isEmpty { lineCaptionView(lines) }
                 }
                 .frame(maxWidth:.infinity,alignment:.leading)
                 .accessibilityElement(children:.ignore)

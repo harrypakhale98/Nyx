@@ -166,7 +166,8 @@ struct TripPlannerView: View {
     @ViewBuilder private var results:some View {
         if let plan {
             if plan.stops.isEmpty {
-                CalmState(symbol:"moon.stars",title:plan.candidates==0 ? "No parks in reach" : "No nights to plan",message:plan.candidates==0 ? (onlyByBoatOrPlane ? "The only parks inside this radius are reached by boat or plane. Turn off Parks you can drive to, or widen the radius." : "No parks or dark-sky places fall inside this radius. Widen it or choose a different starting point.") : "Weekends only leaves no night before a day off in these dates. Add a weekend or include weeknights.")
+                // Boat or plane parks only: the toggle's own caption just above says what it leaves out, so this names the toggle and the way out.
+                CalmState(symbol:"moon.stars",title:plan.candidates==0 ? "No parks in reach" : "No nights to plan",message:plan.candidates==0 ? (onlyByBoatOrPlane ? "Parks you can drive to leaves out every park inside this radius. Turn it off, or widen the radius." : "No parks or dark-sky places fall inside this radius. Widen it or choose a different starting point.") : "Weekends only leaves no night before a day off in these dates. Add a weekend or include weeknights.")
             } else {
                 Panel { VStack(alignment:.leading,spacing:12) {
                     Eyebrow(text:"The route")

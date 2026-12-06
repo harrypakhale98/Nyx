@@ -154,6 +154,19 @@ import Testing
         #expect(stretches.compactMap { CalendarView.stretchNote($0) }.allSatisfy { $0.contains("the ring marks") || $0.hasPrefix("The ring marks") })
         #expect(CalendarView.legend(nights).contains("the dot grows with it"))
     }
+    /// At accessibility sizes the month is a list: a basis caption is said in full on the first night that
+    /// says it, and the nights after that would repeat it word for word give its short label instead.
+    @Test func theListSaysEachCaptionOnce() throws {
+        let jotr=try park("jotr"), first=TripDay(year:2026,month:11,day:1)
+        let nights=[night(jotr,first.adding(0),score:80,illumination:0.6,forecast:true)]+(1..<6).map { i in night(jotr,first.adding(i),score:70,illumination:0.6,forecast:false) }
+        let captions=CalendarView.listCaptions(nights)
+        #expect(captions[nights[0].id]==nil)
+        let full=try #require(captions[nights[1].id])
+        #expect(full==nights[1].basisCaption(typical:true))
+        // Five usual-cloud nights in one month read the same new moon's clouds: the sentence once, then the short label.
+        #expect(nights[1...].compactMap { captions[$0.id] }.filter { $0==full }.count==1)
+        for night in nights[2...] { #expect(captions[night.id]==night.basisLabel) }
+    }
 
     // MARK: Trip stays
 

@@ -269,9 +269,15 @@ nonisolated struct NotificationScheduler {
             let identifier=Self.showerIdentifier(park:park,night:night.id)
             guard fire<darkStart, !delivered.contains(identifier) else { return nil }
             return NightReminder(id:identifier,parkID:park.id,title:String(localized:"\(shower.shower.localizedName) at \(park.shortName) tonight"),
-                body:ClosureLine.first(String(localized:"\(WhatsUp.rateText(shower.hourlyRate).sentenceStart) \(WhatsUp.whenPhrase(moment,sky:night.sky,park:park) { park.zonedTime($0,device:device) }), Moon down. A rough guide. Check clouds and closures before you go."),closure:closures[park.id]),
+                body:ClosureLine.first(Self.showerLine(rate:WhatsUp.rateText(shower.hourlyRate).sentenceStart,when:WhatsUp.whenPhrase(moment,sky:night.sky,park:park) { park.zonedTime($0,device:device) },closed:closures[park.id] != nil),closure:closures[park.id]),
                 fireDate:fire,timeZone:park.timeZone,night:park.isoDay(night.id),whatsUp:true)
         }
+    }
+    /// A shower reminder's own words. With a closure, `ClosureLine.first` leads with it, so the advice
+    /// asks only after the clouds, as the score reminder's does, rather than about closures again.
+    static func showerLine(rate:String,when:String,closed:Bool)->String {
+        closed ? String(localized:"\(rate) \(when), Moon down. A rough guide. Check clouds before you go.")
+            : String(localized:"\(rate) \(when), Moon down. A rough guide. Check clouds and closures before you go.")
     }
     /// The days (park-local, as `showerPlans` keys them) a shower reminder was delivered for: from
     /// the night it names among `nights`, else (a place no longer saved) its stamp, the place's local

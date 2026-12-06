@@ -817,7 +817,9 @@ struct MilestonesPage: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(past ? String(localized: "Passed") : milestone == next ? String(localized: "Next") : "")
                 }
-                if list.isEmpty { Text("No sunset, darkness or moonrise tonight.").font(.footnote) }
+                // With no true darkness the line below says so in the iPhone's words ("No true darkness tonight
+                // at this latitude"): an empty list is not said a second time.
+                if list.isEmpty, night.sky.darkHours > 0 { Text("No sunset, darkness or moonrise tonight.").font(.footnote) }
                 Rectangle().fill(palette.line).frame(height: 0.5*palette.stroke).padding(.vertical, 2).accessibilityHidden(true)
                 Text("\(night.sky.moon.name), \(Percent.text(night.sky.moon.percentLit)) lit").font(.footnote)
                 ForEach(cloudLines(night, context: context, now: now), id: \.self) {

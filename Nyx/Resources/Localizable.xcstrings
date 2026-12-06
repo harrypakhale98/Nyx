@@ -176,6 +176,41 @@
         }
       }
     },
+    "%@ %@, Moon down. A rough guide. Check clouds before you go.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@, Mond untergegangen. Eine grobe Orientierung. Prüfe vor der Fahrt die Wolken."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@, Moon down. A rough guide. Check clouds before you go."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@, con la Luna oculta. Es una guía aproximada. Revisa las nubes antes de ir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@, Lune couchée. À titre indicatif. Consultez les nuages avant de partir."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@、%1$@。月は沈んでいます。目安です。出かける前に、雲を確認してください。"
+          }
+        }
+      }
+    },
     "%@ %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -11852,6 +11887,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "雲の早めの見通しです。"
+          }
+        }
+      }
+    },
+    "An example until you choose where you start from.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Beispiel, bis du wählst, von wo du aufbrichst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An example until you choose where you start from."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es un ejemplo hasta que elijas desde dónde sales."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un exemple, jusqu’à ce que vous choisissiez votre point de départ."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出発地を選ぶまでは、例として表示しています。"
           }
         }
       }
@@ -51497,6 +51567,41 @@
         }
       }
     },
+    "Parks you can drive to leaves out every park inside this radius. Turn it off, or widen the radius.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Parks, die du mit dem Auto erreichst“ schließt jeden Park in diesem Umkreis aus. Schalte es aus oder vergrößere den Umkreis."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parks you can drive to leaves out every park inside this radius. Turn it off, or widen the radius."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Parques a los que llegas en auto» deja fuera todos los parques dentro de este radio. Desactívalo o amplía el radio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Parcs accessibles en voiture » exclut tous les parcs dans ce rayon. Désactivez-le ou élargissez le rayon."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「車で行ける公園」がオンのため、この範囲の公園はすべて除かれています。オフにするか、範囲を広げてください。"
+          }
+        }
+      }
+    },
     "Parks, alerts and ranger programs: the National Park Service.": {
       "extractionState": "manual",
       "localizations": {
@@ -70161,41 +70266,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "各夜の下の数字は0〜100の暗さのスコアで、点はスコアに合わせて大きくなります。雲の印は全天曇りを示します。過ぎた夜は日付だけを表示します。小さな流れの印は流星群の極大を、影のある月は見られる月食を示します。どちらもスコアは変えません。"
-          }
-        }
-      }
-    },
-    "The only parks inside this radius are reached by boat or plane. Turn off Parks you can drive to, or widen the radius.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die einzigen Parks in diesem Radius sind nur per Boot oder Flugzeug erreichbar. Schalte „Parks, die du mit dem Auto erreichst“ aus oder vergrößere den Radius."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The only parks inside this radius are reached by boat or plane. Turn off Parks you can drive to, or widen the radius."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los únicos parques dentro de este radio requieren barco o avión. Desactiva Parques a los que llegas en auto o amplía el radio."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les seuls parcs dans ce rayon sont accessibles par bateau ou en avion. Désactivez Parcs accessibles en voiture, ou élargissez le rayon."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この範囲内にあるのは、船か飛行機でしか行けない公園だけです。「車で行ける公園」をオフにするか、範囲を広げてください。"
           }
         }
       }

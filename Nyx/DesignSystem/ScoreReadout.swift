@@ -25,6 +25,10 @@ struct ScoreReadout: View {
     var agreement: ModelAgreement?=nil
     /// Words the cap line for tonight ("Clouds limit tonight to 55.") or another night.
     var isTonight=true
+    /// On where the lines above already say what the clouds rest on (the park page's `NightNotes`:
+    /// an early look, no forecast and the month's usual clouds, models that disagree): the cloud meter
+    /// then carries no note of its own for those, so each is said once. The gauge speaks the basis to VoiceOver.
+    var basisSaid=false
     var action: () -> Void = {}
     private struct Part: Identifiable {
         let id: PartID
@@ -58,7 +62,8 @@ struct ScoreReadout: View {
     }
     private var limiting: PartID? { Self.limiting(score) }
     private var cloudNote: String? {
-        switch score.basis {
+        if basisSaid { return score.basis == .forecast && agreement?.band != .disagree ? agreement?.word : nil }
+        return switch score.basis {
         case .forecast: agreement?.word
         case .blended: String(localized:"Early look")
         case .usual: score.cloudPoints == nil ? nil : String(localized:"Usual clouds")
