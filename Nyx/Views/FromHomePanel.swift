@@ -83,7 +83,7 @@ struct FromHomePanel: View {
                 planetRows(sky.planets)
             } else {
                 // Which planets, at a glance; when and where each one rises behind a disclosure, as in
-                // What's up on a park's page (DECISIONS "Density rule"). Four planets were twelve lines.
+                // What's up on a park's page. Four planets were twelve lines.
                 DisclosureGroup(isExpanded:$showsPlanets) {
                     planetRows(sky.planets).padding(.top,14)
                 } label:{

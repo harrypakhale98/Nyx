@@ -357,7 +357,7 @@ html:has(#nv:checked) .device { background: linear-gradient(150deg, #2a0d0b, #0e
 html:has(#nv:checked) .part .meter { background: rgba(255, 69, 58, .12); }
 html:has(#nv:checked) .dial .glass { stroke: rgba(255, 69, 58, .1); }
 
-/* Park guide month chart (Scripts/build_site_pages.py) */
+/* Park guide month chart */
 .chart { margin: 22px 0 8px; }
 .chart svg { display: block; width: 100%; height: auto; }
 .chart .bar { fill: var(--soft); fill-opacity: .55; }
