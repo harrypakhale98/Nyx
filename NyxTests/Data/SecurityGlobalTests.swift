@@ -153,7 +153,7 @@ struct SecurityGlobalTests {
     }
     /// A package on disk: only the Photos folder's own files are opened, by name; a link pointing
     /// outside is never followed and a name that spells a path finds nothing.
-    @MainActor @Test func packagesOnDiskReadOnlyTheirOwnPhotos() throws {
+    @MainActor @Test func packagesOnDiskReadOnlyTheirOwnPhotos() async throws {
         let outside=FileManager.default.temporaryDirectory.appendingPathComponent("nyx-outside-\(UUID().uuidString).jpg")
         try Self.image(.jpeg).write(to: outside)
         let package=try Self.folder()
@@ -166,12 +166,12 @@ struct SecurityGlobalTests {
         #expect(prepared.manifest.entries.first?.photos.map(\.file) == ["own.jpg"])
         let context=try Self.context()
         #expect(try prepared.summary(in: context) == JournalImport.Summary(nights: 1, photos: 1, alreadyHere: 0, spots: 0))
-        #expect(try prepared.merge(into: context).added == 1)
+        #expect(try await prepared.merge(into: context, batch: JournalImport.mergeBatch).added == 1)
         #expect(try context.fetch(FetchDescriptor<JournalEntry>()).first?.photoItems.count == 1)
     }
     /// The confirmation says what the file holds, what is skipped and how spots arrive; nothing is
     /// stored until the merge.
-    @MainActor @Test func confirmationCountsBeforeAnythingChanges() throws {
+    @MainActor @Test func confirmationCountsBeforeAnythingChanges() async throws {
         let context=try Self.context()
         let first=Self.entry("Saturn.")
         let manifest=JournalArchive.Manifest(format: 2, exported: .now, entries: [first, Self.entry("Core.", offset: 3600)], spots: [Self.spot(1), Self.spot(1), Self.spot(2, saved: false)])
@@ -185,7 +185,7 @@ struct SecurityGlobalTests {
         #expect(message.contains(String(localized: "Nights: \(2). Photos: \(0). Spots: \(2).")) && message.contains(String(localized: "Already in your journal, so skipped: \(1).")))
         #expect(message.contains(String(localized: "Spots arrive in Your spots without reminders. Open one and add it to widgets and reminders.")))
         #expect(!JournalView.importMessage(JournalImport.Summary(nights: 1, photos: 0, alreadyHere: 0, spots: 0)).contains("Spots"))
-        let result=try prepared.merge(into: context)
+        let result=try await prepared.merge(into: context, batch: JournalImport.mergeBatch)
         #expect(result.added == 1 && result.skipped == 1)
         // Both spots arrive, neither followed.
         #expect(try context.fetch(FetchDescriptor<SavedSpot>()).count == 2 && (try context.fetch(FetchDescriptor<SavedPark>())).isEmpty)

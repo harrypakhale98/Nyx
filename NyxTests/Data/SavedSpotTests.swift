@@ -267,7 +267,7 @@ struct SavedSpotTests {
     /// Spots travel with the journal (format 2): an entry written at a spot arrives with its place,
     /// every spot arrives unfollowed (an archive never sets up reminders on its own), and importing
     /// twice adds nothing.
-    @MainActor @Test func archiveCarriesSpots() throws {
+    @MainActor @Test func archiveCarriesSpots() async throws {
         let schema=Schema(versionedSchema: NyxSchemaV3.self)
         let phone=ModelContext(try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)))
         try SavedSpots.save(Self.spot(note: "North pullout."), in: phone)
@@ -283,7 +283,7 @@ struct SavedSpotTests {
         let reread=try JournalArchive(wrapper: archive.fileWrapper())
         #expect(reread == archive)
         let ipad=ModelContext(try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)))
-        let result=try reread.merge(into: ipad)
+        let result=try await JournalImport(reread).merge(into: ipad, batch: JournalImport.mergeBatch)
         #expect(result.added == 2 && result.skipped == 0)
         let arrived=try ipad.fetch(FetchDescriptor<SavedSpot>()).sorted { $0.createdAt<$1.createdAt || ($0.createdAt == $1.createdAt && $0.id<$1.id) }
         #expect(arrived.map(\.id) == [Self.jotr, Self.other])
@@ -291,13 +291,13 @@ struct SavedSpotTests {
         #expect(first.latitude == 34.0123 && first.longitude == -116.1789 && first.timeZoneID == "America/Los_Angeles" && first.note == "North pullout.")
         #expect(try ipad.fetch(FetchDescriptor<SavedPark>()).isEmpty)
         #expect(try ipad.fetch(FetchDescriptor<JournalEntry>()).contains { $0.parkID == Self.jotr })
-        let again=try reread.merge(into: ipad)
+        let again=try await JournalImport(reread).merge(into: ipad, batch: JournalImport.mergeBatch)
         #expect(again.added == 0 && again.skipped == 2)
         #expect(try ipad.fetch(FetchDescriptor<SavedSpot>()).count == 2 && (try ipad.fetch(FetchDescriptor<SavedPark>())).isEmpty)
     }
     /// A journal without spots is written exactly as before (format 1, no spots key), and a
     /// format-1 archive from an earlier version still imports.
-    @MainActor @Test func olderArchivesStillImport() throws {
+    @MainActor @Test func olderArchivesStillImport() async throws {
         let schema=Schema(versionedSchema: NyxSchemaV3.self)
         let phone=ModelContext(try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)))
         phone.insert(JournalEntry(date: Date(timeIntervalSince1970: 1_790_899_200), parkID: "jotr", notes: "Saturn."))
@@ -313,12 +313,12 @@ struct SavedSpotTests {
         let old=try JournalArchive(wrapper: folder)
         #expect(old.manifest.spots == nil)
         let ipad=ModelContext(try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)))
-        #expect(try old.merge(into: ipad).added == 1)
+        #expect(try await JournalImport(old).merge(into: ipad, batch: JournalImport.mergeBatch).added == 1)
         #expect(try ipad.fetch(FetchDescriptor<JournalEntry>()).map(\.id.uuidString) == [id])
         #expect(try ipad.fetch(FetchDescriptor<SavedSpot>()).isEmpty)
     }
     /// A spot whose id or coordinates are not well formed is left out; the entries still arrive.
-    @MainActor @Test func malformedSpotsAreLeftOut() throws {
+    @MainActor @Test func malformedSpotsAreLeftOut() async throws {
         let schema=Schema(versionedSchema: NyxSchemaV3.self)
         let night=Date(timeIntervalSince1970: 1_790_899_200)
         func spot(_ id: String, _ lat: Double, zone: String="America/Denver") -> JournalArchive.Spot {
@@ -328,7 +328,7 @@ struct SavedSpotTests {
                                                    spots: [spot("jotr", 40), spot("pin:not-a-uuid", 40), spot(Self.jotr.uppercased(), 40), spot(Self.other, 140),
                                                            spot(Self.jotr, 40, zone: "Not/AZone"), spot(Self.jotr, 41)]), photos: [:])
         let context=ModelContext(try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)))
-        #expect(try archive.merge(into: context).added == 1)
+        #expect(try await JournalImport(archive).merge(into: context, batch: JournalImport.mergeBatch).added == 1)
         let spots=try context.fetch(FetchDescriptor<SavedSpot>())
         // Only the first well-formed spot with that id, its unknown zone replaced by the meridian's.
         #expect(spots.map(\.id) == [Self.jotr] && spots.first?.latitude == 40 && spots.first?.timeZoneID == "Etc/GMT+7")
