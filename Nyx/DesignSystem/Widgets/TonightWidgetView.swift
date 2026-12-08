@@ -888,7 +888,7 @@ struct WidgetReviewView:View {
     }
     var body:some View {
         ScrollView { VStack(alignment:.leading,spacing:20) {
-            Text(stepped || steppedLarge ? "Night buttons review" : portrait ? "Portrait extra-large widget review" : newer ? "New widgets review" : extraLarge ? "Extra-large widget review" : large ? "Large widget review" : "Widget content review").font(.system(size:20,design:.serif))
+            Text(verbatim:stepped || steppedLarge ? "Night buttons review" : portrait ? "Portrait extra-large widget review" : newer ? "New widgets review" : extraLarge ? "Extra-large widget review" : large ? "Large widget review" : "Widget content review").font(.system(size:20,design:.serif))
             if stepped {
                 let sample="Keys View Road closed at night"
                 Text(verbatim:"Medium: tonight, three nights ahead, the last night").font(.caption)
@@ -907,16 +907,16 @@ struct WidgetReviewView:View {
             } else if portrait {
                 if #available(iOS 27.0,*) {
                     card(.systemExtraLargePortrait,with(entry,closure:"Keys View Road closed at night"),height:740).frame(maxWidth:380+32)
-                } else { Text("Portrait extra-large needs iOS 27.").font(.caption) }
+                } else { Text(verbatim:"Portrait extra-large needs iOS 27.").font(.caption) }
             } else if newer {
                 let sample="Keys View Road closed at night"
-                Text("Lock Screen: inline, Tonight and the Moon").font(.caption)
+                Text(verbatim:"Lock Screen: inline, Tonight and the Moon").font(.caption)
                 HStack(spacing:24) {
                     TonightWidgetView(previewFamily:.accessoryInline,entry:entry).frame(height:22)
                     if let moon { MoonWidgetView(previewFamily:.accessoryInline,entry:moon).frame(height:22) }
                 }.foregroundStyle(.white)
                 if let moon {
-                    Text("The Moon: Home Screen, Lock Screen, night vision").font(.caption)
+                    Text(verbatim:"The Moon: Home Screen, Lock Screen, night vision").font(.caption)
                     HStack(spacing:16) {
                         moonCard(.systemSmall,moon,size:CGSize(width:126,height:126))
                         moonCard(.systemSmall,MoonEntry(date:moon.date,park:moon.park,nightVision:true),size:CGSize(width:126,height:126))
@@ -924,7 +924,7 @@ struct WidgetReviewView:View {
                     }
                     moonCard(.accessoryRectangular,moon,size:CGSize(width:160,height:72)).foregroundStyle(.white)
                 }
-                Text("A park's closure (illustrative text)").font(.caption)
+                Text(verbatim:"A park's closure (illustrative text)").font(.caption)
                 HStack(spacing:24) {
                     TonightWidgetView(previewFamily:.accessoryCircular,entry:with(entry,closure:sample)).frame(width:68,height:68)
                     TonightWidgetView(previewFamily:.accessoryRectangular,entry:with(entry,closure:sample)).frame(width:160,height:72)
@@ -933,7 +933,7 @@ struct WidgetReviewView:View {
                 card(.systemSmall,with(entry,closure:sample),height:158)
                 card(.systemMedium,with(entry,closure:sample),height:158)
                 card(.systemLarge,with(entry,closure:sample),height:338)
-                Text("Set to one park: no \"2 of 3\"").font(.caption)
+                Text(verbatim:"Set to one park: no \"2 of 3\"").font(.caption)
                 card(.systemMedium,with(entry,closure:nil,pinned:true),height:158)
             } else if extraLarge {
                 card(.systemExtraLarge,entry,height:330).frame(maxWidth:715+32)
@@ -943,7 +943,7 @@ struct WidgetReviewView:View {
                 card(.systemLarge,entry,height:338)
                 Text("Night vision").font(.caption)
                 card(.systemLarge,TonightEntry(date:entry.date,night:entry.night,nightVision:true,week:entry.week,month:entry.month,position:entry.position,savedCount:entry.savedCount),height:338)
-                Text("Tinted Home Screen (vibrant rendering, simulated)").font(.caption)
+                Text(verbatim:"Tinted Home Screen (vibrant rendering, simulated)").font(.caption)
                 card(.systemLarge,entry,height:338,mode:.vibrant).saturation(0).colorMultiply(Color(red:0.75,green:0.85,blue:1))
             } else {
                 card(.systemSmall,entry,height:158)
@@ -952,11 +952,11 @@ struct WidgetReviewView:View {
                     TonightWidgetView(previewFamily:.accessoryCircular,entry:entry).frame(width:68,height:68)
                     TonightWidgetView(previewFamily:.accessoryRectangular,entry:entry).frame(maxWidth:.infinity).frame(height:80)
                 }
-                Text("StandBy at night (vibrant rendering, red tint, simulated)").font(.caption)
+                Text(verbatim:"StandBy at night (vibrant rendering, red tint, simulated)").font(.caption)
                 standBy(HStack(spacing:12) { card(.systemSmall,entry,height:158,mode:.vibrant); card(.systemSmall,TonightEntry(date:entry.date,night:entry.night,nightVision:true),height:158,mode:.vibrant) })
                 standBy(card(.systemMedium,entry,height:158,mode:.vibrant))
             }
-            Text("Content preview. Check the actual Home Screen, Lock Screen and StandBy hosts on device.").font(.caption)
+            Text(verbatim:"Content preview. Check the actual Home Screen, Lock Screen and StandBy hosts on device.").font(.caption)
         }.padding(24) }.defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-nyx-bottom") ? .bottom : .top).background(Color.black)
     }
 }

@@ -446,7 +446,7 @@ enum DebugJournal {
             (at(5,16),"brca",2,84),(at(5,18),"grba",1,90),(at(7,22),"grba",1,94),(at(7,24),"arch",2,86),(at(8,12),"grba",1,92),
             (at(8,15),"cany",2,89),(at(9,19),"grca",2,80),(at(9,20),"brca",2,85),
         ]
-        return rows.enumerated().map { i,row in LoggedNight(id:UUID(uuidString:String(format:"00000000-0000-0000-0000-%012d",i)) ?? UUID(),date:row.0,parkID:row.1,observedBortle:row.2,score:row.3,notes:i==6 ? String(localized:"The Milky Way cast a faint shadow on the trail.") : "") }
+        return rows.enumerated().map { i,row in LoggedNight(id:UUID(uuidString:String(format:"00000000-0000-0000-0000-%012d",i)) ?? UUID(),date:row.0,parkID:row.1,observedBortle:row.2,score:row.3,notes:i==6 ? "The Milky Way cast a faint shadow on the trail." : "") }
     }
 }
 #endif

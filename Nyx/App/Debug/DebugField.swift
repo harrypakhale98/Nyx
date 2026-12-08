@@ -68,24 +68,24 @@ struct FieldActivityReview: View {
             VStack(alignment: .leading, spacing: 18) {
                 // `-nyx-state stale-score` puts the followed night's later scores first.
                 if DebugScenario.state == "stale-score" { rescored(early, heading) }
-                Eyebrow(text: "Lock Screen")
+                label("Lock Screen")
                 face { FieldActivityLockView(attributes: attributes, state: state, isStale: false) }
                 face { FieldActivityLockView(attributes: attributes, state: attributes.state(at: now, nightVision: true), isStale: false) }
-                Eyebrow(text: "Heading out: a night followed ahead")
+                label("Heading out: a night followed ahead")
                 face { FieldActivityLockView(attributes: early, state: heading, isStale: false) }
                 // Its expanded island: the closure in the night line's place.
                 expanded(early, state: heading, isStale: false)
                 if DebugScenario.state != "stale-score" { rescored(early, heading) }
-                Eyebrow(text: "Three hours after its moment, before Nyx updates it")
+                label("Three hours after its moment, before Nyx updates it")
                 face { FieldActivityLockView(attributes: attributes, state: stale, isStale: true) }
                 face { FieldActivityLockView(attributes: attributes, state: attributes.state(at: attributes.dawn, nightVision: false), isStale: false) }
-                Eyebrow(text: "Apple Watch Smart Stack and CarPlay (small)")
+                label("Apple Watch Smart Stack and CarPlay (small)")
                 HStack(spacing: 10) {
                     small { FieldActivitySmallView(attributes: attributes, state: state, isStale: false) }
                     small { FieldActivitySmallView(attributes: attributes, state: attributes.state(at: now, nightVision: true), isStale: false) }
                 }
                 small { FieldActivitySmallView(attributes: attributes, state: stale, isStale: true) }
-                Eyebrow(text: "Dynamic Island")
+                label("Dynamic Island")
                 HStack(spacing: 10) {
                     island { HStack { FieldActivitySymbol(attributes: attributes, state: state, isStale: false, besideCountdown: true); Spacer(minLength: 40); FieldActivityCountdown(attributes: attributes, state: state, isStale: false) }.padding(.horizontal, 14) }
                     island { FieldActivitySymbol(attributes: attributes, state: state, isStale: false) }.frame(width: 44)
@@ -102,6 +102,8 @@ struct FieldActivityReview: View {
         // The moved nights keep a stand-in zone; the faces name the park's own.
         .environment(\.fieldParkZone, base.timeZone)
     }
+    /// A review heading, shown as written rather than looked up in the string catalog.
+    private func label(_ words: String) -> Eyebrow { Eyebrow(text: LocalizedStringKey(words)) }
     /// A followed night after its forecast moved: a lower score worked out three days before dusk
     /// (the face names its day), in starlight and in red, and the closure lifted since it was followed.
     @ViewBuilder private func rescored(_ early: FieldActivityAttributes, _ heading: FieldActivityAttributes.ContentState) -> some View {
@@ -109,15 +111,15 @@ struct FieldActivityReview: View {
         let lower=max(0, night.score.value-23)
         let band=ScoreBand.band(lower).label
         let red=Self.red(heading)
-        Eyebrow(text: "Its score from three days before, until Nyx refreshes it")
+        label("Its score from three days before, until Nyx refreshes it")
         face { FieldActivityLockView(attributes: early, state: FieldActivityAttributes.rescored(heading, score: lower, band: band, closure: early.closure, at: old), isStale: false) }
         face { FieldActivityLockView(attributes: early, state: FieldActivityAttributes.rescored(red, score: lower, band: band, closure: early.closure, at: old), isStale: false) }
         // Worked out ten minutes after midnight on the night's own day, more than 18 hours before
         // sunset: the face names the time, not today.
         let small=Self.smallHours(early)
-        Eyebrow(text: "Its score from the small hours of the same day")
+        label("Its score from the small hours of the same day")
         face { FieldActivityLockView(attributes: early, state: FieldActivityAttributes.rescored(heading, score: lower, band: band, closure: early.closure, at: small), isStale: false) }
-        Eyebrow(text: "The closure lifted since it was followed")
+        label("The closure lifted since it was followed")
         face { FieldActivityLockView(attributes: early, state: FieldActivityAttributes.rescored(heading, score: night.score.value, band: night.score.band.label, closure: nil, at: Date.now), isStale: false) }
     }
     /// The expanded island as the island draws it: its milestone and countdown over the night's line

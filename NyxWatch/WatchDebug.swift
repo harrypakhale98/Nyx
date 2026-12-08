@@ -281,7 +281,7 @@ private struct ComplicationReview: View {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(ProcessInfo.processInfo.arguments.contains("-nyx-watch-tinted") ? [WidgetRenderingMode.accented] : [.fullColor, .accented], id: \.description) { mode in
                     Group {
-                        Text(mode == .fullColor ? "Full color" : "Tinted").font(.caption2).foregroundStyle(.gray)
+                        Text(verbatim: mode == .fullColor ? "Full color" : "Tinted").font(.caption2).foregroundStyle(.gray)
                         HStack(spacing: 8) {
                             WatchComplicationView(previewFamily: .accessoryCircular, entry: entry).frame(maxWidth: 50, maxHeight: 50).aspectRatio(1, contentMode: .fit)
                             MoonComplicationView(previewFamily: .accessoryCircular, entry: moon).frame(maxWidth: 50, maxHeight: 50).aspectRatio(1, contentMode: .fit)
@@ -309,7 +309,7 @@ private struct ComplicationReview: View {
             // (the circles give a little there, rather than push the page wider than the screen).
             .padding(.horizontal, 8)
         }
-        .navigationTitle("Complications")
+        .navigationTitle(Text(verbatim: "Complications"))
     }
 }
 #endif

@@ -8841,41 +8841,6 @@
         }
       }
     },
-    "A park's closure (illustrative text)": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sperrung eines Parks (Beispieltext)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A park's closure (illustrative text)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cierre de un parque (texto ilustrativo)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fermeture d’un parc (texte d’illustration)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公園の閉鎖情報（説明用のテキスト）"
-          }
-        }
-      }
-    },
     "A place with a closure in its latest park alert ranks lower. Its score stays the same.": {
       "extractionState": "manual",
       "localizations": {
@@ -12307,41 +12272,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "「好条件」以上の夜と保存した場所で、夕暮れにスマートスタックに表示されます。"
-          }
-        }
-      }
-    },
-    "Apple Watch Smart Stack and CarPlay (small)": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Intelligenter Stapel der Apple Watch und CarPlay (klein)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Watch Smart Stack and CarPlay (small)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pila inteligente del Apple Watch y CarPlay (pequeño)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pile intelligente de l’Apple Watch et CarPlay (petit)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple Watchのスマートスタック、CarPlay（小）"
           }
         }
       }
@@ -19280,111 +19210,6 @@
         }
       }
     },
-    "Complications": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Komplikationen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Complications"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Complicaciones"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Complications"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コンプリケーション"
-          }
-        }
-      }
-    },
-    "Content preview. Check the actual Home Screen, Lock Screen and StandBy hosts on device.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inhaltsvorschau. Prüfe Home-Bildschirm, Sperrbildschirm und StandBy auf dem Gerät."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Content preview. Check the actual Home Screen, Lock Screen and StandBy hosts on device."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vista previa del contenido. Revisa la pantalla de inicio, la pantalla bloqueada y el modo En espera reales en el dispositivo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aperçu du contenu. Vérifiez l’écran d’accueil, l’écran verrouillé et le mode En veille réels sur l’appareil."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "内容のプレビューです。実際のホーム画面、ロック画面、スタンバイでの表示はデバイスで確認してください。"
-          }
-        }
-      }
-    },
-    "Content preview. Siri and Shortcuts host the real snippet.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inhaltsvorschau. Siri und Kurzbefehle zeigen den echten Ausschnitt."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Content preview. Siri and Shortcuts host the real snippet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vista previa del contenido. Siri y Atajos muestran el fragmento real."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aperçu du contenu. Siri et Raccourcis affichent le vrai fragment."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "内容のプレビューです。実際のスニペットはSiriとショートカットで表示されます。"
-          }
-        }
-      }
-    },
     "Continue": {
       "extractionState": "manual",
       "localizations": {
@@ -23695,41 +23520,6 @@
         }
       }
     },
-    "Dynamic Island": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dynamic Island"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dynamic Island"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dynamic Island"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dynamic Island"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dynamic Island"
-          }
-        }
-      }
-    },
     "E": {
       "extractionState": "manual",
       "localizations": {
@@ -25361,41 +25151,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "ジャーナルを書き出す"
-          }
-        }
-      }
-    },
-    "Extra-large widget review": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prüfung des extragroßen Widgets"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extra-large widget review"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisión del widget extragrande"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revue du widget très grand"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "特大ウィジェットの確認"
           }
         }
       }
@@ -29365,41 +29120,6 @@
         }
       }
     },
-    "Full color": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vollfarbe"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Full color"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Color completo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couleurs normales"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フルカラー"
-          }
-        }
-      }
-    },
     "Full moon": {
       "extractionState": "manual",
       "localizations": {
@@ -29886,41 +29606,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "もやまたは煙：天の川がかすんで見えます。"
-          }
-        }
-      }
-    },
-    "Heading out: a night followed ahead": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unterwegs: eine im Voraus verfolgte Nacht"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heading out: a night followed ahead"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De camino: una noche seguida desde antes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En route : une nuit suivie à l’avance"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "お出かけ：先の夜をフォロー中"
           }
         }
       }
@@ -32635,76 +32320,6 @@
         }
       }
     },
-    "Its score from the small hours of the same day": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sein Wert aus den frühen Morgenstunden desselben Tages"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Its score from the small hours of the same day"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Su índice de la madrugada del mismo día"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Son indice du petit matin du même jour"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "同じ日の未明のスコア"
-          }
-        }
-      }
-    },
-    "Its score from three days before, until Nyx refreshes it": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sein Wert von drei Tagen davor, bis Nyx ihn aktualisiert"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Its score from three days before, until Nyx refreshes it"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Su índice de tres días antes, hasta que Nyx lo actualice"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Son indice d’il y a trois jours, jusqu’à ce que Nyx l’actualise"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nyxが更新するまでの、3日前のスコア"
-          }
-        }
-      }
-    },
     "Its sky tonight, and the nights ahead, will open here.": {
       "extractionState": "manual",
       "localizations": {
@@ -33296,41 +32911,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kp %lld"
-          }
-        }
-      }
-    },
-    "Large widget review": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prüfung des großen Widgets"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Large widget review"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisión del widget grande"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revue du grand widget"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "大きいウィジェットの確認"
           }
         }
       }
@@ -34805,41 +34385,6 @@
         }
       }
     },
-    "Local reminders use complete cloud forecasts. They are estimates, not confirmations of access.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lokale Erinnerungen nutzen vollständige Wolkenvorhersagen. Sie sind Schätzungen, keine Bestätigung des Zugangs."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Local reminders use complete cloud forecasts. They are estimates, not confirmations of access."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los recordatorios locales usan pronósticos de nubes completos. Son estimaciones, no confirmaciones de acceso."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les rappels locaux utilisent des prévisions de nuages complètes. Ce sont des estimations, pas des confirmations d’accès."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ローカルのリマインダーには、そろった雲予報を使います。推定値であり、公園に入れることを保証するものではありません。"
-          }
-        }
-      }
-    },
     "Location is off for Nyx. Turn it on in Settings, or type the coordinates instead.": {
       "extractionState": "manual",
       "localizations": {
@@ -35036,76 +34581,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Lock Screen": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sperrbildschirm"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lock Screen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pantalla bloqueada"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Écran verrouillé"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ロック画面"
-          }
-        }
-      }
-    },
-    "Lock Screen: inline, Tonight and the Moon": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sperrbildschirm: Inline, Heute Nacht und Mond"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lock Screen: inline, Tonight and the Moon"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pantalla bloqueada: en línea, Esta noche y la Luna"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Écran verrouillé : en ligne, Ce soir et la Lune"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ロック画面：インライン、今夜と月"
           }
         }
       }
@@ -40724,41 +40199,6 @@
         }
       }
     },
-    "New widgets review": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prüfung neuer Widgets"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New widgets review"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisión de widgets nuevos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revue des nouveaux widgets"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新しいウィジェットの確認"
-          }
-        }
-      }
-    },
     "New window": {
       "extractionState": "manual",
       "localizations": {
@@ -41245,41 +40685,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "夜間と季節ごとの通行：National Park Service、nps.gov、パブリックドメイン。"
-          }
-        }
-      }
-    },
-    "Night buttons review": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prüfung der Nachttasten"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Night buttons review"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisión de los botones de noche"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revue des boutons de nuit"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "夜ボタンの確認"
           }
         }
       }
@@ -52992,76 +52397,6 @@
         }
       }
     },
-    "Portrait extra-large needs iOS 27.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extragroß im Hochformat erfordert iOS 27."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portrait extra-large needs iOS 27."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El formato vertical extragrande requiere iOS 27."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le très grand format vertical nécessite iOS 27."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "縦長の特大サイズにはiOS 27が必要です。"
-          }
-        }
-      }
-    },
-    "Portrait extra-large widget review": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prüfung des extragroßen Widgets im Hochformat"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portrait extra-large widget review"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisión del widget vertical extragrande"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revue du widget très grand vertical"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "縦長の特大ウィジェットの確認"
-          }
-        }
-      }
-    },
     "Precise Location is off for Nyx, so this is only good to about %@. You can turn it on in Settings.": {
       "extractionState": "manual",
       "localizations": {
@@ -58852,41 +58187,6 @@
         }
       }
     },
-    "Set to one park: no \"2 of 3\"": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf einen Park gesetzt: kein „2 von 3“"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set to one park: no \"2 of 3\""
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Con un solo parque: sin \"2 de 3\""
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réglé sur un parc : pas de « 2 sur 3 »"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公園を1つに設定：「3つ中2」は表示しない"
-          }
-        }
-      }
-    },
     "Sets": {
       "extractionState": "manual",
       "localizations": {
@@ -61940,41 +61240,6 @@
         }
       }
     },
-    "Snippet review": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prüfung des Ausschnitts"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Snippet review"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisión del fragmento"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revue du fragment"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スニペットの確認"
-          }
-        }
-      }
-    },
     "Snooze": {
       "extractionState": "manual",
       "localizations": {
@@ -62916,41 +62181,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@の春"
-          }
-        }
-      }
-    },
-    "StandBy at night (vibrant rendering, red tint, simulated)": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "StandBy bei Nacht (lebendige Darstellung, Rottönung, simuliert)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "StandBy at night (vibrant rendering, red tint, simulated)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En espera de noche (renderizado vibrante, tono rojo, simulado)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En veille la nuit (rendu vibrant, teinte rouge, simulé)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "夜間のスタンバイ（鮮やかな表示、赤い色調、シミュレーション）"
           }
         }
       }
@@ -66267,41 +65497,6 @@
         }
       }
     },
-    "The Milky Way cast a faint shadow on the trail.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Milchstraße warf einen schwachen Schatten auf den Pfad."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Milky Way cast a faint shadow on the trail."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La Vía Láctea proyectaba una sombra tenue sobre el sendero."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La Voie lactée projetait une ombre pâle sur le sentier."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "天の川が、山道にかすかな影を落としていました。"
-          }
-        }
-      }
-    },
     "The Milky Way core is below the horizon during true darkness.": {
       "extractionState": "manual",
       "localizations": {
@@ -67278,41 +66473,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "月、雲、街の明かり、完全に暗い時間を一つのスコアにまとめます。高いほど暗い空です。確かでないときは、そう伝えます。"
-          }
-        }
-      }
-    },
-    "The Moon: Home Screen, Lock Screen, night vision": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Mond: Home-Bildschirm, Sperrbildschirm, Nachtsicht"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Moon: Home Screen, Lock Screen, night vision"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La Luna: pantalla de inicio, pantalla bloqueada, visión nocturna"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La Lune : écran d’accueil, écran verrouillé, vision nocturne"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "月：ホーム画面、ロック画面、ナイトビジョン"
           }
         }
       }
@@ -68666,41 +67826,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "The closure lifted since it was followed": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sperrung seit Beginn der Verfolgung aufgehoben"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The closure lifted since it was followed"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El cierre, levantado después de seguirla"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La fermeture levée depuis le suivi"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フォローした後に閉鎖が解除されました"
           }
         }
       }
@@ -72570,41 +71695,6 @@
         }
       }
     },
-    "Three hours after its moment, before Nyx updates it": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drei Stunden nach seinem Zeitpunkt, bevor Nyx es aktualisiert"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Three hours after its moment, before Nyx updates it"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tres horas después de su momento, antes de que Nyx lo actualice"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trois heures après son moment, avant que Nyx ne l’actualise"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "その時刻から3時間後、Nyxが更新する前"
-          }
-        }
-      }
-    },
     "Through binoculars": {
       "extractionState": "manual",
       "localizations": {
@@ -72951,76 +72041,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "時刻は%@"
-          }
-        }
-      }
-    },
-    "Tinted": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Getönt"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tinted"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tintado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teinté"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "色合い"
-          }
-        }
-      }
-    },
-    "Tinted Home Screen (vibrant rendering, simulated)": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Getönter Home-Bildschirm (lebendige Darstellung, simuliert)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tinted Home Screen (vibrant rendering, simulated)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pantalla de inicio con tinte (renderizado vibrante, simulado)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Écran d’accueil teinté (rendu vibrant, simulé)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "色合いを付けたホーム画面（鮮やかな表示、シミュレーション）"
           }
         }
       }
@@ -77336,41 +76356,6 @@
         }
       }
     },
-    "Voice only (iOS 27):": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur Sprache (iOS 27):"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voice only (iOS 27):"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo voz (iOS 27):"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voix uniquement (iOS 27) :"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音声のみ（iOS 27）："
-          }
-        }
-      }
-    },
     "VoiceOver reads this when the photo is shown.": {
       "extractionState": "manual",
       "localizations": {
@@ -79327,41 +78312,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "ウィジェット"
-          }
-        }
-      }
-    },
-    "Widget content review": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prüfung des Widget-Inhalts"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Widget content review"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisión del contenido del widget"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revue du contenu du widget"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ウィジェットの内容の確認"
           }
         }
       }
