@@ -75,7 +75,7 @@ html:has(#nv:checked) .sky::after { background-image: url("images/stars-bright-r
 .brand { flex: none; display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--serif); font-size: 1.375rem; letter-spacing: .02em; min-height: 44px; }
 .brand img { width: 30px; height: 30px; border-radius: 8px; filter: var(--shot-filter); }
 .site-nav { display: flex; gap: 2px; margin-left: auto; align-items: center; }
-.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.9375rem; padding: 10px 12px; border-radius: 10px; min-height: 44px; display: inline-flex; align-items: center; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.9375rem; padding: 10px 12px; border-radius: 10px; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink); background: var(--amber-soft); }
 
 /* Night-vision switch (a real checkbox, styled). The off track measures at least 3 : 1 against the page, and the thumb against the track. */
@@ -382,8 +382,10 @@ html:has(#nv:checked) .dial .glass { stroke: rgba(255, 69, 58, .1); }
   .site-footer .cols { grid-template-columns: 1fr 1fr; }
   .site-footer .cols > :first-child { grid-column: 1 / -1; }
 }
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   .site-nav .opt { display: none; }
+}
+@media (max-width: 720px) {
   /* Vision Pro: the picture above its words, uncropped, rather than words over a cropped picture */
   .tile.vision { min-height: 0; }
   .tile.vision > img { position: static; height: auto; aspect-ratio: 16 / 9; }
