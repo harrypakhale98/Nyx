@@ -51,6 +51,15 @@
   }
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Nyx",
+  "alternateName": "Nyx Dark Sky Planner",
+  "url": "https://get-nyx.com/"
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,6 +70,7 @@
   <div class="inner">
     <a class="brand" href="./" aria-label="Nyx, home"><img src="images/nyx-icon-96.webp" width="30" height="30" alt="">Nyx</a>
     <nav class="site-nav" aria-label="Site">
+      <a href="parks/">Parks</a>
       <a class="opt" href="#score">The score</a>
       <a class="opt" href="#platforms">Devices</a>
       <a href="privacy">Privacy</a>
@@ -331,6 +341,31 @@
     </div>
   </section>
 
+<!-- parks:start (written by Scripts/build_site_pages.py) -->
+  <section class="section" id="parks" aria-labelledby="parks-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Stargazing by park</p>
+        <h2 id="parks-title">Where to go, and when.</h2>
+        <p class="lead">A guide to every US national park after dark: how dark its sky is, its clearest months, when the Milky Way is up, and the new moons of 2027.</p>
+      </div>
+      <div class="cards">
+        <div class="card reveal"><p class="k"><a href="parks/death-valley">Death Valley</a></p><p>Bortle 2, a Dark Sky Park. The Milky Way's core is up after dark from March to September; most clear nights in September.</p></div>
+        <div class="card reveal"><p class="k"><a href="parks/big-bend">Big Bend</a></p><p>Bortle 2, a Dark Sky Park. The Milky Way's core is up after dark from February to October; most clear nights in May.</p></div>
+        <div class="card reveal"><p class="k"><a href="parks/haleakala">Haleakalā</a></p><p>Bortle 2. The Milky Way's core is up after dark from February to October; most clear nights in January.</p></div>
+        <div class="card reveal"><p class="k"><a href="parks/great-basin">Great Basin</a></p><p>Bortle 2, a Dark Sky Park. The Milky Way's core is up after dark from March to September; most clear nights in September.</p></div>
+        <div class="card reveal"><p class="k"><a href="parks/acadia">Acadia</a></p><p>Bortle 3. The Milky Way's core is up after dark from April to August; most clear nights in August.</p></div>
+        <div class="card reveal"><p class="k"><a href="parks/joshua-tree">Joshua Tree</a></p><p>Bortle 3, a Dark Sky Park. The Milky Way's core is up after dark from March to September; most clear nights in September.</p></div>
+      </div>
+      <div class="cta-row center">
+        <a class="pill ghost" href="parks/">All 63 parks</a>
+        <a class="pill ghost" href="new-moon-calendar">New moon calendar 2027</a>
+        <a class="pill ghost" href="learn/">Stargazing guides</a>
+      </div>
+    </div>
+  </section>
+<!-- parks:end -->
+
   <section class="section" id="platforms" aria-labelledby="platforms-title">
     <div class="wrap">
       <div class="section-head center reveal">
@@ -439,6 +474,14 @@
       <div class="about">
         <a class="brand" href="./"><img src="images/nyx-icon-96.webp" width="30" height="30" alt="">Nyx</a>
         <p>The darkest nights, wherever you are, with the 63 US national parks as its main focus. Made by Hardik Pakhale, an independent developer.</p>
+      </div>
+      <div>
+        <h2>Plan</h2>
+        <ul>
+          <li><a href="parks/">Stargazing by park</a></li>
+          <li><a href="new-moon-calendar">New moon calendar 2027</a></li>
+          <li><a href="learn/">Stargazing guides</a></li>
+        </ul>
       </div>
       <div>
         <h2>Pages</h2>
