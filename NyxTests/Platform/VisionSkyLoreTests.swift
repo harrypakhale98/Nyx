@@ -19,7 +19,7 @@ struct VisionSkyLoreTests {
         let figures: [Figure]
         let stars: [String: Position]
     }
-    static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     static func load<T: Decodable>(_ path: String, as: T.Type) throws -> T {
         try JSONDecoder().decode(T.self, from: Data(contentsOf: root.appending(path: path)))
     }

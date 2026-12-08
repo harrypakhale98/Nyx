@@ -72,17 +72,21 @@ xcodebuild test -project Nyx.xcodeproj -scheme Nyx \
 
 Unit tests use Swift Testing. The UI tests include Apple's accessibility audit across the main screens, in both palettes and at the largest text size.
 
-DEBUG builds accept launch arguments that open a screen in a fixed state, e.g. `-nyx-screen detail -nyx-park deva -nyx-state offline`. See `Nyx/App/DebugScenario.swift`.
+DEBUG builds accept launch arguments that open a screen in a fixed state, e.g. `-nyx-screen detail -nyx-park deva -nyx-state offline`. See `Nyx/App/Debug/DebugScenario.swift`.
 
 ## Project layout
 
 | Path | |
 |---|---|
-| `Nyx/` | iPhone and iPad app: `App`, `DesignSystem` (gauge, moon, sky arc, time river, starfield), `Models`, `Services` (astronomy, score, forecasts, notifications), `Views`, `Intents`, `Resources` |
+| `Nyx/App/` | Entry point and tab shell; `Model` (app state), `Upkeep` (background work), `Debug` |
+| `Nyx/DesignSystem/` | `Theme`, `Layout`, `Dial`, `Moon`, `Sky`, `Timeline`, `Map`, `Widgets` |
+| `Nyx/Services/` | `Astronomy`, `Scoring`, `Data` (the only network code), `Places`, `System`, `Watch`, `Field`, `Sensory`, `Intelligence`, `Wording` |
+| `Nyx/Views/` | One folder per area: `Tonight`, `Park`, `Parks`, `Plan`, `Field`, `Journal`, `Learn`, `Settings` and so on |
+| `Nyx/Models/`, `Nyx/Intents/`, `Nyx/Resources/` | Data types; App Intents; bundled data, essays and String Catalog |
 | `NyxWidgets/` | Widgets, controls and the field-mode Live Activity |
 | `NyxWatch/`, `NyxWatchWidgets/`, `NyxWatchShared/` | Apple Watch app and complications |
 | `NyxVision/`, `NyxVisionWidgets/` | Vision Pro app and widget |
-| `NyxTests/`, `NyxUITests/` | Unit and UI tests |
+| `NyxTests/`, `NyxUITests/` | Unit tests, grouped by area, and UI tests |
 | `Config/` | Info.plists, entitlements, xcconfig |
 | `docs/` | The website, get-nyx.com |
 

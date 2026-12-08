@@ -6,7 +6,7 @@ import Testing
 /// iPhone, smoke counted in the score through the iPhone's own service and engine, the closure
 /// beside every score, and plain words when a switch is off or nothing has arrived (`ScoreInputs`).
 struct VisionSmokeAlertsTests {
-    private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     private static func source(_ path: String) throws -> String { try String(contentsOf: root.appending(path: path), encoding: .utf8) }
     /// One hour apart from a day before `start`, six days on: the reach of a smoke forecast.
     private static func times(from start: Date) -> [Double] {
@@ -27,13 +27,13 @@ struct VisionSmokeAlertsTests {
         // The keys written out: a renamed key would reset every person's choice.
         #expect(SafeHTTP.preferences == ["api.open-meteo.com": "weatherEnabled", "air-quality-api.open-meteo.com": "smokeEnabled",
                                          "services.swpc.noaa.gov": "auroraEnabled", "developer.nps.gov": "npsEnabled"])
-        let client = try Self.source("Nyx/Services/CloudForecastClient.swift")
+        let client = try Self.source("Nyx/Services/Data/CloudForecastClient.swift")
         #expect(!client.contains("#if os(visionOS)"))
-        let hosts = Set((client+(try Self.source("Nyx/Services/DataServices.swift"))).matches(of: /host="([^"]+)"/).map { String($0.output.1) })
+        let hosts = Set((client+(try Self.source("Nyx/Services/Data/DataServices.swift"))).matches(of: /host="([^"]+)"/).map { String($0.output.1) })
         #expect(hosts == SafeHTTP.hosts)
         let spec = try Self.source("project.yml")
         let vision = try #require(spec.firstRange(of: "\n  NyxVision:\n").map { String(spec[$0.upperBound...]) }?.components(separatedBy: "\n  NyxVisionWidgets:\n").first)
-        for file in ["CloudForecastClient.swift", "DataServices.swift", "ParkAlerts.swift", "ScoreInputs.swift"] { #expect(vision.contains("Nyx/Services/\(file)")) }
+        for file in ["Data/CloudForecastClient.swift", "Data/DataServices.swift", "Data/ParkAlerts.swift", "Scoring/ScoreInputs.swift"] { #expect(vision.contains("Nyx/Services/\(file)")) }
         #expect(vision.contains("NPS_API_KEY: \"$(NPS_API_KEY)\"") && vision.contains("Config/Nyx.xcconfig"))
         // The privacy manifest's comment names the four hosts and nothing else.
         let manifest = try Self.source("NyxVision/Resources/PrivacyInfo.xcprivacy")

@@ -17,7 +17,7 @@ nonisolated struct IPhoneAsk: Equatable, Sendable {
     let state: State
     let at: Date
     init(_ state: State, at: Date) { self.state = state; self.at = at }
-    /// The message, spelled as the iPhone reads it (`WatchRequest` in Nyx/Services/WatchBridge.swift),
+    /// The message, spelled as the iPhone reads it (`WatchRequest` in Nyx/Services/Watch/WatchBridge.swift),
     /// naming the places this watch wants clouds for (`WatchSky.wantedPlaces`).
     static func message(places: [String]) -> [String: Any] { ["request": "context", "places": places] }
     static let replyKey = "reply"
