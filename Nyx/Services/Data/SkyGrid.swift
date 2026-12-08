@@ -75,7 +75,7 @@ nonisolated final class SkyGrid: Sendable {
             return Tile(key: key, cellsPerDegree: cpd, bands: bands, cells: Array(bytes[16...]))
         }
     }
-    /// A stretch of dark sky found by `darkest`. Never named: a cell is land the grid says is dark,
+    /// A stretch of dark sky found by `nearestDark`. Never named: a cell is land the grid says is dark,
     /// not a place anyone has checked for access, safety or a view.
     nonisolated struct DarkArea: Sendable, Hashable, Identifiable {
         let latitude: Double

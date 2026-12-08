@@ -37,6 +37,12 @@ struct DarkerSkyTests {
         #expect(grid.nearestDark(to: (89.9, 0), radiusMeters: 300_000) == nil)
         #expect(SkyGrid.DarkArea.title == "A dark area")
     }
+    /// A search reaches across tiles: from just south of the 40th parallel the answer lies in the
+    /// tile to the north.
+    @Test func nearestDarkCrossesIntoTheNextTile() throws {
+        let found = try #require(grid.nearestDark(to: (39.9, -116.4), radiusMeters: 100_000))
+        #expect(found.latitude == SkyGridTests.e.0 && found.longitude == SkyGridTests.e.1 && found.distanceMeters <= 100_000)
+    }
     /// The sky layer gives coastal sea a value: a cell the land test refuses is passed over, and
     /// with nothing accepted there is no answer.
     @Test func nearestDarkKeepsToLand() throws {

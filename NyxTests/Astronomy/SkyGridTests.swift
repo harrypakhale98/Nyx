@@ -3,8 +3,8 @@ import Testing
 @testable import Nyx
 
 /// The bundled world grids: the tile format, the corner and cell
-/// rules, the usual clouds for places the per-park file does not hold, From home tonight with and
-/// without the sky layer, and the dark areas within a radius. The four fixture tiles in
+/// rules, the usual clouds for places the per-park file does not hold, and From home tonight with and
+/// without the sky layer. The four fixture tiles in
 /// `NyxTests/Fixtures/` come from a small script that also prints the
 /// centres, magnitudes and distances used here.
 struct SkyGridTests {
@@ -12,7 +12,7 @@ struct SkyGridTests {
     var grid: SkyGrid { SkyGrid(bundle: bundle) }
     /// Mojave fixture origin and its dark cells' centres (`make_grid_fixtures.py`).
     static let origin = (latitude: 36.0, longitude: -116.5)
-    static let a = (36.125, -116.125), aNext = (36.375, -116.125), b = (37.625, -114.375), c = (34.125, -117.875), e = (40.625, -116.375)
+    static let a = (36.125, -116.125), aNext = (36.375, -116.125), e = (40.625, -116.375)
 
     func place(_ id: String, _ lat: Double, _ lon: Double, zone: String = "America/Los_Angeles", curated: Bool = false) -> Park {
         Park(id: id, nps: nil, name: "Somewhere", countryCode: "US", region: "", kind: .custom, curated: curated, latitude: lat, longitude: lon,
@@ -169,7 +169,7 @@ struct SkyGridTests {
         return HomeSky(origin: origin, now: Date(timeIntervalSince1970: 1_797_217_200), grid: grid)
     }
     /// Without the sky layer, the light words and numbers are today's: Bortle 7 assumed, a suburban
-    /// sky for meteors, no score, and the "no light map" line (the panel shows it for `.assumed`).
+    /// sky for meteors, and the "no light map" line (the panel shows it for `.assumed`).
     @Test func homeUnchangedWithoutTheSkyLayer() throws {
         let bare = try home(SkyGrid(bundle: bundle, layers: []))
         #expect(bare.light == .assumed && bare.place.bortleEstimate == HomeSky.assumedBortle)

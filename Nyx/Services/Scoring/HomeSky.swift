@@ -8,9 +8,9 @@ import Foundation
 ///
 /// The bundled world grids (`SkyGrid`, read on this device) add what they hold for the starting
 /// point: the usual clouds for the month, and, when the sky layer is bundled, the sky's brightness
-/// as a Bortle class "estimated from satellite data", which also scores the night (on the usual
-/// clouds, never a forecast). Without the sky layer nothing about light is claimed: shower rates
-/// assume a suburban sky, Bortle 7, and say so, and the panel says Nyx has no light map for homes.
+/// as a Bortle class "estimated from satellite data". Without the sky layer nothing about light is
+/// claimed: shower rates assume a suburban sky, Bortle 7, and say so, and the panel says Nyx has no
+/// light map for homes.
 nonisolated struct HomeSky: Sendable {
     enum Source: Sendable, Equatable { case device, place, park }
     /// Where the starting point's light level comes from.
