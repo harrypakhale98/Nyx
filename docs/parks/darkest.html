@@ -78,14 +78,16 @@
   <div class="inner">
     <a class="brand" href="/" aria-label="Nyx, home"><img src="/images/nyx-icon-96.webp" width="30" height="30" alt="">Nyx</a>
     <nav class="site-nav" aria-label="Site">
-      <a aria-current="page" href="/parks/">Parks</a>
+      <a href="/parks/" aria-current="true">Parks</a>
       <a class="opt" href="/new-moon-calendar">New moons</a>
       <a class="opt" href="/learn/">Guides</a>
+      <a class="opt" href="/privacy">Privacy</a>
       <a href="/support">Support</a>
     </nav>
     <a class="get" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx<span class="visually-hidden"> on the App Store</span></a>
-    <input type="checkbox" id="nv" role="switch" aria-label="Night vision: show this page in red">
+    <input type="checkbox" id="nv" role="switch" aria-describedby="nv-note">
     <label class="nv-switch" for="nv"><span class="label-long">Night vision</span><span class="label-short">Red light</span><span class="track" aria-hidden="true"></span></label>
+    <span id="nv-note" class="visually-hidden">Shows this page in red. Other pages open in normal colours.</span>
   </div>
 </header>
 <main id="main">
@@ -97,7 +99,7 @@
   </header>
   <div class="prose doc">
   <p>Each reading is the zenith sky brightness in magnitudes per square arcsecond: higher is darker, and about 22.0 is as dark as a natural sky gets. The ranking uses each park's darkest measured night, so it compares the best sites on their best nights; a single reading can be lifted by airglow or the Milky Way overhead, and some parks were measured only once.</p>
-  <div class="table-wrap"><table>
+  <div class="table-wrap" role="region" tabindex="0" aria-label="The darkest national parks, measured"><table>
     <thead><tr><th scope="col">Rank</th><th scope="col">Park</th><th scope="col">Darkest reading</th><th scope="col">Site and date</th><th scope="col">Sky estimate</th></tr></thead>
     <tbody>
       <tr><td>1</td><th scope="row"><a href="/parks/bryce-canyon">Bryce Canyon</a></th><td>22.22</td><td>Bryce Point, Aug 2004</td><td>Bortle 2</td></tr>
@@ -186,6 +188,8 @@
           <li><a href="/new-moon-calendar">New moon calendar 2027</a></li>
           <li><a href="/milky-way-calendar-2027">Milky Way calendar 2027</a></li>
           <li><a href="/meteor-showers-2027">Meteor showers 2027</a></li>
+          <li><a href="/night-sky-festivals">Night sky festivals</a></li>
+          <li><a href="/stargazing-near/">Stargazing near a city</a></li>
           <li><a href="/learn/">Stargazing guides</a></li>
         </ul>
       </div>
@@ -208,7 +212,7 @@
         </ul>
       </div>
     </div>
-    <p class="credits">Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Sky brightness measurements and park data: National Park Service. Meteor showers: International Meteor Organization. Eclipses: NASA/GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
+    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
   </div>
 </footer>
 </body>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Support — Nyx, dark-sky planner</title>
+<title>Support | Nyx</title>
 <meta name="description" content="Help with Nyx, the dark-sky planner for US national parks and dark-sky places around the world, on iPhone, iPad, Apple Watch and Apple Vision Pro.">
 <meta name="apple-itunes-app" content="app-id=6818817800">
 <meta name="color-scheme" content="dark">
@@ -38,14 +38,15 @@
     <a class="brand" href="./" aria-label="Nyx, home"><img src="images/nyx-icon-96.webp" width="30" height="30" alt="">Nyx</a>
     <nav class="site-nav" aria-label="Site">
       <a href="parks/">Parks</a>
-      <a href="privacy">Privacy</a>
+      <a class="opt" href="new-moon-calendar">New moons</a>
+      <a class="opt" href="learn/">Guides</a>
+      <a class="opt" href="privacy">Privacy</a>
       <a href="support" aria-current="page">Support</a>
-      <a class="opt" href="press/">Press</a>
-      <a class="opt" href="case-study">Case study</a>
     </nav>
     <a class="get" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx<span class="visually-hidden"> on the App Store</span></a>
-    <input type="checkbox" id="nv" role="switch" aria-label="Night vision: show this page in red">
+    <input type="checkbox" id="nv" role="switch" aria-describedby="nv-note">
     <label class="nv-switch" for="nv"><span class="label-long">Night vision</span><span class="label-short">Red light</span><span class="track" aria-hidden="true"></span></label>
+    <span id="nv-note" class="visually-hidden">Shows this page in red. Other pages open in normal colours.</span>
   </div>
 </header>
 <main id="main">
@@ -132,7 +133,7 @@
     </details>
     <details>
       <summary>Why did Nyx tell me my night got worse?</summary>
-      <p>The score for a night you kept fell by 15 points or more, or into a lower band by more than 5. The notification gives the score now and when you chose it, what holds it down, and a better choice when there is one: the same place within two nights, or an open place within 100 mi (straight line) that night, at least 10 points better and Good or above. It says so once, and again only if the night falls another 10. A change in the usual clouds alone, with no forecast yet, never sends one.</p>
+      <p>The score for a night you kept fell by 15 points or more, or into a lower band by 5 points or more. The notification gives the score now and when you chose it, what holds it down, and a better choice when there is one: the same place within two nights, or an open place within 100 mi (straight line) that night, at least 10 points better and Good or above. It says so once, and again only if the night falls another 10. A change in the usual clouds alone, with no forecast yet, never sends one.</p>
     </details>
     <details>
       <summary>Why did the alert come late, or not at all?</summary>
@@ -156,7 +157,7 @@
     </details>
     <details>
       <summary>Night vision</summary>
-      <p>Turn it on with the flashlight button at the top left of every tab, in Settings, or from Control Center. In Settings › In the dark, choose At dusk and it turns on at civil dusk where you plan from and off at dawn, while Nyx is open; Apple Watch turns at the same minute. Lower your screen brightness too; outside field mode, Nyx does not change it for you.</p>
+      <p>Turn it on with the flashlight button at the top left of every tab, in Settings, or from Control Center. In Settings › At night, set Night vision to At dusk and it turns on at civil dusk where you plan from and off at dawn, while Nyx is open; Apple Watch turns at the same minute. Lower your screen brightness too; outside field mode, Nyx does not change it for you.</p>
     </details>
     <details>
       <summary>iPhone Duo</summary>
@@ -282,7 +283,7 @@
         </ul>
       </div>
     </div>
-    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
+    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
   </div>
 </footer>
 </body>

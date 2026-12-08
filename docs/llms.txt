@@ -10,73 +10,81 @@
 ## Stargazing guides by park
 
 - [All 63 US national parks for stargazing](https://get-nyx.com/parks/): sky darkness, Dark Sky Park status, clearest month and Milky Way season for each
-- [Acadia National Park](https://get-nyx.com/parks/acadia): Bortle 3 (estimate), clearest in August, Milky Way core from April to August
-- [National Park of American Samoa](https://get-nyx.com/parks/american-samoa): Bortle 3 (estimate), clearest in September, Milky Way core from February to October
+- [Acadia National Park](https://get-nyx.com/parks/acadia): Bortle 3 (estimate), clearest in August, Milky Way core from April to September
+- [National Park of American Samoa](https://get-nyx.com/parks/american-samoa): Bortle 3 (estimate), clearest in September, Milky Way core from February to November
 - [Arches National Park](https://get-nyx.com/parks/arches): Bortle 3 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
-- [Badlands National Park](https://get-nyx.com/parks/badlands): Bortle 2 (estimate), International Dark Sky Park, clearest in July, Milky Way core from April to August
+- [Badlands National Park](https://get-nyx.com/parks/badlands): Bortle 2 (estimate), International Dark Sky Park, clearest in July, Milky Way core from March to September
 - [Big Bend National Park](https://get-nyx.com/parks/big-bend): Bortle 2 (estimate), International Dark Sky Park, clearest in May, Milky Way core from February to October
 - [Biscayne National Park](https://get-nyx.com/parks/biscayne): Bortle 5 (estimate), clearest in February, Milky Way core from February to October
 - [Black Canyon of the Gunnison National Park](https://get-nyx.com/parks/black-canyon-of-the-gunnison): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
-- [Bryce Canyon National Park](https://get-nyx.com/parks/bryce-canyon): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
+- [Bryce Canyon National Park](https://get-nyx.com/parks/bryce-canyon): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to October
 - [Canyonlands National Park](https://get-nyx.com/parks/canyonlands): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
 - [Capitol Reef National Park](https://get-nyx.com/parks/capitol-reef): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
-- [Carlsbad Caverns National Park](https://get-nyx.com/parks/carlsbad-caverns): Bortle 2 (estimate), clearest in May, Milky Way core from March to September
-- [Channel Islands National Park](https://get-nyx.com/parks/channel-islands): Bortle 2 (estimate), clearest in September, Milky Way core from March to September
-- [Congaree National Park](https://get-nyx.com/parks/congaree): Bortle 4 (estimate), clearest in October, Milky Way core from March to September
-- [Crater Lake National Park](https://get-nyx.com/parks/crater-lake): Bortle 2 (estimate), clearest in July, Milky Way core from April to August
+- [Carlsbad Caverns National Park](https://get-nyx.com/parks/carlsbad-caverns): Bortle 2 (estimate), clearest in May, Milky Way core from February to October
+- [Channel Islands National Park](https://get-nyx.com/parks/channel-islands): Bortle 2 (estimate), clearest in September, Milky Way core from February to October
+- [Congaree National Park](https://get-nyx.com/parks/congaree): Bortle 4 (estimate), clearest in October, Milky Way core from February to October
+- [Crater Lake National Park](https://get-nyx.com/parks/crater-lake): Bortle 2 (estimate), clearest in July, Milky Way core from March to September
 - [Cuyahoga Valley National Park](https://get-nyx.com/parks/cuyahoga-valley): Bortle 6 (estimate), clearest in September, Milky Way core from March to September
-- [Death Valley National Park](https://get-nyx.com/parks/death-valley): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
-- [Denali National Park & Preserve](https://get-nyx.com/parks/denali): Bortle 2 (estimate), clearest in January, Milky Way core too low
+- [Death Valley National Park](https://get-nyx.com/parks/death-valley): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to October
+- [Denali National Park & Preserve](https://get-nyx.com/parks/denali): Bortle 2 (estimate), clearest in April, Milky Way core too low
 - [Dry Tortugas National Park](https://get-nyx.com/parks/dry-tortugas): Bortle 2 (estimate), clearest in March, Milky Way core from February to October
 - [Everglades National Park](https://get-nyx.com/parks/everglades): Bortle 3 (estimate), clearest in February, Milky Way core from February to October
 - [Gates of the Arctic National Park & Preserve](https://get-nyx.com/parks/gates-of-the-arctic): Bortle 2 (estimate), clearest in March, Milky Way core too low
 - [Gateway Arch National Park](https://get-nyx.com/parks/gateway-arch): Bortle 8 (estimate), clearest in September, Milky Way core from March to September
-- [Glacier National Park](https://get-nyx.com/parks/glacier): Bortle 2 (estimate), International Dark Sky Park, clearest in July, Milky Way core in May
+- [Glacier National Park](https://get-nyx.com/parks/glacier): Bortle 2 (estimate), International Dark Sky Park, clearest in July, Milky Way core from May to June
 - [Glacier Bay National Park & Preserve](https://get-nyx.com/parks/glacier-bay): Bortle 2 (estimate), clearest in February, Milky Way core too low
-- [Grand Canyon National Park](https://get-nyx.com/parks/grand-canyon): Bortle 2 (estimate), International Dark Sky Park, clearest in June, Milky Way core from March to September
-- [Grand Teton National Park](https://get-nyx.com/parks/grand-teton): Bortle 2 (estimate), clearest in July, Milky Way core from April to August
+- [Grand Canyon National Park](https://get-nyx.com/parks/grand-canyon): Bortle 2 (estimate), International Dark Sky Park, clearest in June, Milky Way core from February to October
+- [Grand Teton National Park](https://get-nyx.com/parks/grand-teton): Bortle 2 (estimate), clearest in July, Milky Way core from March to September
 - [Great Basin National Park](https://get-nyx.com/parks/great-basin): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
-- [Great Sand Dunes National Park & Preserve](https://get-nyx.com/parks/great-sand-dunes): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
-- [Great Smoky Mountains National Park](https://get-nyx.com/parks/great-smoky-mountains): Bortle 3 (estimate), clearest in October, Milky Way core from March to September
-- [Guadalupe Mountains National Park](https://get-nyx.com/parks/guadalupe-mountains): Bortle 2 (estimate), clearest in May, Milky Way core from March to October
-- [Haleakalā National Park](https://get-nyx.com/parks/haleakala): Bortle 2 (estimate), clearest in January, Milky Way core from February to October
+- [Great Sand Dunes National Park & Preserve](https://get-nyx.com/parks/great-sand-dunes): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to October
+- [Great Smoky Mountains National Park](https://get-nyx.com/parks/great-smoky-mountains): Bortle 3 (estimate), clearest in October, Milky Way core from February to October
+- [Guadalupe Mountains National Park](https://get-nyx.com/parks/guadalupe-mountains): Bortle 2 (estimate), clearest in May, Milky Way core from February to October
+- [Haleakalā National Park](https://get-nyx.com/parks/haleakala): Bortle 2 (estimate), Milky Way core from February to October
 - [Hawaiʻi Volcanoes National Park](https://get-nyx.com/parks/hawaii-volcanoes): Bortle 3 (estimate), clearest in July, Milky Way core from February to October
-- [Hot Springs National Park](https://get-nyx.com/parks/hot-springs): Bortle 5 (estimate), clearest in September, Milky Way core from March to September
+- [Hot Springs National Park](https://get-nyx.com/parks/hot-springs): Bortle 5 (estimate), clearest in September, Milky Way core from February to October
 - [Indiana Dunes National Park](https://get-nyx.com/parks/indiana-dunes): Bortle 6 (estimate), clearest in July, Milky Way core from March to September
 - [Isle Royale National Park](https://get-nyx.com/parks/isle-royale): Bortle 2 (estimate), clearest in July, Milky Way core from May to July
-- [Joshua Tree National Park](https://get-nyx.com/parks/joshua-tree): Bortle 3 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
+- [Joshua Tree National Park](https://get-nyx.com/parks/joshua-tree): Bortle 3 (estimate), International Dark Sky Park, clearest in September, Milky Way core from February to October
 - [Katmai National Park & Preserve](https://get-nyx.com/parks/katmai): Bortle 2 (estimate), clearest in March, Milky Way core too low
 - [Kenai Fjords National Park](https://get-nyx.com/parks/kenai-fjords): Bortle 2 (estimate), clearest in March, Milky Way core too low
-- [Kings Canyon National Park](https://get-nyx.com/parks/kings-canyon): Bortle 3 (estimate), clearest in September, Milky Way core from March to September
+- [Kings Canyon National Park](https://get-nyx.com/parks/kings-canyon): Bortle 3 (estimate), clearest in September, Milky Way core from March to October
 - [Kobuk Valley National Park](https://get-nyx.com/parks/kobuk-valley): Bortle 2 (estimate), clearest in January, Milky Way core too low
 - [Lake Clark National Park & Preserve](https://get-nyx.com/parks/lake-clark): Bortle 2 (estimate), clearest in April, Milky Way core too low
 - [Lassen Volcanic National Park](https://get-nyx.com/parks/lassen-volcanic): Bortle 2 (estimate), clearest in July, Milky Way core from March to September
-- [Mammoth Cave National Park](https://get-nyx.com/parks/mammoth-cave): Bortle 4 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
-- [Mesa Verde National Park](https://get-nyx.com/parks/mesa-verde): Bortle 3 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
-- [Mount Rainier National Park](https://get-nyx.com/parks/mount-rainier): Bortle 3 (estimate), clearest in July, Milky Way core from April to July
-- [New River Gorge National Park & Preserve](https://get-nyx.com/parks/new-river-gorge): Bortle 3 (estimate), clearest in September, Milky Way core from March to September
-- [North Cascades National Park](https://get-nyx.com/parks/north-cascades): Bortle 2 (estimate), clearest in July, Milky Way core in May
+- [Mammoth Cave National Park](https://get-nyx.com/parks/mammoth-cave): Bortle 4 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to October
+- [Mesa Verde National Park](https://get-nyx.com/parks/mesa-verde): Bortle 3 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to October
+- [Mount Rainier National Park](https://get-nyx.com/parks/mount-rainier): Bortle 3 (estimate), clearest in July, Milky Way core from April to August
+- [New River Gorge National Park & Preserve](https://get-nyx.com/parks/new-river-gorge): Bortle 3 (estimate), clearest in September, Milky Way core from March to October
+- [North Cascades National Park](https://get-nyx.com/parks/north-cascades): Bortle 2 (estimate), clearest in July, Milky Way core from May to June
 - [Olympic National Park](https://get-nyx.com/parks/olympic): Bortle 3 (estimate), clearest in July, Milky Way core from May to July
-- [Petrified Forest National Park](https://get-nyx.com/parks/petrified-forest): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
-- [Pinnacles National Park](https://get-nyx.com/parks/pinnacles): Bortle 3 (estimate), clearest in July, Milky Way core from March to September
+- [Petrified Forest National Park](https://get-nyx.com/parks/petrified-forest): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from February to October
+- [Pinnacles National Park](https://get-nyx.com/parks/pinnacles): Bortle 3 (estimate), clearest in July, Milky Way core from March to October
 - [Redwood National and State Parks](https://get-nyx.com/parks/redwood): Bortle 3 (estimate), clearest in August, Milky Way core from March to September
 - [Rocky Mountain National Park](https://get-nyx.com/parks/rocky-mountain): Bortle 3 (estimate), clearest in September, Milky Way core from March to September
-- [Saguaro National Park](https://get-nyx.com/parks/saguaro): Bortle 5 (estimate), clearest in May, Milky Way core from March to September
-- [Sequoia National Park](https://get-nyx.com/parks/sequoia): Bortle 3 (estimate), clearest in September, Milky Way core from March to September
-- [Shenandoah National Park](https://get-nyx.com/parks/shenandoah): Bortle 4 (estimate), clearest in November, Milky Way core from March to September
-- [Theodore Roosevelt National Park](https://get-nyx.com/parks/theodore-roosevelt): Bortle 2 (estimate), clearest in July, Milky Way core from April to July
+- [Saguaro National Park](https://get-nyx.com/parks/saguaro): Bortle 5 (estimate), clearest in May, Milky Way core from February to October
+- [Sequoia National Park](https://get-nyx.com/parks/sequoia): Bortle 3 (estimate), clearest in September, Milky Way core from March to October
+- [Shenandoah National Park](https://get-nyx.com/parks/shenandoah): Bortle 4 (estimate), clearest in November, Milky Way core from March to October
+- [Theodore Roosevelt National Park](https://get-nyx.com/parks/theodore-roosevelt): Bortle 2 (estimate), clearest in July, Milky Way core from April to August
 - [Virgin Islands National Park](https://get-nyx.com/parks/virgin-islands): Bortle 3 (estimate), clearest in February, Milky Way core from February to October
-- [Voyageurs National Park](https://get-nyx.com/parks/voyageurs): Bortle 2 (estimate), International Dark Sky Park, clearest in July, Milky Way core in May
-- [White Sands National Park](https://get-nyx.com/parks/white-sands): Bortle 3 (estimate), clearest in May, Milky Way core from March to September
-- [Wind Cave National Park](https://get-nyx.com/parks/wind-cave): Bortle 2 (estimate), clearest in July, Milky Way core from April to August
+- [Voyageurs National Park](https://get-nyx.com/parks/voyageurs): Bortle 2 (estimate), International Dark Sky Park, clearest in July, Milky Way core from May to July
+- [White Sands National Park](https://get-nyx.com/parks/white-sands): Bortle 3 (estimate), clearest in May, Milky Way core from February to October
+- [Wind Cave National Park](https://get-nyx.com/parks/wind-cave): Bortle 2 (estimate), clearest in July, Milky Way core from March to September
 - [Wrangell–St. Elias National Park & Preserve](https://get-nyx.com/parks/wrangell-st-elias): Bortle 2 (estimate), clearest in February, Milky Way core too low
-- [Yellowstone National Park](https://get-nyx.com/parks/yellowstone): Bortle 2 (estimate), clearest in July, Milky Way core from April to August
-- [Yosemite National Park](https://get-nyx.com/parks/yosemite): Bortle 3 (estimate), clearest in August, Milky Way core from March to September
-- [Zion National Park](https://get-nyx.com/parks/zion): Bortle 3 (estimate), International Dark Sky Park, clearest in June, Milky Way core from March to September
+- [Yellowstone National Park](https://get-nyx.com/parks/yellowstone): Bortle 2 (estimate), clearest in July, Milky Way core from April to September
+- [Yosemite National Park](https://get-nyx.com/parks/yosemite): Bortle 3 (estimate), clearest in August, Milky Way core from March to October
+- [Zion National Park](https://get-nyx.com/parks/zion): Bortle 3 (estimate), International Dark Sky Park, clearest in June, Milky Way core from March to October
 
 ## Planning
 
 - [New moon calendar 2027](https://get-nyx.com/new-moon-calendar): new and full moons in Eastern and Pacific time, meteor shower peaks with the Moon's brightness, lunar eclipses
+- [Milky Way calendar 2027](https://get-nyx.com/milky-way-calendar-2027): hours of the galactic core in true darkness on every new moon
+- [Meteor showers 2027](https://get-nyx.com/meteor-showers-2027): peak nights, rates and moonlight
+- [Night sky festivals](https://get-nyx.com/night-sky-festivals): recurring astronomy festivals in the national parks, from nps.gov
+- [Darkest parks, measured](https://get-nyx.com/parks/darkest): ranked by the National Park Service's sky brightness measurements
+- [Certified Dark Sky Parks](https://get-nyx.com/parks/dark-sky-parks)
+- [Stargazing near a city](https://get-nyx.com/stargazing-near/): the dark-sky parks nearest 22 US cities
+- [Case study](https://get-nyx.com/case-study): how Nyx was designed for night-adapted eyes
+- [Press kit](https://get-nyx.com/press/)
 
 ## Guides
 
@@ -92,4 +100,4 @@
 
 ## Data
 
-Clouds: ERA5 reanalysis 2015-2024 (Copernicus Climate Change Service). Sky measurements and park data: National Park Service. Bortle classes are conservative planning estimates, not measurements. Meteor showers: International Meteor Organization. Moon phases computed (Meeus). The app's live forecast comes from Open-Meteo.
+Clouds: ERA5 reanalysis 2015-2024 (Copernicus Climate Change Service). Sky measurements and park data: National Park Service. Bortle classes are conservative planning estimates, not measurements. Meteor showers: International Meteor Organization. Moon phases computed (Meeus). The app's live forecast comes from Open-Meteo.com (CC BY 4.0).

@@ -83,11 +83,13 @@
       <a href="/parks/">Parks</a>
       <a class="opt" href="/new-moon-calendar">New moons</a>
       <a class="opt" href="/learn/">Guides</a>
+      <a class="opt" href="/privacy">Privacy</a>
       <a href="/support">Support</a>
     </nav>
     <a class="get" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx<span class="visually-hidden"> on the App Store</span></a>
-    <input type="checkbox" id="nv" role="switch" aria-label="Night vision: show this page in red">
+    <input type="checkbox" id="nv" role="switch" aria-describedby="nv-note">
     <label class="nv-switch" for="nv"><span class="label-long">Night vision</span><span class="label-short">Red light</span><span class="track" aria-hidden="true"></span></label>
+    <span id="nv-note" class="visually-hidden">Shows this page in red. Other pages open in normal colours.</span>
   </div>
 </header>
 <main id="main">
@@ -98,7 +100,7 @@
     <div class="cta-row"><a class="pill primary" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx free on the App Store</a></div>
   </header>
   <div class="prose doc">
-  <div class="table-wrap"><table>
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Meteor showers in 2027"><table>
     <thead><tr><th scope="col">Shower</th><th scope="col">Peak (Eastern time)</th><th scope="col">Active</th><th scope="col">Rate at best, per hour</th><th scope="col">Moon at peak</th><th scope="col">Where</th></tr></thead>
     <tbody>
       <tr><th scope="row">Quadrantids</th><td>night of January 3</td><td>Dec 28 to Jan 12</td><td>about 80</td><td>about 13%</td><td>best from the north</td></tr>
@@ -116,7 +118,7 @@
       <tr><th scope="row">Ursids</th><td>night of December 22</td><td>Dec 17 to Dec 26</td><td>about 10</td><td>about 21%</td><td>best from the north</td></tr>
     </tbody>
   </table></div>
-  <p class="note">Rates are the International Meteor Organization's zenithal hourly rate, for a perfectly dark sky with the radiant overhead; most observers see a third to a half of it. Peaks from the IMO 2027 calendar, some computed from solar longitude (good to about half a day). Moon brightness is approximate.</p>
+  <p class="note">Rates are the International Meteor Organization's zenithal hourly rate, for a perfectly dark sky with the radiant overhead; most observers see a third to a half of it. The peak times of the Quadrantids, Perseids and Geminids are the International Meteor Organization's; the rest are computed from each shower's solar longitude and good to about half a day. Moon brightness is approximate.</p>
   <p>Watch after midnight, when your side of Earth faces into the stream, from a dark park with a wide sky. Lie back and give your eyes twenty minutes. <a href="/learn/how-to-watch-a-meteor-shower">How to watch a meteor shower</a>, and the <a href="/parks/dark-sky-parks">certified Dark Sky Parks</a> to watch from.</p>
 
   <h2 id="faq">Questions</h2>
@@ -147,6 +149,8 @@
           <li><a href="/new-moon-calendar">New moon calendar 2027</a></li>
           <li><a href="/milky-way-calendar-2027">Milky Way calendar 2027</a></li>
           <li><a href="/meteor-showers-2027">Meteor showers 2027</a></li>
+          <li><a href="/night-sky-festivals">Night sky festivals</a></li>
+          <li><a href="/stargazing-near/">Stargazing near a city</a></li>
           <li><a href="/learn/">Stargazing guides</a></li>
         </ul>
       </div>
@@ -169,7 +173,7 @@
         </ul>
       </div>
     </div>
-    <p class="credits">Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Sky brightness measurements and park data: National Park Service. Meteor showers: International Meteor Organization. Eclipses: NASA/GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
+    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
   </div>
 </footer>
 </body>

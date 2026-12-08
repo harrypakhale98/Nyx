@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Designing for night-adapted eyes — Nyx, dark-sky planner</title>
+<title>Designing for night-adapted eyes | Nyx</title>
 <meta name="description" content="How Nyx was designed: one honest score, uncertainty drawn rather than hidden, a red palette with measured contrast, a shader Moon and accessibility built in.">
 <meta name="apple-itunes-app" content="app-id=6818817800">
 <meta name="color-scheme" content="dark">
@@ -38,14 +38,15 @@
     <a class="brand" href="./" aria-label="Nyx, home"><img src="images/nyx-icon-96.webp" width="30" height="30" alt="">Nyx</a>
     <nav class="site-nav" aria-label="Site">
       <a href="parks/">Parks</a>
-      <a href="privacy">Privacy</a>
+      <a class="opt" href="new-moon-calendar">New moons</a>
+      <a class="opt" href="learn/">Guides</a>
+      <a class="opt" href="privacy">Privacy</a>
       <a href="support">Support</a>
-      <a class="opt" href="press/">Press</a>
-      <a class="opt" href="case-study" aria-current="page">Case study</a>
     </nav>
     <a class="get" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx<span class="visually-hidden"> on the App Store</span></a>
-    <input type="checkbox" id="nv" role="switch" aria-label="Night vision: show this page in red">
+    <input type="checkbox" id="nv" role="switch" aria-describedby="nv-note">
     <label class="nv-switch" for="nv"><span class="label-long">Night vision</span><span class="label-short">Red light</span><span class="track" aria-hidden="true"></span></label>
+    <span id="nv-note" class="visually-hidden">Shows this page in red. Other pages open in normal colours.</span>
   </div>
 </header>
 <main id="main">
@@ -63,7 +64,7 @@
   <p>Each night gets a darkness score from 0 to 100. Four parts feed it: moonlight (by the Moon's phase and how high it stands through true darkness), clouds, sky glow (from the park's estimated Bortle class) and the hours of true darkness. The Moon counts most. Then the weakest part may cap the result. An early version only added, and an overcast desert night with no Moon still read as good; until late October 2026 a full Moon over a clear, dark park could too, and now moonlight caps the score like the rest. People do not experience a night as a sum; one problem spoils it.</p>
   <div class="panel">
     <p><strong>A worked example.</strong> A clear, moonless November night at Joshua Tree (Bortle 3, about eleven hours of true darkness), and the same night with 40% cloud:</p>
-    <div class="table-wrap"><table>
+    <div class="table-wrap" role="region" tabindex="0" aria-label="One score, and the weakest link"><table>
       <thead><tr><th scope="col">Part</th><th scope="col">Clear</th><th scope="col">40% cloud</th></tr></thead>
       <tbody>
         <tr><th scope="row">Moonlight</th><td>Full marks</td><td>Full marks</td></tr>
@@ -80,33 +81,33 @@
   <h2>Drawing honesty</h2>
   <p>A forecast is good for a few days and guesswork after that, and the design has to show the difference without a paragraph of caveats.</p>
   <ul>
-    <li><strong>Filled, half-filled, hollow.</strong> On the calendar, the time river and the widgets, a filled night has a full forecast. A half-filled night is an early look, where the forecast is eased toward the park's usual clouds. A hollow night has no forecast yet and uses the usual clouds alone, from ten years of ERA5 reanalysis. A night nobody can forecast is never treated as clear.</li>
-    <li><strong>Model bands.</strong> At the US national parks, three independent weather models are compared for the next seven days. When they disagree, the river draws the range of scores they allow, and the words say "Models differ".</li>
+    <li><strong>Filled, half-filled, hollow.</strong> On the calendar, the time river and the widgets, a filled night has a full forecast. A half-filled night is an early look, where the forecast is eased toward the park's usual clouds. A hollow night has no forecast yet and uses the usual clouds alone, from ten years of ERA5, a record of past weather rebuilt from observations. A night nobody can forecast is never treated as clear.</li>
+    <li><strong>Model bands.</strong> At the US national parks, three independent weather models are compared for the next seven days. When they disagree, the river draws the range of scores they allow, and the words say the score could be, for example, 72 to 89.</li>
     <li><strong>Estimates named as estimates.</strong> Bortle classes, sky glow from satellite night lights and meteor rates all carry the word, and About the data says what each cannot do.</li>
     <li><strong>Access first.</strong> At the US national parks, closures from the National Park Service sit beside the score; elsewhere Nyx says it cannot check them. A score never confirms that a road is open, and the app says so.</li>
   </ul>
 
   <h2>Red light, measured</h2>
-  <p>Eyes take twenty to thirty minutes to adapt to the dark, and a white screen undoes it in a second. Nyx is dark by default, and its night-vision mode turns every surface red, native controls included. Red at low brightness is easy to make unreadable, so the palette was tuned against WCAG contrast rather than by eye:</p>
+  <p>Eyes take twenty to thirty minutes to adapt to the dark, and a white screen undoes it in a second. Nyx is dark by default, and its night-vision mode turns every surface red, native controls included. Red at low brightness is easy to make unreadable, so the palette was tuned against the Web Content Accessibility Guidelines' contrast ratios rather than by eye:</p>
   <ul class="swatches">
     <li class="on-black">Red text on black<br><strong>6.9 : 1</strong></li>
-    <li class="on-panel">Red text on a red panel<br><strong>5.6 : 1</strong>, secondary 5.3 : 1</li>
+    <li class="on-panel">Red text on a red panel<br><strong>6.7 : 1</strong>, secondary 6.2 : 1</li>
     <li class="on-ink">Starlight on indigo<br><strong>16.7 : 1</strong>, secondary 8.9 : 1</li>
     <li class="on-amber">Black on amber<br><strong>11.9 : 1</strong></li>
   </ul>
   <p class="note">Ratios are computed from the design tokens. Antialiased and composited pixels on a real screen still need sampling on a device, and that pass is not finished.</p>
 
   <h2>A Moon you could print</h2>
-  <p>The Moon is not an image. A Metal shader draws it as a lit sphere, pixel by pixel, from NASA's lunar color map. The light comes from the Sun's real direction for that night. The disc is turned so its north pole points where it does from the park, with the Moon's libration applied, and the dark side carries a faint earthshine. Reflectance follows Lommel–Seeliger, so a full Moon stays evenly bright to its edge, as the real one does. On Apple Vision Pro the same map wraps a globe you can place on a table, lit at the night's true phase. Drag it and it turns back to the face we always see.</p>
+  <p>The Moon is not an image. A Metal shader draws it as a lit sphere, pixel by pixel, from NASA's lunar color map. The light comes from the Sun's real direction for that night. The disc is turned so its north pole points where it does from the park, with the Moon's libration (the slow rocking that shows a little more of one edge) applied, and the dark side carries a faint earthshine. Reflectance follows Lommel–Seeliger, so a full Moon stays evenly bright to its edge, as the real one does. On Apple Vision Pro the same map wraps a globe you can place on a table, lit at the night's true phase. Drag it and it turns back to the face we always see.</p>
 
   <h2>For more people</h2>
   <ul>
     <li><strong>Hear it.</strong> Audio graphs let VoiceOver users hear a month of darkness, the thirty-night river and the shape of the night. "Listen to tonight" plays the night as tones with a transcript.</li>
     <li><strong>Feel it.</strong> Haptics can follow the Moon's phase, and the river ticks once per night as you scrub.</li>
-    <li><strong>Read it.</strong> Every custom control speaks a summary of its data. Layouts reflow at the largest text sizes instead of shrinking; the river becomes a native stepper.</li>
+    <li><strong>Read it.</strong> Every custom control speaks a summary of its data. Layouts reflow at the largest text sizes instead of shrinking; the river becomes the night in words, with previous and next buttons that grow with the text.</li>
     <li><strong>Get there.</strong> 62 of the 87 viewing spots carry step-free or partly step-free notes, each quoting the park's own accessibility page.</li>
   </ul>
-  <p class="note">Apple's automated accessibility audit passes on 35 screens of the iPhone app, in both palettes, in the iOS 27 simulator, and on eleven key screens at the largest text size with Increase Contrast and Bold Text; the key screens also pass in iOS 26.5. A few findings the audit cannot sample, such as text over system glass, were checked by eye and are listed in the test. The Apple Watch and Apple Vision Pro apps are not covered by it. Testing with people who use VoiceOver and Voice Control, on real devices, is the next step.</p>
+  <p class="note">Apple's automated accessibility audit passes on 51 screens of the iPhone app, in both palettes, in the iOS 27 simulator, and on fifteen key screens at the largest text size with Increase Contrast and Bold Text. A few findings the audit cannot sample, such as text over system glass, were checked by eye and are listed in the test. The Apple Watch and Apple Vision Pro apps are not covered by it. Testing with people who use VoiceOver and Voice Control, on real devices, is the next step.</p>
 
   <h2>What was left out, and why</h2>
   <ul>
@@ -121,7 +122,7 @@
   <ul class="figures">
     <li><span class="num">63</span>national parks, 87 named viewing spots</li>
     <li><span class="num">0</span>data collected; four public services, each with its own switch</li>
-    <li><span class="num" id="tests">1,324</span>unit tests in 144 suites</li>
+    <li><span class="num" id="tests">1,328</span>unit tests in 144 suites</li>
     <li><span class="num">3.7 min</span>largest Moon rise or set difference from the U.S. Naval Observatory at mid-latitude parks; under a minute for the Sun</li>
   </ul>
   <p class="note">Moon times were also checked at parks in Alaska, Hawaiʻi, American Samoa and the Virgin Islands, where they agree to within a minute. Terrain and the atmosphere can shift what you actually see by a few minutes more.</p>
@@ -165,7 +166,7 @@
         </ul>
       </div>
     </div>
-    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
+    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
   </div>
 </footer>
 </body>

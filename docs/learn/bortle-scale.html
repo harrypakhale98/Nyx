@@ -60,7 +60,7 @@
  "description": "The Bortle scale describes how a night sky looks to an observer. It runs from class 1, an exceptionally dark sky, to class 9, a bright inner-city…",
  "datePublished": "2026-12-07",
  "dateModified": "2026-12-07",
- "wordCount": 445,
+ "wordCount": 447,
  "author": {
   "@type": "Person",
   "name": "Hardik Pakhale",
@@ -90,12 +90,14 @@
     <nav class="site-nav" aria-label="Site">
       <a href="/parks/">Parks</a>
       <a class="opt" href="/new-moon-calendar">New moons</a>
-      <a class="opt" aria-current="page" href="/learn/">Guides</a>
+      <a class="opt" href="/learn/" aria-current="true">Guides</a>
+      <a class="opt" href="/privacy">Privacy</a>
       <a href="/support">Support</a>
     </nav>
     <a class="get" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx<span class="visually-hidden"> on the App Store</span></a>
-    <input type="checkbox" id="nv" role="switch" aria-label="Night vision: show this page in red">
+    <input type="checkbox" id="nv" role="switch" aria-describedby="nv-note">
     <label class="nv-switch" for="nv"><span class="label-long">Night vision</span><span class="label-short">Red light</span><span class="track" aria-hidden="true"></span></label>
+    <span id="nv-note" class="visually-hidden">Shows this page in red. Other pages open in normal colours.</span>
   </div>
 </header>
 <main id="main">
@@ -109,8 +111,24 @@
   <p>Classes 1 and 2 describe very dark skies. Class 3 is a rural sky where artificial light may be visible near the horizon. Class 4 is a transition toward suburban conditions. Classes 5 and 6 bring more sky glow, and classes 7 through 9 describe increasingly bright skies. These are broad descriptions, not a checklist that every observer will agree on perfectly.</p>
   <p>Your experience depends on more than artificial light. A full moon can brighten an otherwise remote park. Haze and smoke scatter light. A cloud can reflect light from a town or hide the stars altogether. Trees, cliffs and mountains can block your view without changing the darkness of the open sky. Even your eyes need time to adjust after a bright screen or a car&#x27;s headlights.</p>
   <p>Nyx includes a conservative Bortle estimate for each park. It is a planning assumption, not a measurement made at the moment you arrive. A large park may contain very different viewing conditions. An estimate for the park cannot describe every campground, overlook or trail. This is why the app labels the class as an estimate and keeps weather, moonlight and the length of darkness separate in the score breakdown.</p>
-  <p>When you record a journal entry, choose the class that seems closest to the sky you observed. There is no need to turn your evening into an examination. Note whether the Milky Way was visible, where a bright horizon appeared, and whether haze or the Moon changed the view. Those notes may be more useful on your next trip than the number alone.</p>
+  <p>When you record a night in Nyx&#x27;s journal, choose the class that seems closest to the sky you observed. There is no need to turn your evening into an examination. Note whether the Milky Way was visible, where a bright horizon appeared, and whether haze or the Moon changed the view. Those notes may be more useful on your next trip than the number alone.</p>
   <p>Try comparing the same place on different nights. A moonless evening after clear weather can feel very different from a humid night under a bright Moon. That difference is part of learning to read the sky. Use the scale to describe an experience, use the forecast to prepare, and give yourself time to look before deciding what you can see.</p>
+  <h2 id="scale">The scale at the national parks</h2>
+  <div class="table-wrap" role="region" tabindex="0" aria-label="The scale at the national parks"><table>
+    <thead><tr><th scope="col">Class</th><th scope="col">Sky</th><th scope="col">National parks at about this class (our estimates)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1</th><td>An exceptionally dark sky</td><td>–</td></tr>
+      <tr><th scope="row">2</th><td>A very dark sky</td><td>Badlands, Big Bend, Black Canyon of the Gunnison, Bryce Canyon, Canyonlands and 29 more</td></tr>
+      <tr><th scope="row">3</th><td>A rural sky</td><td>Acadia, American Samoa, Arches, Everglades, Great Smoky Mountains and 15 more</td></tr>
+      <tr><th scope="row">4</th><td>A rural and suburban transition sky</td><td>Congaree, Mammoth Cave, Shenandoah</td></tr>
+      <tr><th scope="row">5</th><td>A suburban sky</td><td>Biscayne, Hot Springs, Saguaro</td></tr>
+      <tr><th scope="row">6</th><td>A bright suburban sky</td><td>Cuyahoga Valley, Indiana Dunes</td></tr>
+      <tr><th scope="row">7</th><td>A suburban and urban transition sky</td><td>–</td></tr>
+      <tr><th scope="row">8</th><td>A city sky</td><td>Gateway Arch</td></tr>
+      <tr><th scope="row">9</th><td>An inner-city sky</td><td>–</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Estimates are conservative and describe a park's darker viewing places; see the <a href="/parks/darkest">Park Service's own measurements</a>.</p>
   <p>See the <a href="/parks/darkest">darkest national parks as the Park Service measured them</a>, or start with <a href="/parks/great-basin">Great Basin</a>, <a href="/parks/big-bend">Big Bend</a> and <a href="/parks/death-valley">Death Valley</a>, three of the darkest.</p>
   <div class="panel">
     <p>This guide also lives inside Nyx, which scores every night from 0 to 100 for the 63 US national parks and dark-sky places worldwide, and works offline in the field.</p>
@@ -147,6 +165,8 @@
           <li><a href="/new-moon-calendar">New moon calendar 2027</a></li>
           <li><a href="/milky-way-calendar-2027">Milky Way calendar 2027</a></li>
           <li><a href="/meteor-showers-2027">Meteor showers 2027</a></li>
+          <li><a href="/night-sky-festivals">Night sky festivals</a></li>
+          <li><a href="/stargazing-near/">Stargazing near a city</a></li>
           <li><a href="/learn/">Stargazing guides</a></li>
         </ul>
       </div>
@@ -169,7 +189,7 @@
         </ul>
       </div>
     </div>
-    <p class="credits">Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Sky brightness measurements and park data: National Park Service. Meteor showers: International Meteor Organization. Eclipses: NASA/GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
+    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
   </div>
 </footer>
 </body>

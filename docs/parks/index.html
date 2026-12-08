@@ -443,14 +443,16 @@
   <div class="inner">
     <a class="brand" href="/" aria-label="Nyx, home"><img src="/images/nyx-icon-96.webp" width="30" height="30" alt="">Nyx</a>
     <nav class="site-nav" aria-label="Site">
-      <a aria-current="page" href="/parks/">Parks</a>
+      <a href="/parks/" aria-current="page">Parks</a>
       <a class="opt" href="/new-moon-calendar">New moons</a>
       <a class="opt" href="/learn/">Guides</a>
+      <a class="opt" href="/privacy">Privacy</a>
       <a href="/support">Support</a>
     </nav>
     <a class="get" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx<span class="visually-hidden"> on the App Store</span></a>
-    <input type="checkbox" id="nv" role="switch" aria-label="Night vision: show this page in red">
+    <input type="checkbox" id="nv" role="switch" aria-describedby="nv-note">
     <label class="nv-switch" for="nv"><span class="label-long">Night vision</span><span class="label-short">Red light</span><span class="track" aria-hidden="true"></span></label>
+    <span id="nv-note" class="visually-hidden">Shows this page in red. Other pages open in normal colours.</span>
   </div>
 </header>
 <main id="main">
@@ -461,7 +463,7 @@
     <div class="cta-row"><a class="pill primary" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get tonight's score for every park</a></div>
   </header>
   <div class="prose doc">
-  <p>Sky darkness is our conservative Bortle estimate, from DarkSky International and National Park Service night-sky pages; lower is darker. The clearest month is the one with the largest share of mostly clear nights from 2015 to 2024. Choose a park here, then the night: within a few days of a <a href="/new-moon-calendar">new moon</a> is the place to start.</p>
+  <p>Sky darkness is our conservative Bortle estimate, from DarkSky International and National Park Service night-sky pages; lower is darker. The clearest month is the one with the largest share of mostly clear nights from 2015 to 2024, among months with an hour or more of true darkness; Haleakalā has none because its cloud records count the deck below the summit. Choose a park here, then the night: within a few days of a <a href="/new-moon-calendar">new moon</a> is the place to start.</p>
   <ul class="toc" aria-label="Other ways to choose">
     <li><a href="/parks/darkest">Darkest, as measured</a></li>
     <li><a href="/parks/dark-sky-parks">Certified Dark Sky Parks</a></li>
@@ -470,69 +472,70 @@
     <li><a href="/night-sky-festivals">Night sky festivals</a></li>
   </ul>
   <p>By state: <a href="/parks/state/alaska">Alaska</a>, <a href="/parks/state/arizona">Arizona</a>, <a href="/parks/state/california">California</a>, <a href="/parks/state/colorado">Colorado</a>, <a href="/parks/state/florida">Florida</a>, <a href="/parks/state/utah">Utah</a>, <a href="/parks/state/washington">Washington</a>. Near a city: <a href="/stargazing-near/los-angeles">Los Angeles</a>, <a href="/stargazing-near/san-diego">San Diego</a>, <a href="/stargazing-near/san-francisco">San Francisco</a>, <a href="/stargazing-near/sacramento">Sacramento</a>, <a href="/stargazing-near/las-vegas">Las Vegas</a>, <a href="/stargazing-near/phoenix">Phoenix</a>, <a href="/stargazing-near/tucson">Tucson</a>, <a href="/stargazing-near/albuquerque">Albuquerque</a>, <a href="/stargazing-near/denver">Denver</a>, <a href="/stargazing-near/salt-lake-city">Salt Lake City</a>, <a href="/stargazing-near/seattle">Seattle</a>, <a href="/stargazing-near/portland">Portland</a>, <a href="/stargazing-near/dallas">Dallas</a>, <a href="/stargazing-near/houston">Houston</a>, <a href="/stargazing-near/austin">Austin</a>, <a href="/stargazing-near/chicago">Chicago</a>, <a href="/stargazing-near/minneapolis">Minneapolis</a>, <a href="/stargazing-near/atlanta">Atlanta</a>, <a href="/stargazing-near/miami">Miami</a>, <a href="/stargazing-near/washington-dc">Washington, DC</a>, <a href="/stargazing-near/new-york">New York</a>, <a href="/stargazing-near/boston">Boston</a>.</p>
-  <div class="table-wrap"><table>
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Stargazing in the US national parks"><table>
+    <caption class="visually-hidden">All 63 parks, darkest sky first</caption>
     <thead><tr><th scope="col">Park</th><th scope="col">State</th><th scope="col">Sky</th><th scope="col">Dark Sky Park</th><th scope="col">Clearest month</th><th scope="col">Milky Way core</th></tr></thead>
     <tbody>
-      <tr><th scope="row"><a href="/parks/badlands">Badlands</a></th><td>SD</td><td>Bortle 2</td><td>Yes</td><td>July (62% clear)</td><td>April to August</td></tr>
+      <tr><th scope="row"><a href="/parks/badlands">Badlands</a></th><td>SD</td><td>Bortle 2</td><td>Yes</td><td>July (62% clear)</td><td>March to September</td></tr>
       <tr><th scope="row"><a href="/parks/big-bend">Big Bend</a></th><td>TX</td><td>Bortle 2</td><td>Yes</td><td>May (70% clear)</td><td>February to October</td></tr>
       <tr><th scope="row"><a href="/parks/black-canyon-of-the-gunnison">Black Canyon of the Gunnison</a></th><td>CO</td><td>Bortle 2</td><td>Yes</td><td>September (70% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/bryce-canyon">Bryce Canyon</a></th><td>UT</td><td>Bortle 2</td><td>Yes</td><td>September (75% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/bryce-canyon">Bryce Canyon</a></th><td>UT</td><td>Bortle 2</td><td>Yes</td><td>September (75% clear)</td><td>March to October</td></tr>
       <tr><th scope="row"><a href="/parks/canyonlands">Canyonlands</a></th><td>UT</td><td>Bortle 2</td><td>Yes</td><td>September (70% clear)</td><td>March to September</td></tr>
       <tr><th scope="row"><a href="/parks/capitol-reef">Capitol Reef</a></th><td>UT</td><td>Bortle 2</td><td>Yes</td><td>September (73% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/death-valley">Death Valley</a></th><td>CA, NV</td><td>Bortle 2</td><td>Yes</td><td>September (87% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/glacier">Glacier</a></th><td>MT</td><td>Bortle 2</td><td>Yes</td><td>July (70% clear)</td><td>May</td></tr>
-      <tr><th scope="row"><a href="/parks/grand-canyon">Grand Canyon</a></th><td>AZ</td><td>Bortle 2</td><td>Yes</td><td>June (75% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/death-valley">Death Valley</a></th><td>CA, NV</td><td>Bortle 2</td><td>Yes</td><td>September (87% clear)</td><td>March to October</td></tr>
+      <tr><th scope="row"><a href="/parks/glacier">Glacier</a></th><td>MT</td><td>Bortle 2</td><td>Yes</td><td>July (70% clear)</td><td>May to June</td></tr>
+      <tr><th scope="row"><a href="/parks/grand-canyon">Grand Canyon</a></th><td>AZ</td><td>Bortle 2</td><td>Yes</td><td>June (75% clear)</td><td>February to October</td></tr>
       <tr><th scope="row"><a href="/parks/great-basin">Great Basin</a></th><td>NV</td><td>Bortle 2</td><td>Yes</td><td>September (73% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/great-sand-dunes">Great Sand Dunes</a></th><td>CO</td><td>Bortle 2</td><td>Yes</td><td>September (70% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/petrified-forest">Petrified Forest</a></th><td>AZ</td><td>Bortle 2</td><td>Yes</td><td>September (73% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/voyageurs">Voyageurs</a></th><td>MN</td><td>Bortle 2</td><td>Yes</td><td>July (48% clear)</td><td>May</td></tr>
-      <tr><th scope="row"><a href="/parks/carlsbad-caverns">Carlsbad Caverns</a></th><td>NM</td><td>Bortle 2</td><td>No</td><td>May (66% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/channel-islands">Channel Islands</a></th><td>CA</td><td>Bortle 2</td><td>No</td><td>September (63% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/crater-lake">Crater Lake</a></th><td>OR</td><td>Bortle 2</td><td>No</td><td>July (81% clear)</td><td>April to August</td></tr>
-      <tr><th scope="row"><a href="/parks/denali">Denali</a></th><td>AK</td><td>Bortle 2</td><td>No</td><td>January (22% clear)</td><td>Too low</td></tr>
+      <tr><th scope="row"><a href="/parks/great-sand-dunes">Great Sand Dunes</a></th><td>CO</td><td>Bortle 2</td><td>Yes</td><td>September (70% clear)</td><td>March to October</td></tr>
+      <tr><th scope="row"><a href="/parks/petrified-forest">Petrified Forest</a></th><td>AZ</td><td>Bortle 2</td><td>Yes</td><td>September (73% clear)</td><td>February to October</td></tr>
+      <tr><th scope="row"><a href="/parks/voyageurs">Voyageurs</a></th><td>MN</td><td>Bortle 2</td><td>Yes</td><td>July (48% clear)</td><td>May to July</td></tr>
+      <tr><th scope="row"><a href="/parks/carlsbad-caverns">Carlsbad Caverns</a></th><td>NM</td><td>Bortle 2</td><td>No</td><td>May (66% clear)</td><td>February to October</td></tr>
+      <tr><th scope="row"><a href="/parks/channel-islands">Channel Islands</a></th><td>CA</td><td>Bortle 2</td><td>No</td><td>September (63% clear)</td><td>February to October</td></tr>
+      <tr><th scope="row"><a href="/parks/crater-lake">Crater Lake</a></th><td>OR</td><td>Bortle 2</td><td>No</td><td>July (81% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/denali">Denali</a></th><td>AK</td><td>Bortle 2</td><td>No</td><td>April (29% clear)</td><td>Too low</td></tr>
       <tr><th scope="row"><a href="/parks/dry-tortugas">Dry Tortugas</a></th><td>FL</td><td>Bortle 2</td><td>No</td><td>March (61% clear)</td><td>February to October</td></tr>
       <tr><th scope="row"><a href="/parks/gates-of-the-arctic">Gates of the Arctic</a></th><td>AK</td><td>Bortle 2</td><td>No</td><td>March (29% clear)</td><td>Too low</td></tr>
       <tr><th scope="row"><a href="/parks/glacier-bay">Glacier Bay</a></th><td>AK</td><td>Bortle 2</td><td>No</td><td>February (20% clear)</td><td>Too low</td></tr>
-      <tr><th scope="row"><a href="/parks/grand-teton">Grand Teton</a></th><td>WY</td><td>Bortle 2</td><td>No</td><td>July (67% clear)</td><td>April to August</td></tr>
-      <tr><th scope="row"><a href="/parks/guadalupe-mountains">Guadalupe Mountains</a></th><td>TX</td><td>Bortle 2</td><td>No</td><td>May (74% clear)</td><td>March to October</td></tr>
-      <tr><th scope="row"><a href="/parks/haleakala">Haleakalā</a></th><td>HI</td><td>Bortle 2</td><td>No</td><td>January (40% clear)</td><td>February to October</td></tr>
+      <tr><th scope="row"><a href="/parks/grand-teton">Grand Teton</a></th><td>WY</td><td>Bortle 2</td><td>No</td><td>July (67% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/guadalupe-mountains">Guadalupe Mountains</a></th><td>TX</td><td>Bortle 2</td><td>No</td><td>May (74% clear)</td><td>February to October</td></tr>
+      <tr><th scope="row"><a href="/parks/haleakala">Haleakalā</a></th><td>HI</td><td>Bortle 2</td><td>No</td><td>–</td><td>February to October</td></tr>
       <tr><th scope="row"><a href="/parks/isle-royale">Isle Royale</a></th><td>MI</td><td>Bortle 2</td><td>No</td><td>July (38% clear)</td><td>May to July</td></tr>
       <tr><th scope="row"><a href="/parks/katmai">Katmai</a></th><td>AK</td><td>Bortle 2</td><td>No</td><td>March (15% clear)</td><td>Too low</td></tr>
       <tr><th scope="row"><a href="/parks/kenai-fjords">Kenai Fjords</a></th><td>AK</td><td>Bortle 2</td><td>No</td><td>March (18% clear)</td><td>Too low</td></tr>
       <tr><th scope="row"><a href="/parks/kobuk-valley">Kobuk Valley</a></th><td>AK</td><td>Bortle 2</td><td>No</td><td>January (34% clear)</td><td>Too low</td></tr>
       <tr><th scope="row"><a href="/parks/lake-clark">Lake Clark</a></th><td>AK</td><td>Bortle 2</td><td>No</td><td>April (21% clear)</td><td>Too low</td></tr>
       <tr><th scope="row"><a href="/parks/lassen-volcanic">Lassen Volcanic</a></th><td>CA</td><td>Bortle 2</td><td>No</td><td>July (83% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/north-cascades">North Cascades</a></th><td>WA</td><td>Bortle 2</td><td>No</td><td>July (55% clear)</td><td>May</td></tr>
-      <tr><th scope="row"><a href="/parks/theodore-roosevelt">Theodore Roosevelt</a></th><td>ND</td><td>Bortle 2</td><td>No</td><td>July (57% clear)</td><td>April to July</td></tr>
-      <tr><th scope="row"><a href="/parks/wind-cave">Wind Cave</a></th><td>SD</td><td>Bortle 2</td><td>No</td><td>July (61% clear)</td><td>April to August</td></tr>
+      <tr><th scope="row"><a href="/parks/north-cascades">North Cascades</a></th><td>WA</td><td>Bortle 2</td><td>No</td><td>July (55% clear)</td><td>May to June</td></tr>
+      <tr><th scope="row"><a href="/parks/theodore-roosevelt">Theodore Roosevelt</a></th><td>ND</td><td>Bortle 2</td><td>No</td><td>July (57% clear)</td><td>April to August</td></tr>
+      <tr><th scope="row"><a href="/parks/wind-cave">Wind Cave</a></th><td>SD</td><td>Bortle 2</td><td>No</td><td>July (61% clear)</td><td>March to September</td></tr>
       <tr><th scope="row"><a href="/parks/wrangell-st-elias">Wrangell–St. Elias</a></th><td>AK</td><td>Bortle 2</td><td>No</td><td>February (18% clear)</td><td>Too low</td></tr>
-      <tr><th scope="row"><a href="/parks/yellowstone">Yellowstone</a></th><td>ID, MT, WY</td><td>Bortle 2</td><td>No</td><td>July (69% clear)</td><td>April to August</td></tr>
+      <tr><th scope="row"><a href="/parks/yellowstone">Yellowstone</a></th><td>ID, MT, WY</td><td>Bortle 2</td><td>No</td><td>July (69% clear)</td><td>April to September</td></tr>
       <tr><th scope="row"><a href="/parks/arches">Arches</a></th><td>UT</td><td>Bortle 3</td><td>Yes</td><td>September (70% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/joshua-tree">Joshua Tree</a></th><td>CA</td><td>Bortle 3</td><td>Yes</td><td>September (87% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/mesa-verde">Mesa Verde</a></th><td>CO</td><td>Bortle 3</td><td>Yes</td><td>September (70% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/zion">Zion</a></th><td>UT</td><td>Bortle 3</td><td>Yes</td><td>June (79% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/acadia">Acadia</a></th><td>ME</td><td>Bortle 3</td><td>No</td><td>August (36% clear)</td><td>April to August</td></tr>
-      <tr><th scope="row"><a href="/parks/american-samoa">American Samoa</a></th><td>AS</td><td>Bortle 3</td><td>No</td><td>September (32% clear)</td><td>February to October</td></tr>
+      <tr><th scope="row"><a href="/parks/joshua-tree">Joshua Tree</a></th><td>CA</td><td>Bortle 3</td><td>Yes</td><td>September (87% clear)</td><td>February to October</td></tr>
+      <tr><th scope="row"><a href="/parks/mesa-verde">Mesa Verde</a></th><td>CO</td><td>Bortle 3</td><td>Yes</td><td>September (70% clear)</td><td>March to October</td></tr>
+      <tr><th scope="row"><a href="/parks/zion">Zion</a></th><td>UT</td><td>Bortle 3</td><td>Yes</td><td>June (79% clear)</td><td>March to October</td></tr>
+      <tr><th scope="row"><a href="/parks/acadia">Acadia</a></th><td>ME</td><td>Bortle 3</td><td>No</td><td>August (36% clear)</td><td>April to September</td></tr>
+      <tr><th scope="row"><a href="/parks/american-samoa">American Samoa</a></th><td>AS</td><td>Bortle 3</td><td>No</td><td>September (32% clear)</td><td>February to November</td></tr>
       <tr><th scope="row"><a href="/parks/everglades">Everglades</a></th><td>FL</td><td>Bortle 3</td><td>No</td><td>February (55% clear)</td><td>February to October</td></tr>
-      <tr><th scope="row"><a href="/parks/great-smoky-mountains">Great Smoky Mountains</a></th><td>NC, TN</td><td>Bortle 3</td><td>No</td><td>October (41% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/great-smoky-mountains">Great Smoky Mountains</a></th><td>NC, TN</td><td>Bortle 3</td><td>No</td><td>October (41% clear)</td><td>February to October</td></tr>
       <tr><th scope="row"><a href="/parks/hawaii-volcanoes">Hawaiʻi Volcanoes</a></th><td>HI</td><td>Bortle 3</td><td>No</td><td>July (56% clear)</td><td>February to October</td></tr>
-      <tr><th scope="row"><a href="/parks/kings-canyon">Kings Canyon</a></th><td>CA</td><td>Bortle 3</td><td>No</td><td>September (83% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/mount-rainier">Mount Rainier</a></th><td>WA</td><td>Bortle 3</td><td>No</td><td>July (52% clear)</td><td>April to July</td></tr>
-      <tr><th scope="row"><a href="/parks/new-river-gorge">New River Gorge</a></th><td>WV</td><td>Bortle 3</td><td>No</td><td>September (40% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/kings-canyon">Kings Canyon</a></th><td>CA</td><td>Bortle 3</td><td>No</td><td>September (83% clear)</td><td>March to October</td></tr>
+      <tr><th scope="row"><a href="/parks/mount-rainier">Mount Rainier</a></th><td>WA</td><td>Bortle 3</td><td>No</td><td>July (52% clear)</td><td>April to August</td></tr>
+      <tr><th scope="row"><a href="/parks/new-river-gorge">New River Gorge</a></th><td>WV</td><td>Bortle 3</td><td>No</td><td>September (40% clear)</td><td>March to October</td></tr>
       <tr><th scope="row"><a href="/parks/olympic">Olympic</a></th><td>WA</td><td>Bortle 3</td><td>No</td><td>July (52% clear)</td><td>May to July</td></tr>
-      <tr><th scope="row"><a href="/parks/pinnacles">Pinnacles</a></th><td>CA</td><td>Bortle 3</td><td>No</td><td>July (80% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/pinnacles">Pinnacles</a></th><td>CA</td><td>Bortle 3</td><td>No</td><td>July (80% clear)</td><td>March to October</td></tr>
       <tr><th scope="row"><a href="/parks/redwood">Redwood</a></th><td>CA</td><td>Bortle 3</td><td>No</td><td>August (62% clear)</td><td>March to September</td></tr>
       <tr><th scope="row"><a href="/parks/rocky-mountain">Rocky Mountain</a></th><td>CO</td><td>Bortle 3</td><td>No</td><td>September (62% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/sequoia">Sequoia</a></th><td>CA</td><td>Bortle 3</td><td>No</td><td>September (82% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/sequoia">Sequoia</a></th><td>CA</td><td>Bortle 3</td><td>No</td><td>September (82% clear)</td><td>March to October</td></tr>
       <tr><th scope="row"><a href="/parks/virgin-islands">Virgin Islands</a></th><td>VI</td><td>Bortle 3</td><td>No</td><td>February (61% clear)</td><td>February to October</td></tr>
-      <tr><th scope="row"><a href="/parks/white-sands">White Sands</a></th><td>NM</td><td>Bortle 3</td><td>No</td><td>May (76% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/yosemite">Yosemite</a></th><td>CA</td><td>Bortle 3</td><td>No</td><td>August (83% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/mammoth-cave">Mammoth Cave</a></th><td>KY</td><td>Bortle 4</td><td>Yes</td><td>September (51% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/congaree">Congaree</a></th><td>SC</td><td>Bortle 4</td><td>No</td><td>October (51% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/shenandoah">Shenandoah</a></th><td>VA</td><td>Bortle 4</td><td>No</td><td>November (42% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/white-sands">White Sands</a></th><td>NM</td><td>Bortle 3</td><td>No</td><td>May (76% clear)</td><td>February to October</td></tr>
+      <tr><th scope="row"><a href="/parks/yosemite">Yosemite</a></th><td>CA</td><td>Bortle 3</td><td>No</td><td>August (83% clear)</td><td>March to October</td></tr>
+      <tr><th scope="row"><a href="/parks/mammoth-cave">Mammoth Cave</a></th><td>KY</td><td>Bortle 4</td><td>Yes</td><td>September (51% clear)</td><td>March to October</td></tr>
+      <tr><th scope="row"><a href="/parks/congaree">Congaree</a></th><td>SC</td><td>Bortle 4</td><td>No</td><td>October (51% clear)</td><td>February to October</td></tr>
+      <tr><th scope="row"><a href="/parks/shenandoah">Shenandoah</a></th><td>VA</td><td>Bortle 4</td><td>No</td><td>November (42% clear)</td><td>March to October</td></tr>
       <tr><th scope="row"><a href="/parks/biscayne">Biscayne</a></th><td>FL</td><td>Bortle 5</td><td>No</td><td>February (48% clear)</td><td>February to October</td></tr>
-      <tr><th scope="row"><a href="/parks/hot-springs">Hot Springs</a></th><td>AR</td><td>Bortle 5</td><td>No</td><td>September (59% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/saguaro">Saguaro</a></th><td>AZ</td><td>Bortle 5</td><td>No</td><td>May (82% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/hot-springs">Hot Springs</a></th><td>AR</td><td>Bortle 5</td><td>No</td><td>September (59% clear)</td><td>February to October</td></tr>
+      <tr><th scope="row"><a href="/parks/saguaro">Saguaro</a></th><td>AZ</td><td>Bortle 5</td><td>No</td><td>May (82% clear)</td><td>February to October</td></tr>
       <tr><th scope="row"><a href="/parks/cuyahoga-valley">Cuyahoga Valley</a></th><td>OH</td><td>Bortle 6</td><td>No</td><td>September (41% clear)</td><td>March to September</td></tr>
       <tr><th scope="row"><a href="/parks/indiana-dunes">Indiana Dunes</a></th><td>IN</td><td>Bortle 6</td><td>No</td><td>July (42% clear)</td><td>March to September</td></tr>
       <tr><th scope="row"><a href="/parks/gateway-arch">Gateway Arch</a></th><td>MO</td><td>Bortle 8</td><td>No</td><td>September (50% clear)</td><td>March to September</td></tr>
@@ -562,6 +565,8 @@
           <li><a href="/new-moon-calendar">New moon calendar 2027</a></li>
           <li><a href="/milky-way-calendar-2027">Milky Way calendar 2027</a></li>
           <li><a href="/meteor-showers-2027">Meteor showers 2027</a></li>
+          <li><a href="/night-sky-festivals">Night sky festivals</a></li>
+          <li><a href="/stargazing-near/">Stargazing near a city</a></li>
           <li><a href="/learn/">Stargazing guides</a></li>
         </ul>
       </div>
@@ -584,7 +589,7 @@
         </ul>
       </div>
     </div>
-    <p class="credits">Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Sky brightness measurements and park data: National Park Service. Meteor showers: International Meteor Organization. Eclipses: NASA/GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
+    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
   </div>
 </footer>
 </body>

@@ -72,7 +72,7 @@
    "name": "Which meteor showers have a dark Moon in 2027?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "the Quadrantids (Moon about 13% lit); the Eta Aquariids (Moon about 0% lit); the Southern Delta Aquariids (Moon about 4% lit)."
+    "text": "The Quadrantids (Moon about 13% lit); the Eta Aquariids (near new Moon); the Southern Delta Aquariids (Moon about 4% lit)."
    }
   }
  ]
@@ -89,13 +89,15 @@
     <a class="brand" href="/" aria-label="Nyx, home"><img src="/images/nyx-icon-96.webp" width="30" height="30" alt="">Nyx</a>
     <nav class="site-nav" aria-label="Site">
       <a href="/parks/">Parks</a>
-      <a class="opt" aria-current="page" href="/new-moon-calendar">New moons</a>
+      <a class="opt" href="/new-moon-calendar" aria-current="page">New moons</a>
       <a class="opt" href="/learn/">Guides</a>
+      <a class="opt" href="/privacy">Privacy</a>
       <a href="/support">Support</a>
     </nav>
     <a class="get" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx<span class="visually-hidden"> on the App Store</span></a>
-    <input type="checkbox" id="nv" role="switch" aria-label="Night vision: show this page in red">
+    <input type="checkbox" id="nv" role="switch" aria-describedby="nv-note">
     <label class="nv-switch" for="nv"><span class="label-long">Night vision</span><span class="label-short">Red light</span><span class="track" aria-hidden="true"></span></label>
+    <span id="nv-note" class="visually-hidden">Shows this page in red. Other pages open in normal colours.</span>
   </div>
 </header>
 <main id="main">
@@ -113,7 +115,7 @@
     <li><a href="#faq">Questions</a></li>
   </ul>
   <h2 id="phases">New and full moons</h2>
-  <div class="table-wrap"><table>
+  <div class="table-wrap" role="region" tabindex="0" aria-label="New and full moons"><table>
     <thead><tr><th scope="col">Phase</th><th scope="col">Eastern time</th><th scope="col">Pacific time</th></tr></thead>
     <tbody>
       <tr><th scope="row"><strong>New moon</strong></th><td>Tue Dec 8, 7:52 pm</td><td>Tue Dec 8, 4:52 pm</td></tr>
@@ -145,11 +147,11 @@
       <tr><th scope="row"><strong>New moon</strong></th><td>Mon Dec 27, 3:12 pm</td><td>Mon Dec 27, 12:12 pm</td></tr>
     </tbody>
   </table></div>
-  <p class="note">Times computed with the method in Jean Meeus's Astronomical Algorithms; they agree with published tables to about a minute. Alaska is 4 hours behind Eastern time and Hawaii 5 or 6.</p>
+  <p class="note">Times computed with the method in Jean Meeus's Astronomical Algorithms; they agree with published tables to about a minute. For other parks: Arizona is 2 or 3 hours behind Eastern time (no daylight saving), Alaska 4, Hawaii 5 or 6, and American Samoa 6 or 7; the US Virgin Islands keep Atlantic time, the same as Eastern daylight time.</p>
 
   <h2 id="showers">Meteor showers in 2027</h2>
   <p>Rates are the International Meteor Organization's zenithal hourly rate: what one observer would see under a perfectly dark sky with the radiant overhead. Real counts are lower, and a bright Moon lowers them most.</p>
-  <div class="table-wrap"><table>
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Meteor showers in 2027"><table>
     <thead><tr><th scope="col">Shower</th><th scope="col">Peak (Eastern time)</th><th scope="col">Rate at best</th><th scope="col">Moon at peak</th></tr></thead>
     <tbody>
       <tr><th scope="row">Quadrantids</th><td>night of January 3</td><td>about 80 an hour</td><td>about 13% lit</td></tr>
@@ -167,21 +169,21 @@
       <tr><th scope="row">Ursids</th><td>night of December 22</td><td>about 10 an hour</td><td>about 21% lit</td></tr>
     </tbody>
   </table></div>
-  <p class="note">Peaks from the International Meteor Organization calendar; a few are computed from the shower's solar longitude and good to within half a day. Moon brightness is approximate.</p>
+  <p class="note">The peak times of the Quadrantids, Perseids and Geminids are the International Meteor Organization's; the rest are computed from each shower's solar longitude and good to about half a day. Moon brightness is approximate.</p>
 
   <h2 id="eclipses">Lunar eclipses in 2027</h2>
   <ul>
-    <li>February 20: penumbral, greatest at Sat Feb 20, 6:12 pm Eastern time; visible from Americas, Europe, Africa, Asia</li>
-    <li>July 18: penumbral, greatest at Sun Jul 18, 12:02 pm Eastern time; visible from e Africa, Asia, Australia, Pacific</li>
-    <li>August 17: penumbral, greatest at Tue Aug 17, 3:13 am Eastern time; visible from Pacific, Americas</li>
+    <li><strong>Sat Feb 20, 6:12 pm Eastern time</strong>: penumbral eclipse at its greatest, seen where it is night then (Americas, Europe, Africa, Asia). Penumbral only: a faint shading that is hard to see by eye; usually noticeable only when penumbral magnitude is above about 0.7.</li>
+    <li><strong>Sun Jul 18, 12:02 pm Eastern time</strong>: penumbral eclipse at its greatest, seen where it is night then (e Africa, Asia, Australia, Pacific). Penumbral only, and the Moon barely enters the penumbra: not visible to the eye or even a photograph.</li>
+    <li><strong>Tue Aug 17, 3:13 am Eastern time</strong>: penumbral eclipse at its greatest, seen where it is night then (Pacific, Americas). Penumbral only: a faint shading that is hard to see by eye; usually noticeable only when penumbral magnitude is above about 0.7.</li>
   </ul>
-  <p>All three are penumbral: the Moon dims only slightly, and most people will not notice. The next total lunar eclipse visible from the Americas is on June 26, 2029.</p>
+  <p>All three are penumbral: the Moon dims only slightly, and most people will not notice. The next total lunar eclipse visible from the lower 48 states is on the evening of June 25, 2029; Alaska and Hawaii see one on December 31, 2028.</p>
 
   <h2 id="faq">Questions</h2>
   <div class="faq">
     <details><summary>When are the new moons in 2027?</summary><p>In US Eastern time: January 7; February 6; March 8; April 6; May 6; June 4; July 3; August 2; August 31; September 29; October 29; November 27; December 27.</p></details>
     <details><summary>Why does the new moon matter for stargazing?</summary><p>Moonlight brightens the whole sky and hides faint stars and the Milky Way, even at the darkest park. Around a new moon the Moon is up mostly in daylight, so the night stays dark from dusk to dawn.</p></details>
-    <details><summary>Which meteor showers have a dark Moon in 2027?</summary><p>the Quadrantids (Moon about 13% lit); the Eta Aquariids (Moon about 0% lit); the Southern Delta Aquariids (Moon about 4% lit).</p></details>
+    <details><summary>Which meteor showers have a dark Moon in 2027?</summary><p>The Quadrantids (Moon about 13% lit); the Eta Aquariids (near new Moon); the Southern Delta Aquariids (Moon about 4% lit).</p></details>
   </div>
   <p>Ready to pick a place? <a href="/parks/">Compare every national park for stargazing</a>, or read <a href="/learn/how-to-see-the-milky-way">how to see the Milky Way</a>.</p>
   <div class="panel">
@@ -207,6 +209,8 @@
           <li><a href="/new-moon-calendar">New moon calendar 2027</a></li>
           <li><a href="/milky-way-calendar-2027">Milky Way calendar 2027</a></li>
           <li><a href="/meteor-showers-2027">Meteor showers 2027</a></li>
+          <li><a href="/night-sky-festivals">Night sky festivals</a></li>
+          <li><a href="/stargazing-near/">Stargazing near a city</a></li>
           <li><a href="/learn/">Stargazing guides</a></li>
         </ul>
       </div>
@@ -229,7 +233,7 @@
         </ul>
       </div>
     </div>
-    <p class="credits">Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Sky brightness measurements and park data: National Park Service. Meteor showers: International Meteor Organization. Eclipses: NASA/GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
+    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
   </div>
 </footer>
 </body>

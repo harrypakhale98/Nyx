@@ -62,14 +62,16 @@
   <div class="inner">
     <a class="brand" href="/" aria-label="Nyx, home"><img src="/images/nyx-icon-96.webp" width="30" height="30" alt="">Nyx</a>
     <nav class="site-nav" aria-label="Site">
-      <a aria-current="page" href="/parks/">Parks</a>
+      <a href="/parks/" aria-current="true">Parks</a>
       <a class="opt" href="/new-moon-calendar">New moons</a>
       <a class="opt" href="/learn/">Guides</a>
+      <a class="opt" href="/privacy">Privacy</a>
       <a href="/support">Support</a>
     </nav>
     <a class="get" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx<span class="visually-hidden"> on the App Store</span></a>
-    <input type="checkbox" id="nv" role="switch" aria-label="Night vision: show this page in red">
+    <input type="checkbox" id="nv" role="switch" aria-describedby="nv-note">
     <label class="nv-switch" for="nv"><span class="label-long">Night vision</span><span class="label-short">Red light</span><span class="track" aria-hidden="true"></span></label>
+    <span id="nv-note" class="visually-hidden">Shows this page in red. Other pages open in normal colours.</span>
   </div>
 </header>
 <main id="main">
@@ -81,30 +83,30 @@
   </header>
   <div class="prose doc">
   <p>An International Dark Sky Park manages its lighting, teaches visitors about the night and monitors its sky, under DarkSky International's program. Certification is about stewardship, not a darkness rating: some uncertified parks, far from any town, are just as dark.</p>
-  <div class="table-wrap"><table>
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Certified Dark Sky national parks"><table>
     <thead><tr><th scope="col">Park</th><th scope="col">Sky</th><th scope="col">Dark Sky Park</th><th scope="col">Clearest month</th><th scope="col">Milky Way core</th></tr></thead>
     <tbody>
-      <tr><th scope="row"><a href="/parks/badlands">Badlands</a></th><td>Bortle 2</td><td>Yes</td><td>July (62% clear)</td><td>April to August</td></tr>
+      <tr><th scope="row"><a href="/parks/badlands">Badlands</a></th><td>Bortle 2</td><td>Yes</td><td>July (62% clear)</td><td>March to September</td></tr>
       <tr><th scope="row"><a href="/parks/big-bend">Big Bend</a></th><td>Bortle 2</td><td>Yes</td><td>May (70% clear)</td><td>February to October</td></tr>
       <tr><th scope="row"><a href="/parks/black-canyon-of-the-gunnison">Black Canyon of the Gunnison</a></th><td>Bortle 2</td><td>Yes</td><td>September (70% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/bryce-canyon">Bryce Canyon</a></th><td>Bortle 2</td><td>Yes</td><td>September (75% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/bryce-canyon">Bryce Canyon</a></th><td>Bortle 2</td><td>Yes</td><td>September (75% clear)</td><td>March to October</td></tr>
       <tr><th scope="row"><a href="/parks/canyonlands">Canyonlands</a></th><td>Bortle 2</td><td>Yes</td><td>September (70% clear)</td><td>March to September</td></tr>
       <tr><th scope="row"><a href="/parks/capitol-reef">Capitol Reef</a></th><td>Bortle 2</td><td>Yes</td><td>September (73% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/death-valley">Death Valley</a></th><td>Bortle 2</td><td>Yes</td><td>September (87% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/glacier">Glacier</a></th><td>Bortle 2</td><td>Yes</td><td>July (70% clear)</td><td>May</td></tr>
-      <tr><th scope="row"><a href="/parks/grand-canyon">Grand Canyon</a></th><td>Bortle 2</td><td>Yes</td><td>June (75% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/death-valley">Death Valley</a></th><td>Bortle 2</td><td>Yes</td><td>September (87% clear)</td><td>March to October</td></tr>
+      <tr><th scope="row"><a href="/parks/glacier">Glacier</a></th><td>Bortle 2</td><td>Yes</td><td>July (70% clear)</td><td>May to June</td></tr>
+      <tr><th scope="row"><a href="/parks/grand-canyon">Grand Canyon</a></th><td>Bortle 2</td><td>Yes</td><td>June (75% clear)</td><td>February to October</td></tr>
       <tr><th scope="row"><a href="/parks/great-basin">Great Basin</a></th><td>Bortle 2</td><td>Yes</td><td>September (73% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/great-sand-dunes">Great Sand Dunes</a></th><td>Bortle 2</td><td>Yes</td><td>September (70% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/petrified-forest">Petrified Forest</a></th><td>Bortle 2</td><td>Yes</td><td>September (73% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/voyageurs">Voyageurs</a></th><td>Bortle 2</td><td>Yes</td><td>July (48% clear)</td><td>May</td></tr>
+      <tr><th scope="row"><a href="/parks/great-sand-dunes">Great Sand Dunes</a></th><td>Bortle 2</td><td>Yes</td><td>September (70% clear)</td><td>March to October</td></tr>
+      <tr><th scope="row"><a href="/parks/petrified-forest">Petrified Forest</a></th><td>Bortle 2</td><td>Yes</td><td>September (73% clear)</td><td>February to October</td></tr>
+      <tr><th scope="row"><a href="/parks/voyageurs">Voyageurs</a></th><td>Bortle 2</td><td>Yes</td><td>July (48% clear)</td><td>May to July</td></tr>
       <tr><th scope="row"><a href="/parks/arches">Arches</a></th><td>Bortle 3</td><td>Yes</td><td>September (70% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/joshua-tree">Joshua Tree</a></th><td>Bortle 3</td><td>Yes</td><td>September (87% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/mesa-verde">Mesa Verde</a></th><td>Bortle 3</td><td>Yes</td><td>September (70% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/zion">Zion</a></th><td>Bortle 3</td><td>Yes</td><td>June (79% clear)</td><td>March to September</td></tr>
-      <tr><th scope="row"><a href="/parks/mammoth-cave">Mammoth Cave</a></th><td>Bortle 4</td><td>Yes</td><td>September (51% clear)</td><td>March to September</td></tr>
+      <tr><th scope="row"><a href="/parks/joshua-tree">Joshua Tree</a></th><td>Bortle 3</td><td>Yes</td><td>September (87% clear)</td><td>February to October</td></tr>
+      <tr><th scope="row"><a href="/parks/mesa-verde">Mesa Verde</a></th><td>Bortle 3</td><td>Yes</td><td>September (70% clear)</td><td>March to October</td></tr>
+      <tr><th scope="row"><a href="/parks/zion">Zion</a></th><td>Bortle 3</td><td>Yes</td><td>June (79% clear)</td><td>March to October</td></tr>
+      <tr><th scope="row"><a href="/parks/mammoth-cave">Mammoth Cave</a></th><td>Bortle 4</td><td>Yes</td><td>September (51% clear)</td><td>March to October</td></tr>
     </tbody>
   </table></div>
-  <p class="note">Certification as listed by the National Park Service, cross-checked April 2025. Clearest month: the largest share of mostly clear nights over true-dark hours, 2015 to 2024.</p>
+  <p class="note">Certification from the National Park Service's list (April 2025) and DarkSky International (Badlands, July 2026). Clearest month: the largest share of mostly clear nights over true-dark hours, 2015 to 2024, among months with an hour or more of true darkness.</p>
   <div class="panel">
     <p>Nyx scores every night from 0 to 100 at each park, from the Moon, the forecast clouds, sky glow and the hours of true darkness, and puts park alerts beside the score.</p>
     <div class="cta-row"><a class="pill primary" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx free on the App Store</a></div>
@@ -128,6 +130,8 @@
           <li><a href="/new-moon-calendar">New moon calendar 2027</a></li>
           <li><a href="/milky-way-calendar-2027">Milky Way calendar 2027</a></li>
           <li><a href="/meteor-showers-2027">Meteor showers 2027</a></li>
+          <li><a href="/night-sky-festivals">Night sky festivals</a></li>
+          <li><a href="/stargazing-near/">Stargazing near a city</a></li>
           <li><a href="/learn/">Stargazing guides</a></li>
         </ul>
       </div>
@@ -150,7 +154,7 @@
         </ul>
       </div>
     </div>
-    <p class="credits">Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Sky brightness measurements and park data: National Park Service. Meteor showers: International Meteor Organization. Eclipses: NASA/GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
+    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
   </div>
 </footer>
 </body>

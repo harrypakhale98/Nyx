@@ -71,14 +71,15 @@
     <a class="brand" href="./" aria-label="Nyx, home"><img src="images/nyx-icon-96.webp" width="30" height="30" alt="">Nyx</a>
     <nav class="site-nav" aria-label="Site">
       <a href="parks/">Parks</a>
-      <a class="opt" href="#score">The score</a>
-      <a class="opt" href="#platforms">Devices</a>
-      <a href="privacy">Privacy</a>
+      <a class="opt" href="new-moon-calendar">New moons</a>
+      <a class="opt" href="learn/">Guides</a>
+      <a class="opt" href="privacy">Privacy</a>
       <a href="support">Support</a>
     </nav>
     <a class="get" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx<span class="visually-hidden"> on the App Store</span></a>
-    <input type="checkbox" id="nv" role="switch" aria-label="Night vision: show this page in red">
+    <input type="checkbox" id="nv" role="switch" aria-describedby="nv-note">
     <label class="nv-switch" for="nv"><span class="label-long">Night vision</span><span class="label-short">Red light</span><span class="track" aria-hidden="true"></span></label>
+    <span id="nv-note" class="visually-hidden">Shows this page in red. Other pages open in normal colours.</span>
   </div>
 </header>
 
@@ -89,7 +90,7 @@
       <div class="copy">
         <p class="eyebrow">Free for iPhone, iPad, Apple Watch and Vision Pro</p>
         <h1 id="hero-title">Find where and when the sky is <em>darkest</em>.</h1>
-        <p class="lead">Nyx gives every night a darkness score from 0 to 100, from the Moon, the clouds, the glow of nearby towns and the hours of full darkness. It covers the 63 US national parks, about 3,400 dark places in 172 countries, and any place you save. It also shows why.</p>
+        <p class="lead">Nyx gives every night a darkness score from 0 to 100, from the Moon, the clouds, the glow of nearby towns and the hours of true darkness. It covers the 63 US national parks, about 3,400 national parks and dark-sky places in 172 countries, and any place you save. It also shows why.</p>
         <div class="cta-row">
           <a class="pill primary" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Download on the App Store</a>
           <a class="pill ghost" href="#score">How the score works</a>
@@ -198,7 +199,7 @@
         <div class="copy">
           <p class="eyebrow">What's up tonight</p>
           <h2>The Milky Way, and when to look.</h2>
-          <p class="lead">The bright center of the Milky Way (its core) and when it is up at the park you chose, the planets with where and when they rise, meteor showers with an honest rate range, zodiacal light (a faint glow from dust along the Sun's path), satellites, and lunar eclipses the park can actually see.</p>
+          <p class="lead">The bright center of the Milky Way (its core) and when it is up at the park you chose, the planets with where and when they rise, meteor showers with a likely range of rates, zodiacal light (a faint glow from dust along the Sun's path), satellites, and lunar eclipses the park can actually see.</p>
           <ul class="ticks">
             <li>Computed on your iPhone. Planets are placed to about a degree through 2032.</li>
             <li>Times are park-local, wherever you plan from.</li>
@@ -308,10 +309,12 @@
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Recent updates</p>
-        <h2 id="new-213-title">Smoother, on every device.</h2>
-        <p class="lead">Since 2.13, a free update, Nyx moves more smoothly on every device. Since 2.14, the bright planets sit in one line on Tonight, and 2.15, on the App Store now, says each thing once. Since 2.12, the sky can follow your iPhone, closures are harder to miss, and ties between nights break on Moon-free darkness. Since 2.10, the dial draws the night itself.</p>
+        <h2 id="new-213-title">Each thing, said once.</h2>
+        <p class="lead">Nyx 2.15, a free update on the App Store now, says each thing once: a closure, a boat-only note, a forecast caveat or a score appears in the one place it belongs. Since 2.14 the bright planets sit in one line on Tonight; since 2.13 Nyx moves more smoothly on every device; since 2.12 the sky can follow your iPhone; since 2.10 the dial draws the night itself.</p>
       </div>
       <div class="cards">
+        <div class="card reveal"><p class="k">Said once</p><p>Every screen was read for lines that repeated one another. Each now appears once, in the place it belongs, so a page reads faster.</p></div>
+        <div class="card reveal"><p class="k">The planets, in one line</p><p>When you stay close to home, the bright planets sit in one line on Tonight. Tap it to see when and where each one rises.</p></div>
         <div class="card reveal"><p class="k">Smoother, everywhere</p><p>On ProMotion iPhones and iPads, the stars around the dial move at up to 120 frames a second. The sky holds still while you scroll or scrub through the nights, and Tonight does less work each time it updates, so turning the dial responds faster.</p></div>
         <div class="card reveal"><p class="k">Follow my iPhone</p><p>In Tonight's sky, choose "Follow my iPhone" and the sky faces wherever the back of your phone points, with the horizon kept level. It uses no camera and asks for no new permission. A drag or a direction hands the sky back.</p></div>
         <div class="card reveal"><p class="k">Closures, harder to miss</p><p>A park closure sits right under the score on every device. Turn an iPhone sideways and it stays on the first screen, and the Tonight control in Control Center names what is closed, in the Park Service's words.</p></div>
@@ -319,7 +322,7 @@
         <div class="card reveal"><p class="k">The dial is the night</p><p>It runs from sunset to sunrise, with true darkness and the best hours drawn brightest and the score in the middle. When the best hours fall under a bright Moon, Nyx says so rather than drawing them as dark sky.</p></div>
         <div class="card reveal"><p class="k">Step through two weeks</p><p>Drag sideways across Tonight's dial to step through the next two weeks: the darkest place in reach and its score follow your finger. VoiceOver steps night by night.</p></div>
         <div class="card reveal"><p class="k">Night vision at dusk</p><p>Night vision can turn on at civil dusk where you plan from and off at dawn, at the same minute on iPhone and Apple Watch, only while Nyx is open. Night vision's red now reads for red-blind and green-blind eyes too.</p></div>
-        <div class="card reveal"><p class="k">The Little Dipper count</p><p>Each park in the list shows how many of the Little Dipper's seven stars you would likely see, an estimate from its sky glow, the Moon and the air. It is not part of the score.</p></div>
+        <div class="card reveal"><p class="k">The Little Dipper count</p><p>Each park north of about 10° N shows how many of the Little Dipper's seven stars you would likely see, an estimate from its sky glow, the Moon and the air. It is not part of the score.</p></div>
       </div>
     </div>
   </section>
@@ -350,12 +353,12 @@
         <p class="lead">A guide to every US national park after dark: how dark its sky is, its clearest months, when the Milky Way is up, and the new moons of 2027.</p>
       </div>
       <div class="cards">
-        <div class="card reveal"><p class="k"><a href="parks/death-valley">Death Valley</a></p><p>Bortle 2, a Dark Sky Park. The Milky Way's core is up after dark from March to September; most clear nights in September.</p></div>
+        <div class="card reveal"><p class="k"><a href="parks/death-valley">Death Valley</a></p><p>Bortle 2, a Dark Sky Park. The Milky Way's core is up after dark from March to October; most clear nights in September.</p></div>
         <div class="card reveal"><p class="k"><a href="parks/big-bend">Big Bend</a></p><p>Bortle 2, a Dark Sky Park. The Milky Way's core is up after dark from February to October; most clear nights in May.</p></div>
-        <div class="card reveal"><p class="k"><a href="parks/haleakala">Haleakalā</a></p><p>Bortle 2. The Milky Way's core is up after dark from February to October; most clear nights in January.</p></div>
+        <div class="card reveal"><p class="k"><a href="parks/haleakala">Haleakalā</a></p><p>Bortle 2. The Milky Way's core is up after dark from February to October; the summit sits above the trade-wind clouds.</p></div>
         <div class="card reveal"><p class="k"><a href="parks/great-basin">Great Basin</a></p><p>Bortle 2, a Dark Sky Park. The Milky Way's core is up after dark from March to September; most clear nights in September.</p></div>
-        <div class="card reveal"><p class="k"><a href="parks/acadia">Acadia</a></p><p>Bortle 3. The Milky Way's core is up after dark from April to August; most clear nights in August.</p></div>
-        <div class="card reveal"><p class="k"><a href="parks/joshua-tree">Joshua Tree</a></p><p>Bortle 3, a Dark Sky Park. The Milky Way's core is up after dark from March to September; most clear nights in September.</p></div>
+        <div class="card reveal"><p class="k"><a href="parks/acadia">Acadia</a></p><p>Bortle 3. The Milky Way's core is up after dark from April to September; most clear nights in August.</p></div>
+        <div class="card reveal"><p class="k"><a href="parks/joshua-tree">Joshua Tree</a></p><p>Bortle 3, a Dark Sky Park. The Milky Way's core is up after dark from February to October; most clear nights in September.</p></div>
       </div>
       <div class="cta-row center">
         <a class="pill ghost" href="parks/">All 63 parks</a>
@@ -380,7 +383,7 @@
         </article>
         <article class="tile watch reveal">
           <h3>Apple Watch</h3>
-          <p>Tonight's score on your wrist, the Digital Crown to look a week ahead, the forecast models' range when they differ, a dark-adaptation clock that taps when your eyes are ready, and a face that turns red at dusk.</p>
+          <p>Tonight's score on your wrist, the Digital Crown to look a week ahead, the forecast models' range when they differ, a dark-adaptation clock that taps when your eyes are ready, and an app and complications that turn red at dusk.</p>
           <div class="art">
             <div class="device watch"><img src="images/screens/watch-tonight-v2.webp" width="422" height="514" loading="lazy" decoding="async" alt="Nyx on Apple Watch: Big Bend at 97, Pristine, truly dark now, with dawn twilight in 7 hours 28 minutes."></div>
             <div class="device watch"><img src="images/screens/watch-dark-v2.webp" width="422" height="514" loading="lazy" decoding="async" alt="The dark-adaptation clock in red on Apple Watch: 18 of 30 minutes."></div>
@@ -403,7 +406,7 @@
           <ul class="ticks tight">
             <li>Tonight and Moon widgets for the Home Screen, Lock Screen and StandBy; step the Tonight widget through the week.</li>
             <li>On iPhone Duo, two columns across the inner display that meet at the fold.</li>
-            <li>Control Center controls for night vision and field mode.</li>
+            <li>Control Center controls for tonight's score, night vision and field mode.</li>
             <li>Follow a night: a Live Activity that starts itself before sunset.</li>
             <li>Ask Siri for the darkness score, or record a night in your journal.</li>
             <li>Pick up a park on another of your devices with Handoff.</li>
@@ -505,7 +508,7 @@
         </ul>
       </div>
     </div>
-    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
+    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
   </div>
 </footer>
 </body>

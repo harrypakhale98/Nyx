@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Privacy policy — Nyx, dark-sky planner</title>
+<title>Privacy policy | Nyx</title>
 <meta name="description" content="Nyx has no account, no ads and no tracking. Your journal never leaves your device. What Nyx and this website do and do not collect.">
 <meta name="apple-itunes-app" content="app-id=6818817800">
 <meta name="color-scheme" content="dark">
@@ -38,14 +38,15 @@
     <a class="brand" href="./" aria-label="Nyx, home"><img src="images/nyx-icon-96.webp" width="30" height="30" alt="">Nyx</a>
     <nav class="site-nav" aria-label="Site">
       <a href="parks/">Parks</a>
-      <a href="privacy" aria-current="page">Privacy</a>
+      <a class="opt" href="new-moon-calendar">New moons</a>
+      <a class="opt" href="learn/">Guides</a>
+      <a class="opt" href="privacy" aria-current="page">Privacy</a>
       <a href="support">Support</a>
-      <a class="opt" href="press/">Press</a>
-      <a class="opt" href="case-study">Case study</a>
     </nav>
     <a class="get" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx<span class="visually-hidden"> on the App Store</span></a>
-    <input type="checkbox" id="nv" role="switch" aria-label="Night vision: show this page in red">
+    <input type="checkbox" id="nv" role="switch" aria-describedby="nv-note">
     <label class="nv-switch" for="nv"><span class="label-long">Night vision</span><span class="label-short">Red light</span><span class="track" aria-hidden="true"></span></label>
+    <span id="nv-note" class="visually-hidden">Shows this page in red. Other pages open in normal colours.</span>
   </div>
 </header>
 <main id="main">
@@ -55,7 +56,7 @@
     <p class="lead">Nyx has no account, no ads, no tracking. Your journal never leaves your device.</p>
   </header>
   <div class="prose doc">
-  <p class="note">Updated November 4, 2026, for Nyx 2.12. "Follow my iPhone" in Tonight's sky reads your iPhone's motion sensors to turn the sky, on your device only. Since 2.11, your Apple Watch also learns which of Nyx's network services you have switched off, so it can say when park alerts or smoke are not being checked. Since 2.10, night vision can turn on at dusk where you are, worked out on your device. Nyx still contacts the same four services. This policy covers Nyx for iPhone, iPad, Apple Watch and Apple Vision Pro, and this website.</p>
+  <p class="note">Updated November 4, 2026, for Nyx 2.12, and unchanged through 2.15. "Follow my iPhone" in Tonight's sky reads your iPhone's motion sensors to turn the sky, on your device only. Since 2.11, your Apple Watch also learns which of Nyx's network services you have switched off, so it can say when park alerts or smoke are not being checked. Since 2.10, night vision can turn on at dusk where you are, worked out on your device. Nyx still contacts the same four services. This policy covers Nyx for iPhone, iPad, Apple Watch and Apple Vision Pro, and this website.</p>
 
   <h2>What the developer receives</h2>
   <p>Nothing. Nyx has no server, account system, analytics, crash-reporting SDK or advertising. The developer never receives your journal, photos, saved parks, location or usage. iOS gives Nyx a daily on-device performance summary (MetricKit); Nyx keeps only the last average screen brightness, to show you, and never sends it anywhere.</p>
@@ -75,7 +76,7 @@
     <li><strong>Apple Vision Pro.</strong> The Vision Pro app asks for no permissions: no location, no photos, no notifications. It computes the sky for the park and night you choose on the device itself. Its network requests are the iPhone's, to the same four services: Open-Meteo (api.open-meteo.com) for the cloud forecast at the public coordinates of the 63 US national parks and the cloud layers above Haleakalā's summit, where the score counts only mid and high cloud; Open-Meteo's air-quality service (air-quality-api.open-meteo.com) for smoke and haze at the same coordinates; the National Park Service (developer.nps.gov) for the parks' alerts, all 63 park codes in one request; and NOAA (services.swpc.noaa.gov) for its aurora forecast, one file for the whole world. None carries anything about you; each has its own switch in Your privacy, and what they return is kept on the headset. Apart from those switches' settings, its display settings and the park you last chose, it stores nothing. It knows only the 63 US national parks. It does not use your surroundings or your room's real direction; the sky it shows is computed, not seen.</li>
     <li><strong>Age range.</strong> Nyx has no accounts of its own. Some US states require apps to check the age range of the person using the device. Only where iOS reports that this applies to your Apple Account, Nyx asks iOS for an age range each time it starts. iOS shows its own sheet only if it does not already know the answer. Nyx stores nothing from the answer, sends it nowhere and changes nothing because of it; Nyx has no age-restricted content.</li>
     <li><strong>Links and Maps.</strong> Some links open in Safari, Mail or Maps when you tap them: park pages on nps.gov, campground reservations on Recreation.gov, Globe at Night, Open-Meteo and the Creative Commons license, a place's Wikidata page or its own official website (only over a secure connection), this website, Nyx on the App Store, an email to the developer, directions in Maps to a viewing spot or to a spot you saved, or a pin in Maps for a dark area Nyx suggests (the dark area itself is worked out on your device from data that comes with the app, with no request). Nyx itself makes no request for them; what those apps and sites receive is governed by Apple's and their own policies.</li>
-    <li><strong>On-device AI.</strong> On iPhones and iPads that support Apple's on-device model, optional explanations use only the records shown on screen. If you ask Nyx to suggest a description for a journal photo (iOS 27 with Apple Intelligence), the photo goes to that on-device model only. Nothing is sent to a remote AI service.</li>
+    <li><strong>On-device AI.</strong> On iPhones and iPads that support Apple's on-device model, optional explanations use only the records shown on screen. If you ask Nyx to suggest a description for a journal photo (iOS 27 with Apple Intelligence), the photo goes to that on-device model only. On other devices, Apple's on-device image classification suggests a few words instead, and the photo still never leaves your device. Nothing is sent to a remote AI service.</li>
     <li><strong>Looking back.</strong> For Tonight's answer, Nyx keeps what it said (the place, the night, the score and the cloud figure) and, the next day, what the weather models said afterwards, so Tonight can show how close it came. Up to 60 nights, on your device only; nothing is sent or fetched for it. "Forget these nights" on Tonight removes them, and turning off cloud forecasts stops it.</li>
     <li><strong>Nights you are going to.</strong> "I'm going" keeps the place, the night, its score when you chose it and any drive time you enter, for up to four nights, on your device only; each is let go the day after its night. Nyx checks a kept night when it opens and when iOS allows a background refresh, with the same requests as for your saved places, so nothing about your plan is sent. If the night gets clearly worse, or it is time to get ready to leave, Nyx tells you with a local notification, under the same reminders permission. "Tell someone" opens the share sheet with a message you send yourself, if you choose to; Nyx sends nothing.</li>
     <li><strong>Calendar.</strong> Add to Calendar on a single night opens iOS's own event sheet, and Nyx needs no access to your calendar for it. "Add all to Calendar", in Plan under The next six months, asks iOS the first time for add-only access, after a short explanation in Nyx. With it, Nyx can add events and can never see what is in your calendar. The events it adds (the place, the night's times and score) are ordinary events in your calendar, kept by your calendar like any other, and stay there until you delete them. Because Nyx cannot look, it keeps a list of the nights it has added on your device, so it never adds one twice. Sharing the nights as a calendar file makes a file you send yourself. You can turn access off in the Settings app, under Privacy &amp; Security → Calendars.</li>
@@ -145,7 +146,7 @@
         </ul>
       </div>
     </div>
-    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
+    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
   </div>
 </footer>
 </body>

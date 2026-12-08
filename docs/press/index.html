@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Press kit — Nyx, dark-sky planner</title>
+<title>Press kit | Nyx</title>
 <meta name="description" content="Press kit for Nyx: Dark Sky Planner, a free app that finds the darkest night at the 63 US national parks and dark-sky places around the world.">
 <meta name="apple-itunes-app" content="app-id=6818817800">
 <meta name="color-scheme" content="dark">
@@ -38,14 +38,15 @@
     <a class="brand" href="../" aria-label="Nyx, home"><img src="../images/nyx-icon-96.webp" width="30" height="30" alt="">Nyx</a>
     <nav class="site-nav" aria-label="Site">
       <a href="../parks/">Parks</a>
-      <a href="../privacy">Privacy</a>
+      <a class="opt" href="../new-moon-calendar">New moons</a>
+      <a class="opt" href="../learn/">Guides</a>
+      <a class="opt" href="../privacy">Privacy</a>
       <a href="../support">Support</a>
-      <a class="opt" href="../press/" aria-current="page">Press</a>
-      <a class="opt" href="../case-study">Case study</a>
     </nav>
     <a class="get" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx<span class="visually-hidden"> on the App Store</span></a>
-    <input type="checkbox" id="nv" role="switch" aria-label="Night vision: show this page in red">
+    <input type="checkbox" id="nv" role="switch" aria-describedby="nv-note">
     <label class="nv-switch" for="nv"><span class="label-long">Night vision</span><span class="label-short">Red light</span><span class="track" aria-hidden="true"></span></label>
+    <span id="nv-note" class="visually-hidden">Shows this page in red. Other pages open in normal colours.</span>
   </div>
 </header>
 <main id="main">
@@ -95,11 +96,11 @@
     <li><strong>Closures beside the score.</strong> At the US national parks, National Park Service alerts sit next to the number, because a dark sky does not help if the road to it is closed.</li>
     <li><strong>An honest forecast.</strong> Wildfire smoke and haze that can cap the score, at the US national parks and around the world. At the US national parks, three weather models compared, with their range drawn on the dial when they disagree, and cloud layers, dew, cold and wind through true darkness. Beyond about three days the forecast is eased toward each place's usual clouds, and those nights say so.</li>
     <li><strong>What's up tonight.</strong> The Milky Way core timed for each park, planets, meteor showers with a rate range, and lunar eclipses the park can see.</li>
-    <li><strong>Field mode.</strong> At the park, a red, dimmed screen counts down to true darkness, tracks how long your eyes have adapted, and turns the real sky to wherever you point the phone, with no camera. A Live Activity, alarms and a Control Center control come with it.</li>
+    <li><strong>Field mode.</strong> At the park, a red, dimmed screen counts down to true darkness, tracks how long your eyes have adapted, and turns a drawn sky to wherever you point the phone, with no camera. A Live Activity, alarms and a Control Center control come with it.</li>
     <li><strong>Apple Watch.</strong> Tonight's score with the Digital Crown to look ahead, the forecast models' range when they differ, a thirty-minute dark-adaptation clock that taps your wrist, and complications that turn red at dusk.</li>
     <li><strong>Apple Vision Pro.</strong> Stand under a US national park's computed sky on a chosen night, with star names and constellation figures, turn the night by hand, and place the Moon, with NASA's color map and relief, lit at its true phase, on your table.</li>
     <li><strong>A private journal</strong> with notes and selected photos; each night becomes a star in your own constellation. Add a night by voice with Siri. It can be exported as a file you keep.</li>
-    <li><strong>Around the system.</strong> Tonight and Moon widgets, Control Center controls for night vision and field mode, a Live Activity that follows a night and its forecast, Siri and Shortcuts, Spotlight, and Handoff between your devices.</li>
+    <li><strong>Around the system.</strong> Tonight and Moon widgets, Control Center controls for tonight's score, night vision and field mode, a Live Activity that follows a night and its forecast, Siri and Shortcuts, Spotlight, and Handoff between your devices.</li>
   </ul>
 
   <h2>Accessibility</h2>
@@ -109,12 +110,12 @@
     <li><strong>Text and display:</strong> VoiceOver, Dynamic Type up to the largest accessibility sizes, Reduce Motion, Reduce Transparency, Increase Contrast, Bold Text and Smart Invert are supported. Assistive Access shows one answer in large type.</li>
     <li><strong>Night-adapted eyes:</strong> night vision for the whole app, with measured contrast (red text on black 6.9:1, and at least 4.5:1 for red-blind and green-blind eyes).</li>
     <li><strong>Getting there:</strong> step-free notes for viewing spots, each quoting the park's own accessibility page.</li>
-    <li><strong>Evidence, stated plainly:</strong> Apple's automated accessibility audit passes on 35 screens of the iPhone app in both palettes in the simulator, and on eleven key screens at the largest text size; a few findings it cannot sample were checked by eye. The Watch and Vision Pro apps are not covered by it. Testing on physical devices, and with people who use assistive technologies, is the next step and not yet complete.</li>
+    <li><strong>Evidence, stated plainly:</strong> Apple's automated accessibility audit passes on 51 screens of the iPhone app in both palettes in the simulator, and on fifteen key screens at the largest text size; a few findings it cannot sample were checked by eye. The Watch and Vision Pro apps are not covered by it. Testing on physical devices, and with people who use assistive technologies, is the next step and not yet complete.</li>
   </ul>
 
   <h2>Boilerplate</h2>
   <h3>50 words</h3>
-  <p class="boiler">Nyx is a free app that shows where and when the sky will be darkest: at the 63 US national parks and about 3,400 dark-sky places worldwide. It turns the Moon, the clouds, the sky glow and the hours of true darkness into one score, works offline and collects no data.</p>
+  <p class="boiler">Nyx is a free app that shows where and when the sky will be darkest: at the 63 US national parks and about 3,400 national parks and dark-sky places worldwide. It turns the Moon, the clouds, the sky glow and the hours of true darkness into one score, works offline and collects no data.</p>
   <h3>100 words</h3>
   <p class="boiler">Nyx is a free dark-sky planner for iPhone, iPad, Apple Watch and Apple Vision Pro. It covers the 63 US national parks, about 3,400 national parks and certified dark-sky places in 172 countries, and any spot you save. For each place and night it gives a darkness score from 0 to 100, built from the Moon, the clouds, the sky glow and the hours of true darkness, and explains it in four plain parts. At the US parks, closures sit beside the number. The astronomy runs on the device, and Nyx has no account, advertising or tracking.</p>
   <h3>200 words</h3>
@@ -254,7 +255,7 @@ The astronomy runs on the device. There is no account, advertising or tracking, 
         </ul>
       </div>
     </div>
-    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
+    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
   </div>
 </footer>
 </body>
