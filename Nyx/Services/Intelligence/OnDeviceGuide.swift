@@ -165,11 +165,6 @@ import UIKit
         guard !held.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty, grounded(held,facts:facts), !claimsAccess(held,closed:closed,records:records) else { return nil }
         return held
     }
-    /// True when any record carries the closure flag.
-    nonisolated static func hasClosure(_ records:[String])->Bool {
-        let flag=closureRecord
-        return records.contains { $0.contains(flag) }
-    }
     /// The place a record is about: a night's record names it first, before the first ";" (or
     /// Japanese "；") (`NightLookup.describe`). Nil for a record of another shape.
     nonisolated static func recordPlace(_ record:String)->String? {

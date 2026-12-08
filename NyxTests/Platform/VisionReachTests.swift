@@ -134,10 +134,11 @@ struct VisionReachTests {
             #expect(abs(night.illumination-engine.moonPhase(at: night.date).illumination) < 1e-9)
             #expect(night.waxing == engine.moonPhase(at: night.date).waxing)
         }
-        #expect(week.nextNewMoon > now)
-        #expect(engine.moonPhase(at: week.nextNewMoon).illumination < 0.001)
-        let following = MoonWeek.newMoon(after: week.nextNewMoon.addingTimeInterval(86400))
-        #expect(abs(following.timeIntervalSince(week.nextNewMoon)/86400-AstronomyEngine.synodicDays) < 0.6)
+        let nextNewMoon = MoonWeek.newMoon(after: now)
+        #expect(nextNewMoon > now)
+        #expect(engine.moonPhase(at: nextNewMoon).illumination < 0.001)
+        let following = MoonWeek.newMoon(after: nextNewMoon.addingTimeInterval(86400))
+        #expect(abs(following.timeIntervalSince(nextNewMoon)/86400-AstronomyEngine.synodicDays) < 0.6)
     }
     /// The new moon's night is ringed only when it falls within the week, on the evening nearest it.
     @Test func newMoonNightIsMarkedWithinTheWeek() throws {

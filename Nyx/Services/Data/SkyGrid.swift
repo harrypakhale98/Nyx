@@ -264,55 +264,6 @@ nonisolated final class SkyGrid: Sendable {
 
     // MARK: Dark areas
 
-    /// The darkest land within `radiusMeters` (great-circle, cell centres), darkest first and the
-    /// nearer of equals first, at most `limit`, each at least `spacingMeters` from the ones before
-    /// (by default a sixth of the radius, 10 km at least) so the list is not one patch's
-    /// neighbours. Only cells of Bortle `atMostBortle` or darker count as "a dark area". Empty
-    /// without the sky layer. Reads every cell in the search box: call it off the main thread.
-    func darkest(near origin: (latitude: Double, longitude: Double), radiusMeters: Double, limit: Int = 3,
-                 atMostBortle: Int = 4, spacingMeters: Double? = nil) -> [DarkArea] {
-        guard limit > 0, radiusMeters.isFinite, radiusMeters > 0, let here = Self.normalized(latitude: origin.latitude, longitude: origin.longitude) else { return [] }
-        let spacing = spacingMeters ?? max(10_000, radiusMeters/6)
-        let box = Self.searchBox(around: here, radiusMeters: radiusMeters)
-        let south = box.south, north = box.north, lonRanges = box.lonRanges
-        // The darkest cell of each quarter-degree block, then a spaced pick from the darkest blocks.
-        struct Candidate { var value: UInt8; var latitude: Double; var longitude: Double; var distance: Double }
-        var blocks: [Int: Candidate] = [:]
-        for key in box.tiles {
-            guard let tile = tile(key) else { continue }
-            let cpd = Double(tile.cellsPerDegree), side = tile.side, block = max(1, tile.cellsPerDegree/4)
-            let iLow = max(0, Int(((south-Double(key.south))*cpd).rounded(.down))), iHigh = min(side-1, Int(((north-Double(key.south))*cpd).rounded(.down)))
-            guard iLow <= iHigh else { continue }
-            for range in lonRanges {
-                let cLow = max(0, Int(((range.lowerBound-Double(key.west))*cpd).rounded(.down))), cHigh = min(side-1, Int(((range.upperBound-Double(key.west))*cpd).rounded(.down)))
-                guard cLow <= cHigh else { continue }
-                for i in iLow...iHigh {
-                    let row = side-1-i
-                    for col in cLow...cHigh {
-                        let value = tile.cells[row*side+col]
-                        guard value != Self.noData, Self.bortleByValue[Int(value)] <= atMostBortle else { continue }
-                        let id = ((key.south+90)*1000+(key.west+180))*1_000_000+(row/block)*1000+col/block
-                        if let kept = blocks[id], kept.value > value { continue }
-                        let centre = tile.centre(row: row, col: col)
-                        let distance = Park.distance(here.latitude, here.longitude, centre.latitude, centre.longitude)
-                        guard distance <= radiusMeters else { continue }
-                        if let kept = blocks[id], kept.value == value, kept.distance <= distance { continue }
-                        blocks[id] = Candidate(value: value, latitude: centre.latitude, longitude: centre.longitude, distance: distance)
-                    }
-                }
-            }
-        }
-        let ranked = blocks.values.sorted { $0.value != $1.value ? $0.value > $1.value : $0.distance != $1.distance ? $0.distance < $1.distance : ($0.latitude, $0.longitude) < ($1.latitude, $1.longitude) }
-        var picked: [DarkArea] = []
-        for candidate in ranked where picked.count < limit {
-            guard picked.allSatisfy({ Park.distance($0.latitude, $0.longitude, candidate.latitude, candidate.longitude) >= spacing }) else { continue }
-            let magnitude = Self.magnitude(candidate.value)
-            picked.append(DarkArea(latitude: candidate.latitude, longitude: candidate.longitude, magnitude: magnitude,
-                                   bortle: Self.bortle(fromMagnitude: magnitude), distanceMeters: candidate.distance))
-        }
-        return picked
-    }
-
     /// The nearest dark sky: the cell of Bortle `atMostBortle` or darker nearest to `origin` within
     /// `radiusMeters` that `onLand` accepts, then, so the answer is the dark area rather than its
     /// edge, the darkest accepted cell no more than a quarter farther (and 20 km) than that one, the

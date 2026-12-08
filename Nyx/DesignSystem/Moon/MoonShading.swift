@@ -49,10 +49,4 @@ nonisolated enum MoonGlobeGrid {
         return Vertex(normal: SIMD3<Float>(n), tangent: SIMD3<Float>(east), bitangent: SIMD3<Float>(north),
                       uv: SIMD2(Float(i)/Float(columns), Float(j)/Float(rows)))
     }
-    /// The shader's lookup for a direction in the Moon's frame, from the image's top-left
-    /// (`Moon.metal`: longitude = atan2(x, z), latitude = asin(y)).
-    static func shaderUV(_ m: SIMD3<Double>) -> SIMD2<Double> {
-        let longitude = atan2(m.x, m.z), latitude = asin(max(-1, min(1, m.y)))
-        return SIMD2(longitude/(2*Double.pi)+0.5, 0.5-latitude/Double.pi)
-    }
 }

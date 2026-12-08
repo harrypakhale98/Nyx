@@ -53,9 +53,6 @@ nonisolated struct HomeSky: Sendable {
     /// grid (an estimate, never a forecast), as tonight's estimate reads them (`NightPlanner.usual`);
     /// nil for a park, at sea, or without the grid.
     let usualClouds: CloudClimate.Typical?
-    /// Tonight scored on the usual clouds, only where the light is known (a park's estimate or the
-    /// sky grid): an assumed Bortle 7 never becomes a score.
-    let estimate: Night?
 
     init(origin: Origin, now: Date, engine: AstronomyEngine = AstronomyEngine(), table: SkyEvents = .shared, grid: SkyGrid = .shared) {
         self.origin=origin
@@ -71,7 +68,6 @@ nonisolated struct HomeSky: Sendable {
         var climate=CloudClimate.shared
         climate.grid=grid
         usualClouds=origin.park == nil ? NightPlanner.usual(place, on: sky.evening, climate: climate) : nil
-        estimate=light == .assumed ? nil : NightPlanner.night(park: place, sky: sky, forecast: nil, detail: nil, now: now, climate: climate)
         let whatsUp=WhatsUp(park: place, sky: sky, isTonight: true, table: table, highlights: false)
         planets=whatsUp.planets
         eclipse=whatsUp.events.eclipse?.visible == nil ? nil : whatsUp.eclipse

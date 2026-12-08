@@ -172,13 +172,13 @@ struct SkyGridTests {
     /// sky for meteors, no score, and the "no light map" line (the panel shows it for `.assumed`).
     @Test func homeUnchangedWithoutTheSkyLayer() throws {
         let bare = try home(SkyGrid(bundle: bundle, layers: []))
-        #expect(bare.light == .assumed && bare.place.bortleEstimate == HomeSky.assumedBortle && bare.estimate == nil)
+        #expect(bare.light == .assumed && bare.place.bortleEstimate == HomeSky.assumedBortle)
         #expect(bare.usualClouds == nil && bare.usualCloudsTitle == nil && bare.skyClass == nil && bare.skyLine == nil)
         #expect(!bare.summary.contains("Usual clouds") && !bare.summary.contains("Sky brightness"))
         if let shower = bare.shower { #expect(shower.detail.contains("suburban sky") && !shower.detail.contains("satellite")) }
         // The cloud layer alone adds the month's usual clouds and nothing about light.
         let clouds = try home(SkyGrid(bundle: bundle, layers: [.clouds]))
-        #expect(clouds.light == .assumed && clouds.place.bortleEstimate == HomeSky.assumedBortle && clouds.estimate == nil && clouds.skyClass == nil)
+        #expect(clouds.light == .assumed && clouds.place.bortleEstimate == HomeSky.assumedBortle && clouds.skyClass == nil)
         // December 13 reads its usual cloud at the new Moon, December 8 in Los Angeles (`NightPlanner.usual`):
         // the month's 75% eased seven days toward November's 12%.
         let usual = try #require(clouds.usualClouds)
@@ -186,14 +186,13 @@ struct SkyGridTests {
         #expect(clouds.usualCloudsTitle == "Usual clouds around the December new moon" && clouds.usualCloudsLine == "About 2 in 10 December nights here are mostly clear.")
         #expect(clouds.shower?.detail == bare.shower?.detail && clouds.planets.map(\.spoken) == bare.planets.map(\.spoken))
     }
-    /// With the sky layer: the grid's class, said to be a satellite estimate, and tonight scored on the usual clouds.
+    /// With the sky layer: the grid's class, said to be a satellite estimate, with the usual clouds.
     @Test func homeWithTheSkyLayer() throws {
         let lit = try home(grid)
         guard case .satellite(let magnitude) = lit.light else { Issue.record("expected the grid's sky"); return }
         #expect(abs(magnitude-21.9) < 1e-9 && lit.place.bortleEstimate == 2 && lit.skyClass == "Bortle 2")
         #expect(lit.skyLine?.contains("Estimated from satellite data") == true && lit.summary.contains("Sky brightness: Bortle 2."))
-        let estimate = try #require(lit.estimate)
-        #expect(estimate.basis == .usual && estimate.usualCloud == lit.usualClouds?.cloud && abs((estimate.usualCloud ?? 0)-Self.decemberAtNewMoon) < 1e-6)
+        #expect(abs((lit.usualClouds?.cloud ?? 0)-Self.decemberAtNewMoon) < 1e-6)
         if let shower = lit.shower { #expect(shower.detail.contains("Bortle 2 sky, estimated from satellite data") && !shower.detail.contains("suburban")) }
         // At sea or off the grid the assumed sky returns.
         let sea = try home(grid, 35, -119.9), offGrid = try home(grid, 50, 10)
@@ -205,40 +204,5 @@ struct SkyGridTests {
         let origin = try #require(HomeSky.origin(location: nil, place: nil, park: jotr))
         let sky = HomeSky(origin: origin, now: Date(timeIntervalSince1970: 1_797_217_200), grid: grid)
         #expect(sky.light == .park && sky.place.bortleEstimate == jotr.bortleEstimate && sky.usualClouds == nil && sky.skyClass == nil)
-    }
-
-    // MARK: Dark areas
-
-    /// Darkest first, never neighbours: A's darker-than-B neighbour A' is passed over at the default spacing.
-    @Test func darkestAreasInOrderAndSpaced() {
-        let grid = grid
-        let found = grid.darkest(near: Self.origin, radiusMeters: 300_000)
-        #expect(found.map(\.bortle) == [2, 3, 4])
-        #expect(zip(found.map(\.magnitude), [21.9, 21.5, 21.0]).allSatisfy { abs($0-$1) < 1e-9 })
-        for (area, centre) in zip(found, [Self.a, Self.b, Self.c]) { #expect(area.latitude == centre.0 && area.longitude == centre.1) }
-        #expect(zip(found.map(\.distanceMeters), [36_500.0, 261_600, 243_200]).allSatisfy { abs($0-$1) < 200 })
-        for (i, one) in found.enumerated() {
-            for other in found[(i+1)...] { #expect(Park.distance(one.latitude, one.longitude, other.latitude, other.longitude) >= 50_000) }
-        }
-        // With no spacing the neighbour comes second.
-        let close = grid.darkest(near: Self.origin, radiusMeters: 300_000, spacingMeters: 1)
-        #expect(close.map(\.latitude) == [Self.a.0, Self.aNext.0, Self.b.0])
-        // A wider search crosses into the tile to the north; D lies beyond it.
-        let wide = grid.darkest(near: Self.origin, radiusMeters: 600_000)
-        #expect(wide.map(\.latitude) == [Self.a.0, Self.e.0, Self.b.0] && wide.allSatisfy { $0.distanceMeters <= 600_000 })
-        #expect(grid.darkest(near: Self.origin, radiusMeters: 300_000, atMostBortle: 3).count == 2)
-        #expect(grid.darkest(near: Self.origin, radiusMeters: 300_000, limit: 1).first?.latitude == Self.a.0)
-        #expect(SkyGrid.DarkArea.title == "A dark area")
-    }
-    /// Nothing dark enough, nothing in reach, no sky layer, or a search over a pole or the antimeridian: an empty list, never a crash.
-    @Test func darkestAtTheEdges() {
-        let grid = grid
-        #expect(grid.darkest(near: Self.origin, radiusMeters: 300_000, atMostBortle: 1).isEmpty)
-        #expect(grid.darkest(near: Self.origin, radiusMeters: 10_000).isEmpty)
-        #expect(grid.darkest(near: Self.origin, radiusMeters: 300_000, limit: 0).isEmpty)
-        #expect(grid.darkest(near: Self.origin, radiusMeters: .nan).isEmpty && grid.darkest(near: (91, 0), radiusMeters: 1000).isEmpty)
-        #expect(SkyGrid(bundle: bundle, layers: [.clouds]).darkest(near: Self.origin, radiusMeters: 300_000).isEmpty)
-        #expect(grid.darkest(near: (89.9, 0), radiusMeters: 300_000).isEmpty)
-        #expect(grid.darkest(near: (0, 179.9), radiusMeters: 300_000).isEmpty && grid.darkest(near: (-14.3, -179.9), radiusMeters: 300_000).isEmpty)
     }
 }

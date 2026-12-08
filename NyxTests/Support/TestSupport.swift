@@ -71,3 +71,55 @@ actor HeaderHTTP: HTTPTransport {
 enum Bench {
     static let enabled = ProcessInfo.processInfo.environment["NYX_BENCH"] != nil
 }
+
+// Short forms the suites read results with. The app has no use for them, so they live here.
+
+extension StartingPlace {
+    /// "Chicago" finds Chicago; so do "chicago il", "Chicago, Illinois", "Saint Paul" for "St. Paul",
+    /// "Sao Paulo" for São Paulo and "Lodz" for Łódź: the picker's own search, asked of one place.
+    func matches(_ query: String) -> Bool {
+        let query = StartingPlaces.Query(query)
+        return !query.isEmpty && StartingPlaces.Index([self]).tier(0, query) != nil
+    }
+}
+
+extension CloudClimate {
+    /// The plain line beside a night that has no cloud forecast; nil without data.
+    func sentence(_ park: Park, on evening: Date) -> String? {
+        typical(park, on: evening)?.sentence(monthName: park.monthName(evening))
+    }
+}
+
+extension TripDay {
+    /// 1 Sunday … 7 Saturday, as `Calendar` numbers them.
+    var weekday: Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let noon = calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12))
+        return noon.map { calendar.component(.weekday, from: $0) } ?? 1
+    }
+}
+
+extension SkyMap {
+    /// A park's place on the lower 48's map (canvas units). Outside it, still its true place on that
+    /// projection, off the canvas.
+    static func position(_ park: Park) -> CGPoint { lower48.point(park) ?? CGPoint(x: 0.5, y: aspect/2) }
+}
+
+/// Night-vision red as it reaches the eye: white multiplied by the standard red (`NightTint.standard`).
+enum NightRed {
+    /// Text opacities the watch uses on black in red: primary, then muted and faint, which are one
+    /// level in red.
+    static var levels: [Double] { [1.0, NyxPalette.mutedOpacity(nightVision: true, highContrast: false)] }
+    /// WCAG 2 contrast of red at an opacity, composited over black.
+    static func contrastOnBlack(opacity: Double) -> Double { ColorVision.typical.contrast(NightTint.standard.rgb*opacity, .zero) }
+}
+
+extension MoonGlobeGrid {
+    /// The shader's lookup for a direction in the Moon's frame, from the image's top-left
+    /// (`Moon.metal`: longitude = atan2(x, z), latitude = asin(y)).
+    static func shaderUV(_ m: SIMD3<Double>) -> SIMD2<Double> {
+        let longitude = atan2(m.x, m.z), latitude = asin(max(-1, min(1, m.y)))
+        return SIMD2(longitude/(2*Double.pi)+0.5, 0.5-latitude/Double.pi)
+    }
+}

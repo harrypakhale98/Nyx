@@ -240,7 +240,7 @@ struct SecurityGlobalTests {
     }
     @Test func answersThatOpenAClosedPlaceAreRejected() {
         let records=["Joshua Tree; Friday; score 90/100. "+OnDeviceGuide.closureRecord]
-        #expect(OnDeviceGuide.hasClosure(records) && !OnDeviceGuide.hasClosure(["Arches; score 80/100"]))
+        #expect(!OnDeviceGuide.closedNames(records).isEmpty && OnDeviceGuide.closedNames(["Arches; score 80/100"]).isEmpty)
         let closed=OnDeviceGuide.closedNames(records)
         #expect(closed == ["Joshua Tree"])
         for claim in ["Joshua Tree is open on Friday.", "Joshua Tree's roads are accessible.", "There are no closures at Joshua Tree.", "Joshua Tree está abierto.",

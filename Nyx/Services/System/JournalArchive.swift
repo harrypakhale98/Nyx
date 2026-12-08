@@ -157,10 +157,6 @@ nonisolated struct JournalArchive: Sendable, Equatable {
               manifest.entries.allSatisfy({ $0.photos.count<=PhotoScaling.perEntry }) else { throw ArchiveError.tooLarge }
         return manifest
     }
-    /// Merges the archive as an import would (`JournalImport`): limits checked, photos re-encoded.
-    @MainActor func merge(into context: ModelContext) throws -> (added: Int, skipped: Int) {
-        try JournalImport(self).merge(into: context)
-    }
 }
 
 /// A journal made ready to merge, off the main thread, without reading a single photo: its counts
@@ -265,18 +261,7 @@ nonisolated struct JournalImport: Sendable {
     /// else saves `context` meanwhile. Saved spots (format 2) arrive first: one not on the device yet is
     /// added to Your spots, unfollowed, so an archive never sets up reminders, widgets or
     /// forecast requests on its own; one already here (the same id) is left as it is. Spots are not counted.
-    @MainActor func merge(into context: ModelContext) throws -> (added: Int, skipped: Int) {
-        let folder=try Self.stagingFolder()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        var merger=try Merger(self, context: Self.workspace(context))
-        merger.insertSpots()
-        for start in stride(from: 0, to: manifest.entries.count, by: Self.mergeBatch) {
-            let adding=merger.admit(manifest.entries[start..<min(manifest.entries.count, start+Self.mergeBatch)])
-            merger.insert(adding, staged: try stage(adding, in: folder))
-        }
-        return try merger.save { try $0.save() }
-    }
-    /// The same, `batch` nights at a time, their photos read and re-encoded off the main thread, so a
+    /// The work goes `batch` nights at a time, photos read and re-encoded off the main thread, so a
     /// long journal never holds the main thread or more than one batch of decoded photos. One save at
     /// the end (`save`, which tests replace): still all or nothing.
     @MainActor func merge(into context: ModelContext, batch: Int, save: @MainActor (ModelContext) throws -> Void = { try $0.save() }) async throws -> (added: Int, skipped: Int) {

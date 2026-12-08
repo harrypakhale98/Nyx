@@ -33,7 +33,9 @@ struct DarkerSkyTests {
         #expect(grid.nearestDark(to: Self.origin, radiusMeters: 10_000) == nil)
         #expect(SkyGrid(bundle: bundle, layers: [.clouds]).nearestDark(to: Self.origin, radiusMeters: 300_000) == nil)
         #expect(grid.nearestDark(to: Self.origin, radiusMeters: .nan) == nil && grid.nearestDark(to: (91, 0), radiusMeters: 1000) == nil)
-        #expect(grid.nearestDark(to: (0, 179.9), radiusMeters: 300_000) == nil)
+        #expect(grid.nearestDark(to: (0, 179.9), radiusMeters: 300_000) == nil && grid.nearestDark(to: (-14.3, -179.9), radiusMeters: 300_000) == nil)
+        #expect(grid.nearestDark(to: (89.9, 0), radiusMeters: 300_000) == nil)
+        #expect(SkyGrid.DarkArea.title == "A dark area")
     }
     /// The sky layer gives coastal sea a value: a cell the land test refuses is passed over, and
     /// with nothing accepted there is no answer.

@@ -18,7 +18,6 @@ nonisolated final class WorldLand: Sendable {
         let box: (minLon: Double, maxLon: Double, minLat: Double, maxLat: Double)
     }
     let rings: [Ring]
-    var pointCount: Int { rings.reduce(0) { $0+$1.units.count } }
     init(rings: [Ring]) { self.rings=rings }
 
     /// The app's land, decoded once per process on first use (maps and the nearest dark sky share it).

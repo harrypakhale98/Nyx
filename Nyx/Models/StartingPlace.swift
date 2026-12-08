@@ -41,12 +41,6 @@ nonisolated struct StartingPlace: Codable, Hashable, Sendable, Identifiable {
     /// The place's own zone. A record without one (none ship) uses this device's zone, the zone
     /// of the person planning from home; a guess at another region's zone would be wrong far more often.
     var timeZone: TimeZone { timeZoneID.flatMap(TimeZone.init(identifier:)) ?? .current }
-    /// "Chicago" finds Chicago; so do "chicago il", "Chicago, Illinois", "Saint Paul" for "St. Paul",
-    /// "Sao Paulo" for São Paulo and "Lodz" for Łódź.
-    func matches(_ query: String) -> Bool {
-        let query=StartingPlaces.Query(query)
-        return !query.isEmpty && StartingPlaces.Index([self]).tier(0, query) != nil
-    }
     /// Straight-line distance to a park, in meters.
     func distanceMeters(to park: Park) -> Double { park.distanceMeters(latitude:latitude,longitude:longitude) }
 
@@ -206,11 +200,6 @@ nonisolated enum StartingPlaces {
         let (places,cells)=USOutline.contains(latitude: latitude, longitude: longitude) ? (usLocatable,usGrid) : (locatable,grid)
         guard let found=cells.nearest(latitude: latitude, longitude: longitude, in: places), found.meters<=meters else { return nil }
         return places[found.index]
-    }
-    /// The zone of the nearest bundled place (see `nearest` for its limits); nil when there is none
-    /// within `within` metres.
-    static func nearestZone(latitude: Double, longitude: Double, within meters: Double = .infinity) -> TimeZone? {
-        nearest(latitude: latitude, longitude: longitude, within: meters)?.timeZoneID.flatMap(TimeZone.init(identifier:))
     }
 
     // MARK: Names

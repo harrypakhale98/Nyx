@@ -355,9 +355,9 @@ struct JournalCoverTests {
         }
     }
     /// Exported, then imported into a new journal: one cover for each night with photos; importing again adds nothing.
-    @Test func anImportedJournalHasOneCoverPerNightWithPhotos() throws {
-        try Self.inPlace { phone in
-            try Self.inPlace { tablet in
+    @Test func anImportedJournalHasOneCoverPerNightWithPhotos() async throws {
+        try await Self.inPlace { phone in
+            try await Self.inPlace { tablet in
                 let context=ModelContext(try Self.open(phone))
                 for (index, photos) in [[try Self.jpeg(.orange), try Self.jpeg(.blue)], [try Self.jpeg(.red)], []].enumerated() {
                     let entry=JournalEntry(date: Self.night+Double(index)*86_400, parkID: "jotr", notes: "Night \(index).", photos: photos)
@@ -368,10 +368,10 @@ struct JournalCoverTests {
                 let archive=JournalArchive.make(from: try context.fetch(FetchDescriptor<JournalEntry>()), now: Self.night)
                 let reread=try JournalArchive(wrapper: archive.fileWrapper())
                 let target=try Self.open(tablet)
-                let result=try reread.merge(into: ModelContext(target))
+                let result=try await JournalImport(reread).merge(into: ModelContext(target), batch: JournalImport.mergeBatch)
                 #expect(result.added == 3 && result.skipped == 0)
                 #expect(try Self.tally(target) == [2, 0, 3, 0])
-                let again=try reread.merge(into: ModelContext(target))
+                let again=try await JournalImport(reread).merge(into: ModelContext(target), batch: JournalImport.mergeBatch)
                 #expect(again.added == 0 && again.skipped == 3)
                 #expect(try Self.tally(target) == [2, 0, 3, 0])
             }

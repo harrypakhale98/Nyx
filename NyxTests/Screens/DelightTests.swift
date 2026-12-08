@@ -128,7 +128,7 @@ struct DelightTests {
         #expect(mixed[0][0].basis == .usual && mixed[0][0].cloudCover==nil && mixed[0][0].usualCloud != nil)
         #expect(mixed[0][1].score.hasForecast)
         let plan=TripPlanner.plan(days:days,grid:mixed,closures:[:],maxHopMeters:.infinity)
-        #expect(plan.unforecastNights==(plan.stops[0].night.park.id=="deva" ? 1 : 0))
+        #expect(plan.stops.filter { !$0.night.score.hasForecast }.count==(plan.stops[0].night.park.id=="deva" ? 1 : 0))
         // A forecast is never dropped for its age: 40 hours later the same nights keep it.
         let later=TripPlanner.nights(parks:[deva,jotr],days:days,forecasts:["deva":clear,"jotr":clear],now:now+40*3600)
         #expect(later[0].map(\.score.value)==both[0].map(\.score.value))

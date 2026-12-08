@@ -36,8 +36,6 @@ nonisolated struct TripDay: Hashable, Comparable, Codable, Sendable {
         guard let a=noonUTC, let b=other.noonUTC else { return 0 }
         return Int((b.timeIntervalSince(a)/86400).rounded())
     }
-    /// 1 Sunday … 7 Saturday, as `Calendar` numbers them.
-    var weekday: Int { noonUTC.map { Self.utc.component(.weekday,from:$0) } ?? 1 }
     /// A night before a day off: the evening before one of the device calendar's weekend days.
     /// Friday and Saturday nights where the weekend is Saturday and Sunday; Thursday and Friday
     /// nights where it is Friday and Saturday (`Calendar.isDateInWeekend` reads the region's weekend).
@@ -72,8 +70,6 @@ nonisolated struct TripPlan: Sendable {
     /// Parks inside the radius, so an empty plan can say why.
     let candidates: Int
     var best: TripStop? { stops.first { $0.isBest } }
-    /// Nights scored without a full cloud forecast: an early look, or the park's usual clouds.
-    var unforecastNights: Int { stops.filter { !$0.night.score.hasForecast }.count }
 }
 
 /// Assigns the best reachable park to each night of a trip.

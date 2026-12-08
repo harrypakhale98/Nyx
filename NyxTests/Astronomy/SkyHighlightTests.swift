@@ -65,7 +65,7 @@ struct SkyHighlightTests {
         for (y, m, d, planet, separation, moment) in cases {
             let night=try sky(deva, y, m, d)
             let pairings=almanac.pairings(planets: almanac.planets(for: deva, sky: night), park: deva, sky: night)
-            let found=try #require(pairings.first { $0.withMoon && $0.planet==planet }, "\(planet) \(y)-\(m)-\(d)")
+            let found=try #require(pairings.first { $0.other == nil && $0.planet==planet }, "\(planet) \(y)-\(m)-\(d)")
             #expect(abs(found.separation-separation)<0.8, "\(planet): \(found.separation) vs \(separation)")
             // The closest moment while both are seen lies near the reference's.
             #expect(abs(found.at.timeIntervalSince(try utc(moment)))<3*3600, "\(planet)")
@@ -77,7 +77,7 @@ struct SkyHighlightTests {
         for (y, m, d, a, b, separation) in [(2026, 11, 15, SkyAlmanac.Planet.jupiter, SkyAlmanac.Planet.mars, 1.19), (2028, 11, 9, .venus, .jupiter, 0.61)] {
             let night=try sky(deva, y, m, d)
             let pairings=almanac.pairings(planets: almanac.planets(for: deva, sky: night), park: deva, sky: night)
-            let found=try #require(pairings.first { !$0.withMoon && Set([$0.other, $0.planet]) == Set([a, b]) }, "\(a)-\(b)")
+            let found=try #require(pairings.first { $0.other != nil && Set([$0.other, $0.planet]) == Set([a, b]) }, "\(a)-\(b)")
             #expect(abs(found.separation-separation)<0.8, "\(a)-\(b): \(found.separation)")
             // The brighter of the two is named first.
             #expect(found.other==a)

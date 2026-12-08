@@ -174,7 +174,7 @@ struct WorldPlacesTests {
         let tekapo=try #require(StartingPlaces.nearest(latitude: -44.004, longitude: 170.477))
         #expect(tekapo.countryCode == "NZ" && tekapo.timeZoneID == "Pacific/Auckland")
         #expect(Park.distance(-44.004, 170.477, tekapo.latitude, tekapo.longitude) < 150_000)
-        #expect(StartingPlaces.nearestZone(latitude: -44.004, longitude: 170.477)?.identifier == "Pacific/Auckland")
+        #expect(StartingPlaces.nearest(latitude: -44.004, longitude: 170.477)?.timeZoneID == "Pacific/Auckland")
         // The central Sahara: Tamanrasset, Algeria.
         let sahara=try #require(StartingPlaces.nearest(latitude: 23, longitude: 5))
         #expect(sahara.countryCode == "DZ" && sahara.timeZoneID == "Africa/Algiers")

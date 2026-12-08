@@ -117,11 +117,6 @@ nonisolated struct CloudClimate: Decodable, Sendable {
         for place in places where months[place.id] == nil { if let value = self.months(for: place) { months[place.id] = value } }
         return months
     }
-    /// The plain line beside a night that has no cloud forecast; nil without data.
-    func sentence(_ park: Park, on evening: Date) -> String? {
-        guard let typical = typical(park, on: evening) else { return nil }
-        return typical.sentence(monthName: park.monthName(evening))
-    }
 }
 
 extension DarknessScore {

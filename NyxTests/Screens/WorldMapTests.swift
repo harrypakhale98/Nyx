@@ -352,7 +352,8 @@ struct WorldMapTests {
     @Test func landDecodes() throws {
         let land=try #require(Self.land)
         #expect(land.rings.count==1325 && land.rings.filter(\.lake).count==146)
-        #expect(land.pointCount>20_000 && land.pointCount<35_000)
+        let pointCount=land.rings.reduce(0) { $0+$1.units.count }
+        #expect(pointCount>20_000 && pointCount<35_000)
         #expect(land.contains(g(39.74,-104.99)) && land.contains(g(-25,135)) && land.contains(g(-80,0)) && land.contains(g(64.9,-18.5)))
         #expect(!land.contains(g(30,-40)) && !land.contains(g(42,51)) && !land.contains(g(-30,-140)))   // the Atlantic, the Caspian, the Pacific
         // The Great Lakes, Great Salt Lake and Lake Victoria are water; Lake Eyre, a salt pan dry most years, is not cut.

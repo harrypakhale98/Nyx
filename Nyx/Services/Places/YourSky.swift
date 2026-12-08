@@ -86,9 +86,6 @@ nonisolated enum SkyMap {
         }
     }
     static func region(_ park: Park) -> Region? { region(of:GeoPoint(park)) }
-    /// A park's place on the lower 48's map (canvas units). Outside it, still its true place on that
-    /// projection, off the canvas.
-    static func position(_ park: Park) -> CGPoint { lower48.point(park) ?? CGPoint(x:0.5,y:aspect/2) }
     /// The map a person sees first: for a starting point in the US or its territories, the US area
     /// that holds it (the lower 48 for most, so the curated parks show as they always have);
     /// anywhere else, the circle around it. No starting point: the lower 48.

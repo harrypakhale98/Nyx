@@ -1,7 +1,7 @@
 import Foundation
 
 /// The Moon over the coming week, from the date alone: each of the next nights' phase at 10 PM
-/// local time, and the next new moon, the start of the darkest nights. No park, forecast or
+/// local time, and which of them is the new moon's, the start of the darkest nights. No park, forecast or
 /// shared data, so the Vision Pro widget's large face can show it without an App Group or a
 /// request. The phase is the same everywhere on Earth; only the evening it is drawn for is local.
 nonisolated struct MoonWeek: Sendable, Equatable {
@@ -34,7 +34,6 @@ nonisolated struct MoonWeek: Sendable, Equatable {
     static let hour = 22
     /// The nights after tonight, in order.
     let nights: [Glance]
-    let nextNewMoon: Date
     /// Which of `nights` is the new moon's night (its 10 PM within twelve hours of the new moon), if any.
     let newMoonNight: Int?
 
@@ -47,7 +46,6 @@ nonisolated struct MoonWeek: Sendable, Equatable {
         }
         let newMoon = Self.newMoon(after: date)
         nights = glances
-        nextNewMoon = newMoon
         newMoonNight = glances.indices.first { abs(glances[$0].date.timeIntervalSince(newMoon)) <= 12*3600 }
     }
     /// The local day whose night `date` falls in: before 6 AM it is still last night.

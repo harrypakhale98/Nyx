@@ -571,13 +571,3 @@ extension SkyConditions {
         return .day
     }
 }
-
-/// Night-vision red as it reaches the eye: the app multiplies white by the standard red
-/// (`NightTint.standard`). The watch's red text levels live here, so each can be measured in tests.
-nonisolated enum NightRed {
-    /// Text opacities the watch uses on black in red: primary, then muted and faint, which are one
-    /// level in red (`NyxPalette.mutedOpacity`, `faintOpacity`).
-    static let levels = [1.0, NyxPalette.mutedOpacity(nightVision: true, highContrast: false)]
-    /// WCAG 2 contrast of red at an opacity, composited over black.
-    static func contrastOnBlack(opacity: Double) -> Double { ColorVision.typical.contrast(NightTint.standard.rgb*opacity, .zero) }
-}

@@ -346,7 +346,7 @@ struct DataIntegrityTests {
     }
     /// Export, then import into another device's journal: everything arrives once, and importing
     /// again adds nothing.
-    @MainActor @Test func journalRoundTrips() throws {
+    @MainActor @Test func journalRoundTrips() async throws {
         let schema=Schema(versionedSchema: NyxSchemaV3.self)
         let phone=ModelContext(try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)))
         let entry=JournalEntry(date: Date(timeIntervalSince1970: 1790899200), parkID: "jotr", observedBortle: 2, notes: "Saturn's rings.")
@@ -363,18 +363,19 @@ struct DataIntegrityTests {
         ipad.insert(JournalEntry(date: Date(timeIntervalSince1970: 1790999200+3600), parkID: "deva", notes: "Same night, written here."))
         try ipad.save()
         // A different entry from the same night at Death Valley is written on each device: both are kept.
-        let result=try reread.merge(into: ipad)
+        let result=try await JournalImport(reread).merge(into: ipad, batch: JournalImport.mergeBatch)
         #expect(counts(result) == [2, 0])
         let imported=try #require(try ipad.fetch(FetchDescriptor<JournalEntry>()).first { $0.id == entry.id })
         // Each photo arrives re-encoded as the editor's JPEG (no metadata of the original file).
         #expect(imported.photos.count == photos.count && imported.photos.allSatisfy(PhotoScaling.isImage) && imported.notes == "Saturn's rings.")
         #expect(imported.orderedPhotos.first?.altText == "The Milky Way over Joshua trees.")
-        #expect(counts(try reread.merge(into: ipad)) == [0, 2])
+        let again=try await JournalImport(reread).merge(into: ipad, batch: JournalImport.mergeBatch)
+        #expect(counts(again) == [0, 2])
         #expect(try ipad.fetch(FetchDescriptor<JournalEntry>()).count == 3)
     }
     /// Two different entries from one night in one archive both arrive; importing the archive again
     /// adds nothing, and an entry already here under another id (same park, moment and words) is not doubled.
-    @MainActor @Test func importKeepsEveryEntryOfANight() throws {
+    @MainActor @Test func importKeepsEveryEntryOfANight() async throws {
         let schema=Schema(versionedSchema: NyxSchemaV3.self)
         let night=Date(timeIntervalSince1970: 1790899200)
         let archive=JournalArchive(manifest: .init(format: 1, exported: night, entries: [
@@ -384,16 +385,19 @@ struct DataIntegrityTests {
         // The same words at the same second, saved here before (a fraction of a second later) under its own id.
         context.insert(JournalEntry(date: night+5400.4, parkID: "jotr", notes: "Then the core."))
         try context.save()
-        #expect(counts(try archive.merge(into: context)) == [1, 1])
-        #expect(counts(try archive.merge(into: context)) == [0, 2])
+        let merged1=try await JournalImport(archive).merge(into: context, batch: JournalImport.mergeBatch)
+        #expect(counts(merged1) == [1, 1])
+        let merged2=try await JournalImport(archive).merge(into: context, batch: JournalImport.mergeBatch)
+        #expect(counts(merged2) == [0, 2])
         let notes=try context.fetch(FetchDescriptor<JournalEntry>()).map(\.notes).sorted()
         #expect(notes == ["Saturn first.", "Then the core."])
         let empty=ModelContext(try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)))
-        #expect(counts(try archive.merge(into: empty)) == [2, 0])
+        let merged3=try await JournalImport(archive).merge(into: empty, batch: JournalImport.mergeBatch)
+        #expect(counts(merged3) == [2, 0])
     }
     /// A damaged or unknown archive is refused before anything is inserted, and a photo that is
     /// missing or is not an image is left out of an otherwise sound entry.
-    @MainActor @Test func malformedArchivesInsertNothing() throws {
+    @MainActor @Test func malformedArchivesInsertNothing() async throws {
         let schema=Schema(versionedSchema: NyxSchemaV3.self)
         let context=ModelContext(try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)))
         func package(_ json: String, photos: [String: Data] = [:]) -> FileWrapper {
@@ -415,7 +419,8 @@ struct DataIntegrityTests {
         let photo=try jpeg(.orange)
         let sound=try JournalArchive(wrapper: package("{\"format\":1,\"exported\":\"2026-10-01T04:00:00Z\",\"entries\":[\(entry)]}",
                                                       photos: ["a.jpg": photo, "b.jpg": Data("not a photo".utf8)]))
-        #expect(counts(try sound.merge(into: context)) == [1, 0])
+        let merged4=try await JournalImport(sound).merge(into: context, batch: JournalImport.mergeBatch)
+        #expect(counts(merged4) == [1, 0])
         let kept=try #require(try context.fetch(FetchDescriptor<JournalEntry>()).first)
         #expect(kept.photos.count == 1 && kept.cover != nil && kept.legacyThumbnail == nil)
         #expect(try context.fetch(FetchDescriptor<JournalPhoto>()).count == 1)

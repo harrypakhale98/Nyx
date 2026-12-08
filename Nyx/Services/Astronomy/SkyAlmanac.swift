@@ -468,7 +468,6 @@ nonisolated extension SkyAlmanac {
         let at: Date
         let altitude: Double
         let azimuth: Double
-        var withMoon: Bool { other == nil }
         var id: String { (other?.rawValue ?? "moon")+"-"+planet.rawValue }
     }
     /// The Moon within 4° of a planet, or two planets within 3°: close enough to catch the eye
