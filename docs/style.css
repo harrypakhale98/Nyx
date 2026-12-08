@@ -344,6 +344,20 @@ blockquote { margin: 18px 0; padding: 4px 0 4px 18px; border-left: 2px solid var
   .faq summary::after { transition: transform .25s; }
 }
 
+/* Park guide month chart (Scripts/build_site_pages.py) */
+.chart { margin: 22px 0 8px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .bar { fill: var(--line-strong); }
+.chart .bar.best { fill: var(--amber); }
+.chart .core { fill: var(--ink); }
+.chart .axis { stroke: var(--line); stroke-width: 1; }
+.chart text { fill: var(--muted); font-family: var(--sans); font-size: 15px; text-anchor: middle; }
+.chart .val { fill: var(--soft); font-size: 13px; }
+.chart figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--soft); font-size: 0.875rem; margin-top: 6px; }
+.chart .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--amber); }
+.chart .core-key { border-radius: 50%; background: var(--ink); margin-left: 10px; }
+@media (prefers-contrast: more) { .chart .bar { fill: var(--soft); } }
+
 /* Larger text and narrow windows */
 @media (max-width: 960px) {
   .hero .wrap, .score-grid, .feature, .privacy-band { grid-template-columns: minmax(0, 1fr); }

@@ -1,0 +1,5 @@
+# Permanent redirects (Cloudflare Workers static assets read this file and do not serve it).
+# The first build of the park pages spelled this slug without its hyphen; it was live and in the sitemap.
+/parks/wrangellst-elias /parks/wrangell-st-elias 301
+/parks /parks/ 301
+/learn /learn/ 301
