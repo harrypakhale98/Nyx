@@ -91,11 +91,6 @@ nonisolated final class CachePreload: @unchecked Sendable {
         let reach=SearchRadius.meters(defaults, locale: locale)
         return parks.filter { $0.distanceMeters(latitude: latitude, longitude: longitude)<=reach }
     }
-    /// Waits for the reads to finish (they began at launch, so usually they already have).
-    func wait() -> Contents {
-        group.wait()
-        return lock.withLock { contents }
-    }
     /// Waits at most `timeout` seconds; nil if the reads are still going (a slow disk, a cold
     /// device), so the first frame never waits longer than that for them. The skies come along
     /// when they are done within the same `timeout`; otherwise `skies()` brings them later.

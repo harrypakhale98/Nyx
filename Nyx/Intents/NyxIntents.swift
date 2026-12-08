@@ -19,11 +19,10 @@ extension ParkQuery:IndexedEntityQuery {
 }
 /// What Siri and Shortcuts say when an intent cannot answer, in the same calm words as the app.
 enum NyxIntentError:Error,CustomLocalizedStringResourceConvertible {
-    case parkNotFound, noParks, noNights, journalUnavailable, journalLocked
+    case parkNotFound, noNights, journalUnavailable, journalLocked
     var localizedStringResource:LocalizedStringResource {
         switch self {
         case .parkNotFound: "That place could not be found in Nyx."
-        case .noParks: "Choose a park, or save parks in Nyx to compare them."
         case .noNights: "Nyx could not find those nights."
         case .journalUnavailable: "Your journal could not be opened, so nothing was read or saved. The Journal tab in Nyx says more."
         case .journalLocked: "Your journal stays closed while this device is locked. Unlock it, then ask again."

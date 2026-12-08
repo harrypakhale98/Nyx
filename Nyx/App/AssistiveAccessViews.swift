@@ -10,7 +10,6 @@ import WidgetKit
 /// calendar, journal or Ask Nyx. The same `PlanModel` and journal store as the full app; system
 /// controls take Assistive Access's own large style by themselves.
 struct AssistiveAccessRoot: View {
-    @Environment(PlanModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.legibilityWeight) private var legibility
     @AppStorage(NightLook.nightVisionKey,store:SharedSettings.defaults) private var nightVision=false
@@ -35,7 +34,6 @@ struct AssistiveAccessRoot: View {
 /// parks when the store could not open; coming forward, "tonight" through sunrise, At dusk, night vision's
 /// followers and the Live Activity are the full app's too (`activeUpkeep`).
 private struct AssistiveSavedSync: View {
-    @Environment(PlanModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     @Query private var saved: [SavedPark]
     /// Saved spots are saved places too: the model resolves their `pin:` ids from these.

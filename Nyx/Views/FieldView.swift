@@ -617,7 +617,6 @@ struct FieldAlarmRows: View {
 struct FieldEntry: View {
     @Environment(PlanModel.self) private var model
     @Environment(SceneCommands.self) private var commands: SceneCommands?
-    @Environment(\.nyx) private var palette
     @AppStorage(NightLook.nightVisionKey,store:SharedSettings.defaults) private var nightVision=false
     @Environment(\.modelContext) private var context
     let park: Park

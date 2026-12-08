@@ -58,7 +58,6 @@ nonisolated final class MoonNights {
 struct MoonWidgetView: View {
     @Environment(\.widgetFamily) private var systemFamily
     @Environment(\.widgetRenderingMode) private var renderingMode
-    @Environment(\.displayScale) private var displayScale
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var previewFamily: WidgetFamily?=nil

@@ -6,7 +6,6 @@ import Testing
 /// planet rises and sets that frame what is seen, clouds where no usual clouds are known, ties that
 /// rank the same in any order, a trip's last night across a change of clocks, and Handoff days.
 @Suite struct NightEdgesTests {
-    let parks: [Park] = (try? ParkData.load()) ?? []
     let engine = AstronomyEngine()
     func noon(_ park: Park, _ year: Int, _ month: Int, _ day: Int) throws -> Date {
         try #require(park.calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12)))

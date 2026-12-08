@@ -385,7 +385,6 @@ enum FieldAlarmError: Error { case unsupported }
     private(set) var needsCalibration=false
     /// Never on a Mac running the iPad app: the compass is for a device held up to the sky.
     var available: Bool { !ProcessInfo.processInfo.isiOSAppOnMac && manager.isDeviceMotionAvailable && !CMMotionManager.availableAttitudeReferenceFrames().intersection([.xTrueNorthZVertical,.xMagneticNorthZVertical]).isEmpty }
-    var running: Bool { manager.isDeviceMotionActive }
     /// A view wants attitude updates.
     private var wanted=false
     /// Resting while the phone is hot (thermal state serious or critical).

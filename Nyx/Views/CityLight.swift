@@ -137,7 +137,6 @@ struct GlowComparisonSky: View, Animatable {
 /// NASA's night lights with the towns whose glow reaches the horizon (cause), then what anyone can
 /// do about it (Protect this sky). One panel tells cause, effect and action.
 struct SkyGlowPanel: View {
-    @Environment(\.nyx) private var palette
     let park: Park
     var comparison: CityLightFigure.Sky = .here
     /// The sky's light, then what anyone can do about it, as two cards: the estimate answers "how

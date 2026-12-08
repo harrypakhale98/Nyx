@@ -7,7 +7,6 @@ import SwiftUI
 struct WhereToStayPanel: View {
     @Environment(PlanModel.self) private var model
     @Environment(\.nyx) private var palette
-    @Environment(\.dynamicTypeSize) private var typeSize
     let park: Park
     /// Campgrounds shown before "Show all": most parks have three or fewer; Isle Royale has 36.
     var initialCount = 4

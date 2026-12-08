@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 /// The long view for one place: around each of the next six new moons, the weekend (the two nights
 /// before the region's days off: Friday and Saturday where the weekend is Saturday and Sunday,
 /// Thursday and Friday where it is Friday and Saturday) whose better night scores highest. Far ahead
-/// a score rests on the place's usual clouds for the month and says so (`Night.basisLabels`); the
+/// a score rests on the place's usual clouds for the month and says so (`Night.basisLabel`); the
 /// Moon and the hours of true darkness are exact. For deciding which weekends to ask off and book, months ahead.
 nonisolated enum DarkWeekends {
     struct Weekend: Sendable, Identifiable {

@@ -132,7 +132,6 @@ final class Deliveries<Value: Sendable>: Sendable {
 /// Requests outlive the screens that asked, and every answer reaches the screens as it lands; the
 /// shared NPS key and Open-Meteo's calls are spent once per need, never once per refresh.
 struct DataServiceDeliveryTests {
-    static let airHost="air-quality-api.open-meteo.com"
     static let monday=Date(timeIntervalSince1970: 1_791_763_200+10*3600)
 
     // MARK: Catalogue smoke

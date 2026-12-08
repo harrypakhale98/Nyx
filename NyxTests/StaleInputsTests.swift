@@ -6,7 +6,6 @@ import Testing
 /// follows the forecast's age, notes under lists use the rows' words, Ask Nyx reads the app's clock,
 /// smoke that no longer reaches a night is said, and reminders neither repeat nor swap on a tie.
 @MainActor @Suite struct StaleInputsTests {
-    let parks: [Park] = (try? ParkData.load()) ?? []
     let now = Date(timeIntervalSince1970: 1_792_180_800) // 2026-10-16 20:00 UTC
     func night(_ park: Park, daysAhead: Int = 0, forecast: Forecast? = nil, detail: ForecastDetail? = nil, climate: CloudClimate = .shared) -> Night {
         let sky = AstronomyEngine().conditions(for: park, on: park.date(park.currentNight(at: now), addingDays: daysAhead))

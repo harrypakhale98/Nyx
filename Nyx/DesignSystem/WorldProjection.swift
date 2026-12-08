@@ -172,13 +172,9 @@ nonisolated struct MapFrame: Hashable, Sendable {
         return CGAffineTransform(a:s,b:0,c:0,d:-s,tx:-plane.minX*s,ty:plane.maxY*s)
     }
     func canvas(plane q: CGPoint) -> CGPoint { CGPoint(x:(q.x-plane.minX)/plane.width,y:(plane.maxY-q.y)/plane.width) }
-    func plane(canvas p: CGPoint) -> CGPoint { CGPoint(x:plane.minX+p.x*plane.width,y:plane.maxY-p.y*plane.width) }
     /// A place on the canvas; nil only where the projection has no point (Lambert's antipode).
     func point(_ geo: GeoPoint) -> CGPoint? { projection.project(geo).map { canvas(plane:$0) } }
-    func point(latitude: Double, longitude: Double) -> CGPoint? { point(GeoPoint(latitude:latitude,longitude:longitude)) }
     func point(_ place: Park) -> CGPoint? { point(GeoPoint(place)) }
-    /// The place under a point on the canvas.
-    func geo(at canvasPoint: CGPoint) -> GeoPoint? { projection.inverse(plane(canvas:canvasPoint)) }
     /// True when a canvas point lies in view, `margin` canvas units outside the edges counting as in.
     func shows(_ p: CGPoint, margin: Double = 0) -> Bool { p.x >= -margin && p.x<=1+margin && p.y >= -margin && p.y<=aspect+margin }
     func shows(_ geo: GeoPoint, margin: Double = 0) -> Bool { point(geo).map { shows($0,margin:margin) } ?? false }

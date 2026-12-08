@@ -8,7 +8,6 @@ import Testing
 /// Lock Screen score as old as its forecast; the trip planner's note in its rows' words; and the
 /// iPhone's score breakdown saying when smoke is not counted, in Vision Pro's words.
 @MainActor @Suite struct SnapshotAndNotesTests {
-    let parks: [Park] = (try? ParkData.load()) ?? []
     func model() -> PlanModel {
         PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
                   detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: isolatedDefaults())

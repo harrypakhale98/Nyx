@@ -76,7 +76,6 @@ struct ParkDetailView: View {
     /// The score's readout has been scrolled fully into view (its tip waits for it).
     @State var readoutSeen=false
     @State var showsSky=DebugScenario.isEnabled("sky-view")
-    @State private var description=false
     /// What's up has been scrolled to for a link that asked for it (`focusWhatsUp`).
     @State private var focusedWhatsUp=false
     var night:Night { model.night(park,on:selected ?? initialDate ?? model.tonight(park)) }

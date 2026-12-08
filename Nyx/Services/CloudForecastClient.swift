@@ -168,7 +168,6 @@ nonisolated enum CatalogForecast {
         let requests: [[[Park]]]
         /// The region of each tile that holds a catalogue place.
         let regionOfTile: [Tile: Int]
-        static let empty = Regions([])
         init(_ catalog: [Park], minimum: Int = CatalogForecast.minimumPoints) {
             var byTile: [Tile: [Park]] = [:]
             for place in catalog where place.isCatalogPlace { if let tile = Tile(place) { byTile[tile, default: []].append(place) } }

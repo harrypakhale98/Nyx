@@ -195,8 +195,6 @@ extension Night {
         guard score.isSmokeLimited else { return nil }
         return score.limit?.sentence(tonight: tonight)
     }
-    /// The short parts a list says beside a score: `basisLabel`, then `smokeLabel`.
-    nonisolated var basisLabels: [String] { [basisLabel, smokeLabel].compactMap { $0 } }
     /// `standaloneBasisLabel`, then `smokeLabel`: the parts said beside a score with no band word that
     /// names its basis (a list's spoken night, a chart point), so a night that counts no clouds says so.
     nonisolated var standaloneBasisLabels: [String] { [standaloneBasisLabel, smokeLabel].compactMap { $0 } }

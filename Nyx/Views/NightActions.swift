@@ -165,7 +165,6 @@ nonisolated struct JournalPrefill: Equatable, Identifiable, Sendable {
 }
 /// The button that opens the journal editor prefilled with a night.
 struct KeepThisNightButton: View {
-    @Environment(\.nyx) private var palette
     let prefill: JournalPrefill
     var prominent=true
     @State private var editing: JournalPrefill?

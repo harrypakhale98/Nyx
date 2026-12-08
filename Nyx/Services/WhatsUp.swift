@@ -46,8 +46,6 @@ nonisolated struct WhatsUp: Sendable {
         let layout=layout
         return layout.first + planets + layout.after + layout.mentions
     }
-    /// The rows above the planets, which the panel groups under one heading.
-    var leading: [Item] { [eclipse, shower].compactMap { $0 } + [core] }
 
     /// `highlights` false skips the pairings, binocular sights and the rest, for a reader that shows none of them.
     init(park: Park, sky: SkyConditions, isTonight: Bool, table: SkyEvents = .shared, almanac: SkyAlmanac = SkyAlmanac(), aurora: Item? = nil, highlights: Bool = true) {

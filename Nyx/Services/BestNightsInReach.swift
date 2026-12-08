@@ -8,7 +8,6 @@ import Foundation
 nonisolated struct BestNightsInReach: Sendable {
     struct Row: Sendable, Identifiable {
         let best: Night
-        var park: Park { best.park }
         var id: String { best.park.id }
     }
     /// Each place's best night, the best first, at most `rowLimit`.

@@ -26,10 +26,6 @@ struct VisionPalette: Equatable {
     var skyInk: Color { nightVision ? NightTint.brighter.color : NyxPalette.starlight }
     /// A sky label's opacity: as given in starlight, full under Increase Contrast or in night vision.
     func skyOpacity(_ opacity: Double) -> Double { highContrast || nightVision ? 1 : opacity }
-    /// Night vision's red multiplier (`NyxPalette.red`, `NightTint`): the deepest red that keeps
-    /// text at 6.2:1 on black, or under Increase Contrast the brighter one that keeps it above
-    /// 4.5:1 for protan and deutan eyes too.
-    var red: Color { base.red.color }
     /// Secondary text. On glass it is the system's vibrant secondary style, which keeps its
     /// contrast over whatever the room shows through; night vision and Increase Contrast use the
     /// iPhone's rule (`NyxPalette.mutedOpacity`) over a solid panel instead.

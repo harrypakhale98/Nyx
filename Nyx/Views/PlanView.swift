@@ -6,7 +6,6 @@ import SwiftUI
 /// one tap from the others. The starting point and radius are Tonight's, one for the whole app.
 struct PlanView: View {
     enum Mode: String, CaseIterable { case best, month, free }
-    @Environment(PlanModel.self) private var model
     /// This window's commands, which carry its calendar requests.
     @Environment(SceneCommands.self) private var commands: SceneCommands?
     @Environment(\.dynamicTypeSize) private var typeSize

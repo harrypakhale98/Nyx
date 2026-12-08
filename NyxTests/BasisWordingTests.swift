@@ -6,7 +6,6 @@ import Testing
 /// and the share card all take what the score rests on from the same words (`Night.basisLabel`,
 /// `noForecastSentence`, `bandWithBasis`, `smokeSentence`).
 @MainActor @Suite struct BasisWordingTests {
-    let parks: [Park] = (try? ParkData.load()) ?? []
     let now = Date(timeIntervalSince1970: 1_792_180_800) // 2026-10-16 20:00 UTC
 
     func night(_ park: Park, daysAhead: Int = 0, forecast: Forecast? = nil, detail: ForecastDetail? = nil, climate: CloudClimate = .shared) -> Night {

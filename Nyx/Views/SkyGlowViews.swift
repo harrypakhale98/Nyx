@@ -206,7 +206,6 @@ nonisolated enum SpotGlow {
 }
 struct ViewingSpotRow: View {
     @Environment(\.nyx) private var palette
-    @Environment(\.dynamicTypeSize) private var typeSize
     let park: Park
     let spot: ViewingSpot
     private var access: SpotAccess? { AccessData.shared.access(park:park.id,spot:spot.name) }

@@ -16835,41 +16835,6 @@
         }
       }
     },
-    "Choose a park, or save parks in Nyx to compare them.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wähle einen Park oder speichere Parks in Nyx, um sie zu vergleichen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose a park, or save parks in Nyx to compare them."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige un parque o guarda parques en Nyx para compararlos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez un parc, ou enregistrez des parcs dans Nyx pour les comparer."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公園を選ぶか、Nyxで公園を保存すると比較できます。"
-          }
-        }
-      }
-    },
     "Choose a place": {
       "extractionState": "manual",
       "localizations": {

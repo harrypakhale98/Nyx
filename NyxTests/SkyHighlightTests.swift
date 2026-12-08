@@ -305,7 +305,6 @@ private final class KpClock: @unchecked Sendable {
 
 /// Tonight's binocular sights from the bundled list, by the sky each park has.
 struct DeepSkyTests {
-    let almanac=SkyAlmanac()
     func sky(_ park: Park, _ year: Int, _ month: Int, _ day: Int) throws -> SkyConditions {
         let noon=try #require(park.calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12)))
         return AstronomyEngine().conditions(for: park, on: noon)

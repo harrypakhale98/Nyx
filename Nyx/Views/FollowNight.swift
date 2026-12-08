@@ -14,7 +14,6 @@ struct FollowNightButton: View {
     @AppStorage(NightLook.nightVisionKey,store:SharedSettings.defaults) private var nightVision=false
     let night: Night
     private var following: Bool { NightFollowing.shared.isFollowing(park:night.park,night:night.id) }
-    private var start: Date { FieldActivityAttributes.followStart(night.sky) }
     var body: some View {
         if FollowNight.offered(night,now:model.present) {
             Button { Task { await FollowNight.toggle(night,closure:model.closure(night.park),nightVision:nightVision) } } label:{

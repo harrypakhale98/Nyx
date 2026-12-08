@@ -201,7 +201,6 @@ nonisolated struct HorizonSky: Sendable {
 /// numbers): the faintest star, how much of the Milky Way survives, and how high and bright the
 /// glow climbs from the horizon. For drawing an illustration; Nyx never measures a sky.
 nonisolated enum BortleScale {
-    static let classes=1...9
     /// Faintest naked-eye star, for a class between 1 and 9 (fractions blend neighbours).
     static func limitingMagnitude(_ bortle:Double)->Double { 7.8-0.475*(clamped(bortle)-1) }
     /// How much of the Milky Way's light survives: full at 1, structureless by 5, gone from 7.

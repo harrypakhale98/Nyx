@@ -52,8 +52,6 @@ nonisolated private enum Asterism: CaseIterable {
         case .cygnus: [CGPoint(x:0.50,y:0.02),CGPoint(x:0.50,y:0.48),CGPoint(x:0.50,y:0.98),CGPoint(x:0.50,y:0.48),CGPoint(x:0.08,y:0.36),CGPoint(x:0.50,y:0.48),CGPoint(x:0.92,y:0.60)]
         }
     }
-    /// Each star once; the traced path revisits some of them.
-    var stars:[CGPoint] { points.reduce(into:[]) { result,point in if !result.contains(point) { result.append(point) } } }
 }
 nonisolated private struct AsterismLines: Shape {
     let points:[CGPoint]
