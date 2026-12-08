@@ -26,7 +26,10 @@ Links to nps.gov, recreation.gov, Wikidata, Globe at Night and similar sites ope
 ## On the device
 
 - **Journal, saved parks and saved spots** – SwiftData. Photos come from `PhotosPicker` only, so Nyx sees just the ones you pick. A journal export (`.nyxjournal`) leaves the device only if you share it.
-- **Location** – When In Use, asked in context with an explainer first. Used on the device for distances and for night vision at dusk, and only kept if you save where you stand as a spot. The app is fully usable with location off.
+- **Location** – When In Use, asked in context with an explainer first. Used on the device for distances, to notice when you are at a U.S. national park, to turn the star map to true north and for night vision at dusk. It is only kept if you save where you stand as a spot. The app is fully usable with location off.
+- **Calendar** – add-only access, asked when you choose to add dark nights to your calendar. Nyx never reads the calendar.
+- **Photo descriptions** – "Suggest a description" runs on the device, with Apple's on-device model or Vision. Nothing is saved unless you keep it.
+- **Translate** – opens the system's translation sheet for Park Service text. Nyx sends nothing; iOS may download its own language pack.
 - **Motion** – field mode's compass, and "Follow my iPhone" in Tonight's sky, read device attitude while they're on, with no permission prompt. "Where to look by sound" reads headphone motion and asks for Motion & Fitness access once. Neither is stored.
 - **Notifications** – local only. Alarms use AlarmKit; the Live Activity is started and updated locally, with no push token.
 - **Ask Nyx** – Foundation Models on the device. No Private Cloud Compute, no network.

@@ -91,18 +91,20 @@ No third-party packages.
 ## Data sources
 
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Smoke and haze contain modified Copernicus Atmosphere Monitoring Service information, via Open-Meteo.
-- Usual cloud cover: ERA5 reanalysis 2015–2024 (Hersbach et al. 2020), modified Copernicus Climate Change Service information, CC BY 4.0. Neither the European Commission nor ECMWF is responsible for any use of it.
+- Usual cloud cover and night temperatures: ERA5 reanalysis 2015–2024 (Hersbach et al. 2020), modified Copernicus Climate Change Service information, CC BY 4.0. Neither the European Commission nor ECMWF is responsible for any use of it.
 - Sky glow: NASA Black Marble nighttime lights (VNP46A4), public domain.
-- Parks, alerts, events: National Park Service.
+- Parks, alerts, events, night access and visitor statistics: National Park Service. Measured night skies: NPS Night Skies Program.
 - World parks and dark-sky places: [Wikidata](https://www.wikidata.org/) (CC0).
 - Towns: [GeoNames](https://www.geonames.org/) (CC BY 4.0) and the US Census Bureau.
 - World map: Natural Earth. US outline: US Census Bureau.
-- Stars: Yale Bright Star Catalogue; star names from the IAU Working Group on Star Names.
-- Moon: NASA LRO colour map and LOLA elevation (CGI Moon Kit).
-- Meteor showers: International Meteor Organization 2026 calendar. Lunar eclipses: Fred Espenak, NASA/GSFC.
-- Planets: Paul Schlyter's orbital elements. Aurora: IGRF-14 geomagnetic latitude (IAGA, via NOAA NCEI).
+- Terrain horizons: USGS 3D Elevation Program (public domain); produced using Copernicus WorldDEM-30 and WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30 and WorldDEM-90.
+- Stars: Yale Bright Star Catalogue, via NASA HEASARC; star names from the IAU Working Group on Star Names.
+- Deep-sky objects: Wikidata (CC0), the SIMBAD database (CDS, Strasbourg) and the Harris globular cluster catalog.
+- Moon: NASA LRO colour map and LOLA elevation (CGI Moon Kit). Moon names: IAU Gazetteer of Planetary Nomenclature, USGS.
+- Meteor showers: International Meteor Organization calendar. Lunar eclipses: Fred Espenak, NASA/GSFC.
+- Planets: Paul Schlyter's orbital elements. Aurora: IGRF-14 geomagnetic latitude (IAGA, via NOAA NCEI) and NOAA's Space Weather Prediction Center forecast.
 
-No endorsement by the NPS, NASA or DarkSky International is implied.
+The same credits appear in the app. No endorsement by the NPS, NASA or DarkSky International is implied.
 
 ## Licence
 
