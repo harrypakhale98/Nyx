@@ -7,7 +7,7 @@ enum SupportLink {
     static let support=BrowserLink.page(host:"get-nyx.com",path:"/support")
     /// The attribution Open-Meteo's CC BY 4.0 licence asks for links here (one constant, shared with About the data).
     static let openMeteo=BrowserLink.openMeteo
-    static let email:URL?={ var components=URLComponents(); components.scheme="mailto"; components.path="harry.pakhale98@gmail.com"; components.queryItems=[URLQueryItem(name:"subject",value:"Nyx")]; return components.url }()
+    static let email:URL?={ var components=URLComponents(); components.scheme="mailto"; components.path="support@get-nyx.com"; components.queryItems=[URLQueryItem(name:"subject",value:"Nyx")]; return components.url }()
     /// The App Store's "Write a Review" page for Nyx, once the app has an App Store ID.
     /// The product page, shared beside a card (the recipient opens it in the App Store; Nyx requests nothing).
     static var storePage:URL? { AppStoreLink.appID.flatMap { BrowserLink.page(host:"apps.apple.com",path:"/app/id\($0)") } }
