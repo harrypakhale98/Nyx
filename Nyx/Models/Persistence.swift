@@ -407,13 +407,14 @@ nonisolated enum JournalMigration {
 @MainActor enum JournalStore {
     static func open(inMemory: Bool, url: URL? = nil) -> (container: ModelContainer?, failed: Bool, shortOfSpace: Bool) {
         let schema=Schema(versionedSchema: NyxSchemaV3.self)
-        let configuration=url.map { ModelConfiguration(schema: schema, url: $0) } ?? ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
+        // `.none`, not the default `.automatic`: an iCloud capability added later must not start syncing the journal.
+        let configuration=url.map { ModelConfiguration(schema: schema, url: $0, cloudKitDatabase: .none) } ?? ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
         do {
             let container=try ModelContainer(for: schema, migrationPlan: NyxMigrationPlan.self, configurations: configuration)
             if !inMemory { JournalMigration.recover(container); JournalCovers.move(container) }
             return (container, false, false)
         } catch {
-            let memory=try? ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true))
+            let memory=try? ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none))
             return (memory, true, !inMemory && !JournalMigration.hasRoom(forStoreAt: configuration.url))
         }
     }
