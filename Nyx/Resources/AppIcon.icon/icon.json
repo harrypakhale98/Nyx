@@ -2,19 +2,19 @@
   "fill-specializations": [
     {
       "value": {
-        "linear-gradient": [
-          "srgb:0.16471,0.10588,0.30588,1.00000",
-          "srgb:0.04314,0.06275,0.14902,1.00000"
-        ]
+        "solid": "srgb:0.07843,0.05098,0.18039,1.00000"
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "linear-gradient": [
-          "srgb:0.10980,0.07059,0.21176,1.00000",
-          "srgb:0.01176,0.01569,0.04706,1.00000"
-        ]
+        "solid": "srgb:0.03529,0.02745,0.08235,1.00000"
+      }
+    },
+    {
+      "appearance": "tinted",
+      "value": {
+        "solid": "srgb:0.08000,0.08000,0.08000,1.00000"
       }
     }
   ],
@@ -22,9 +22,63 @@
     {
       "layers": [
         {
-          "name": "Moon",
-          "image-name": "4-Moon.svg",
+          "name": "Approved default artwork",
+          "image-name": "01-Default-Artwork.png",
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "dark",
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "Dark artwork",
+          "image-name": "02-Dark-Artwork.png",
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
+            }
+          ]
+        }
+      ],
+      "lighting": "combined",
+      "shadow": {
+        "kind": "none",
+        "opacity": 0.0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.0
+      }
+    },
+    {
+      "layers": [
+        {
+          "name": "Ivory crescent",
+          "image-name": "08-Mono-Crescent.png",
           "glass": true,
+          "hidden-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ],
           "fill-specializations": [
             {
               "appearance": "tinted",
@@ -35,14 +89,23 @@
           ]
         },
         {
-          "name": "Earthshine",
-          "image-name": "3-Earthshine.svg",
+          "name": "Dial marker",
+          "image-name": "07-Mono-Dial-Marker.png",
           "glass": true,
+          "hidden-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ],
           "fill-specializations": [
             {
               "appearance": "tinted",
               "value": {
-                "solid": "srgb:0.40000,0.40000,0.40000,1.00000"
+                "solid": "srgb:0.89000,0.89000,0.89000,1.00000"
               }
             }
           ]
@@ -50,47 +113,108 @@
       ],
       "lighting": "combined",
       "shadow": {
-        "kind": "neutral",
-        "opacity": 0.35
+        "kind": "none",
+        "opacity": 0.0
       },
       "translucency": {
         "enabled": false,
-        "value": 0.5
+        "value": 0.0
       }
     },
     {
       "layers": [
         {
-          "name": "Leading star",
-          "image-name": "2-Star.svg",
+          "name": "Moon disk",
+          "image-name": "06-Mono-Moon-Disk.png",
           "glass": true,
+          "hidden-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ],
           "fill-specializations": [
             {
               "appearance": "tinted",
               "value": {
-                "solid": "srgb:0.85000,0.85000,0.85000,1.00000"
+                "solid": "srgb:0.39000,0.39000,0.39000,1.00000"
               }
             }
           ]
         },
         {
-          "name": "Dial",
-          "image-name": "1-Dial.svg",
+          "name": "Gold dial",
+          "image-name": "05-Mono-Dial.png",
           "glass": true,
+          "hidden-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ],
           "fill-specializations": [
             {
               "appearance": "tinted",
               "value": {
-                "solid": "srgb:0.60000,0.60000,0.60000,1.00000"
+                "solid": "srgb:0.71000,0.71000,0.71000,1.00000"
               }
             }
           ]
-        },
+        }
+      ],
+      "lighting": "combined",
+      "shadow": {
+        "kind": "none",
+        "opacity": 0.0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.0
+      }
+    },
+    {
+      "layers": [
         {
-          "name": "Track",
-          "image-name": "0-Track.svg",
+          "name": "Field stars",
+          "image-name": "04-Mono-Field-Stars.png",
           "glass": false,
-          "opacity": 0.13,
+          "hidden-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ],
+          "fill-specializations": [
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "srgb:0.48000,0.48000,0.48000,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dial tail",
+          "image-name": "03-Mono-Dial-Tail.png",
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ],
           "fill-specializations": [
             {
               "appearance": "tinted",
@@ -103,43 +227,18 @@
       ],
       "lighting": "combined",
       "shadow": {
-        "kind": "neutral",
-        "opacity": 0.35
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.5
-      }
-    },
-    {
-      "layers": [
-        {
-          "name": "Field stars",
-          "image-name": "0-Field.svg",
-          "glass": false,
-          "opacity": 0.7,
-          "fill-specializations": [
-            {
-              "appearance": "tinted",
-              "value": {
-                "solid": "srgb:0.50000,0.50000,0.50000,1.00000"
-              }
-            }
-          ]
-        }
-      ],
-      "lighting": "combined",
-      "shadow": {
         "kind": "none",
-        "opacity": 0.5
+        "opacity": 0.0
       },
       "translucency": {
         "enabled": false,
-        "value": 0.5
+        "value": 0.0
       }
     }
   ],
   "supported-platforms": {
-    "squares": "shared"
+    "squares": [
+      "iOS"
+    ]
   }
 }
