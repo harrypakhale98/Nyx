@@ -183,6 +183,12 @@ struct NightBackground: View {
             }
             else { Starfield(seed:seed,twinkle:twinkle) }
             Color.black.opacity(veil)
+            // Night vision: true black behind the navigation bar, so the system's small red title never sits
+            // on the sky's glow (the Milky Way, a planet), where its margin over 4.5:1 is thin.
+            if palette.nightVision {
+                LinearGradient(stops:[.init(color:.black,location:0),.init(color:.black,location:0.6),.init(color:.clear,location:1)],startPoint:.top,endPoint:.bottom)
+                    .frame(height:160).frame(maxHeight:.infinity,alignment:.top)
+            }
         }.animation(NyxMotion.dissolve,value:palette.highContrast)
         .ignoresSafeArea().accessibilityHidden(true)
         // Nyx is dark by design and Smart Invert leaves it as it is: the system does not invert an

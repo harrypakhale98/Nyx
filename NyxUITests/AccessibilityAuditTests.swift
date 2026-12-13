@@ -285,10 +285,15 @@ final class AccessibilityAuditTests:XCTestCase {
         ("assistive","Tonight"),("assistive","Saved places"),("assistive","Red light"),
         ("save-spot","Coordinates"),("save-spot","Use where I am now"),
         ("diagnostics","Copy diagnostic report"),
+        // Its neighbour, the same icon-and-title row, reported in both palettes on iOS 27.2 from 2026-12-12 and drawn
+        // in full in the audit's own capture (text ends near 257 pt of a frame to 258).
+        ("diagnostics","Share diagnostic report"),
     ]
     /// A text's contrast in its own capture: the most common colour (the ground) against the most common colour at
-    /// least 1.5:1 brighter than it (the glyphs' solid core), which must cover 24 pixels or more, so a star or a
-    /// glyph's anti-aliased edge cannot stand in for the text. Nil for anything but static text or a button, or when
+    /// least 3:1 brighter than it (the glyphs' solid core), which must cover 24 pixels or more, so a star or a
+    /// glyph's anti-aliased edge cannot stand in for the text. 3:1, not 1.5:1, since 2026-12-12: a dim sky star
+    /// (2.05:1) drawn as a solid 100-pixel disc in Plan's "7" outnumbered the thin numeral's 73 core pixels; no
+    /// colour under 3:1 could pass as text, so a text that truly fails still fails (nil keeps the finding). Nil for anything but static text or a button, or when
     /// no such colour is found (the audit's finding then stands).
     private static func measuredTextContrast(_ element:XCUIElement)->Double? {
         guard [.staticText,.button].contains(element.elementType), let image=element.screenshot().image.cgImage else { return nil }
@@ -309,7 +314,7 @@ final class AccessibilityAuditTests:XCTestCase {
         }
         guard let ground=counts.max(by:{ $0.value<$1.value })?.key else { return nil }
         let floor=luminance(ground)+0.05
-        guard let glyphs=counts.filter({ (luminance($0.key)+0.05)/floor>=1.5 }).max(by:{ $0.value<$1.value }), glyphs.value>=24 else { return nil }
+        guard let glyphs=counts.filter({ (luminance($0.key)+0.05)/floor>=3 }).max(by:{ $0.value<$1.value }), glyphs.value>=24 else { return nil }
         return (luminance(glyphs.key)+0.05)/floor
     }
     /// Each exclusion was checked by hand.
@@ -467,7 +472,11 @@ final class AccessibilityAuditTests:XCTestCase {
             // the standard passes, in some runs only, with the river fixed; not identified yet, so the iPad split view keeps
             // the exemption it had since 2026-10-09. The list itself passes on iPhone.
             let padParks=screen=="parks" && UIDevice.current.userInterfaceIdiom == .pad
-            return issue.element==nil && (padParks || ["onboarding","constellation","journal","recap"].contains(screen))
+            // The minimised pass audits the bars over a scrolled page: where a swipe leaves it resting varies by
+            // a line (2026-12-12: one swipe in night vision, two in the standard palette), and page text passing
+            // sharp behind the inline title reads as text with no element. The bars' own controls stay measured.
+            let underBars=pass=="minimised"
+            return issue.element==nil && (padParks || underBars || ["onboarding","constellation","journal","recap"].contains(screen))
         default:
             return false
         }
