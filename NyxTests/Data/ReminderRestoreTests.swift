@@ -33,6 +33,15 @@ import Testing
         await NotificationScheduler(center: center, ledger: ledger).reschedule(nights: [tonight], now: later)
         #expect(await center.pendingIDs().isEmpty)
     }
+    /// A clock set back well behind the ledger's last write cannot make a reminder already seen look unfired.
+    @Test func aClockSetBackDoesNotRepeatAReminder() async throws {
+        let future = try night("jotr", daysAhead: 2)
+        let id = NotificationScheduler.identifier(park: future.park, night: future.id)
+        let center = StubNotifications(), ledger = ReminderLedger(suite: "nyx-ledger-test-\(UUID().uuidString)")
+        ledger.record([id], now: future.id.addingTimeInterval(86400))
+        await NotificationScheduler(center: center, ledger: ledger).reschedule(nights: [future], now: now)
+        #expect(await center.pendingIDs().isEmpty)
+    }
     @Test func earliestFireReadsBothKindsOfIdentifier() {
         let stamp = 1_791_000_000.0
         #expect(NotificationScheduler.earliestFire("nyx-night-jotr-\(Int(stamp))") == Date(timeIntervalSince1970: stamp - 19 * 3600))

@@ -96,7 +96,10 @@ nonisolated struct ReminderLedger:Sendable {
             return stamp>now.timeIntervalSince1970-Double(NotificationScheduler.spacing+1)*86400
         }
         defaults.set(Array(kept).sorted(),forKey:"issuedReminders")
+        defaults.set(now.timeIntervalSince1970,forKey:"issuedRemindersAt")
     }
+    /// When the ledger was last written, by the clock of that moment; nil before this was kept.
+    var writtenAt:Date? { (defaults.object(forKey:"issuedRemindersAt") as? Double).map(Date.init(timeIntervalSince1970:)) }
     /// The app's language when the pending reminders were written; nil before any was.
     var language:String? { defaults.string(forKey:"remindersLanguage") }
     func record(language:String) { defaults.set(language,forKey:"remindersLanguage") }
@@ -368,8 +371,10 @@ nonisolated struct NotificationScheduler {
         let issued=ledger.ids
         // Issued before and no longer pending: it was delivered, tapped or cleared. Unless it could not
         // have fired yet: a restored backup keeps the ledger but not iOS's pending reminders, and one
-        // taken back never fired, so such a night may be planned again.
-        let finished=Set(issued.subtracting(ours).filter { id in Self.earliestFire(id).map { $0<=now } ?? true }).union(await center.deliveredIDs())
+        // taken back never fired, so such a night may be planned again. Not while the clock reads well
+        // before the ledger's last write: set back, it would make a reminder already seen look unfired.
+        let rewound=ledger.writtenAt.map { now<$0.addingTimeInterval(-3600) } ?? false
+        let finished=Set(issued.subtracting(ours).filter { id in rewound || Self.earliestFire(id).map { $0<=now } ?? true }).union(await center.deliveredIDs())
         let available=max(0,64-pending.filter{!$0.hasPrefix("nyx-night-")}.count)
         let planned=plans(nights:nights,now:now,limit:available,delivered:finished,pending:ours,showers:showers,details:details,closures:closures)
         let plannedIDs=Set(planned.map(\.id))
@@ -387,8 +392,13 @@ nonisolated struct NotificationScheduler {
         let stillScheduled=Set(await center.pendingIDs()).union(await center.deliveredIDs())
         ledger.record(ledger.ids.subtracting(cancelled).union(added.intersection(stillScheduled)),now:now)
         // Switched off while this ran: an add in flight can land after the switch's own `remove()` read the
-        // pending list. Whatever is left is taken back, and stays plannable.
-        if ledger.switchedOff { await remove() }
+        // pending list. Whatever is left is taken back, and stays plannable, as does anything this run added
+        // that the switch's own `remove()` took back after the pending list above was read.
+        if ledger.switchedOff {
+            await remove()
+            let left=Set(await center.pendingIDs()).union(await center.deliveredIDs())
+            ledger.record(ledger.ids.subtracting(added.subtracting(left)),now:now)
+        }
     }
 }
 
