@@ -417,7 +417,14 @@ import WidgetKit
     /// A launch with no window yet (a background refresh, a watch's request, Control Center) has had
     /// no window hand the model its saved spots (`RootView`): they are read from the store here, so a
     /// followed spot keeps its place in the widget, the watch and reminders. Windows keep them current after.
+    /// With the store unopened there is nothing to read: the spots the last snapshot holds stand in, so a
+    /// followed spot is not dropped from it for good.
     static func loadSpotsIfNeeded(_ model:PlanModel) {
+        if model.journalUnavailable, model.spots.isEmpty, DebugScenario.screen == nil {
+            let kept=SharedSettings.read()?.parks.filter(\.isSavedSpot) ?? []
+            if !kept.isEmpty { model.setSpots(places:kept) }
+            return
+        }
         guard model.spots.isEmpty, !model.journalUnavailable, DebugScenario.screen == nil, let container=JournalAccess.container,
               let records=try? container.mainContext.fetch(FetchDescriptor<SavedSpot>()), !records.isEmpty else { return }
         model.setSpots(records)

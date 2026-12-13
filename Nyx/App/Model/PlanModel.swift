@@ -546,7 +546,12 @@ import Observation
     }
     /// The saved spots, from the store (call it whenever they change). A spot new to this launch
     /// gets its cached forecast at once; a spot deleted is forgotten here, along with its forecast.
-    func setSpots(_ records:[SavedSpot]) { setSpots(places:records.sorted { $0.createdAt<$1.createdAt }.map { Place(spot:$0) }) }
+    /// Not while the journal could not open: the windows then read an empty stand-in store, and its empty
+    /// list would drop the spots the last snapshot still holds (`SavedSkySync.loadSpotsIfNeeded`).
+    func setSpots(_ records:[SavedSpot]) {
+        guard !journalUnavailable else { return }
+        setSpots(places:records.sorted { $0.createdAt<$1.createdAt }.map { Place(spot:$0) })
+    }
     func setSpots(places:[Park]) {
         guard places != spots else { return }
         let before=Set(spots.map(\.id)), now=Set(places.map(\.id))

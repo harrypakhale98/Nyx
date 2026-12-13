@@ -86,6 +86,8 @@ nonisolated struct ReminderLedger:Sendable {
     init(suite:String?=nil) { self.suite=suite }
     private var defaults:UserDefaults { suite.flatMap { UserDefaults(suiteName:$0) } ?? .standard }
     var ids:Set<String> { Set(defaults.stringArray(forKey:"issuedReminders") ?? []) }
+    /// True only when reminders were switched off on purpose: a switch never touched has nothing scheduled.
+    var switchedOff:Bool { defaults.object(forKey:"notificationsEnabled") as? Bool == false }
     func record(_ issued:Set<String>,now:Date) {
         // Forget nights once they are past the spacing that one park's reminders keep (`spacing`): their IDs
         // can never be planned again, and until then they still hold their park.
@@ -113,6 +115,15 @@ nonisolated struct NotificationScheduler {
         let going=pending.filter { $0.hasPrefix("nyx-going-") }
         if !going.isEmpty { await center.remove(going) }
         ledger.record(ledger.ids.subtracting(ours),now:.now)
+    }
+    /// The earliest moment a reminder with this identifier can fire, from its night's stamp (the park's
+    /// local noon of that day): a score reminder comes at 18:00 the evening before (or a minute after
+    /// planning, which is later), a shower reminder at 16:00 that day. An hour's slack covers a clock
+    /// change between the night and the evening. Nil for an identifier that is not a night reminder's.
+    static func earliestFire(_ id:String)->Date? {
+        guard id.hasPrefix("nyx-night-"), let stamp=id.split(separator:"-").last.flatMap({ Double($0) }) else { return nil }
+        let night=Date(timeIntervalSince1970:stamp)
+        return night.addingTimeInterval(id.contains("-meteors-") ? 3*3600 : -19*3600)
     }
     /// A score reminder is planned only for a night at most this far ahead...
     static let horizon:TimeInterval=5*86400
@@ -355,8 +366,10 @@ nonisolated struct NotificationScheduler {
         }
         ledger.record(language:language)
         let issued=ledger.ids
-        // Issued before and no longer pending: it was delivered, tapped or cleared.
-        let finished=issued.subtracting(ours).union(await center.deliveredIDs())
+        // Issued before and no longer pending: it was delivered, tapped or cleared. Unless it could not
+        // have fired yet: a restored backup keeps the ledger but not iOS's pending reminders, and one
+        // taken back never fired, so such a night may be planned again.
+        let finished=Set(issued.subtracting(ours).filter { id in Self.earliestFire(id).map { $0<=now } ?? true }).union(await center.deliveredIDs())
         let available=max(0,64-pending.filter{!$0.hasPrefix("nyx-night-")}.count)
         let planned=plans(nights:nights,now:now,limit:available,delivered:finished,pending:ours,showers:showers,details:details,closures:closures)
         let plannedIDs=Set(planned.map(\.id))
@@ -373,6 +386,9 @@ nonisolated struct NotificationScheduler {
         // this ran, and a reminder cancelled that way was never seen, so it must stay plannable.
         let stillScheduled=Set(await center.pendingIDs()).union(await center.deliveredIDs())
         ledger.record(ledger.ids.subtracting(cancelled).union(added.intersection(stillScheduled)),now:now)
+        // Switched off while this ran: an add in flight can land after the switch's own `remove()` read the
+        // pending list. Whatever is left is taken back, and stays plannable.
+        if ledger.switchedOff { await remove() }
     }
 }
 

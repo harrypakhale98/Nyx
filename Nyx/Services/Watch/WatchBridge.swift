@@ -9,6 +9,8 @@ nonisolated final class WatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     static let shared = WatchBridge()
     /// Guards every stored property below; WatchConnectivity calls back on its own queue.
     private let lock = NSLock()
+    /// Held for the whole of a send (`send(_:)`). `lock` is only ever taken inside it, never the other way round.
+    private let sendLock = NSLock()
     private var latest: WatchContext?
     private var lastSent: Data?
     /// Set when `latest` left out the models' ranges because no watch with Nyx was known yet:
@@ -103,6 +105,13 @@ nonisolated final class WatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
             Task { @MainActor in complete() }
             return
         }
+        // One send at a time, from reading the context to remembering it: WatchConnectivity keeps only the
+        // last context it is given, so two sends racing (the app's, and one from its own queue) could leave
+        // the older one last, and `lastSent` naming a context the watch does not have. A lock of its own, since
+        // `lock` is what the delegate callbacks take; `updateApplicationContext` never calls back into one.
+        sendLock.withLock { sendLatest(session) }
+    }
+    private func sendLatest(_ session: WCSession) {
         let context: WatchContext? = lock.withLock { latest }
         guard let context else { return }
         // The same parks, forecasts, smoke, closures, ranges and switch as last time: nothing to say.

@@ -143,7 +143,8 @@ import Testing
         #expect(await open.requests.map(\.title) == ["Geminids at Joshua Tree tonight"])
         let id = try #require(await open.requests.first?.id)
         await open.remove([id])
-        await scheduler.reschedule(nights: [peak], now: morning.addingTimeInterval(60), showers: true)
+        // Gone once its afternoon has come (16:00 there): it fired and was cleared. Before then it was only cancelled.
+        await scheduler.reschedule(nights: [peak], now: morning.addingTimeInterval(10 * 3600), showers: true)
         #expect(await open.requests.isEmpty)
     }
 }
