@@ -33,7 +33,9 @@ struct OpenSkyIntent: LiveActivityIntent {
         // What night vision was before this tap, so leaving field mode puts it back (`FieldSession`).
         // Field mode already open set it itself, and keeps what it was before.
         if await MainActor.run(body:{ !FieldPresenter.isOpen(in:nil) }) { OpenSkyPrior.store() }
-        SharedSettings.defaults.set(true,forKey:NightLook.nightVisionKey)
+        // As the Control Center switch turns it (widgets, controls, the watch), but no turn by hand:
+        // field mode puts back what was kept, and At dusk resumes from there.
+        await NightVisionFollowers.set(true,byHand:false)
         FieldModeRequest.post(parkID:parkID)
         return .result()
     }
