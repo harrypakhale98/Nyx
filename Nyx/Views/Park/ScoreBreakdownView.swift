@@ -29,7 +29,7 @@ struct ScoreBreakdownView: View {
         }
     }
     private var scoreNumeral: some View {
-        Text("\(night.score.value)").scoreNumeral(size:numeralSize,accent:palette.accent).contentTransition(reduceMotion ? .opacity : .numericText(value:Double(night.score.value)))
+        Text("\(night.score.value)").scoreNumeral(size:numeralSize,accent:palette.accent).contentTransition(.counting(Double(night.score.value),reduced:reduceMotion))
     }
     private var scoreBand: some View {
         VStack(alignment:.leading,spacing:2) { Text(night.score.band.label).font(.system(.title2,design:.serif)).fixedSize(horizontal:false,vertical:true); Text("out of 100").font(.caption).foregroundStyle(palette.muted) }

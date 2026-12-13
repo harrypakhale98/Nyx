@@ -10,6 +10,6 @@ The Moon decides which nights are worth the drive. A bright Moon washes out the 
 
 Give your eyes time. Full dark adaptation takes twenty to thirty minutes, and one glance at a bright screen undoes much of it. Turn on night-vision mode, lower your screen brightness, and use a dim red light on the trail.
 
-North of the equator, look low and to the south, and choose a place with an open southern horizon: a desert flat, a ridgeline overlook, a lake shore. Cliffs, trees and canyon walls can hide the brightest part even under a perfect sky. South of the equator, look up: in winter the center stands overhead, where little can hide it. Haze and wildfire smoke dim it as surely as clouds do, which is one reason no forecast can promise what you will see.
+North of the equator, look low and to the south, and choose a place with an open southern horizon: a desert flat, a ridgeline overlook, a lake shore. Cliffs, trees and canyon walls can hide the brightest part even under a clear, dark sky. South of the equator, look up: in winter the center stands overhead, where little can hide it. Haze and wildfire smoke dim it as surely as clouds do, which is one reason no forecast can promise what you will see.
 
 Photographs show more color and detail than the eye can. To the eye, the Milky Way is a soft, silvery river with darker gaps. That is not a disappointment. It is the real thing: light that has traveled for thousands of years to reach you.

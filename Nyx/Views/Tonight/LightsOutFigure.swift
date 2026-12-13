@@ -64,10 +64,18 @@ struct LightsOutFigure: View {
         }
         .sensoryFeedback(.selection,trigger:selection)
         .onChange(of:selection) { _,new in
-            let to=Double(new == .dark ? target.place.bortleEstimate : target.homeClass)
-            withAnimation(reduceMotion ? nil : NyxMotion.arrival) { drawnClass=to }
+            withAnimation(reduceMotion ? nil : NyxMotion.arrival) { drawnClass=sky(new) }
+        }
+        // A new starting point or radius keeps this figure (`FromHomePanel`) but can change the place or the
+        // starting class: the sky follows to the side chosen, so it never draws the last target's class
+        // under the new labels. Before the clearing has played it simply stands on the new starting class.
+        .onChange(of:targetKey) { _,_ in
+            withAnimation(played && !reduceMotion ? NyxMotion.arrival : nil) { drawnClass=sky(selection) }
         }
     }
+    /// The class drawn for each side of the control.
+    private func sky(_ side:Sky)->Double { Double(side == .dark ? target.place.bortleEstimate : target.homeClass) }
+    private var targetKey:String { "\(target.place.id)|\(target.homeClass)|\(target.place.bortleEstimate)" }
     /// The one slow clearing, a beat after the figure is mostly in view: the glow sinks, the faint
     /// stars and the Milky Way come out. Not under Reduce Motion, where the person switches.
     private func clearOnce() {

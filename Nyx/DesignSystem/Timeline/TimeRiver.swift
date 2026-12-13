@@ -218,7 +218,7 @@ struct TimeRiver: View {
                 HStack(alignment:.firstTextBaseline) {
                     Text(current.park.dayLabel(current.id)).font(.subheadline)
                     Spacer(minLength:8)
-                    Text("\(current.score.value)").scoreNumeral(.title3,accent:palette.accent).contentTransition(.numericText(value:Double(current.score.value)))
+                    Text("\(current.score.value)").scoreNumeral(.title3,accent:palette.accent).contentTransition(.counting(Double(current.score.value),reduced:reduceMotion))
                     Text(current.score.band.label).bandWord(.subheadline,ink:palette.ink)
                 }
                 // Nothing left to say once the page has said it (an early look, said above): no empty line.
@@ -260,7 +260,7 @@ struct TimeRiver: View {
                         .foregroundStyle(palette.muted).lineLimit(1).minimumScaleFactor(0.8)
                     // The score's own numeral; Bold Text draws its next weight up, as the strokes follow it.
                     Text(night.score.value,format:.number).scoreNumeral(size:22*loupeScale,accent:palette.accent)
-                        .contentTransition(.numericText(value:Double(night.score.value)))
+                        .contentTransition(.counting(Double(night.score.value),reduced:reduceMotion))
                 }.transition(.opacity)
             }
         }
@@ -406,7 +406,7 @@ struct TimeRiver: View {
     }
     @ViewBuilder private func stepperScore(_ night:Night)->some View {
         Text(night.score.value,format:.number).scoreNumeral(.largeTitle,accent:palette.accent)
-            .contentTransition(.numericText(value:Double(night.score.value)))
+            .contentTransition(.counting(Double(night.score.value),reduced:reduceMotion))
         Text(night.score.band.label).bandWord(.title3,ink:palette.ink).fixedSize(horizontal:false,vertical:true)
     }
 

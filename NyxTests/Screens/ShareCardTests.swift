@@ -147,4 +147,22 @@ import UIKit
         // The failure was not kept: the next share draws, and keeps what it draws.
         #expect(try ShareArtwork.png(key:other) { draws+=1; return picture }==picture && draws==4)
     }
+
+    /// A closure travels with the shared score, as beside every other score: first in the words, in
+    /// the shared wording (`ClosureLine`), and part of what the drawing is kept by.
+    @Test func aClosureIsSaidFirstWhenThereIsOne() throws {
+        let jotr=try park("jotr"), night=try night(jotr,"2026-10-16")
+        let closed=ShareCard(night:night,why:"Moon-free for 70% of true darkness",closure:"Keys View Road closed")
+        #expect(closed.summary.hasPrefix(ClosureLine.spoken("Keys View Road closed")+"."))
+        #expect(closed.summary.contains("94 out of 100"))
+        #expect(closed.message.hasPrefix("Closure alert: Keys View Road closed."))
+        let open=ShareCard(night:night,why:"Moon-free for 70% of true darkness")
+        #expect(!open.summary.contains("Closure alert") && !open.message.contains("Closure alert"))
+        #expect(closed.summary.hasSuffix(open.summary))
+        // An empty headline is no closure.
+        #expect(ShareCard(night:night,closure:" ").summary==ShareCard(night:night).summary)
+        let plain=ShareArtwork(night:night,shape:.card,why:nil,range:nil,palette:nil,scale:1)
+        let withClosure=ShareArtwork(night:night,shape:.card,why:nil,range:nil,palette:nil,scale:1,closure:"Keys View Road closed")
+        #expect(plain.key != withClosure.key)
+    }
 }

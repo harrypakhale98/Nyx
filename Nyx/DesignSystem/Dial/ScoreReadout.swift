@@ -159,7 +159,7 @@ struct ScoreReadout: View {
         VStack(alignment:.leading,spacing:4) {
             if let points=part.points {
                 HStack(alignment:.firstTextBaseline,spacing:2) {
-                    Text("\(Int(points.rounded()))").font(.system(.title3,design:.serif)).foregroundStyle(palette.accent).contentTransition(.numericText())
+                    Text("\(Int(points.rounded()))").font(.system(.title3,design:.serif)).foregroundStyle(palette.accent).contentTransition(.counting(reduced:reduceMotion))
                     Text("/\(Int(part.maximum.rounded()))").font(.caption2.monospacedDigit()).foregroundStyle(palette.muted)
                 }
             } else {

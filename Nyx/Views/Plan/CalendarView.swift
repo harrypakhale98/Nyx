@@ -593,7 +593,8 @@ struct CalendarView: View {
     private func sheetActions(_ night:Night)->some View {
         VStack(alignment:.leading,spacing:12) {
             GoingButton(night:night,alignment:.leading)
-            NavigationLink { ParkDetailView(park:night.park,initialDate:night.id) } label:{ Label("Open this night",systemImage:"arrow.up.right").frame(minHeight:30) }
+            // In the sheet, so its bar stays put on iOS 27 as a sheet's must (`SkyFullBleed`).
+            NavigationLink { ParkDetailView(park:night.park,initialDate:night.id).environment(\.parkInSheet,true) } label:{ Label("Open this night",systemImage:"arrow.up.right").frame(minHeight:30) }
                 .secondaryAction()
                 .accessibilityHint("Opens that night at the park.")
         }

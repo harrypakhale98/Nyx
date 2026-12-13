@@ -4,7 +4,8 @@ import UniformTypeIdentifiers
 
 /// The night as artwork to share, led by the night itself: the park's real sky, the Moon as it
 /// will look (or, at new Moon, a hairline circle with "New moon" in words, never a dark disc), the score as a light serif numeral with its
-/// band, the forecast models' range when they disagree, then the park, the date, one line on why
+/// band, the forecast models' range when they disagree, any closure the park has (as beside every
+/// other score: a long drive to a closed road is the worst outcome Nyx can cause), then the park, the date, one line on why
 /// the night is good and what the clouds rest on. A small wordmark at the foot. Two shapes in one
 /// layout: a card (4:5-ish, for messages) and a 9:16 story. The words travel with the image as its
 /// message, so a VoiceOver recipient hears the night, not "image".
@@ -22,6 +23,10 @@ struct ShareCard:View {
     /// The forecast models' range (`CelestialGauge.modelRange`: full forecast, models apart, more
     /// than 4 points), so a shared number is never more certain than the app; nil leaves it out.
     var range:ClosedRange<Int>?=nil
+    /// The park's closure (`PlanModel.closure`), said on the card and first in its words; nil leaves it out.
+    var closure:String?=nil
+    /// The closure with something to say; a blank headline is no closure (`ClosureLine.first` reads it the same way).
+    private var closureShown:String? { closure.map { $0.trimmingCharacters(in:.whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 } }
     nonisolated static let numeralSize=120.0
     /// The Moon is drawn from 5% lit; thinner (`MoonPhase.negligible`), a 120 pt disc would read as a dark
     /// hole, so the date line names the Moon in words instead.
@@ -65,6 +70,11 @@ struct ShareCard:View {
                 score
                 if let range {
                     Text(Self.rangeLine(range)).font(.caption).monospacedDigit().foregroundStyle(palette.muted).padding(.top,6)
+                }
+                // Right under the score, as on the park's page; held to three lines so the art keeps its frame
+                // (the words that travel with it carry the whole headline).
+                if let closure=closureShown {
+                    ClosureLabel(closure,centered:true,named:true).lineLimit(3).padding(.top,10)
                 }
                 VStack(spacing:6) {
                     Text(night.park.shortName).font(.system(.title,design:.serif)).foregroundStyle(palette.ink)
@@ -110,9 +120,10 @@ struct ShareCard:View {
     nonisolated static func rangeLine(_ range:ClosedRange<Int>)->String {
         String(localized:"Score range across forecast models: \(range.lowerBound)–\(range.upperBound)")
     }
-    /// "Joshua Tree, Fri, Oct 9, darkness score 94 out of 100. Pristine. Forecast models: 88 to 96.
+    /// "Closure alert: Keys View Road closed. Joshua Tree, Fri, Oct 9, darkness score 94 out of 100. Pristine. Forecast models: 88 to 96.
     /// Waxing crescent, 12% lit. Moon-free all night. Cloud forecast included…"
-    var summary:String {
+    var summary:String { ClosureLine.first(details,closure:closure) }
+    private var details:String {
         var parts=[String(localized:"\(night.park.shortName), \(night.park.dayLabel(night.id)), darkness score \(night.score.value) out of 100. \(night.score.band.label).")]
         if let range { parts.append(String(localized:"Score range across forecast models: \(range.lowerBound) to \(range.upperBound).")) }
         parts.append(Sentences.end(moonPhrase))
@@ -167,18 +178,20 @@ nonisolated struct ShareArtwork: Transferable {
     /// Nil for the exported image; the app's palette for the share sheet's preview.
     let palette: NyxPalette?
     let scale: CGFloat
+    /// The park's closure, on the card and first in its words.
+    var closure: String?=nil
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType:.png) { artwork in try await artwork.png() }
     }
     private enum Failure: Error { case notDrawn }
     @MainActor private static var drawn: [String:Data]=[:]
     /// Everything the drawing depends on: the night's score and its forecast basis (the caption),
-    /// the Moon's light (the disc or the words), the shape, the words and the models' range, and
+    /// the Moon's light (the disc or the words), the shape, the words, the models' range and any closure, and
     /// for a preview the palette's red and contrast.
     @MainActor var key: String {
         let look=palette.map { ["preview",String($0.nightVision),String($0.highContrast),String($0.brighterRed)] } ?? ["export"]
         return ([night.park.id,night.id.description,String(night.score.value),String(describing:night.basis),String(night.beyondForecast),night.smokeLabel ?? "",String(night.sky.moon.percentLit),String(describing:shape),
-                 why ?? "",range.map { "\($0.lowerBound)-\($0.upperBound)" } ?? "",String(Double(scale))]+look).joined(separator:"|")
+                 why ?? "",range.map { "\($0.lowerBound)-\($0.upperBound)" } ?? "",closure ?? "",String(Double(scale))]+look).joined(separator:"|")
     }
     @MainActor func png() throws -> Data {
         try Self.png(key:key) { image().flatMap { $0.size.width>0 && $0.size.height>0 ? $0.pngData() : nil } }
@@ -199,7 +212,7 @@ nonisolated struct ShareArtwork: Transferable {
     /// The card as drawn: still and dark; starlight when exported, the app's palette as a preview.
     @MainActor func image() -> UIImage? {
         let look=palette ?? NyxPalette(nightVision:false,highContrast:false)
-        let card=ShareCard(night:night,shape:shape,why:why,range:range).environment(\.nyx,look).environment(\.nyxReduceMotion,true).preferredColorScheme(.dark)
+        let card=ShareCard(night:night,shape:shape,why:why,range:range,closure:closure).environment(\.nyx,look).environment(\.nyxReduceMotion,true).preferredColorScheme(.dark)
         let renderer=ImageRenderer(content:card.modifier(NightVisionFilter(enabled:look.nightVision,red:look.red))); renderer.scale=max(2,scale)
         return renderer.uiImage
     }
@@ -213,11 +226,12 @@ struct ShareNightMenu:View {
     let night:Night
     private var why:String? { let up=model.whatsUp(night); return ShareCard.why(night:night,core:up.core,coreNight:up.coreNight) }
     var body:some View {
-        let why=why, range=CelestialGauge.modelRange(model.outlook(night),basis:night.basis), card=ShareCard(night:night,why:why,range:range)
+        let why=why, range=CelestialGauge.modelRange(model.outlook(night),basis:night.basis), closure=model.closure(night.park)
+        let card=ShareCard(night:night,why:why,range:range,closure:closure)
         Menu {
             ForEach(ShareCard.Format.allCases) { shape in
-                let artwork=ShareArtwork(night:night,shape:shape,why:why,range:range,palette:nil,scale:displayScale)
-                let preview=ShareArtwork(night:night,shape:shape,why:why,range:range,palette:palette,scale:displayScale)
+                let artwork=ShareArtwork(night:night,shape:shape,why:why,range:range,palette:nil,scale:displayScale,closure:closure)
+                let preview=ShareArtwork(night:night,shape:shape,why:why,range:range,palette:palette,scale:displayScale,closure:closure)
                 ShareLink(item:artwork,message:Text(card.message),preview:SharePreview(String(localized:"\(night.score.value) out of 100 at \(night.park.shortName)"),image:preview)) {
                     Label(shape == .card ? String(localized:"Share as a card") : String(localized:"Share as a story (9:16)"),systemImage:shape == .card ? "rectangle.portrait" : "rectangle.portrait.fill")
                 }
@@ -238,9 +252,10 @@ struct ShareCardButton:View {
     @Environment(\.displayScale) private var displayScale
     private var why:String? { let up=model.whatsUp(night); return ShareCard.why(night:night,core:up.core,coreNight:up.coreNight) }
     var body:some View {
-        let why=why, range=CelestialGauge.modelRange(model.outlook(night),basis:night.basis), card=ShareCard(night:night,why:why,range:range)
-        let artwork=ShareArtwork(night:night,shape:.card,why:why,range:range,palette:nil,scale:displayScale)
-        let preview=ShareArtwork(night:night,shape:.card,why:why,range:range,palette:palette,scale:displayScale)
+        let why=why, range=CelestialGauge.modelRange(model.outlook(night),basis:night.basis), closure=model.closure(night.park)
+        let card=ShareCard(night:night,why:why,range:range,closure:closure)
+        let artwork=ShareArtwork(night:night,shape:.card,why:why,range:range,palette:nil,scale:displayScale,closure:closure)
+        let preview=ShareArtwork(night:night,shape:.card,why:why,range:range,palette:palette,scale:displayScale,closure:closure)
         ShareLink(item:artwork,message:Text(card.message),preview:SharePreview(String(localized:"\(night.score.value) out of 100 at \(night.park.shortName)"),image:preview)) { Label("Share this night",systemImage:"square.and.arrow.up") }
             .secondaryAction().accessibilityValue(card.summary).accessibilityHint(ShareCard.hint(palette))
     }
@@ -266,6 +281,19 @@ extension ShareCard {
         ShareCard(night:m.night(p,on:p.date(m.tonight(p),addingDays:6)),why:"Moon-free for 70% of true darkness",range:58...86).environment(\.nyxReduceMotion,true)
     }
 }
+#Preview("Share card • closure") {
+    let m=PlanModel()
+    if let p=m.home { ShareCard(night:m.night(p),why:"Moon-free through all of true darkness",closure:"Keys View Road closed at night").environment(\.nyxReduceMotion,true) }
+}
+/// A long closure headline with the models' range and a why line: held to three lines, the Moon shrinks first.
+#Preview("Share card • long closure") {
+    let m=PlanModel()
+    if let p=m.parks.first(where:{ $0.id=="blca" }) {
+        ShareCard(night:m.night(p,on:p.date(m.tonight(p),addingDays:6)),why:"Moon-free for 70% of true darkness",range:58...86,
+                  closure:"East Portal Road closed to all vehicles for rockfall repair through the end of the month").environment(\.nyxReduceMotion,true)
+    }
+}
+#Preview("Share story • closure") { let m=PlanModel();if let p=m.home { ShareCard(night:m.night(p),shape:.story,closure:"Keys View Road closed at night").environment(\.nyxReduceMotion,true) } }
 #Preview("Share story") { let m=PlanModel();if let p=m.home { ShareCard(night:m.night(p),shape:.story,why:"Milky Way core 8:10 PM – 11:30 PM").environment(\.nyxReduceMotion,true) } }
 #Preview("Share story • gibbous") { let m=PlanModel();if let p=m.home { ShareCard(night:m.night(p,on:p.date(m.tonight(p),addingDays:12)),shape:.story).environment(\.nyxReduceMotion,true) } }
 #if DEBUG
@@ -283,12 +311,13 @@ struct ShareCardReview:View {
     var body:some View {
         let night=model.night(park,on:park.date(model.tonight(park),addingDays:daysAhead))
         let range=CelestialGauge.modelRange(model.outlook(night),basis:night.basis), up=model.whatsUp(night), why=ShareCard.why(night:night,core:up.core,coreNight:up.coreNight)
-        let artwork=ShareArtwork(night:night,shape:.card,why:why,range:range,palette:nil,scale:displayScale)
+        let closure=model.closure(park)
+        let artwork=ShareArtwork(night:night,shape:.card,why:why,range:range,palette:nil,scale:displayScale,closure:closure)
         Group {
             if let image {
                 Image(uiImage:image).resizable().scaledToFit().frame(maxWidth:ShareCard.Format.card.size.width)
                     .clipShape(RoundedRectangle(cornerRadius:24)).padding(16)
-                    .accessibilityLabel(ShareCard(night:night,why:why,range:range).summary).accessibilityIgnoresInvertColors()
+                    .accessibilityLabel(ShareCard(night:night,why:why,range:range,closure:closure).summary).accessibilityIgnoresInvertColors()
             } else { Color.black }
         }
         .frame(maxWidth:.infinity,maxHeight:.infinity).background(Color.black)

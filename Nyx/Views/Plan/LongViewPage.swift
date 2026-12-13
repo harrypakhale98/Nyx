@@ -76,12 +76,18 @@ struct LongViewPage: View {
         }
         .background(NightBackground(seed:park.id,park:park,veil:0.45))
         .navigationTitle(park.shortName).navigationBarTitleDisplayMode(.inline)
+        // Another park on the same page starts from the loaders, never the last park's weekends or season;
+        // work for a park left behind is dropped rather than shown under the new one.
         .task(id:park.id) {
+            weekends=nil; season=nil
             let tonight=model.tonight(park)
             let moons=await Task.detached(priority:.userInitiated) { DarkWeekends.newMoons(after:tonight) }.value
+            guard !Task.isCancelled else { return }
             weekends=DarkWeekends.plan(park:park,newMoons:moons,tonight:tonight,closure:model.closure(park)) { model.night(park,on:$0) }
             let place=park
-            season = .some(await Task.detached(priority:.utility) { CoreSeason.find(park:place,from:tonight) }.value)
+            let found=await Task.detached(priority:.utility) { CoreSeason.find(park:place,from:tonight) }.value
+            guard !Task.isCancelled else { return }
+            season = .some(found)
         }
     }
     private func addAll(_ nights: [Night]) {

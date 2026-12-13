@@ -323,8 +323,8 @@ nonisolated struct WhatsUp: Sendable {
     /// park-worded fallback (the observer line already says why under city lights).
     static func showerItem(_ night: SkyAlmanac.ShowerNight, park: Park, sky: SkyConditions, isTonight: Bool, homeObserver: String? = nil) -> Item {
         let shower=night.shower, note=peakNote(night, park: park, sky: sky, isTonight: isTonight)
-        let published=shower.variable == true ? String(localized: "The published peak rate is \(Int(shower.zhr)) an hour under a perfect sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization); it varies from year to year.")
-            : String(localized: "The published peak rate is \(Int(shower.zhr)) an hour under a perfect sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization).")
+        let published=shower.variable == true ? String(localized: "The published peak rate is \(Int(shower.zhr)) an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization); it varies from year to year.")
+            : String(localized: "The published peak rate is \(Int(shower.zhr)) an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization).")
         let value: String, lead: String
         if let best=night.best {
             value=rateText(night.hourlyRate)
