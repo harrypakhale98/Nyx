@@ -94,11 +94,16 @@ actor ForecastDetailService: DetailProviding {
     /// When each place was last sent and answered with nothing usable for it, by kind
     /// (`ForecastReuse.retryable`); cleared by a usable answer.
     private var tried: [Kind: [String: Date]] = [:]
+    /// A smoke request is on its way, and the requests waiting their turn behind it, first in line
+    /// first: the parks' smoke and the catalogue's are asked for separately, but the air-quality host
+    /// still has one request from Nyx at a time (`airTurn`).
+    private var airBusy=false
+    private var airQueue: [CheckedContinuation<Void, Never>]=[]
     private let observer=StoreObserver<[String: ForecastDetail]>()
     /// Waits out the browsing budget's minute before held-back catalogue smoke goes; tests pass their own.
     private let pause: @Sendable (TimeInterval) async -> Void
     nonisolated func observe(_ handler: @escaping @Sendable ([String: ForecastDetail]) async -> Void) { observer.set(handler) }
-    init(transport: any HTTPTransport = SafeHTTP(), persist: Bool = true, backoff: HostBackoff? = nil, ledger: CallLedger? = nil,
+    init(transport: any HTTPTransport = SafeHTTP.shared, persist: Bool = true, backoff: HostBackoff? = nil, ledger: CallLedger? = nil,
          budget: CallBudget = .standard, extras: Bool = true, clock: @escaping @Sendable () -> Date = { .now },
          pause: @escaping @Sendable (TimeInterval) async -> Void = { try? await Task.sleep(for: .seconds($0)) }) {
         self.transport=transport; self.persist=persist; self.clock=clock; self.budget=budget; self.extras=extras; self.pause=pause
@@ -287,7 +292,7 @@ actor ForecastDetailService: DetailProviding {
     }
     /// Whether a catalogue smoke part fits the browsing budget at `date`.
     private func fits(_ part: [Park], at date: Date) -> Bool {
-        guard let url=request(.air, part)?.url else { return false }
+        guard let url=Self.request(.air, part, extras: extras)?.url else { return false }
         return ledger.allows(Kind.air.host, calls: CallWeight.of(url), caps: budget.browsing, now: date)
     }
     /// Parts the browsing budget held back go once its minute has passed (a few seconds on, so devices
@@ -354,7 +359,8 @@ actor ForecastDetailService: DetailProviding {
     /// One kind's request for these places: its URL, the series a place's answer must hold
     /// (`ForecastDetail.layerRequired`, `airRequired`; the models all three), and the context kept
     /// when it comes whole.
-    private func request(_ kind: Kind, _ parks: [Park]) -> (url: URL, required: [String], context: [String])? {
+    /// `extras`: whether the park page's context is asked for too (Vision Pro asks without it).
+    static func request(_ kind: Kind, _ parks: [Park], extras: Bool) -> (url: URL, required: [String], context: [String])? {
         var parts=URLComponents()
         parts.scheme="https"
         var items=[URLQueryItem(name: "latitude", value: parks.map { String($0.forecastPoint.latitude) }.joined(separator: ",")),
@@ -385,7 +391,9 @@ actor ForecastDetailService: DetailProviding {
     /// every refresh. A 429 or 5xx is left to `HostBackoff`, a 3xx to the next refresh: once the
     /// service or the network recovers, the places are asked at once.
     private func fetch(_ kind: Kind, _ parks: [Park], caps: CallBudget.Caps? = nil) async -> [(String, HourlySeries)]? {
-        guard !parks.isEmpty, let request=request(kind, parks) else { return [] }
+        guard !parks.isEmpty, let request=Self.request(kind, parks, extras: extras) else { return [] }
+        if kind == .air { await airTurn() }
+        defer { if kind == .air { airDone() } }
         let data: Data
         // Low Data Mode is allowed for the summit's layers alone, as for the cloud forecast: they are
         // that park's clouds (`NightPlanner.night`). Whole layers, models and smoke wait for it to end.
@@ -398,6 +406,16 @@ actor ForecastDetailService: DetailProviding {
         // like any answer short of what was asked, not on every refresh (they stay `scoreOnly`).
         note(kind, parks.map(\.id), kept: series.filter { kind != .layers || !Self.scoreOnly($0.1) }.map(\.0))
         return series
+    }
+    /// Waits until no other smoke request from this service is on the air-quality host. A request
+    /// holds its turn only while it is on its way, never while it waits for anything else.
+    private func airTurn() async {
+        guard airBusy else { airBusy=true; return }
+        await withCheckedContinuation { airQueue.append($0) }
+    }
+    /// Hands the air-quality host to the next request in line, if any.
+    private func airDone() {
+        if airQueue.isEmpty { airBusy=false } else { airQueue.removeFirst().resume() }
     }
     /// Places answered without a usable series are tried again later (`ForecastReuse.retryable`); the rest are clear.
     private func note(_ kind: Kind, _ ids: [String], kept: [String]) {
@@ -487,7 +505,7 @@ actor AuroraService {
     /// When a request last went out: after one that failed or brought nothing readable, the next
     /// waits an hour, however often the screens refresh.
     private var attempted: Date?
-    init(transport: any HTTPTransport = SafeHTTP(), persist: Bool = true, backoff: HostBackoff? = nil, clock: @escaping @Sendable () -> Date = { .now }) {
+    init(transport: any HTTPTransport = SafeHTTP.shared, persist: Bool = true, backoff: HostBackoff? = nil, clock: @escaping @Sendable () -> Date = { .now }) {
         self.transport=transport; self.persist=persist; self.clock=clock
         self.backoff=backoff ?? (persist ? .shared : HostBackoff(file: nil))
     }
@@ -503,30 +521,41 @@ actor AuroraService {
         let age=current.map { clock().timeIntervalSince($0.updated) } ?? .infinity
         guard network, age>=Self.freshFor || (force && age>=Self.forcedAfter), backoff.allows(Self.host, now: clock()),
               attempted.map({ clock().timeIntervalSince($0)>=Self.forcedAfter || Forecast.ahead($0, of: clock()) }) ?? true else { return current }
-        if let running { return await running.value ?? current }
+        // A caller cancelled while it waits (a background refresh out of time) stops waiting at once
+        // and returns what is kept; the request goes on and keeps its own answer (`land`).
+        if let running { return await SharedRequest.value(of: running).flatMap { $0 } ?? current }
         var parts=URLComponents(); parts.scheme="https"; parts.host=Self.host; parts.path=Self.path
         guard let url=parts.url else { return current }
         let transport=self.transport, clock=self.clock, backoff=self.backoff
+        let asked=generation
         let task=Task<AuroraOutlook?, Never> {
+            let sent=clock()
+            let fresh: AuroraOutlook?
             do {
                 let data=try await transport.get(url, headers: [:], constrained: true)
-                backoff.succeeded(Self.host)
-                return AuroraOutlook.parse(data, now: clock())
+                backoff.succeeded(Self.host, sentAt: sent)
+                fresh=AuroraOutlook.parse(data, now: clock())
             } catch {
-                backoff.record(error, host: Self.host, now: clock())
-                return nil
+                backoff.record(error, host: Self.host, sentAt: sent, now: clock())
+                fresh=nil
             }
+            self.land(fresh, generation: asked)
+            return fresh
         }
         running=task; attempted=clock()
-        let asked=generation
-        let fresh=await task.value
-        running=nil
+        let fresh=await SharedRequest.value(of: task)
         // Switched off while the request was out: nothing that arrived is kept.
         guard asked == generation else { return nil }
-        guard let fresh else { return current }
+        return fresh.flatMap { $0 } ?? current
+    }
+    /// Keeps what a request brought, whether or not its caller still waits. One sent before the
+    /// switch went off (`forget`) is dropped, and leaves the request under way since alone.
+    private func land(_ fresh: AuroraOutlook?, generation asked: Int) {
+        guard asked == generation else { return }
+        running=nil
+        guard let fresh else { return }
         memory=fresh
         if persist { CacheDirectory.write(fresh, name: "aurora") }
-        return fresh
     }
     /// "Aurora forecast" was switched off: the copy here is dropped, in memory and on disk. The
     /// hour's wait after a request is dropped too, so switching it back on asks at once.
@@ -614,7 +643,7 @@ actor ParkStore: ParkProviding {
     /// timed out on its 2 MB answer, so opening a park's page again does not ask on every visit (`retryable`).
     private var campgroundsTried: Date?
     /// `pauseFile`: where the pause is kept; by default with the offline caches when `persist`, else in memory only.
-    init(transport: any HTTPTransport = SafeHTTP(), persist: Bool = true, backoff: HostBackoff? = nil, pauseFile: URL? = nil, clock: @escaping @Sendable () -> Date = { .now }) {
+    init(transport: any HTTPTransport = SafeHTTP.shared, persist: Bool = true, backoff: HostBackoff? = nil, pauseFile: URL? = nil, clock: @escaping @Sendable () -> Date = { .now }) {
         self.transport=transport; self.persist=persist; self.clock=clock
         self.backoff=backoff ?? (persist ? .shared : HostBackoff(file: nil))
         self.pauseFile=pauseFile ?? (persist ? CacheDirectory.url.appendingPathComponent("nyx-nps-pause.json") : nil)
@@ -830,14 +859,17 @@ actor ParkStore: ParkProviding {
     /// `timedOut`: no answer came in time.
     private func data(_ url: URL?, key: String, constrained: Bool) async -> (data: Data?, refusal: HTTPStatusError?, timedOut: Bool) {
         guard let url else { return (nil, nil, false) }
+        // Alerts, programs and campgrounds can be on their way together: each answer is read against
+        // when its own request left (`HostBackoff`).
+        let sent=clock()
         do {
             let data=try await transport.get(url, headers: ["X-Api-Key": key], constrained: constrained)
-            backoff.succeeded(Self.host)
+            backoff.succeeded(Self.host, sentAt: sent)
             return (data, nil, false)
         } catch {
             // Low Data Mode holding it back is no refusal; nor is an answer to a key since replaced.
             if Backoff.constrained(error) || superseded(key) { return (nil, nil, false) }
-            backoff.record(error, host: Self.host, now: clock())
+            backoff.record(error, host: Self.host, sentAt: sent, now: clock())
             return (nil, error as? HTTPStatusError, (error as? URLError)?.code == .timedOut)
         }
     }
