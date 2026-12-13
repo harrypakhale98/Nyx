@@ -145,8 +145,9 @@ nonisolated struct NightPlanner: Sendable {
         let recent = forecast.flatMap { now.timeIntervalSince($0.updated) < Forecast.recentFor ? $0 : nil }
         if CloudBasis.forecastWeight(leadDays: middle.timeIntervalSince(recent?.updated ?? now)/86400) == 0 { return true }
         // Past the last hour of a recent forecast only: a stale one that ends before the night should
-        // have been replaced by now, so a night within reach of today's is "unavailable".
-        if let last = recent?.times.last { return window.end.timeIntervalSince1970 > last+3600 }
+        // have been replaced by now, so a night within reach of today's is "unavailable". An hour covers
+        // the half hour either side of it (`HourlyWindow`), as for the layers above.
+        if let last = recent?.times.last { return window.end.timeIntervalSince1970 > last+1800 }
         return false
     }
     /// `count` nights from the park-local night that contains `start` (clamped to 1...60).

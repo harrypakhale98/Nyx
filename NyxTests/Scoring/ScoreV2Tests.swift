@@ -440,6 +440,21 @@ import Testing
         #expect(!NightPlanner.beyondForecast(none.night(jotr, on: jotr.date(jotr.currentNight(at: now), addingDays: 5), now: now), forecast: nil, now: now))
         #expect(NightPlanner.beyondForecast(none.night(jotr, on: jotr.date(jotr.currentNight(at: now), addingDays: 12), now: now), forecast: nil, now: now))
     }
+    /// Each hourly value stands for the half hour either side of it (`HourlyWindow`), so a recent
+    /// forecast whose last hour falls 45 minutes before a night's cloud window ends cannot score
+    /// that night: the night is "not yet", never "unavailable".
+    @Test func aForecastEndingInsideTheCloudWindowIsNotYet() throws {
+        let jotr = try park("jotr")
+        let now = try evening(jotr, "2026-12-01")
+        let tomorrow = jotr.date(jotr.currentNight(at: now), addingDays: 1)
+        let window = engine.conditions(for: jotr, on: tomorrow).cloudWindow
+        let last = window.end.timeIntervalSince1970-2700
+        let hours = (0..<60).reversed().map { last-Double($0)*3600 }
+        let short = Forecast(updated: now, times: hours, clouds: hours.map { _ in 10 })
+        let night = NightPlanner(forecasts: ["jotr": short]).night(jotr, on: tomorrow, now: now)
+        #expect(night.basis == .usual)
+        #expect(NightPlanner.beyondForecast(night, forecast: short, now: now) && night.beyondForecast)
+    }
 
     // MARK: Smoke: one value for the score and its words (L)
 
