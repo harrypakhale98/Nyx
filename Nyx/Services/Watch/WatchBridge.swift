@@ -204,8 +204,9 @@ nonisolated final class WatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     }
     func sessionDidBecomeInactive(_ session: WCSession) {}
     /// Switching to another watch: activate again so the new one receives the context and its Moons.
+    /// Neither is known to the new watch, so both are forgotten: an unchanged context still goes.
     func sessionDidDeactivate(_ session: WCSession) {
-        lock.withLock { Self.moonsSent = nil }
+        lock.withLock { lastSent = nil; Self.moonsSent = nil }
         session.activate()
     }
     func sessionWatchStateDidChange(_ session: WCSession) {

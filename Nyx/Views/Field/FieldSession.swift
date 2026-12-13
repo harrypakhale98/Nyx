@@ -1,7 +1,6 @@
 import Accessibility
 import SwiftUI
 import UIKit
-import WidgetKit
 
 /// One stretch of time in field mode: the park, its night, the eye's dark-adaptation clock, and
 /// what field mode changed on the phone (night vision, screen brightness, auto-lock), each put back
@@ -183,10 +182,10 @@ import WidgetKit
     private func restoreBrightness() {
         if let brightness=prior?.brightness { screen?.brightness=brightness }
     }
+    /// Through the switch's one path (`NightVisionFollowers.write`), on entry and on the way out alike:
+    /// not a turn by hand, since what was found is put back.
     private func setNightVision(_ on: Bool) {
-        SharedSettings.defaults.set(on, forKey: NightLook.nightVisionKey)
-        WidgetCenter.shared.reloadAllTimelines()
-        ControlCenter.shared.reloadControls(ofKind: "NightVisionControl")
+        NightVisionFollowers.write(on, byHand: false)
     }
     private func left() { adaptation.leave(at: now) }
     private func returned() {

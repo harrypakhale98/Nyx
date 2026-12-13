@@ -78,7 +78,8 @@ struct FollowNightMenuItem: View {
 struct FollowNightIntent: LiveActivityIntent {
     static let title: LocalizedStringResource="Follow a night"
     static let description=IntentDescription("Puts a night's countdown at a park or dark-sky place on your Lock Screen. It starts by itself before sunset; Nyx does not need to be open.")
-    @Parameter(title:"Park",description:"Leave empty for your starting park.") var park: ParkEntity?
+    // Said in `IntentPark.resolve`'s order: the night already on the Lock Screen comes first.
+    @Parameter(title:"Park",description:"Leave empty for the park on your Lock Screen now, or your starting park.") var park: ParkEntity?
     @Parameter(title:"Night",description:"Tonight if empty.") var night: Date?
     static var parameterSummary: some ParameterSummary { Summary("Follow \(\.$park) on \(\.$night)") }
     init() {}

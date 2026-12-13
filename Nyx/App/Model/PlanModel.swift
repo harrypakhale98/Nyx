@@ -282,17 +282,32 @@ import Observation
         if let prepared=reachPrepared, prepared.night==clock, !prepared.members.contains(where:{ $0.currentNight(at:clock) != $0.currentNight(at:now) }) {
             reachPrepared?.night=now
         }
+        let before=today
         clock=now
-        trimPastNights()
+        trimPastNights(judgedAt:before)
     }
     /// Catalogue places whose night has been asked for: their nights turn over at their own sunrise,
     /// on any continent, so `tick` watches them as it watches the curated parks and the spots.
     private var viewedCatalog:[Park] { tonightMemo.values.map(\.park).filter(\.isCatalogPlace) }
+    /// How many catalogue places not asked for since the last turnover `tick` goes on watching: the
+    /// most recent. Every place asked for since then stays, so a screen showing many (a map, a reach
+    /// abroad) never works its nights out again; one that stopped asking is let go in time, with its
+    /// kept nights, and simply asks again if it comes back.
+    static let watchedCatalogLimit=24
+    #if DEBUG
+    /// The catalogue places `tick` watches, for tests.
+    var watchedCatalogCount: Int { viewedCatalog.count }
+    #endif
     /// Once a night turns over, the kept astronomy, outlooks and what's-up of nights that have
     /// passed are let go (a screen that shows one again simply works it out again).
-    private func trimPastNights() {
-        let tonights=Dictionary((places+viewedCatalog).map { ($0.id,tonight($0)) },uniquingKeysWith:{ first,_ in first })
-        func current(_ id:String,_ night:Date)->Bool { tonights[id].map { night>=$0 } ?? true }
+    /// `judgedAt`: what `today` stood at until now, so a place asked for since the last turnover is one judged from it.
+    private func trimPastNights(judgedAt previous:Date) {
+        let older=tonightMemo.filter { $0.value.park.isCatalogPlace && $0.value.at != previous }.sorted { ($0.value.at,$1.key)>($1.value.at,$0.key) }
+        let dropped=Set(older.dropFirst(Self.watchedCatalogLimit).map(\.key))
+        for id in dropped { tonightMemo[id]=nil }
+        // The catalogue's tonights are read without the memo, which would make every place kept look just asked for.
+        let tonights=Dictionary(places.map { ($0.id,tonight($0)) }+viewedCatalog.map { ($0.id,$0.currentNight(at:today)) },uniquingKeysWith:{ first,_ in first })
+        func current(_ id:String,_ night:Date)->Bool { !dropped.contains(id) && (tonights[id].map { night>=$0 } ?? true) }
         // A recorded night's astronomy never changes: the Journal keeps it rather than working it out again each day.
         for (id,nights) in conditions { conditions[id]=nights.filter { current(id,$0.key) || journalEvenings.contains(JournalEvening(park:id,evening:$0.key)) } }
         for (id,nights) in outlookCache { outlookCache[id]=nights.filter { current(id,$0.key) } }
@@ -568,7 +583,10 @@ import Observation
             await self?.hydration?.value
             let cached=await weather.spotForecasts(for:added,network:false,force:false)
             guard let self else { return }
-            for (id,forecast) in cached where self.spotIndex[id] != nil && self.forecasts[id] == nil { self.forecasts[id]=forecast }
+            // Gathered first and handed over once: each change to `forecasts` lets go of every night worked out.
+            var merged=self.forecasts
+            for (id,forecast) in cached where self.spotIndex[id] != nil && merged[id] == nil { merged[id]=forecast }
+            if merged.count != self.forecasts.count { self.forecasts=merged }
         }
     }
     func night(_ park:Park,on date:Date?=nil)->Night {

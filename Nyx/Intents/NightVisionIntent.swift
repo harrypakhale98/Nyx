@@ -21,17 +21,23 @@ struct NightVisionIntent:SetValueIntent,LiveActivityIntent {
 /// neither the Live Activity nor the watch.
 enum NightVisionFollowers {
     static var changed:(@MainActor (Bool) async -> Void)?
-    /// Sets night vision, reloads the widgets and controls, and tells the followers. False when
+    /// Sets night vision (`write`), reloads the widgets and controls, and tells the followers. False when
     /// there were none to tell (the app's hook is not set).
-    @discardableResult static func set(_ value:Bool) async -> Bool {
-        // A turn by hand: under At dusk it holds until the next dusk or dawn.
-        NightVisionMode.turnedByHand()
-        SharedSettings.defaults.set(value,forKey:NightLook.nightVisionKey)
-        WidgetCenter.shared.reloadAllTimelines()
-        ControlCenter.shared.reloadAllControls()
+    @discardableResult static func set(_ value:Bool,byHand:Bool=true) async -> Bool {
+        write(value,byHand:byHand)
         guard let changed else { return false }
         await changed(value)
         return true
+    }
+    /// The switch and what draws from it outside Nyx's windows: the widgets and controls. A turn by
+    /// hand, under At dusk, holds until the next dusk or dawn. Not one by hand: field mode and an
+    /// alarm's "Open sky", which hold red only while they last and put back what they found
+    /// (`NightVisionDusk.redHeldElsewhere` keeps At dusk off them meanwhile).
+    static func write(_ value:Bool,byHand:Bool) {
+        if byHand { NightVisionMode.turnedByHand() }
+        SharedSettings.defaults.set(value,forKey:NightLook.nightVisionKey)
+        WidgetCenter.shared.reloadAllTimelines()
+        ControlCenter.shared.reloadAllControls()
     }
 }
 

@@ -33405,6 +33405,41 @@
         }
       }
     },
+    "Leave empty for the park on your Lock Screen now, or your starting park.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer lassen für den Park, der gerade auf deinem Sperrbildschirm ist, oder deinen Ausgangspark."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave empty for the park on your Lock Screen now, or your starting park."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjalo vacío para usar el parque que está ahora en tu pantalla bloqueada, o tu parque de partida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laissez vide pour le parc affiché maintenant sur votre écran verrouillé, ou votre parc de départ."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空欄にすると、いまロック画面に表示中の公園か、出発地の公園を使います。"
+          }
+        }
+      }
+    },
     "Leave empty for the park you last used in the field, or your starting park.": {
       "extractionState": "manual",
       "localizations": {
