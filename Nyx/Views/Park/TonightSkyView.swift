@@ -412,18 +412,18 @@ struct TonightSkyView: View {
         turning=SkyTurn.Motion(from:from,to:target,velocity:0,start:.now)
         withAnimation(NyxMotion.spring) { facing=target }
     }
-    /// VoiceOver's sky, said for the compass point faced rather than the exact degree, so it is worked
-    /// out (named stars projected, sorted and put into words) once per point, moment and size, not on
-    /// every frame of a drag or a coast.
+    /// VoiceOver's sky, said for the direction faced to the nearest 5°, so it is worked out (named stars
+    /// projected, sorted and put into words) once per step, moment and size, not on every frame of a drag
+    /// or a coast. Finer than a compass point: the stars it names are the ones within the ~56° on screen.
     private func spokenSky(_ sky:HorizonSky)->String {
-        let point=Self.compassFacing(facing), area=size == .zero ? CGSize(width:390,height:800) : size
+        let point=Self.spokenFacing(facing), area=size == .zero ? CGSize(width:390,height:800) : size
         let key="\(park.id)|\(night.id.timeIntervalSince1970)|\(sky.moment.timeIntervalSince1970)|\(point)|\(area.width)x\(area.height)"
         return spoken.summary(for:key) { PanoramaCanvas.summary(sky:sky,facing:point,park:park,bortle:Double(park.bortleEstimate),size:area) }
     }
-    /// The nearest of the eight compass points, in degrees from 0 to 315, rounded as `Compass.name` rounds.
-    nonisolated static func compassFacing(_ azimuth:Double)->Double {
+    /// The direction faced to the nearest 5°, from 0 to 355.
+    nonisolated static func spokenFacing(_ azimuth:Double)->Double {
         let turned=(azimuth.truncatingRemainder(dividingBy:360)+360).truncatingRemainder(dividingBy:360)
-        return ((turned/45).rounded()*45).truncatingRemainder(dividingBy:360)
+        return ((turned/5).rounded()*5).truncatingRemainder(dividingBy:360)
     }
     private var frame: SkyFrame { SkyFrame(options:options,size:size == .zero ? CGSize(width:390,height:800) : size) }
     /// Drag sideways to turn: the sky follows the finger, so dragging right turns to the left. A

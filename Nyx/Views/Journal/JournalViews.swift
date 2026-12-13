@@ -643,8 +643,10 @@ private struct JournalEditorForm:View {
         } header:{ Text("Notes") }.openRows(palette)
     }
     /// Nyx leaves the screen with a new night half written: its words are kept (`JournalEditorModel.keep`).
+    /// Words taken back out leave nothing kept, so a deleted line never returns with the next new night.
     private func keepDraft(_ phase:ScenePhase) {
-        if phase != .active, existing == nil, editor.hasChanges, !editor.notes.isEmpty { editor.keep() }
+        guard phase != .active, existing == nil else { return }
+        if editor.hasChanges, !editor.notes.isEmpty { editor.keep() } else { editor.forgetKept() }
     }
     private func discard() {
         if existing == nil { editor.forgetKept() }
@@ -711,7 +713,7 @@ private struct JournalEditorForm:View {
         }
         }
         .navigationTitle(existing==nil ? "Record a night" : "Edit night").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement:.cancellationAction) { Button(role:.cancel) { if editor.hasChanges { confirmDiscard=true } else { dismiss() } } };ToolbarItem(placement:.confirmationAction) { Button(role:.confirm) { Task { if await editor.save(context:context,existing:existing) { saved?(); dismiss() } } }.tint(palette.controlTint).accessibilityLabel("Save").accessibilityInputLabels([Text("Save"),Text("Done")]).disabled(editor.loadingPhotos || editor.saving) } }
+            .toolbar { ToolbarItem(placement:.cancellationAction) { Button(role:.cancel) { if editor.hasChanges { confirmDiscard=true } else { discard() } } };ToolbarItem(placement:.confirmationAction) { Button(role:.confirm) { Task { if await editor.save(context:context,existing:existing) { saved?(); dismiss() } } }.tint(palette.controlTint).accessibilityLabel("Save").accessibilityInputLabels([Text("Save"),Text("Done")]).disabled(editor.loadingPhotos || editor.saving) } }
             // A swipe down never throws away what was written; Cancel asks first.
             .interactiveDismissDisabled(editor.hasChanges)
             .onChange(of:scenePhase) { _,phase in keepDraft(phase) }

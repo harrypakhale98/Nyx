@@ -283,13 +283,15 @@ import SwiftUI
         #expect(ParkDetailView.openedNight(ahead,in:jotr,tonight:jotr.date(tonight,addingDays:7))==nil)
         #expect(ParkDetailView.openedNight(jotr.date(tonight,addingDays:-1),in:jotr,tonight:tonight)==nil)
     }
-    /// The full-screen sky's spoken summary is said for the nearest compass point, so a drag that
-    /// stays within one point never works it out again.
-    @Test func theSpokenSkyFollowsTheCompassPoint() {
-        #expect(TonightSkyView.compassFacing(0)==0 && TonightSkyView.compassFacing(20)==0 && TonightSkyView.compassFacing(23)==45)
-        #expect(TonightSkyView.compassFacing(180)==180 && TonightSkyView.compassFacing(370)==0 && TonightSkyView.compassFacing(-30)==315)
-        for azimuth in stride(from:-720.0,through:720,by:2.5) {
-            #expect(Compass.name(TonightSkyView.compassFacing(azimuth))==Compass.name(azimuth))
+    /// The full-screen sky's spoken summary is said for the direction to the nearest 5°, so a drag
+    /// within one step never works it out again, and the stars it names stay the ones on screen.
+    @Test func theSpokenSkyFollowsTheDirectionFaced() {
+        #expect(TonightSkyView.spokenFacing(0)==0 && TonightSkyView.spokenFacing(2)==0 && TonightSkyView.spokenFacing(3)==5)
+        #expect(TonightSkyView.spokenFacing(200)==200 && TonightSkyView.spokenFacing(370)==10 && TonightSkyView.spokenFacing(-30)==330 && TonightSkyView.spokenFacing(358)==0)
+        for azimuth in stride(from:-720.0,through:720,by:0.7) {
+            let step=TonightSkyView.spokenFacing(azimuth), turned=(azimuth.truncatingRemainder(dividingBy:360)+360).truncatingRemainder(dividingBy:360)
+            let apart=abs(step-turned), gap=min(apart,360-apart)
+            #expect(step>=0 && step<360 && gap<=2.5+1e-9)
         }
     }
 }
