@@ -325,10 +325,16 @@ nonisolated enum Backoff {
 /// When each host may be asked again after refusing a request, and how many refusals in a row it
 /// has made. Kept on disk, so a quota refusal survives a relaunch instead of every cold launch
 /// asking again at once. Per host: the forecast, air-quality and park services refuse independently.
+/// Requests to one host can be on their way together, so every answer is read against when its
+/// request was sent: refusals of requests sent before the last refusal arrived are that same
+/// refusal, not a streak, and a success for one of them says nothing about the host since.
 nonisolated final class HostBackoff: Sendable {
     nonisolated struct Hold: Codable, Sendable, Equatable {
         var until: Date
         var strikes: Int
+        /// When the refusal that set the latest strike arrived. Optional, so holds kept before it
+        /// was recorded still read (as a refusal any later answer may end).
+        var refusedAt: Date?=nil
     }
     private let state: Mutex<[String: Hold]>
     private let writer: OrderedWriter
@@ -349,24 +355,36 @@ nonisolated final class HostBackoff: Sendable {
     func allows(_ host: String, now: Date = .now) -> Bool { state.withLock { now >= ($0[host]?.until ?? .distantPast) } }
     func retryAfter(_ host: String) -> Date? { state.withLock { $0[host]?.until } }
     func strikes(_ host: String) -> Int { state.withLock { $0[host]?.strikes ?? 0 } }
-    /// Records a refusal; anything `Backoff` does not wait for is ignored. Refusals less than a day
-    /// apart count as a streak, and each one in a streak waits longer (`Backoff.wait`).
-    func record(_ error: any Error, host: String, now: Date = .now) {
+    /// Records a refusal, arriving `now`, of a request sent at `sentAt` (nil: sent after every
+    /// refusal so far); anything `Backoff` does not wait for is ignored. Refusals less than a day
+    /// apart count as a streak, and each one in a streak waits longer (`Backoff.wait`). A request
+    /// sent before the last refusal arrived was refused for the same reason: it keeps the wait it
+    /// earns, if longer, but adds no strike, so requests refused together never double the wait.
+    func record(_ error: any Error, host: String, sentAt: Date? = nil, now: Date = .now) {
         guard Backoff.delay(after: error) != nil else { return }
         let jitter=random()
         let (snapshot, ticket)=state.withLock { holds -> ([String: Hold], Int) in
             let previous=holds[host]
-            let strikes=previous.map { now.timeIntervalSince($0.until)<86400 ? $0.strikes+1 : 1 } ?? 1
+            let joins=previous.flatMap { hold in hold.refusedAt.map { (sentAt ?? now)<$0 } } ?? false
+            let strikes=previous.map { joins ? $0.strikes : now.timeIntervalSince($0.until)<86400 ? $0.strikes+1 : 1 } ?? 1
             let wait=Backoff.wait(after: error, strike: strikes, now: now, jitter: jitter) ?? 0
-            holds[host]=Hold(until: max(previous?.until ?? .distantPast, now.addingTimeInterval(wait)), strikes: strikes)
+            holds[host]=Hold(until: max(previous?.until ?? .distantPast, now.addingTimeInterval(wait)), strikes: strikes,
+                             refusedAt: joins ? previous?.refusedAt : now)
             holds=holds.filter { $0.value.until>now.addingTimeInterval(-86400) }
             return (holds, writer.ticket())
         }
         writer.write(snapshot, ticket: ticket)
     }
-    /// The host answered: its streak is over.
-    func succeeded(_ host: String) {
-        let changed=state.withLock { holds -> ([String: Hold], Int)? in holds.removeValue(forKey: host) == nil ? nil : (holds, writer.ticket()) }
+    /// The host answered a request sent at `sentAt`: its streak is over, unless the request was
+    /// sent before the last refusal arrived (it was already on its way, and says nothing about the
+    /// host since). Nil ends the streak whatever was sent when (a new key, say).
+    func succeeded(_ host: String, sentAt: Date? = nil) {
+        let changed=state.withLock { holds -> ([String: Hold], Int)? in
+            guard let hold=holds[host] else { return nil }
+            if let sentAt, let refused=hold.refusedAt, sentAt <= refused { return nil }
+            holds.removeValue(forKey: host)
+            return (holds, writer.ticket())
+        }
         if case let (snapshot, ticket)?=changed { writer.write(snapshot, ticket: ticket) }
     }
 }
@@ -562,14 +580,14 @@ nonisolated enum ForecastRequest {
         guard backoff.allows(host, now: now), let ticket=ledger.reserve(host, calls: CallWeight.of(url), caps: caps, now: now) else { throw HeldBack() }
         do {
             let data=try await transport.get(url, headers: [:], constrained: constrained)
-            backoff.succeeded(host)
+            backoff.succeeded(host, sentAt: now)
             return data
         } catch {
             // Open-Meteo counts a request it answered with an error as one call, and one that never
             // left this device as none. Any other failure (a timeout, a dropped connection, a request
             // cancelled on its way, an answer too large) may have reached it: counted in full, as sent.
             if error is HTTPStatusError { ledger.settle(ticket, calls: 1) } else if unsent(error) { ledger.cancel(ticket) }
-            backoff.record(error, host: host, now: clock())
+            backoff.record(error, host: host, sentAt: now, now: clock())
             throw error
         }
     }
@@ -626,8 +644,12 @@ nonisolated struct SafeHTTP: HTTPTransport {
     /// Where the switches live; tests use their own suite.
     let suite: String?
     /// One ephemeral session per transport, reused for every request: no cookies, no cache, and
-    /// one TLS handshake per host instead of one per request.
+    /// one TLS handshake per host instead of one per request. A session holds its delegate until it
+    /// is invalidated, so it lives as long as the app: services share `shared` rather than making one each.
     private let session: URLSession
+    /// The transport every service uses unless a test hands it its own: one session for the app,
+    /// however many services Siri, Shortcuts or a background refresh build.
+    static let shared=SafeHTTP()
     /// The most a response may hold. The largest answer Nyx asks for, the cloud forecast for 1,000
     /// catalogue places in one request, is about 5.5 MB (546 KB measured for 100 places on
     /// 2026-10-12); the NPS campgrounds for all 63 parks about 2 MB. A body past this is refused
@@ -877,11 +899,15 @@ actor WeatherService: WeatherProviding {
     /// How the parks' or spots' last request went (`lastAttempt()`): set whenever one is due, so one
     /// that fails offline after a wait is said as offline, not paused.
     private var attempt=ForecastAttempt.answered
+    /// When each park, spot or catalogue place was last sent and answered with nothing usable for it
+    /// (`ForecastReuse.retryable`), by its id; cleared by a usable answer. The screens refresh often
+    /// (the parks list on every scroll), and a request the service cannot answer must not go each time.
+    private var tried: [String: Date]=[:]
     /// Where the spots' switch is read; tests use their own suite.
     private let suite: String?
     private let observer=StoreObserver<[String: Forecast]>()
     nonisolated func observe(_ handler: @escaping @Sendable ([String: Forecast]) async -> Void) { observer.set(handler) }
-    init(transport: any HTTPTransport = SafeHTTP(), persist: Bool = true, backoff: HostBackoff? = nil, suite: String? = nil,
+    init(transport: any HTTPTransport = SafeHTTP.shared, persist: Bool = true, backoff: HostBackoff? = nil, suite: String? = nil,
          ledger: CallLedger? = nil, budget: CallBudget = .standard, clock: @escaping @Sendable () -> Date = { .now }) {
         self.transport=transport; self.persist=persist; self.clock=clock; self.suite=suite; self.budget=budget
         self.backoff=backoff ?? (persist ? .shared : HostBackoff(file: nil))
@@ -913,7 +939,7 @@ actor WeatherService: WeatherProviding {
             load(park.id)
             let cached=memory[park.id]
             if let cached { result[park.id]=cached }
-            if network && ForecastReuse.cloudsDue(cached?.updated, now: now, force: force) { due.append(park) }
+            if network && ForecastReuse.cloudsDue(cached?.updated, now: now, force: force) && ForecastReuse.retryable(tried[park.id], now: now, force: force) { due.append(park) }
         }
         // The service asked Nyx to wait: the cached forecasts, and say so.
         if !due.isEmpty && !backoff.allows(Self.host, now: now) { attempt = .heldBack; due=[] }
@@ -978,7 +1004,10 @@ actor WeatherService: WeatherProviding {
             attempted.formUnion(running.attempted)
         }
         let now=clock()
-        var due=spots.filter { !attempted.contains($0.id) && ForecastReuse.cloudsDue(memory[$0.id]?.updated, now: now, force: force) }
+        var due=spots.filter { spot in
+            !attempted.contains(spot.id) && ForecastReuse.cloudsDue(memory[spot.id]?.updated, now: now, force: force)
+                && ForecastReuse.retryable(tried[spot.id], now: now, force: force)
+        }
         if !due.isEmpty && !backoff.allows(Self.host, now: now) { attempt = .heldBack; due=[] }
         if !due.isEmpty {
             let task=Task {
@@ -1009,8 +1038,12 @@ actor WeatherService: WeatherProviding {
         for request in requests {
             for place in request { load(place.id) }
             guard network, !request.isEmpty, request.count <= CatalogForecast.maxPointsPerRequest else { continue }
+            // Its places arrive together, so it is due as its freshest member is, unless it was just
+            // answered with nothing usable.
             let newest=request.compactMap { memory[$0.id]?.updated }.max()
-            if ForecastReuse.cloudsDue(newest, now: now, force: force) { due.append(request) }
+            if ForecastReuse.cloudsDue(newest, now: now, force: force) && ForecastReuse.retryable(request.compactMap { tried[$0.id] }.max(), now: now, force: force) {
+                due.append(request)
+            }
         }
         for request in due {
             guard backoff.allows(Self.host, now: clock()) else { break }
@@ -1041,18 +1074,21 @@ actor WeatherService: WeatherProviding {
             let chunk=Array(grid.points[start..<min(grid.points.count, start+50)])
             guard let url=SpotForecast.url(for: chunk) else { continue }
             let data: Data
+            let asked=Set(chunk), ids=grid.byID.filter { asked.contains($0.value) }.map(\.key)
             do { data=try await ForecastRequest.get(url, transport: transport, constrained: true, backoff: backoff, ledger: ledger, caps: budget.essential, clock: clock) } catch {
                 if let failed=ForecastAttempt(error) { attempt=failed }
+                if (error as? HTTPStatusError)?.refusesRequest == true { note(ids, kept: []) }
                 break
             }
             struct Response: Decodable { struct Hourly: Decodable { let time: [Double]; let cloud_cover: [Double?] }; let hourly: Hourly }
             let decoded=OpenMeteoAnswer.decode(Response.self, from: data)
             attempt=decoded.count == chunk.count ? .answered : .unusable
-            guard decoded.count == chunk.count else { continue }
+            guard decoded.count == chunk.count else { note(ids, kept: []); continue }
             let now=clock()
             for (point, response) in zip(chunk, decoded) where response.hourly.time.count == response.hourly.cloud_cover.count && !response.hourly.time.isEmpty {
                 byPoint[point]=Forecast(updated: now, times: response.hourly.time, clouds: response.hourly.cloud_cover)
             }
+            note(ids, kept: ids.filter { id in grid.byID[id].flatMap { byPoint[$0] } != nil })
         }
         return grid.byID.compactMapValues { byPoint[$0] }
     }
@@ -1074,12 +1110,11 @@ actor WeatherService: WeatherProviding {
         if !finished { task.cancel() }
         inFlight=inFlight.filter { $0.value != task }
     }
-    /// `given`: the catalogue's request for exactly these places (`CatalogForecast.url`); the parks' otherwise.
-    /// Nil when the request was not sent (`ForecastRequest.HeldBack`); empty when it failed or could not be read.
-    private func fetch(_ parks: [Park], url given: URL? = nil, caps: CallBudget.Caps) async -> [(Park, Forecast)]? {
-        guard !parks.isEmpty else { return [] }
+    /// The parks' cloud request: each park's `forecastPoint`, clouds only.
+    static func url(for parks: [Park]) -> URL? {
+        guard !parks.isEmpty else { return nil }
         var parts=URLComponents()
-        parts.scheme="https"; parts.host="api.open-meteo.com"; parts.path="/v1/forecast"
+        parts.scheme="https"; parts.host=host; parts.path="/v1/forecast"
         // Hours start at 00:00 UTC; yesterday's hours keep an eastern park's night in progress covered.
         // Fifteen days ahead plus yesterday is sixteen days of hours (verified 2026-10-07), the
         // forecast's full useful range; one variable over sixteen days is one call a place.
@@ -1087,24 +1122,40 @@ actor WeatherService: WeatherProviding {
             URLQueryItem(name: "longitude", value: parks.map { String($0.forecastPoint.longitude) }.joined(separator: ",")),
             URLQueryItem(name: "hourly", value: "cloud_cover"), URLQueryItem(name: "forecast_days", value: "15"), URLQueryItem(name: "past_days", value: "1"),
             URLQueryItem(name: "timeformat", value: "unixtime"), URLQueryItem(name: "timezone", value: "GMT")]
-        guard let url=given ?? parts.url else { return [] }
+        return parts.url
+    }
+    /// Places answered without a usable forecast are tried again later (`ForecastReuse.retryable`); the rest are clear.
+    private func note(_ ids: [String], kept: [String]) {
+        let now=clock(), usable=Set(kept)
+        for id in ids { tried[id]=usable.contains(id) ? nil : now }
+    }
+    /// `given`: the catalogue's request for exactly these places (`CatalogForecast.url`); the parks' otherwise.
+    /// Nil when the request was not sent (`ForecastRequest.HeldBack`); empty when it failed or could not be read.
+    /// Places whose request the service refused as such (`HTTPStatusError.refusesRequest`) or answered
+    /// without a forecast for them are noted in `tried`; a 429 or 5xx is left to `HostBackoff`, and
+    /// being offline or a 3xx to the next refresh.
+    private func fetch(_ parks: [Park], url given: URL? = nil, caps: CallBudget.Caps) async -> [(Park, Forecast)]? {
+        guard !parks.isEmpty, let url=given ?? Self.url(for: parks) else { return [] }
         struct Response: Decodable { struct Hourly: Decodable { let time: [Double]; let cloud_cover: [Double?] }; let hourly: Hourly }
         let data: Data
         let curated=given == nil
         do { data=try await ForecastRequest.get(url, transport: transport, constrained: true, backoff: backoff, ledger: ledger, caps: caps, clock: clock) } catch {
             // Only the parks' own forecast says how it went; places abroad keep their labels.
             if curated, let failed=ForecastAttempt(error) { attempt=failed }
+            if (error as? HTTPStatusError)?.refusesRequest == true { note(parks.map(\.id), kept: []) }
             return error is ForecastRequest.HeldBack ? nil : []
         }
         let decoded=OpenMeteoAnswer.decode(Response.self, from: data)
         // Answered, but not with one forecast for each place asked about: nothing in it can be placed.
         if curated { attempt=decoded.count == parks.count ? .answered : .unusable }
-        guard decoded.count == parks.count else { return [] }
+        guard decoded.count == parks.count else { note(parks.map(\.id), kept: []); return [] }
         let now=clock()
-        return zip(parks, decoded).compactMap { park, response in
+        let forecasts=zip(parks, decoded).compactMap { park, response -> (Park, Forecast)? in
             guard response.hourly.time.count == response.hourly.cloud_cover.count, !response.hourly.time.isEmpty else { return nil }
             return (park, Forecast(updated: now, times: response.hourly.time, clouds: response.hourly.cloud_cover))
         }
+        note(parks.map(\.id), kept: forecasts.map(\.0.id))
+        return forecasts
     }
 }
 /// The cloud layers over a summit that sits above the trade-wind inversion (`Park.aboveInversion`,
@@ -1137,7 +1188,10 @@ actor SummitLayerService {
     private var running: (task: Task<Void, Never>, attempted: Set<String>)?
     /// Callers waiting for a request to end, the one that started it included (tests read it).
     private(set) var waiting=0
-    init(transport: any HTTPTransport = SafeHTTP(), persist: Bool = true, backoff: HostBackoff? = nil, ledger: CallLedger? = nil,
+    /// When each summit was last sent and answered with nothing usable for it (`ForecastReuse.retryable`);
+    /// cleared by a usable answer, so a request the service cannot answer is not sent on every refresh.
+    private var tried: [String: Date]=[:]
+    init(transport: any HTTPTransport = SafeHTTP.shared, persist: Bool = true, backoff: HostBackoff? = nil, ledger: CallLedger? = nil,
          budget: CallBudget = .standard, clock: @escaping @Sendable () -> Date = { .now }) {
         self.transport=transport; self.persist=persist; self.clock=clock; self.budget=budget
         self.backoff=backoff ?? (persist ? .shared : HostBackoff(file: nil))
@@ -1164,6 +1218,7 @@ actor SummitLayerService {
             let now=clock()
             let due=summits.filter { park in
                 !attempted.contains(park.id) && ForecastReuse.due(memory[park.id]?.updated, now: now, force: false, normal: Self.freshFor, forced: Self.freshFor)
+                    && ForecastReuse.retryable(tried[park.id], now: now, force: false)
             }
             if !due.isEmpty, backoff.allows(WeatherService.host, now: now) {
                 let task=Task {
@@ -1206,14 +1261,23 @@ actor SummitLayerService {
             URLQueryItem(name: "timeformat", value: "unixtime"), URLQueryItem(name: "timezone", value: "GMT")]
         return parts.url
     }
-    /// Empty when the request failed or its answer could not be read whole.
+    /// Empty when the request failed or its answer could not be read whole. Summits the service
+    /// refused the request for as such (`HTTPStatusError.refusesRequest`), or answered without whole
+    /// layers for, are noted in `tried`, as for the clouds.
     private func fetch(_ parks: [Park]) async -> [(String, HourlySeries)] {
         guard let url=Self.url(for: parks) else { return [] }
         let data: Data
         // Low Data Mode is allowed, as for the cloud forecast: on Vision Pro these layers are the score's clouds.
         do { data=try await ForecastRequest.get(url, transport: transport, constrained: true, backoff: backoff, ledger: ledger, caps: budget.essential, clock: clock) } catch {
+            if (error as? HTTPStatusError)?.refusesRequest == true { note(parks.map(\.id), kept: []) }
             return []
         }
-        return OpenMeteoAnswer.series(data, ids: parks.map(\.id), keys: Self.keys, now: clock())
+        let series=OpenMeteoAnswer.series(data, ids: parks.map(\.id), keys: Self.keys, now: clock())
+        note(parks.map(\.id), kept: series.map(\.0))
+        return series
+    }
+    private func note(_ ids: [String], kept: [String]) {
+        let now=clock(), usable=Set(kept)
+        for id in ids { tried[id]=usable.contains(id) ? nil : now }
     }
 }

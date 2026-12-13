@@ -514,7 +514,8 @@ struct OpenMeteoBudgetTests {
         let unreadable=WeatherService(transport: RoutedHTTP(clouds: "{}"), persist: false, backoff: HostBackoff(file: nil), clock: { clock.now })
         #expect(await unreadable.forecasts(for: parks, network: true, force: true).isEmpty)
         #expect(await unreadable.lastAttempt() == .unusable)
-        // Offline, then answered.
+        // Offline, then answered. The refused request waits ten minutes before a pull asks again.
+        clock.advance(601)
         await http.refuse(URLError(.networkConnectionLost))
         _=await refused.forecasts(for: parks, network: true, force: true)
         #expect(await refused.lastAttempt() == .offline)
