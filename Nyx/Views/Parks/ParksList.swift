@@ -142,7 +142,12 @@ struct ParksView: View {
                 if access.differentiate, !typeSize.isAccessibilitySize, !waiting, !nothing, WorldBrowse.drawsWeeks(listed) { Text(NightMark.legend).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
                 if stepFreeOnly { Text("Parks with at least one viewing spot that nps.gov describes as step-free or partly step-free. Check with the park before you go.").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
                 if DebugScenario.state=="loading" || waiting { VStack(spacing:0) { ForEach(0..<5,id:\.self) { _ in SkeletonRow(); Divider().overlay(palette.line) } } } // the real rows' rhythm, so nothing jumps when they arrive
-                else if nothing || DebugScenario.state=="empty" { CalmState(symbol:"sparkle.magnifyingglass",title:"No parks in this sky",message:"Try another name or widen your filters.") }
+                else if nothing || DebugScenario.state=="empty" {
+                    // "Saved parks only" with nothing saved: no name or filter would find a park, so say how to save one.
+                    if Self.empty(savedOnly:savedOnly,nothingSaved:saved.isEmpty) == .noneSaved {
+                        CalmState(symbol:"bookmark",title:"No saved parks yet",message:"Open a park and tap the bookmark at the top of its page. Saved parks appear here.")
+                    } else { CalmState(symbol:"sparkle.magnifyingglass",title:"No parks in this sky",message:"Try another name or widen your filters.") }
+                }
                 else { sections(shown:shown,spots:spots,found:found,savedWorld:savedWorld,savedListed:savedListed,groups:groups,own:own,others:others,abroad:abroad) }
             }
             // A filter or the sort settles the rows on the shared spring (at once under Reduce Motion: rows would travel); typing in search stays instant.
@@ -280,7 +285,10 @@ struct ParksView: View {
     private func group() async {
         guard !model.catalog.isEmpty else { groups=[]; return }
         let places:[Park]=model.parks+model.catalog, home:String=homeCountry
-        groups=await Task.detached(priority:.userInitiated) { WorldBrowse.groups(places,home:home) }.value
+        let grouped=await Task.detached(priority:.userInitiated) { WorldBrowse.groups(places,home:home) }.value
+        // A newer catalogue or home country has started its own grouping: this one is out of date.
+        guard !Task.isCancelled else { return }
+        groups=grouped
     }
     /// The catalogue's matches for the search, once per change of the words (folded and ranked by the model).
     private func searchWorld() {
@@ -296,6 +304,9 @@ struct ParksView: View {
     }
     /// With the world catalogue the search reaches every country, so the prompt says so.
     private var searchPrompt:LocalizedStringKey { model.catalog.isEmpty ? "Park or state" : "Park, region or country" }
+    /// Why the list is empty: nothing saved under "Saved parks only", else a search or filters that match nothing.
+    enum Empty { case search, noneSaved }
+    static func empty(savedOnly:Bool,nothingSaved:Bool)->Empty { savedOnly && nothingSaved ? .noneSaved : .search }
     /// Nothing to list: the calm empty state instead.
     private func isEmpty(shown:[Park],spots:[Park],found:[Park],savedWorld:[Park],groups:[CountryGroup],abroad:Bool)->Bool {
         guard shown.isEmpty, spots.isEmpty, found.isEmpty else { return false }

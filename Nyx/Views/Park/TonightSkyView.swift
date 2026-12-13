@@ -73,6 +73,8 @@ struct TonightSkyView: View {
     /// cutting; nil once there (and from the start under Reduce Motion).
     @State private var followStart: Date?
     private var motion: FieldMotion { .shared }
+    /// The spoken sky, kept for what it says (`spokenSky`): a drag rewrites `facing` every frame.
+    @State private var spoken=SpokenSky()
     /// A fixed pose to follow instead of the sensor (previews and DEBUG captures; the simulator has no compass).
     private let fixedPose: SkyCompass.Pose?
     /// The phone's pose while following: the sensor's, or the fixed one.
@@ -140,7 +142,7 @@ struct TonightSkyView: View {
             .onChange(of:dragging) { _,now in if !now { dragFrom=nil } }
             .accessibilityElement()
             .accessibilityLabel(title)
-            .accessibilityValue(PanoramaCanvas.summary(sky:sky,facing:facing,park:park,bortle:Double(park.bortleEstimate),size:size == .zero ? CGSize(width:390,height:800) : size))
+            .accessibilityValue(spokenSky(sky))
             .accessibilityHint("Swipe up or down to turn 45 degrees.")
             .accessibilityAdjustableAction { direction in
                 switch direction {
@@ -410,6 +412,19 @@ struct TonightSkyView: View {
         turning=SkyTurn.Motion(from:from,to:target,velocity:0,start:.now)
         withAnimation(NyxMotion.spring) { facing=target }
     }
+    /// VoiceOver's sky, said for the compass point faced rather than the exact degree, so it is worked
+    /// out (named stars projected, sorted and put into words) once per point, moment and size, not on
+    /// every frame of a drag or a coast.
+    private func spokenSky(_ sky:HorizonSky)->String {
+        let point=Self.compassFacing(facing), area=size == .zero ? CGSize(width:390,height:800) : size
+        let key="\(park.id)|\(night.id.timeIntervalSince1970)|\(sky.moment.timeIntervalSince1970)|\(point)|\(area.width)x\(area.height)"
+        return spoken.summary(for:key) { PanoramaCanvas.summary(sky:sky,facing:point,park:park,bortle:Double(park.bortleEstimate),size:area) }
+    }
+    /// The nearest of the eight compass points, in degrees from 0 to 315, rounded as `Compass.name` rounds.
+    nonisolated static func compassFacing(_ azimuth:Double)->Double {
+        let turned=(azimuth.truncatingRemainder(dividingBy:360)+360).truncatingRemainder(dividingBy:360)
+        return ((turned/45).rounded()*45).truncatingRemainder(dividingBy:360)
+    }
     private var frame: SkyFrame { SkyFrame(options:options,size:size == .zero ? CGSize(width:390,height:800) : size) }
     /// Drag sideways to turn: the sky follows the finger, so dragging right turns to the left. A
     /// fling coasts on (not under Reduce Motion), and a finger on a turning sky catches it where it is.
@@ -435,6 +450,16 @@ struct TonightSkyView: View {
             turning=SkyTurn.Motion(from:facing,to:target,velocity:velocity,start:.now)
             withAnimation(.interpolatingSpring(NyxMotion.model,initialVelocity:velocity)) { facing=target }
         }
+    }
+}
+/// The last spoken sky and what it was said for. A plain reference, outside observation, so keeping
+/// it never redraws the view.
+private final class SpokenSky {
+    private var key: String?
+    private var said=""
+    func summary(for key:String,_ say:()->String)->String {
+        if key != self.key { self.key=key; said=say() }
+        return said
     }
 }
 /// The sky drawn at an animatable facing and height, so a coast, a turn or the settle after
@@ -654,7 +679,7 @@ struct BortleFigure: View {
             }
             // Under the slider, so the slider sits right below the picture it changes.
             VStack(alignment:.leading,spacing:6) {
-                Text("Class \(shownClass): \(BortleScale.name(shownClass))").font(.system(.title3,design:.serif)).foregroundStyle(palette.ink).contentTransition(.numericText(value:level))
+                Text("Class \(shownClass): \(BortleScale.name(shownClass))").font(.system(.title3,design:.serif)).foregroundStyle(palette.ink).contentTransition(.counting(level,reduced:reduceMotion))
                 Text(BortleScale.cue(shownClass)).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
             }
             .accessibilityHidden(true)

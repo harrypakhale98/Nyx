@@ -56,4 +56,11 @@ import Testing
         #expect(plain.map(\.label)==["Clouds","Little Dipper","State"])
         #expect(plain.count<=ParkRowContent.slots)
     }
+
+    /// "Saved parks only" with nothing saved says how to save a park; any other empty list keeps the search's words.
+    @Test func anEmptySavedListSaysHowToSave() {
+        #expect(ParksView.empty(savedOnly:true,nothingSaved:true) == .noneSaved)
+        #expect(ParksView.empty(savedOnly:true,nothingSaved:false) == .search)
+        #expect(ParksView.empty(savedOnly:false,nothingSaved:true) == .search)
+    }
 }

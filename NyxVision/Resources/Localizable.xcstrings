@@ -14301,72 +14301,72 @@
         }
       }
     },
-    "The published peak rate is %lld an hour under a perfect sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization).": {
+    "The published peak rate is %lld an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization).": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die veröffentlichte Maximalrate beträgt %lld pro Stunde unter einem perfekten Himmel, mit dem Radianten, dem Punkt, aus dem die Meteore zu kommen scheinen, direkt über dir (International Meteor Organization)."
+            "value": "Die veröffentlichte Maximalrate beträgt %lld pro Stunde unter einem klaren, dunklen Himmel, mit dem Radianten, dem Punkt, aus dem die Meteore zu kommen scheinen, direkt über dir (International Meteor Organization)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The published peak rate is %lld an hour under a perfect sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization)."
+            "value": "The published peak rate is %lld an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tasa máxima publicada es de %lld por hora con un cielo perfecto y el radiante, el punto del que parecen salir los meteoros, en el cenit (Organización Internacional de Meteoros)."
+            "value": "La tasa máxima publicada es de %lld por hora con un cielo despejado y oscuro, y con el radiante, el punto del que parecen salir los meteoros, en el cenit (Organización Internacional de Meteoros)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le taux maximal publié est de %lld par heure sous un ciel parfait, avec le radiant, le point d’où semblent venir les météores, au zénith (International Meteor Organization)."
+            "value": "Le taux maximal publié est de %lld par heure sous un ciel dégagé et sombre, avec le radiant, le point d’où semblent venir les météores, au zénith (International Meteor Organization)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "公表されている極大時の出現数は、理想的な空で、放射点（流星が飛び出してくるように見える点）が天頂にあるとき、1時間に%lld個です（国際流星機構）。"
+            "value": "公表されている極大時の出現数は、雲のない暗い空で、放射点（流星が飛び出してくるように見える点）が天頂にあるとき、1時間に%lld個です（国際流星機構）。"
           }
         }
       }
     },
-    "The published peak rate is %lld an hour under a perfect sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization); it varies from year to year.": {
+    "The published peak rate is %lld an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization); it varies from year to year.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die veröffentlichte Maximalrate beträgt %lld pro Stunde unter einem perfekten Himmel, mit dem Radianten, dem Punkt, aus dem die Meteore zu kommen scheinen, direkt über dir (International Meteor Organization); sie schwankt von Jahr zu Jahr."
+            "value": "Die veröffentlichte Maximalrate beträgt %lld pro Stunde unter einem klaren, dunklen Himmel, mit dem Radianten, dem Punkt, aus dem die Meteore zu kommen scheinen, direkt über dir (International Meteor Organization); sie schwankt von Jahr zu Jahr."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The published peak rate is %lld an hour under a perfect sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization); it varies from year to year."
+            "value": "The published peak rate is %lld an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization); it varies from year to year."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tasa máxima publicada es de %lld por hora con un cielo perfecto y el radiante, el punto del que parecen salir los meteoros, en el cenit (Organización Internacional de Meteoros); varía de un año a otro."
+            "value": "La tasa máxima publicada es de %lld por hora con un cielo despejado y oscuro, y con el radiante, el punto del que parecen salir los meteoros, en el cenit (Organización Internacional de Meteoros); varía de un año a otro."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le taux maximal publié est de %lld par heure sous un ciel parfait, avec le radiant, le point d’où semblent venir les météores, au zénith (International Meteor Organization) ; il varie d’une année à l’autre."
+            "value": "Le taux maximal publié est de %lld par heure sous un ciel dégagé et sombre, avec le radiant, le point d’où semblent venir les météores, au zénith (International Meteor Organization) ; il varie d’une année à l’autre."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "公表されている極大時の出現数は、理想的な空で、放射点（流星が飛び出してくるように見える点）が天頂にあるとき、1時間に%lld個です（国際流星機構）。年によって変わります。"
+            "value": "公表されている極大時の出現数は、雲のない暗い空で、放射点（流星が飛び出してくるように見える点）が天頂にあるとき、1時間に%lld個です（国際流星機構）。年によって変わります。"
           }
         }
       }

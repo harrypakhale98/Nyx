@@ -93,7 +93,7 @@ struct MoonWidgetView: View {
                 AccessoryWidgetBackground()
                 VStack(spacing: 1) {
                     symbol.font(.title3).widgetAccentable()
-                    Text(verbatim: percent).font(.caption2.weight(.medium)).monospacedDigit().contentTransition(reduceMotion ? .opacity : .numericText())
+                    Text(verbatim: percent).font(.caption2.weight(.medium)).monospacedDigit().contentTransition(.counting(reduced:reduceMotion))
                 }
             }.dynamicTypeSize(.small ... .xxxLarge)
         case .accessoryRectangular:
@@ -121,7 +121,7 @@ struct MoonWidgetView: View {
                 }
                 disc.frame(width: 58, height: 58).frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 2)
                 Text(entry.moon.phase.name).font(.system(.subheadline, design: .serif)).lineLimit(1).minimumScaleFactor(0.75)
-                Text(text.litNow).font(.caption2).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.8).contentTransition(reduceMotion ? .opacity : .numericText())
+                Text(text.litNow).font(.caption2).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.8).contentTransition(.counting(reduced:reduceMotion))
                 if let event=text.event, let short=text.shortEvent, text.zoned {
                     // With the park's zone the line is longer: the park's name goes before the time is cut.
                     ViewThatFits(in: .horizontal) {

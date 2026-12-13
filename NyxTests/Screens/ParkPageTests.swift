@@ -265,4 +265,31 @@ import SwiftUI
         if night.sky.moonDownPercent==100 { #expect(ShareCard.why(night:night,core:nil)=="Moon-free through all of true darkness") }
         #expect(abs(ShareCard.Format.story.size.height/ShareCard.Format.story.size.width-16.0/9)<0.001)
     }
+
+    /// A page opened on a night (the calendar's "Open this night", Best nights, Lights out) keeps it
+    /// while it is ahead, even past the river; once it has passed, the page shows tonight, as a
+    /// restored window and Handoff do.
+    @Test func aPageOpenedOnANightLetsItGoOnceItHasPassed() throws {
+        let jotr=try park("jotr")
+        let tonight=jotr.evening(Date(timeIntervalSince1970:1_791_400_000))
+        #expect(ParkDetailView.openedNight(nil,in:jotr,tonight:tonight)==nil)
+        #expect(ParkDetailView.openedNight(tonight,in:jotr,tonight:tonight)==tonight)
+        let ahead=jotr.date(tonight,addingDays:3), far=jotr.date(tonight,addingDays:90)
+        #expect(ParkDetailView.openedNight(ahead,in:jotr,tonight:tonight)==ahead)
+        #expect(ParkDetailView.openedNight(far,in:jotr,tonight:tonight)==far)
+        // Any hour of that day names its evening.
+        #expect(ParkDetailView.openedNight(ahead.addingTimeInterval(-3*3600),in:jotr,tonight:tonight)==ahead)
+        // Left open a week: the night it opened on has gone by.
+        #expect(ParkDetailView.openedNight(ahead,in:jotr,tonight:jotr.date(tonight,addingDays:7))==nil)
+        #expect(ParkDetailView.openedNight(jotr.date(tonight,addingDays:-1),in:jotr,tonight:tonight)==nil)
+    }
+    /// The full-screen sky's spoken summary is said for the nearest compass point, so a drag that
+    /// stays within one point never works it out again.
+    @Test func theSpokenSkyFollowsTheCompassPoint() {
+        #expect(TonightSkyView.compassFacing(0)==0 && TonightSkyView.compassFacing(20)==0 && TonightSkyView.compassFacing(23)==45)
+        #expect(TonightSkyView.compassFacing(180)==180 && TonightSkyView.compassFacing(370)==0 && TonightSkyView.compassFacing(-30)==315)
+        for azimuth in stride(from:-720.0,through:720,by:2.5) {
+            #expect(Compass.name(TonightSkyView.compassFacing(azimuth))==Compass.name(azimuth))
+        }
+    }
 }

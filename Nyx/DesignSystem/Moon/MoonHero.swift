@@ -50,7 +50,7 @@ struct MoonHero: View {
             VStack(spacing:18) {
                 VStack(spacing:6) {
                     Text(night.sky.moon.name).font(.system(.title2,design:.serif)).foregroundStyle(palette.ink).contentTransition(.opacity)
-                    Text(night.sky.moon.litText).font(.subheadline).foregroundStyle(palette.muted).contentTransition(.numericText())
+                    Text(night.sky.moon.litText).font(.subheadline).foregroundStyle(palette.muted).contentTransition(.counting(reduced:reduceMotion))
                 }.multilineTextAlignment(.center)
                 ViewThatFits(in:.horizontal) {
                     HStack(spacing:28) { times }

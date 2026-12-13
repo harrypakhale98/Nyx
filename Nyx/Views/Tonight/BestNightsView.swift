@@ -182,7 +182,7 @@ struct BestNightHero: View {
                 Text(park.shortName).font(.system(.title,design:.serif)).multilineTextAlignment(.center).foregroundStyle(palette.ink)
                 Text(park.dayLabel(night.id)).font(.subheadline).foregroundStyle(palette.muted)
                 Text("\(night.score.value)").scoreNumeral(size:min(heroSize,150),accent:palette.accent)
-                    .contentTransition(reduceMotion ? .opacity : .numericText(value:Double(night.score.value)))
+                    .contentTransition(.counting(Double(night.score.value),reduced:reduceMotion))
                 Text(night.bandWithBasis).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center)
                 if let closure { ClosureLabel(closure,prominence:.hero) }
                 if let reason { Text(reason).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true) }

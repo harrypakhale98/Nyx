@@ -14,6 +14,13 @@ extension EnvironmentValues {
     @Environment(\.nyxReduceMotion) private var forced
     var wrappedValue: Bool { system || forced }
 }
+extension ContentTransition {
+    /// A number changing in place: its digits roll (toward `value` when given), or under Reduce
+    /// Motion (`MotionReduced`) the old and new numbers simply cross-fade.
+    static func counting(_ value: Double?=nil, reduced: Bool) -> ContentTransition {
+        reduced ? .opacity : value.map { .numericText(value:$0) } ?? .numericText()
+    }
+}
 /// The accessibility preferences Nyx adapts to beyond the basics (set by `nyxAccessibility()` in the app) each view reads itself (Reduce
 /// Motion, Reduce Transparency, Increase Contrast, Dynamic Type). Read once near the root from the
 /// system, newest settings behind availability, so every screen asks one question instead of four.

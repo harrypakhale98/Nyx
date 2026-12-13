@@ -324,7 +324,7 @@ struct TripStayRow: View {
         return layout { content() }
     }
     private func scoreNumeral(_ night:Night)->some View {
-        Text("\(night.score.value)").scoreNumeral(size:min(scoreSize,64),accent:palette.accent).contentTransition(reduceMotion ? .opacity : .numericText(value:Double(night.score.value)))
+        Text("\(night.score.value)").scoreNumeral(size:min(scoreSize,64),accent:palette.accent).contentTransition(.counting(Double(night.score.value),reduced:reduceMotion))
     }
     /// The word under a stay's score in the three words every surface uses: the band on a full
     /// forecast, "Early look", or "Usual clouds" (the band alone where the place has no usual clouds).

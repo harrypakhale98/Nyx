@@ -78,7 +78,13 @@ struct ParkDetailView: View {
     @State var showsSky=DebugScenario.isEnabled("sky-view")
     /// What's up has been scrolled to for a link that asked for it (`focusWhatsUp`).
     @State private var focusedWhatsUp=false
-    var night:Night { model.night(park,on:selected ?? initialDate ?? model.tonight(park)) }
+    var night:Night { model.night(park,on:selected ?? openedNight ?? model.tonight(park)) }
+    /// The night the page was opened on while it is still ahead: one that has passed (the page left
+    /// open past sunrise) gives way to tonight, as a restored window and Handoff do (`LaunchPark.night`).
+    var openedNight:Date? { Self.openedNight(initialDate,in:park,tonight:model.tonight(park)) }
+    static func openedNight(_ date:Date?,in park:Park,tonight:Date)->Date? {
+        date.flatMap { LaunchPark.night(park.evening($0),tonight:tonight,whatsUp:false)?.date }
+    }
     /// The night the sky chapter and the background show: the river's, except while it is scrubbed,
     /// when they hold the night the scrub began on and change once, on release.
     var skyNight:Night { heldNight.map { model.night(park,on:$0) } ?? night }
@@ -88,8 +94,7 @@ struct ParkDetailView: View {
     /// The river covers tonight and the next 29 nights, or starts at a night chosen outside that span.
     var riverStart:Date {
         let tonight=model.tonight(park)
-        guard let initialDate else { return tonight }
-        let chosen=park.evening(initialDate)
+        guard let chosen=openedNight else { return tonight }
         return chosen>=tonight && chosen<park.date(tonight,addingDays:NightPlanner.horizon) ? tonight : chosen
     }
     /// Two columns on a wide iPad: tonight (gauge, river, access) stays in view on the left while
