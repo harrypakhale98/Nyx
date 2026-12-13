@@ -33580,41 +33580,6 @@
         }
       }
     },
-    "Leave empty for your starting park.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leer lassen für deinen Ausgangspark."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leave empty for your starting park."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déjalo vacío para usar tu parque de partida."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Laissez vide pour votre parc de départ."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "空欄にすると、出発地の公園を使います。"
-          }
-        }
-      }
-    },
     "Leave empty to compare your saved places.": {
       "extractionState": "manual",
       "localizations": {
@@ -39604,37 +39569,37 @@
         }
       }
     },
-    "Names what is worth seeing tonight at a park or dark-sky place: the Milky Way core, bright planets, a meteor shower or an eclipse, with times in the park's own time. Leave the park empty for your starting park.": {
+    "Names what is worth seeing tonight at a park or dark-sky place: the Milky Way core, bright planets, a meteor shower or an eclipse, with times in the park's own time. Leave the park empty for the park on your Lock Screen now, or your starting park.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nennt, was heute Nacht in einem Park oder Dunkelort sehenswert ist: das Milchstraßenzentrum, helle Planeten, einen Meteorstrom oder eine Finsternis, mit Zeiten in der Ortszeit des Parks. Lass den Park leer für deinen Ausgangspark."
+            "value": "Nennt, was heute Nacht in einem Park oder Dunkelort sehenswert ist: das Milchstraßenzentrum, helle Planeten, einen Meteorstrom oder eine Finsternis, mit Zeiten in der Ortszeit des Parks. Lass den Park leer für den Park, der gerade auf deinem Sperrbildschirm ist, oder deinen Ausgangspark."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Names what is worth seeing tonight at a park or dark-sky place: the Milky Way core, bright planets, a meteor shower or an eclipse, with times in the park's own time. Leave the park empty for your starting park."
+            "value": "Names what is worth seeing tonight at a park or dark-sky place: the Milky Way core, bright planets, a meteor shower or an eclipse, with times in the park's own time. Leave the park empty for the park on your Lock Screen now, or your starting park."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nombra lo que vale la pena ver esta noche en un parque o lugar de cielo oscuro: el núcleo de la Vía Láctea, los planetas brillantes, una lluvia de meteoros o un eclipse, con horas del propio lugar. Deja el parque vacío para usar tu parque de partida."
+            "value": "Nombra lo que vale la pena ver esta noche en un parque o lugar de cielo oscuro: el núcleo de la Vía Láctea, los planetas brillantes, una lluvia de meteoros o un eclipse, con horas del propio lugar. Deja el parque vacío para usar el parque que está ahora en tu pantalla bloqueada, o tu parque de partida."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Indique ce qui vaut le coup d’œil ce soir dans un parc ou un site de ciel étoilé : le cœur de la Voie lactée, les planètes brillantes, une pluie de météores ou une éclipse, avec les heures du lieu. Laissez le parc vide pour votre parc de départ."
+            "value": "Indique ce qui vaut le coup d’œil ce soir dans un parc ou un site de ciel étoilé : le cœur de la Voie lactée, les planètes brillantes, une pluie de météores ou une éclipse, avec les heures du lieu. Laissez le parc vide pour le parc affiché maintenant sur votre écran verrouillé, ou votre parc de départ."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "公園や暗い空の場所で今夜見る価値のあるものを挙げます。天の川の中心部、明るい惑星、流星群、食など。時刻は公園の現地時間です。公園を空欄にすると、出発地の公園を使います。"
+            "value": "公園や暗い空の場所で今夜見る価値のあるものを挙げます。天の川の中心部、明るい惑星、流星群、食など。時刻は公園の現地時間です。公園を空欄にすると、いまロック画面に表示中の公園か、出発地の公園を使います。"
           }
         }
       }
@@ -57627,37 +57592,37 @@
         }
       }
     },
-    "Says when true darkness begins and ends tonight at a park or dark-sky place, in the place's own time, worked out on this device. Leave the park empty for your starting park.": {
+    "Says when true darkness begins and ends tonight at a park or dark-sky place, in the place's own time, worked out on this device. Leave the park empty for the park on your Lock Screen now, or your starting park.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sagt, wann die echte Dunkelheit heute Nacht in einem Park oder Dunkelort beginnt und endet, in der Ortszeit des Orts, berechnet auf diesem Gerät. Lass den Park leer für deinen Ausgangspark."
+            "value": "Sagt, wann die echte Dunkelheit heute Nacht in einem Park oder Dunkelort beginnt und endet, in der Ortszeit des Orts, berechnet auf diesem Gerät. Lass den Park leer für den Park, der gerade auf deinem Sperrbildschirm ist, oder deinen Ausgangspark."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Says when true darkness begins and ends tonight at a park or dark-sky place, in the place's own time, worked out on this device. Leave the park empty for your starting park."
+            "value": "Says when true darkness begins and ends tonight at a park or dark-sky place, in the place's own time, worked out on this device. Leave the park empty for the park on your Lock Screen now, or your starting park."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dice cuándo empieza y termina la oscuridad total esta noche en un parque o lugar de cielo oscuro, con la hora del lugar, calculado en este dispositivo. Deja el parque vacío para usar tu parque de partida."
+            "value": "Dice cuándo empieza y termina la oscuridad total esta noche en un parque o lugar de cielo oscuro, con la hora del lugar, calculado en este dispositivo. Deja el parque vacío para usar el parque que está ahora en tu pantalla bloqueada, o tu parque de partida."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Indique quand l’obscurité totale commence et finit ce soir dans un parc ou un site de ciel étoilé, à l’heure du lieu, calculé sur cet appareil. Laissez le parc vide pour votre parc de départ."
+            "value": "Indique quand l’obscurité totale commence et finit ce soir dans un parc ou un site de ciel étoilé, à l’heure du lieu, calculé sur cet appareil. Laissez le parc vide pour le parc affiché maintenant sur votre écran verrouillé, ou votre parc de départ."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "公園や暗い空の場所で今夜、完全な暗さがいつ始まりいつ終わるかを、その場所の現地時間で伝えます。計算はこのデバイスで行います。公園を空欄にすると、出発地の公園を使います。"
+            "value": "公園や暗い空の場所で今夜、完全な暗さがいつ始まりいつ終わるかを、その場所の現地時間で伝えます。計算はこのデバイスで行います。公園を空欄にすると、いまロック画面に表示中の公園か、出発地の公園を使います。"
           }
         }
       }
