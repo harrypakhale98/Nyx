@@ -232,7 +232,7 @@ struct TonightWidgetView:View {
     var body:some View {
         content.foregroundStyle(ink)
             // The real stars over the place on the night the face shows, and a tap opens that night.
-            .containerBackground(for:.widget) { WidgetSky(seed:entry.night?.park.id ?? "nyx",ink:ink,night:faceNight) }
+            .containerBackground(for:.widget) { WidgetSky(seed:entry.night?.park.id ?? "nyx",ink:ink,night:faceNight,nightVision:nightVision) }
             .widgetURL(TonightEntry.link(face:faceNight,tonight:entry.night))
     }
     /// The night the face shows: the one the night buttons moved to where they are drawn (medium
@@ -815,6 +815,9 @@ struct WidgetSky:View {
     let ink:Color
     /// When known, the real stars over that park that night; seeded dots otherwise.
     var night:Night?=nil
+    /// Night vision: every star in `ink`, the red itself. No window filter reaches a widget, and a star's
+    /// own tint keeps most of its white, blue or orange.
+    var nightVision=false
     var body:some View {
         let highContrast=contrast == .increased
         Canvas { context,size in
@@ -827,7 +830,7 @@ struct WidgetSky:View {
                         let y=p.y-size.height*0.3
                         guard p.x>=0,p.x<=size.width,y>=0,y<=size.height else { continue }
                         let d=star.diameter*0.7
-                        context.fill(Path(ellipseIn:CGRect(x:p.x-d/2,y:y-d/2,width:d,height:d)),with:.color(star.tint(ink).opacity(star.brightness*0.55*level)))
+                        context.fill(Path(ellipseIn:CGRect(x:p.x-d/2,y:y-d/2,width:d,height:d)),with:.color((nightVision ? ink : star.tint(ink)).opacity(star.brightness*0.55*level)))
                     }
                 }
                 return

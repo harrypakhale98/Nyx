@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Combine
 import PhotosUI
 import ImageIO
 import UniformTypeIdentifiers
@@ -445,12 +446,19 @@ private struct JournalCardPhoto:View {
     private let isNew:Bool
     /// Where the draft is kept (tests pass a store of their own).
     private let defaults:UserDefaults
+    /// The kept words are this editor's: it brought them back or wrote them. Only then may it let them
+    /// go. A prefilled night (field mode at dawn, a park's page the morning after) opens without the
+    /// kept words, and closing or saving it never throws away a draft the person has not seen again.
+    @ObservationIgnored private var ownsKept=false
     func keep() {
         guard let data=try? JSONEncoder().encode(KeptDraft(date:date,parkID:parkID,observedBortle:observedBortle,notes:notes,kept:.now)) else { return }
-        defaults.set(data,forKey:Self.keptKey)
+        defaults.set(data,forKey:Self.keptKey);ownsKept=true
     }
-    /// The kept words are let go: the night was saved or discarded.
-    func forgetKept() { Self.forgetKept(in:defaults) }
+    /// The kept words are let go: the night was saved or discarded, or its words deleted.
+    func forgetKept() {
+        guard ownsKept else { return }
+        Self.forgetKept(in:defaults);ownsKept=false
+    }
     static func forgetKept(in defaults:UserDefaults = .standard) { defaults.removeObject(forKey:keptKey) }
     init(entry:JournalEntry?=nil,restoring:Bool=true,defaults:UserDefaults = .standard) {
         isNew=entry == nil; self.defaults=defaults
@@ -460,7 +468,7 @@ private struct JournalCardPhoto:View {
         if let entry { date=entry.date;parkID=entry.parkID;observedBortle=entry.observedBortle;notes=entry.notes;photos=entry.photos;descriptions=entry.orderedPhotos.map { $0.altText ?? "" } }
         else if restoring, DebugScenario.screen == nil, let data=defaults.data(forKey:Self.keptKey),
                 let kept=try? JSONDecoder().decode(KeptDraft.self,from:data), kept.kept.timeIntervalSinceNow > -2*86_400, !kept.notes.isEmpty {
-            date=min(kept.date,.now);parkID=kept.parkID;observedBortle=kept.observedBortle;notes=kept.notes;restored=true
+            date=min(kept.date,.now);parkID=kept.parkID;observedBortle=kept.observedBortle;notes=kept.notes;restored=true;ownsKept=true
         }
         else if let home=defaults.string(forKey:"homePark") { parkID=home }
         #if DEBUG
@@ -815,6 +823,14 @@ struct JournalDetailView:View {
     /// The park and night the page showed, taken before deleting: the closing page's sky and
     /// animation never read the deleted model. Nil while the entry is here.
     @State private var removed:(parkID:String,date:Date)?
+    /// The entry's identity and the park and night last shown, read while it is here: deleted somewhere
+    /// else (another iPad window shares the store), the page closes from these alone.
+    private let id:PersistentIdentifier
+    @State private var shown:(parkID:String,date:Date)
+    init(entry:JournalEntry) {
+        self.entry=entry;id=entry.persistentModelID
+        _shown=State(initialValue:(entry.parkID,entry.date))
+    }
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var width=0.0
     /// A finger held on the sky's arc holds the page still, as on a park's page.
@@ -886,6 +902,16 @@ struct JournalDetailView:View {
                 }
             } message:{ Text("The notes and photos are removed from this iPhone.") }
             .alert("Unable to delete",isPresented:$deleteFailed) { Button("OK",role:.cancel) {} } message:{ Text("The entry is still here. Try again when space is available.") }.sheet(isPresented:$editing) { NavigationStack { JournalEditorView(existing:entry) }.nyxPresentation() }
+            .onChange(of:removed == nil ? "\(entry.parkID)|\(entry.date.timeIntervalSince1970)" : "") { if removed == nil { shown=(entry.parkID,entry.date) } }
+            // Deleted elsewhere: the page and any edit under way close without reading the model again.
+            .onReceive(NotificationCenter.default.publisher(for:ModelContext.didSave).receive(on:DispatchQueue.main)) { note in
+                guard removed == nil, Self.deleted(id,in:note) else { return }
+                removed=shown;editing=false;dismiss()
+            }
+    }
+    /// Whether a save took this entry out of the store.
+    nonisolated static func deleted(_ id:PersistentIdentifier,in note:Notification)->Bool {
+        (note.userInfo?[ModelContext.NotificationKey.deletedIdentifiers.rawValue] as? [PersistentIdentifier])?.contains(id) ?? false
     }
 }
 #Preview("Empty journal") { NavigationStack { JournalView() }.environment(PlanModel()).modelContainer(for:[SavedPark.self,JournalEntry.self],inMemory:true).preferredColorScheme(.dark) }

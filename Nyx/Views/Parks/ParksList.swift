@@ -118,7 +118,9 @@ struct ParksView: View {
         let abroad:Bool=self.abroad, waiting:Bool=awaitingWorld || model.cachesPending
         let shown:[Park]=abroad || waiting ? [] : filtered, spots=shownSpots
         let savedWorld:[Park]=self.savedWorld, groups:[CountryGroup]=shownGroups
-        let found:[Park]=worldShown && !search.isEmpty ? self.found.filter { ParkFilter(darkOnly:darkOnly).includes($0) } : []
+        // Under "Saved parks only" the saved places that match are listed with the parks (`savedWorld`); the
+        // search's other matches abroad are not saved, so they stay out.
+        let found:[Park]=worldShown && !search.isEmpty && !savedOnly ? self.found.filter { ParkFilter(darkOnly:darkOnly).includes($0) } : []
         let home:String=homeCountry
         let own:CountryGroup?=abroad ? groups.first(where:{ $0.code==home }) : nil
         let others:[CountryGroup]=groups.filter { $0.code != own?.code }

@@ -25,35 +25,40 @@ import Foundation
     }
     /// The run under way, and what the next one reads.
     private static var inFlight:Task<Void,Never>?
-    private static var next:(model:PlanModel,now:Date,center:any LocalNotificationCenter)?
+    private static var next:Run?
+    private struct Run { let model:PlanModel, now:Date, center:any LocalNotificationCenter, store:GoingNights, defaults:UserDefaults }
     /// One run at a time. A run suspended in a notification call could otherwise add a leave reminder for a
     /// night the user cancelled meanwhile; a call made during a run waits for it, then the run goes once
     /// more from the state as it is by then, with the newest call's arguments.
-    static func check(_ model: PlanModel, now: Date = .now, center: any LocalNotificationCenter = SystemNotifications()) async {
-        next=(model,now,center)
+    static func check(_ model: PlanModel, now: Date = .now, center: any LocalNotificationCenter = SystemNotifications(),
+                      store: GoingNights = .shared, defaults: UserDefaults = .standard) async {
+        next=Run(model:model,now:now,center:center,store:store,defaults:defaults)
         if let running=inFlight { await running.value; return }
         let task=Task { @MainActor in
             while let run=next {
                 next=nil
-                await perform(run.model,now:run.now,center:run.center)
+                await perform(run)
             }
             inFlight=nil
         }
         inFlight=task
         await task.value
     }
-    private static func perform(_ model: PlanModel, now: Date, center: any LocalNotificationCenter) async {
+    /// Without permission (Nyx's reminders switch or iOS's) nothing is added, but a leave reminder that no
+    /// longer stands is still taken back: iOS keeps pending requests while notifications are off and
+    /// delivers them once they are back on, so a night cancelled meanwhile would still say "Time to get ready".
+    private static func perform(_ run: Run) async {
         guard DebugScenario.screen == nil else { return }
-        let store=GoingNights.shared
+        let model=run.model, now=run.now, center=run.center, store=run.store
         store.prune(now:now)
-        guard UserDefaults.standard.bool(forKey:"notificationsEnabled"), await center.authorized() else { return }
+        let allowed=run.defaults.bool(forKey:"notificationsEnabled") ? await center.authorized() : false
         var leaving=Set<String>()
         for going in store.nights {
             guard let park=model.park(going.parkID) else { continue }
             let night=model.night(park,on:going.night)
             guard !FieldNight.isOver(night.sky,at:now) else { continue }
             let closure=model.closure(park)
-            if GoingCheck.announces(going,night:night) {
+            if allowed, GoingCheck.announces(going,night:night) {
                 // Park time, as every time in the reminder, with its zone where this iPhone keeps another clock.
                 let body=Sentences.join([GoingCheck.summary(going,night:night,alternative:alternative(model,night:night)),Sentences.end(String(localized:"As of \(park.zonedTime(now))"))])
                 let alert=NightReminder(id:"\(prefix)fall-\(going.id)-\(night.score.value)",parkID:park.id,
@@ -64,6 +69,8 @@ import Foundation
             if let leave=LeaveBy.time(sky:night.sky,driveMinutes:going.driveMinutes), leave.addingTimeInterval(-leaveWarning)>now,
                let line=LeaveBy.line(park:park,sky:night.sky,driveMinutes:going.driveMinutes) {
                 let id="\(prefix)leave-\(going.id)"
+                // Without permission one already pending stays as it is: the night still stands.
+                guard allowed else { leaving.insert(id); continue }
                 let body=Sentences.join([line,String(localized:"Last score there: \(night.score.value), \(night.score.band.label).")])
                 let reminder=NightReminder(id:id,parkID:park.id,title:String(localized:"Time to get ready for \(park.shortName)"),
                                            body:ClosureLine.first(body,closure:closure),fireDate:leave.addingTimeInterval(-leaveWarning),timeZone:park.timeZone,night:park.isoDay(night.id))

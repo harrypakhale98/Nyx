@@ -151,6 +151,48 @@ import Testing
         #expect(OfflineReady.line(park: jotr, forecast: nil, alerts: nil, parkServicePlace: true, now: now).hasPrefix("No cloud forecast is saved"))
     }
 
+    /// A leave reminder for a night let go is taken back even while Nyx may not notify: iOS keeps
+    /// pending requests while notifications are off and delivers them once they are back on. One for
+    /// a night still kept stays; with permission back it is written again.
+    @MainActor @Test func leaveReminderGoesWithTheNightWithoutPermission() async throws {
+        let defaults = isolatedDefaults()
+        defaults.set(true, forKey: "notificationsEnabled")
+        let model = PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
+                              detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: isolatedDefaults())
+        let store = GoingNights(defaults: isolatedDefaults()), jotr = try park("jotr")
+        let sky = try sky(jotr, "2026-10-24")
+        // The morning of that day, well before the time to leave.
+        let now = sky.evening.addingTimeInterval(-9*3600)
+        store.go(night(jotr, sky, score: 82), now: now)
+        let kept = try #require(store.nights.first)
+        store.setDrive(120, for: kept)
+        let center = StubNotifications()
+        await GoingWatch.check(model, now: now, center: center, store: store, defaults: defaults)
+        let leave = GoingWatch.prefix + "leave-" + kept.id
+        #expect(await center.pendingIDs().contains(leave))
+        // Notifications off in iOS Settings: the kept night's reminder stays as it was.
+        await center.setAllowed(false)
+        await GoingWatch.check(model, now: now, center: center, store: store, defaults: defaults)
+        #expect(await center.pendingIDs().contains(leave))
+        // The night let go while they are off: its reminder goes, and nothing new is added.
+        let added = await center.addCount
+        store.stop(kept)
+        await GoingWatch.check(model, now: now, center: center, store: store, defaults: defaults)
+        #expect(await !center.pendingIDs().contains(leave))
+        #expect(await center.addCount == added)
+        // Nyx's own switch off: the same.
+        await center.setAllowed(true)
+        store.go(night(jotr, sky, score: 82), now: now)
+        let again = try #require(store.nights.first)
+        store.setDrive(120, for: again)
+        await GoingWatch.check(model, now: now, center: center, store: store, defaults: defaults)
+        #expect(await center.pendingIDs().contains(GoingWatch.prefix + "leave-" + again.id))
+        defaults.set(false, forKey: "notificationsEnabled")
+        store.setDrive(nil, for: again)
+        await GoingWatch.check(model, now: now, center: center, store: store, defaults: defaults)
+        #expect(await !center.pendingIDs().contains { $0.hasPrefix(GoingWatch.prefix + "leave-") })
+    }
+
     // MARK: Telling someone
 
     @Test func planNamesThePlaceTimesAndHelp() throws {

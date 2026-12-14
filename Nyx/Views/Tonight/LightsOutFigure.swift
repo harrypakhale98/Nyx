@@ -18,6 +18,8 @@ struct LightsOutFigure: View {
     @State private var onScreen=false
     /// The one clearing has played (or Reduce Motion skipped it); it never plays again here.
     @State private var played=false
+    /// The clearing waiting its beat: a side chosen by hand meanwhile stands, and the clearing is let go.
+    @State private var clearing:Task<Void,Never>?
     init(target: LightsOut.Target, origin: String, fromDevice: Bool=false) {
         self.target=target; self.origin=origin; self.fromDevice=fromDevice
         _drawnClass=State(initialValue:Double(target.homeClass))
@@ -64,6 +66,7 @@ struct LightsOutFigure: View {
         }
         .sensoryFeedback(.selection,trigger:selection)
         .onChange(of:selection) { _,new in
+            clearing?.cancel();clearing=nil
             withAnimation(reduceMotion ? nil : NyxMotion.arrival) { drawnClass=sky(new) }
         }
         // A new starting point or radius keeps this figure (`FromHomePanel`) but can change the place or the
@@ -82,8 +85,9 @@ struct LightsOutFigure: View {
         guard !played else { return }
         played=true
         guard !reduceMotion, DebugScenario.screen == nil || DebugScenario.isEnabled("lights-out") else { return }
-        Task {
+        clearing=Task {
             try? await Task.sleep(for:.seconds(1.2))
+            guard !Task.isCancelled else { return }
             selection = .dark
         }
     }

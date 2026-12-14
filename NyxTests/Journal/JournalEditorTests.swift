@@ -26,6 +26,48 @@ import Testing
         let next=JournalEditorModel(defaults:defaults)
         #expect(!next.restored && next.notes.isEmpty && !next.hasChanges)
     }
+    /// A prefilled night (field mode at dawn, a park's page the morning after) opens without the kept
+    /// words and never lets them go: closing it, or its words being left empty, keeps the draft for the
+    /// next new night. Once it writes words of its own, they are the ones kept, and its to let go.
+    @Test func aPrefilledNightLeavesAnotherDraftKept() throws {
+        let defaults=isolatedDefaults()
+        let first=JournalEditorModel(restoring:false,defaults:defaults)
+        first.parkID="jotr"; first.notes="Zodiacal light before dawn"
+        first.keep()
+
+        let prefilled=JournalEditorModel(restoring:false,defaults:defaults)
+        prefilled.parkID="deva"; prefilled.markClean()
+        #expect(!prefilled.restored && prefilled.notes.isEmpty)
+        prefilled.forgetKept()
+        let next=JournalEditorModel(defaults:defaults)
+        #expect(next.restored && next.notes == "Zodiacal light before dawn")
+
+        let writing=JournalEditorModel(restoring:false,defaults:defaults)
+        writing.parkID="deva"; writing.notes="Clouds by midnight"
+        writing.keep()
+        writing.forgetKept()
+        #expect(!JournalEditorModel(defaults:defaults).restored)
+    }
+    /// An entry's page hears its entry deleted by a save elsewhere (another iPad window shares the
+    /// store), and only that entry.
+    @Test func anEntryPageHearsItsEntryDeleted() throws {
+        let context=ModelContext(try #require(JournalStore.open(inMemory:true).container))
+        let entry=JournalEntry(date:.now,parkID:"jotr"), other=JournalEntry(date:.now,parkID:"deva")
+        context.insert(entry); context.insert(other)
+        try context.save()
+        let id=entry.persistentModelID, otherID=other.persistentModelID
+        final class Heard: @unchecked Sendable { var mine=false, others=false }
+        let heard=Heard()
+        // Heard as it is posted, on the saving thread.
+        let observer=NotificationCenter.default.addObserver(forName:ModelContext.didSave,object:nil,queue:nil) { note in
+            if JournalDetailView.deleted(id,in:note) { heard.mine=true }
+            if JournalDetailView.deleted(otherID,in:note) { heard.others=true }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        context.delete(entry)
+        try context.save()
+        #expect(heard.mine && !heard.others)
+    }
     /// A new, empty entry opens on last night as its starting point; a prefilled or edited night keeps
     /// the date it was given.
     @Test func aNewEntryOpensOnLastNight() throws {

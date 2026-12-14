@@ -442,8 +442,9 @@ struct TimeRiver: View {
         return inset+Double(i)*(width-2*inset)/Double(nights.count-1)
     }
     private func nearest(_ location:Double,width:Double)->Int {
-        guard nights.count>1 else { return 0 }
-        return Int(((location-inset)/((width-2*inset)/Double(nights.count-1))).rounded())
+        let span=width-2*inset
+        guard nights.count>1, span>0 else { return 0 }
+        return Int(((location-inset)/(span/Double(nights.count-1))).rounded())
     }
     /// `scrub`: chosen by a finger dragging along the river. The loupe, hairline and Moon then follow
     /// on the quick tracking spring, and the page's sky holds its night until release (`hold`); a tap,
