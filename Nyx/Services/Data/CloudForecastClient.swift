@@ -751,7 +751,35 @@ nonisolated enum ForecastPoints {
     static let movedBeforeLedger: Set<String>=["dena", "grba", "kefj"]
     /// A move smaller than this keeps the forecast (Open-Meteo answers on a grid of about 1 to 11 km).
     static let tolerance=100.0
-    private static let once: Void = { reconcile(parks: (try? ParkData.load()) ?? [], folders: [CacheDirectory.url, CacheDirectory.legacyFolder]) }()
+    private static let once: Void = {
+        let folders=[CacheDirectory.url, CacheDirectory.legacyFolder]
+        reconcile(parks: (try? ParkData.load()) ?? [], folders: folders)
+        // Off the caller's thread: a traveller's folder can hold a few thousand kept forecasts.
+        Task.detached(priority: .utility) { sweep(folders: folders) }
+    }()
+    /// Forecasts kept this long without being written again are let go. A forecast reaches 15 days
+    /// ahead, so by then every hour in it has passed; without this, each place ever looked at abroad
+    /// and each deleted spot left its files behind for good. A night they covered is scored on the
+    /// usual clouds instead, and says so, like any night without a forecast.
+    static let stale: TimeInterval=30*86_400
+    /// Removes kept forecasts (clouds, smoke and layers, summit layers) last written before `now − stale`.
+    /// Returns the file names removed.
+    @discardableResult
+    static func sweep(folders: [URL], now: Date = .now) -> [String] {
+        let manager=FileManager.default
+        var removed: [String]=[]
+        for folder in folders {
+            guard let files=try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) else { continue }
+            for file in files {
+                let name=file.lastPathComponent
+                guard name.hasSuffix(".json"), prefixes.contains(where: { name.hasPrefix("nyx-"+$0) }),
+                      let written=(try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate,
+                      now.timeIntervalSince(written) > stale, (try? manager.removeItem(at: file)) != nil else { continue }
+                removed.append(name)
+            }
+        }
+        return removed
+    }
     static func reconcileOnce() { once }
     /// Compares each park's forecast point with the one kept, drops the moved parks' forecasts and
     /// keeps the new points. Without kept points (the first run of this version) only the parks in

@@ -247,6 +247,19 @@ struct ForecastPointsTests {
         try keep(["weather-grba"],in:dir)
         #expect(ForecastPoints.reconcile(parks:parks,folders:[dir]).isEmpty && kept("weather-grba",in:dir))
     }
+    /// Forecasts unwritten for 30 days go (a place looked at once abroad, a deleted spot); fresher ones,
+    /// and every other kept file, stay.
+    @Test func staleForecastsAreSwept() throws {
+        let dir=try folder(), now=Date.now
+        try keep(["weather-cat-123","detail-cat-123","summit-cat-123","weather-pin-abc","weather-jotr","alerts","points"],in:dir)
+        let old=now.addingTimeInterval(-ForecastPoints.stale-3600)
+        for name in ["weather-cat-123","detail-cat-123","summit-cat-123","weather-pin-abc","alerts","points"] {
+            try FileManager.default.setAttributes([.modificationDate:old],ofItemAtPath:dir.appendingPathComponent("nyx-\(name).json").path)
+        }
+        let removed=ForecastPoints.sweep(folders:[dir],now:now)
+        #expect(Set(removed)==["nyx-weather-cat-123.json","nyx-detail-cat-123.json","nyx-summit-cat-123.json","nyx-weather-pin-abc.json"])
+        #expect(kept("weather-jotr",in:dir) && kept("alerts",in:dir) && kept("points",in:dir))
+    }
     @Test func aMovedSpotDropsItsParksForecastsOnly() throws {
         let parks=try ParkData.load(), dir=try folder()
         ForecastPoints.reconcile(parks:parks,folders:[dir])

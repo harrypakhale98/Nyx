@@ -79,6 +79,15 @@ struct CityLightTests {
         #expect(CityLightFigure.compares(try park("deva")))
         #expect(parks.filter(CityLightFigure.compares).count>=60)
     }
+    /// Browsing place after place keeps only the last few skies (each holds a few thousand stars), and
+    /// the one being drawn is always among them.
+    @MainActor @Test func cityLightKeepsAFewSkies() throws {
+        let darker=parks.filter(CityLightFigure.compares).prefix(CityLightFigure.keptSkies+6)
+        for park in darker { _=CityLightFigure.sky(park) }
+        #expect(CityLightFigure.keptSkyCount <= CityLightFigure.keptSkies)
+        let last=try #require(darker.last)
+        #expect(CityLightFigure.sky(last).id == CityLightFigure.sky(last).id)
+    }
     /// The figure draws a night with true darkness: the summer new moon, or the winter one where
     /// July has none (Alaska), so the Milky Way is there to be taken away.
     @MainActor @Test func figureNightHasTrueDarkness() throws {

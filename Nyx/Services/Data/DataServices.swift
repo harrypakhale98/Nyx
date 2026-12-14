@@ -1007,7 +1007,7 @@ actor ParkStore: ParkProviding {
         let programs=events.filter { Self.isNightSky(title: $0.title, tags: $0.tags ?? []) }.flatMap { event in
             // A cancelled day is never offered, even while NPS still lists it among the dates.
             let cancelled=Set((event.cancelled ?? []).compactMap(Self.cancelledDay))
-            return (event.dates ?? event.datestart.map { [$0] } ?? []).filter { $0 >= today && !cancelled.contains($0) }.map { day in RangerProgram(id: event.id+day, title: event.title, date: day, description: Self.plain(event.description),
+            return (event.dates ?? event.datestart.map { [$0] } ?? []).filter { Self.realDay($0) && $0 >= today && !cancelled.contains($0) }.map { day in RangerProgram(id: event.id+day, title: event.title, date: day, description: Self.plain(event.description),
                 time: event.times?.first.flatMap { RangerProgram.timeRange(start: $0.timestart, end: $0.timeend) }, location: RangerProgram.place(event.location),
                 timeStart: event.times?.first?.timestart, timeEnd: event.times?.first?.timeend) }
         }.sorted { $0.date<$1.date }
@@ -1028,6 +1028,16 @@ actor ParkStore: ParkProviding {
     static func isNightSky(title: String, tags: [String]) -> Bool {
         let text=(title+" "+tags.joined(separator: " ")).lowercased()
         return ["astronom","stargaz","night sky","night-sky","star party","star parties","telescope","milky way","dark sky","dark-sky","constellation","meteor"].contains(where: text.contains)
+    }
+    /// A program day as NPS writes it, "2027-02-09", that is a real Gregorian day. Anything else
+    /// ("2027-13-45", a time, free text) is left out rather than shown as some other date.
+    static func realDay(_ text: String) -> Bool {
+        guard text.wholeMatch(of: /\d{4}-\d{2}-\d{2}/) != nil else { return false }
+        let parts=text.split(separator: "-").compactMap { Int($0) }
+        var calendar=Calendar(identifier: .gregorian); calendar.timeZone = .gmt
+        guard parts.count == 3, let noon=calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) else { return false }
+        let back=calendar.dateComponents([.year, .month, .day], from: noon)
+        return back.year == parts[0] && back.month == parts[1] && back.day == parts[2]
     }
     /// A day in NPS's `cancelleddatelist` ("02/09/2027", month first) as the days in `dates` are
     /// written ("2027-02-09"); one already written that way stays as it is; nil for anything else.

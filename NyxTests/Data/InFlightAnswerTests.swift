@@ -2,9 +2,14 @@ import Foundation
 import Testing
 @testable import Nyx
 
+// Conformances in extensions: declared on an actor itself, Swift's conformance-isolation inference
+// sometimes marked the actor `nonisolated` (an error) depending on which test files compiled with it.
+extension HeldPathHTTP: HTTPTransport {}
+extension ConcurrencyHTTP: HTTPTransport {}
+
 /// Answers by path at once, except one path whose requests wait until `release()`: a request that
 /// is still on its way while another to the same host is answered. Counts every request.
-actor HeldPathHTTP: HTTPTransport {
+actor HeldPathHTTP {
     private let replies: [String: PathHTTP.Reply]
     private let heldPath: String
     private var held: [CheckedContinuation<Void, Never>]=[]
@@ -27,7 +32,7 @@ actor HeldPathHTTP: HTTPTransport {
 
 /// Answers every Open-Meteo request after a short wait, and notes the most requests it ever held
 /// at once on each host.
-actor ConcurrencyHTTP: HTTPTransport {
+actor ConcurrencyHTTP {
     private var inFlight: [String: Int]=[:]
     private(set) var most: [String: Int]=[:]
     private(set) var urls: [URL]=[]

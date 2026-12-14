@@ -32,7 +32,8 @@ nonisolated enum DeepLink: Equatable, Sendable {
         case "field": guard let id=parkID(path.first) else { return nil }; self = .field(id)
         case "whatsup":
             guard let id=parkID(item("park")), let day=item("date").flatMap(TripDay.init(iso:)) else { return nil }
-            self = .whatsUp(park:id,day:day)
+            // A year no sky is worked out for opens the park on tonight, as a park link's night does.
+            self = (1900...2200).contains(day.year) ? .whatsUp(park:id,day:day) : .park(id)
         case "calendar":
             guard let id=parkID(path.first) else { return nil }
             guard let month=item("month") else { self = .calendar(park:id,year:nil,month:nil); return }

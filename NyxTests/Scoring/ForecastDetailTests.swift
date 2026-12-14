@@ -2,8 +2,14 @@ import Foundation
 import Testing
 @testable import Nyx
 
+// Conformances in extensions: declared on an actor itself, Swift's conformance-isolation inference
+// sometimes marked the actor `nonisolated` (an error) depending on which test files compiled with it.
+extension RoutedHTTP: HTTPTransport {}
+extension GatedHTTP: HTTPTransport {}
+extension LowDataHTTP: HTTPTransport {}
+
 /// Answers by request kind: the models request, the layers request, or the air-quality request.
-actor RoutedHTTP: HTTPTransport {
+actor RoutedHTTP {
     var urls: [URL]=[]
     var fail=false
     let models: String?, layers: String?, air: String?, clouds: String?
@@ -19,7 +25,7 @@ actor RoutedHTTP: HTTPTransport {
     }
 }
 /// Holds the first request until released, so a test can act while it is in flight.
-actor GatedHTTP: HTTPTransport {
+actor GatedHTTP {
     let body: String
     private var held: CheckedContinuation<Void, Never>?
     private var gate=true
@@ -35,7 +41,7 @@ actor GatedHTTP: HTTPTransport {
     func release() { held?.resume(); held=nil }
 }
 /// Low Data Mode on: a request that may not use a constrained network is held back, as `SafeHTTP` holds it.
-actor LowDataHTTP: HTTPTransport {
+actor LowDataHTTP {
     private(set) var constrained: [Bool]=[]
     private(set) var urls: [URL]=[]
     func get(_ url: URL) async throws -> Data { try await get(url, headers: [:], constrained: true) }

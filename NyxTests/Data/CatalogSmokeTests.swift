@@ -2,8 +2,12 @@ import Foundation
 import Testing
 @testable import Nyx
 
+// Conformances in extensions: declared on an actor itself, Swift's conformance-isolation inference
+// sometimes marked the actor `nonisolated` (an error) depending on which test files compiled with it.
+extension PerPointHTTP: HTTPTransport {}
+
 /// Answers every forecast and air-quality request with one series for each coordinate it carries.
-actor PerPointHTTP: HTTPTransport {
+actor PerPointHTTP {
     var urls: [URL]=[]
     func get(_ url: URL) async throws -> Data {
         urls.append(url)

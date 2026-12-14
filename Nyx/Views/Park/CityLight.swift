@@ -20,6 +20,10 @@ struct CityLightFigure: View {
     static let cityClass=8.0
     private static var nights:[String:Date]=[:]
     private static var skies:[String:HorizonSky]=[:]
+    /// The parks whose skies are kept, most recently drawn last: a sky holds a few thousand stars, so
+    /// only the last few are kept, not one for every place scrolled past abroad.
+    private static var recentSkies:[String]=[]
+    static let keptSkies=12
     /// The figure's night: the summer new moon, or the winter one where July has no true darkness
     /// (Alaska's parks). Worked out once per park.
     static func night(_ park:Park)->Date {
@@ -31,11 +35,15 @@ struct CityLightFigure: View {
     /// The figure's sky, worked out once per park: the body runs several times as the control's
     /// width settles and on every switch, and the conditions behind it are a full night's astronomy.
     static func sky(_ park:Park)->HorizonSky {
+        recentSkies.removeAll { $0 == park.id };recentSkies.append(park.id)
         if let sky=skies[park.id] { return sky }
         let sky=BortleFigure.sky(park,night:night(park))
         skies[park.id]=sky
+        while recentSkies.count>keptSkies { skies[recentSkies.removeFirst()]=nil }
         return sky
     }
+    /// How many skies are kept (tests).
+    static var keptSkyCount:Int { skies.count }
     /// Only where the park's estimate is clearly darker than a city's (class 6 or lower).
     static func compares(_ park:Park)->Bool { Double(park.bortleEstimate)<=cityClass-2 }
     static let height=200.0

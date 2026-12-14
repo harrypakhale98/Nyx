@@ -3,6 +3,10 @@ import Synchronization
 import Testing
 @testable import Nyx
 
+// Conformances in extensions: declared on an actor itself, Swift's conformance-isolation inference
+// sometimes marked the actor `nonisolated` (an error) depending on which test files compiled with it.
+extension HeaderHTTP: HTTPTransport {}
+
 /// What many suites share: the bundled data decoded once per test run, a defaults suite of a test's
 /// own, an HTTP stub that keeps each request's headers, and the switch for wall-clock timing checks.
 enum TestData {
@@ -42,7 +46,7 @@ func isolatedDefaults(_ name: String = #function) -> UserDefaults {
 
 /// Records every request with its headers; answers by path, optionally after a pause, so tests
 /// can hold one request open while another screen asks.
-actor HeaderHTTP: HTTPTransport {
+actor HeaderHTTP {
     struct Call: Sendable { let url: URL; let headers: [String: String]; let constrained: Bool }
     var calls: [Call]=[]
     var bodies: [String: [String]]

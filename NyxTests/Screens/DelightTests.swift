@@ -252,6 +252,8 @@ struct DelightTests {
         #expect(link("nyx://whatsup?date=2026-12-13&park=grba") == .whatsUp(park:"grba",day:TripDay(year:2026,month:12,day:13)))
         #expect(link("nyx://whatsup?park=GRBA&date=2026-12-13") == .whatsUp(park:"grba",day:TripDay(year:2026,month:12,day:13)))
         #expect(link("nyx://whatsup?date=2026-13-01&park=grba")==nil && link("nyx://whatsup?park=grba")==nil && link("nyx://whatsup?date=2026-12-13")==nil)
+        // A year no sky is worked out for opens the park on tonight, as a park link's night does.
+        #expect(link("nyx://whatsup?date=9999-12-31&park=grba") == .park("grba") && link("nyx://whatsup?date=0001-01-01&park=grba") == .park("grba"))
         #expect(link("nyx://calendar/grba?month=2026-12") == .calendar(park:"grba",year:2026,month:12))
         #expect(link("nyx://calendar/grba") == .calendar(park:"grba",year:nil,month:nil))
         #expect(link("nyx://calendar/grba?month=2026-13")==nil && link("nyx://calendar?month=2026-12")==nil && link("nyx://calendar/grba?month=december")==nil)

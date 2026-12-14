@@ -47,4 +47,4 @@ The Vision Pro app reaches the same four hosts as the iPhone, with the same requ
 
 ## Privacy manifests
 
-Every target bundles `PrivacyInfo.xcprivacy`: tracking off, no tracking domains, no collected data. Required-reason APIs, where a target uses them: UserDefaults (CA92.1, and 1C8F.1 where an App Group is shared) and, in the app only, disk space (E174.1, checked before moving journal photos).
+Every target bundles `PrivacyInfo.xcprivacy`: tracking off, no tracking domains, no collected data. Required-reason APIs, where a target uses them: UserDefaults (CA92.1, and 1C8F.1 where an App Group is shared) in the app only, disk space (E174.1, checked before moving journal photos); and in the app and on Vision Pro, file timestamps (C617.1, the dates their own kept forecasts were last written, inside the app's container, so forecasts no one has looked at for a month are deleted).

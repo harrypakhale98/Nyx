@@ -3,6 +3,12 @@ import Synchronization
 import Testing
 @testable import Nyx
 
+// Conformances in extensions: declared on an actor itself, Swift's conformance-isolation inference
+// sometimes marked the actor `nonisolated` (an error) depending on which test files compiled with it.
+extension KeyedGateHTTP: HTTPTransport {}
+extension CancelledFirstHTTP: HTTPTransport {}
+extension KeySwapParks: ParkProviding {}
+
 extension PathHTTP: HTTPTransport {}
 
 /// Answers by path: a body, an HTTP status, or a URL error; records every request. Requests to the
@@ -55,7 +61,7 @@ final class PagedEvents: HTTPTransport {
 
 /// Holds the first request until `release()` and then refuses it with `first`; later requests get
 /// empty alerts at once. Records the NPS key each request carried.
-actor KeyedGateHTTP: HTTPTransport {
+actor KeyedGateHTTP {
     private(set) var keys: [String]=[]
     private var held: CheckedContinuation<Void, Never>?
     private var gate=true
@@ -76,7 +82,7 @@ actor KeyedGateHTTP: HTTPTransport {
 
 /// Holds the first request until `release()` and then fails it as a cancelled request does
 /// (`URLError.cancelled`); later requests get empty alerts at once. Counts the requests.
-actor CancelledFirstHTTP: HTTPTransport {
+actor CancelledFirstHTTP {
     private(set) var asked=0
     private var held: CheckedContinuation<Void, Never>?
     func get(_ url: URL) async throws -> Data {
@@ -92,7 +98,7 @@ actor CancelledFirstHTTP: HTTPTransport {
 
 /// Holds the alerts request made with the key "old" until `release()`, and answers it as a refusal
 /// of that key; answers any other key at once. Records the key each programs request carried.
-actor KeySwapParks: ParkProviding {
+actor KeySwapParks {
     static let stale=ParkAlertsCache(updated: Date(timeIntervalSince1970: 1_000_000), alerts: [:])
     static let fresh=ParkAlertsCache(updated: Date(timeIntervalSince1970: 2_000_000), alerts: [:])
     private(set) var alertKeys: [String]=[]

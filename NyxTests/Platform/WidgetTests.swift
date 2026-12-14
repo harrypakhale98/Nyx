@@ -2,6 +2,7 @@ import AlarmKit
 import Foundation
 import Testing
 import WidgetKit
+import SwiftUI
 @testable import Nyx
 
 /// What the widgets and the field alarm's Live Activity say outside the app: a park's closure in
@@ -140,4 +141,35 @@ import WidgetKit
         #expect(FieldAlarmStatus.left(0) == "1 min")
         #expect(FieldAlarmStatus(.paused(.init(totalCountdownDuration: 60, previouslyElapsedDuration: 90))).phase == .paused(left: 0))
     }
+
+    /// In night vision the widget's real stars are drawn in the red itself: no window filter reaches a
+    /// widget, so a star's own white, blue or orange tint would show. Rendered and read pixel by pixel.
+    @Test func widgetStarsAreRedInNightVision() throws {
+        var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park("jotr")], forecasts: [:]), large: true)
+        let night = try #require(builder.entry(at: now).night)
+        func pixels(nightVision: Bool) throws -> [(r: Double, g: Double, b: Double)] {
+            let look = NightLook(nightVision: nightVision)
+            let renderer = ImageRenderer(content: WidgetSky(seed: "jotr", ink: look.ink, night: night, nightVision: nightVision)
+                .frame(width: 340, height: 160).background(Color.black))
+            renderer.scale = 2
+            let image = try #require(renderer.cgImage)
+            let width = image.width, height = image.height
+            var data = [UInt8](repeating: 0, count: width*height*4)
+            let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+            let context = try #require(CGContext(data: &data, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width*4,
+                                                 space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return stride(from: 0, to: data.count, by: 4).compactMap { i in
+                let (r, g, b) = (Double(data[i]), Double(data[i+1]), Double(data[i+2]))
+                return r+g+b > 40 ? (r, g, b) : nil
+            }
+        }
+        let red = try pixels(nightVision: true), plain = try pixels(nightVision: false)
+        #expect(red.count > 50 && plain.count > 50)
+        // The red is (1, 0.36, 0.25): every lit pixel keeps that balance, with room for antialiasing.
+        #expect(red.allSatisfy { $0.g <= $0.r*0.5+4 && $0.b <= $0.r*0.4+4 })
+        // Without night vision the same sky has white and blue-white stars, so the check can fail.
+        #expect(plain.contains { $0.g > $0.r*0.8 })
+    }
+
 }

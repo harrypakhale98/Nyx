@@ -4,9 +4,13 @@ import Testing
 import UIKit
 @testable import Nyx
 
+// Conformances in extensions: declared on an actor itself, Swift's conformance-isolation inference
+// sometimes marked the actor `nonisolated` (an error) depending on which test files compiled with it.
+extension ScriptedHTTP: HTTPTransport {}
+
 /// Answers Open-Meteo with the bodies it is given, one per request in turn (the last repeats), so a
 /// test can follow a good forecast with malformed ones.
-actor ScriptedHTTP: HTTPTransport {
+actor ScriptedHTTP {
     private var bodies: [String]
     private(set) var count=0
     init(_ bodies: [String]) { self.bodies=bodies }

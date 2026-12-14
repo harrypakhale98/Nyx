@@ -186,6 +186,9 @@ import SwiftUI
     /// among the event's dates; an entry that is not a date costs only itself.
     @Test func cancelledProgramDaysAreLeftOut() async throws {
         #expect(ParkStore.cancelledDay("02/09/2027") == "2027-02-09")
+        // Program days must be real days: an impossible one is left out, never shown as another date.
+        #expect(ParkStore.realDay("2027-02-09") && ParkStore.realDay("2028-02-29"))
+        #expect(!ParkStore.realDay("2027-13-45") && !ParkStore.realDay("2027-02-29") && !ParkStore.realDay("2027-2-9") && !ParkStore.realDay("soon"))
         #expect(ParkStore.cancelledDay(" 2/9/2027 ") == "2027-02-09")
         #expect(ParkStore.cancelledDay("2027-02-09") == "2027-02-09")
         #expect(ParkStore.cancelledDay("13/01/2027") == nil && ParkStore.cancelledDay("soon") == nil && ParkStore.cancelledDay("") == nil)
