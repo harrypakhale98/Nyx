@@ -95,6 +95,8 @@ struct NightPeek: View {
     var isTonight=false
     /// The night's eclipse or shower peak, when it has one.
     var event:WhatsUp.Item?=nil
+    /// The park's closure (`PlanModel.closure`): the peek's menu offers "I'm going" too.
+    var closure:String?=nil
     var body:some View {
         VStack(alignment:.leading,spacing:14) {
             HStack(alignment:.center,spacing:16) {
@@ -113,6 +115,7 @@ struct NightPeek: View {
             if night.sky.darkHours==0 { Text(SkyConditions.noDarknessMessage(tonight:isTonight)).font(.subheadline).foregroundStyle(palette.ink) }
             else { Text("True darkness \(night.park.time(night.sky.darkStart)) – \(night.park.time(night.sky.darkEnd))").font(.subheadline).foregroundStyle(palette.ink) }
             Text(Sentences.join([night.basisCaption(typical:true) ?? night.cloudCover.map { String(localized:"Clouds \(Int($0.rounded()))% on average") } ?? "",night.smokeSentence(tonight:isTonight) ?? ""])).font(.caption).foregroundStyle(palette.muted)
+            if let closure { ClosureLabel(closure) }
             if let event {
                 Divider().overlay(palette.line)
                 HStack(alignment:.top,spacing:12) {
@@ -341,7 +344,10 @@ struct CalendarView: View {
                     Image(systemName:"chevron.up.chevron.down").font(.title3).foregroundStyle(palette.muted).accessibilityHidden(true)
                     Spacer(minLength:0)
                 }.frame(minHeight:44).contentShape(Rectangle())
-            }.accessibilityLabel("Park").accessibilityValue(park.shortName).accessibilityInputLabels([Text("Park"),Text("Choose park"),Text(park.shortName)])
+            }.accessibilityLabel("Park")
+            // The park's closure, said once a month before any night: a night's menu offers "I'm going", and
+            // VoiceOver hears no peek (the sheet and inspector show it in words, `ChosenNightActions`).
+            .accessibilityValue(model.closure(park).map { Sentences.join([Sentences.end(park.shortName),Sentences.end(ClosureLine.spoken($0))]) } ?? park.shortName).accessibilityInputLabels([Text("Park"),Text("Choose park"),Text(park.shortName)])
         }
     }
     private func monthBar(_ park:Park,_ data:Month)->some View {
@@ -408,6 +414,9 @@ struct CalendarView: View {
                     Button("Why this score",systemImage:"chart.bar") { chosen=night }
                     if night.id>=data.tonight { goingItem(night); Button("Add to Calendar",systemImage:"calendar.badge.plus") { calendarNight=night }; FollowNightMenuItem(night:night) }
                     recordItem(night,tonight:data.tonight)
+                } preview: {
+                    // As on the month: the menu offers "I'm going", so its peek names the park's closure.
+                    NightPeek(night:night,isTonight:night.id==data.tonight,event:model.events(night).item(park:park,sky:night.sky,isTonight:night.id==data.tonight),closure:model.closure(park)).environment(\.nyx,palette).modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red))
                 }
                 .modifier(RecordableNight(night:night,enabled:recordable(night,tonight:data.tonight)) { record(night,tonight:data.tonight) })
                 .accessibilityInputLabels(Self.spokenNames(night))
@@ -533,7 +542,7 @@ struct CalendarView: View {
                             Button("Why this score",systemImage:"chart.bar") { chosen=night }
                             if night.id>=data.tonight { goingItem(night); Button("Add to Calendar",systemImage:"calendar.badge.plus") { calendarNight=night }; FollowNightMenuItem(night:night) }
                             recordItem(night,tonight:data.tonight)
-                        } preview: { NightPeek(night:night,isTonight:night.id==data.tonight,event:events.item(park:park,sky:night.sky,isTonight:night.id==data.tonight)).environment(\.nyx,palette).modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red)) }
+                        } preview: { NightPeek(night:night,isTonight:night.id==data.tonight,event:events.item(park:park,sky:night.sky,isTonight:night.id==data.tonight),closure:model.closure(park)).environment(\.nyx,palette).modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red)) }
                         // iPad: drag a night that has begun onto the Journal; everywhere, "Record this night".
                         .modifier(RecordableNight(night:night,enabled:recordable(night,tonight:data.tonight)) { record(night,tonight:data.tonight) })
                 } else {
@@ -591,8 +600,7 @@ struct CalendarView: View {
     /// The breakdown a tap opens is a step toward the night, not an end: committing to it, and its
     /// own page, pushed in the sheet so the breakdown is one swipe back. Share follows in the breakdown.
     private func sheetActions(_ night:Night)->some View {
-        VStack(alignment:.leading,spacing:12) {
-            GoingButton(night:night,alignment:.leading)
+        ChosenNightActions(night:night,closure:model.closure(night.park)) {
             // In the sheet, so its bar stays put on iOS 27 as a sheet's must (`SkyFullBleed`).
             NavigationLink { ParkDetailView(park:night.park,initialDate:night.id).environment(\.parkInSheet,true) } label:{ Label("Open this night",systemImage:"arrow.up.right").frame(minHeight:30) }
                 .secondaryAction()
@@ -733,8 +741,7 @@ struct CalendarView: View {
     /// page here or in a window of its own, and Calendar for nights still ahead).
     private func aside(_ night:Night)->some View {
         NightInspector(night:night,isTonight:night.id==model.tonight(night.park)) {
-            VStack(alignment:.leading,spacing:12) {
-                GoingButton(night:night,alignment:.leading)
+            ChosenNightActions(night:night,closure:model.closure(night.park)) {
                 Button { chosen=night;peeking=true } label:{ Label("Open this night",systemImage:"arrow.up.right") }.secondaryAction()
                 OpenParkWindowButton(park:night.park,night:night.id).secondaryAction()
                 if night.id>=model.tonight(night.park) { AddNightToCalendar(night:night) }
@@ -896,6 +903,23 @@ private struct MonthRotors: ViewModifier {
 @MainActor enum MonthLanding {
     static var seen:Set<String>=[]
 }
+/// What a night chosen on the month offers, in its sheet and in the wide iPad's inspector alike: the
+/// park's closure first (`ClosureLabel`, as on Best nights, the trip planner and a kept night), then
+/// "I'm going", then the screen's ways into the night (`more`). A closure is never one step past the
+/// commitment: a four-hour drive to a closed road is the worst thing a plan here can lead to.
+struct ChosenNightActions<More: View>: View {
+    let night:Night
+    /// `PlanModel.closure` for the night's park, nil when its latest alerts name none.
+    let closure:String?
+    @ViewBuilder var more:More
+    var body: some View {
+        VStack(alignment:.leading,spacing:12) {
+            if let closure { ClosureLabel(closure) }
+            GoingButton(night:night,alignment:.leading)
+            more
+        }
+    }
+}
 #Preview("Calendar") { NavigationStack { CalendarView() }.environment(PlanModel()).preferredColorScheme(.dark) }
 
 #Preview("Night cell • forecast / unknown / moon window") { let m=PlanModel();if let p=m.home { let n=m.night(p);HStack { NightCell(night:n);NightCell(night:n,highlighted:true) }.frame(width:150).padding().background(.black) } }
@@ -910,6 +934,39 @@ private struct MonthRotors: ViewModifier {
         }.padding().background(.black).preferredColorScheme(.dark)
     }
 }
+/// Sample closure text for the previews (an NPS alert's title, never shipped).
+private let previewClosure="Keys View Road closed at night for repairs through the end of the month"
+/// The night sheet a tap opens, as `CalendarView.sheetActions` builds it, with or without the park's closure.
+@MainActor private func previewNightSheet(closure:String?)->some View {
+    let m=PlanModel()
+    return Group {
+        if let p=m.home {
+            let n=m.night(p)
+            NavigationStack {
+                ScoreBreakdownView(night:n,isTonight:true,actions:AnyView(ChosenNightActions(night:n,closure:closure) {
+                    NavigationLink { EmptyView() } label:{ Label("Open this night",systemImage:"arrow.up.right").frame(minHeight:30) }.secondaryAction()
+                }))
+            }
+        }
+    }.environment(m).preferredColorScheme(.dark)
+}
+/// The sheet's actions alone (they sit at the foot of the breakdown, below a preview's first screen).
+@MainActor private func previewNightActions(closure:String?)->some View {
+    let m=PlanModel()
+    return Group {
+        if let p=m.home {
+            ChosenNightActions(night:m.night(p),closure:closure) { Button { } label:{ Label("Open this night",systemImage:"arrow.up.right") }.secondaryAction() }
+        }
+    }.padding(24).frame(width:402,alignment:.leading).background(.black).environment(m).preferredColorScheme(.dark)
+}
+#Preview("Night sheet") { previewNightSheet(closure:nil) }
+#Preview("Night sheet • closure") { previewNightSheet(closure:previewClosure) }
+#Preview("Night sheet actions • without and with a closure") { VStack(spacing:0) { previewNightActions(closure:nil); previewNightActions(closure:previewClosure) } }
+#Preview("Night sheet actions • closure, AX5") { ScrollView { previewNightActions(closure:previewClosure) }.background(.black).dynamicTypeSize(.accessibility5) }
+#Preview("Night sheet actions • closure, night vision") {
+    previewNightActions(closure:previewClosure).environment(\.nyx,NyxPalette(nightVision:true,highContrast:false)).modifier(NightVisionFilter(enabled:true))
+}
+#Preview("Night peek • closure") { let m=PlanModel();if let p=m.home { NightPeek(night:m.night(p),isTonight:true,closure:previewClosure).preferredColorScheme(.dark) } }
 /// The month pager's arithmetic, apart from the view so it can be tested.
 nonisolated enum MonthPager {
     /// A settled slide: the slot in view joins the month offset and the pager returns to slot 0,

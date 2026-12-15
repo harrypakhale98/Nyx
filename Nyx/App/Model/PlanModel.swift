@@ -1020,7 +1020,12 @@ import Observation
         let busy=update.busy || DebugScenario.isEnabled("alerts-busy")
         if alertsBusy != busy { alertsBusy=busy }
         // `-nyx-no-alerts` (DEBUG): no park update on this device, so a page's alerts panel says why.
-        let cache=DebugScenario.isEnabled("no-alerts") ? nil : update.cache
+        #if DEBUG
+        // `-nyx-state closure` (DEBUG): a sample closure for the scenario's park (`DebugAlerts`).
+        let cache=DebugAlerts.withClosure(DebugScenario.isEnabled("no-alerts") ? nil : update.cache,parks:parks)
+        #else
+        let cache=update.cache
+        #endif
         guard cache != alertsCache else { return }
         alertsCache=cache
         for park in parks { rebuild(park) }

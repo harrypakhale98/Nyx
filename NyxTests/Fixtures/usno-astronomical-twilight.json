@@ -1,0 +1,196 @@
+{
+  "source": "U.S. Naval Observatory, Astronomical Applications Department: Table of Sunrise/Sunset, Moonrise/Moonset, or Twilight Times for an Entire Year (aa.usno.navy.mil/data/RS_OneYear), astronomical twilight: the Sun's centre 18 degrees below the horizon. Retrieved 2026-12-14 at each park's parks.json coordinates (to 0.0001 degree). U.S. Government work, public domain.",
+  "times": "Each time is as printed in USNO's table: the table's date, to the minute, in a fixed zone `zone` hours from UTC all year (USNO adds no daylight time).",
+  "night": "A night is the park-local noon to noon window: darkStart is USNO's first End in it, darkEnd its next Begin. trueDarkness false: USNO prints //// (Sun continuously above the twilight limit) and no event falls in the night.",
+  "tables": [
+    {
+      "park": "grba",
+      "year": 2026,
+      "zone": -8,
+      "url": "https://aa.usno.navy.mil/calculated/rstt/year?ID=AA&year=2026&task=4&lat=38.9462&lon=-114.2580&label=GRBA&tz=8&tz_sign=-1&submit=Get+Data"
+    },
+    {
+      "park": "dena",
+      "year": 2026,
+      "zone": -9,
+      "url": "https://aa.usno.navy.mil/calculated/rstt/year?ID=AA&year=2026&task=4&lat=63.2978&lon=-151.0527&label=DENA&tz=9&tz_sign=-1&submit=Get+Data"
+    },
+    {
+      "park": "gaar",
+      "year": 2026,
+      "zone": -9,
+      "url": "https://aa.usno.navy.mil/calculated/rstt/year?ID=AA&year=2026&task=4&lat=67.7596&lon=-153.2918&label=GAAR&tz=9&tz_sign=-1&submit=Get+Data"
+    },
+    {
+      "park": "npsa",
+      "year": 2026,
+      "zone": -11,
+      "url": "https://aa.usno.navy.mil/calculated/rstt/year?ID=AA&year=2026&task=4&lat=-14.2287&lon=-169.8504&label=NPSA&tz=11&tz_sign=-1&submit=Get+Data"
+    }
+  ],
+  "cases": [
+    {
+      "park": "grba",
+      "night": "2026-03-20",
+      "zone": -8,
+      "darkStart": "2026-03-20 19:19",
+      "darkEnd": "2026-03-21 04:09"
+    },
+    {
+      "park": "grba",
+      "night": "2026-06-21",
+      "zone": -8,
+      "darkStart": "2026-06-21 21:05",
+      "darkEnd": "2026-06-22 02:13"
+    },
+    {
+      "park": "grba",
+      "night": "2026-09-22",
+      "zone": -8,
+      "darkStart": "2026-09-22 19:03",
+      "darkEnd": "2026-09-23 03:56"
+    },
+    {
+      "park": "grba",
+      "night": "2026-12-21",
+      "zone": -8,
+      "darkStart": "2026-12-21 17:54",
+      "darkEnd": "2026-12-22 05:17"
+    },
+    {
+      "park": "dena",
+      "night": "2026-04-08",
+      "zone": -9,
+      "darkStart": "2026-04-09 00:01",
+      "darkEnd": "2026-04-09 02:09"
+    },
+    {
+      "park": "dena",
+      "night": "2026-04-09",
+      "zone": -9,
+      "darkStart": "2026-04-10 00:13",
+      "darkEnd": "2026-04-10 01:57"
+    },
+    {
+      "park": "dena",
+      "night": "2026-04-10",
+      "zone": -9,
+      "darkStart": "2026-04-11 00:30",
+      "darkEnd": "2026-04-11 01:40"
+    },
+    {
+      "park": "dena",
+      "night": "2026-04-11",
+      "zone": -9,
+      "trueDarkness": false
+    },
+    {
+      "park": "dena",
+      "night": "2026-04-12",
+      "zone": -9,
+      "trueDarkness": false
+    },
+    {
+      "park": "dena",
+      "night": "2026-06-21",
+      "zone": -9,
+      "trueDarkness": false
+    },
+    {
+      "park": "dena",
+      "night": "2026-08-28",
+      "zone": -9,
+      "trueDarkness": false
+    },
+    {
+      "park": "dena",
+      "night": "2026-08-29",
+      "zone": -9,
+      "trueDarkness": false
+    },
+    {
+      "park": "dena",
+      "night": "2026-08-30",
+      "zone": -9,
+      "darkStart": "2026-08-31 00:41",
+      "darkEnd": "2026-08-31 01:29"
+    },
+    {
+      "park": "dena",
+      "night": "2026-08-31",
+      "zone": -9,
+      "darkStart": "2026-09-01 00:20",
+      "darkEnd": "2026-09-01 01:49"
+    },
+    {
+      "park": "dena",
+      "night": "2026-09-01",
+      "zone": -9,
+      "darkStart": "2026-09-02 00:06",
+      "darkEnd": "2026-09-02 02:03"
+    },
+    {
+      "park": "dena",
+      "night": "2026-09-02",
+      "zone": -9,
+      "darkStart": "2026-09-02 23:54",
+      "darkEnd": "2026-09-03 02:14"
+    },
+    {
+      "park": "gaar",
+      "night": "2026-12-01",
+      "zone": -9,
+      "darkStart": "2026-12-01 18:38",
+      "darkEnd": "2026-12-02 07:28"
+    },
+    {
+      "park": "gaar",
+      "night": "2026-12-10",
+      "zone": -9,
+      "darkStart": "2026-12-10 18:32",
+      "darkEnd": "2026-12-11 07:42"
+    },
+    {
+      "park": "gaar",
+      "night": "2026-12-21",
+      "zone": -9,
+      "darkStart": "2026-12-21 18:32",
+      "darkEnd": "2026-12-22 07:51"
+    },
+    {
+      "park": "gaar",
+      "night": "2026-12-30",
+      "zone": -9,
+      "darkStart": "2026-12-30 18:40",
+      "darkEnd": "2026-12-31 07:52"
+    },
+    {
+      "park": "npsa",
+      "night": "2026-03-20",
+      "zone": -11,
+      "darkStart": "2026-03-20 19:41",
+      "darkEnd": "2026-03-21 05:13"
+    },
+    {
+      "park": "npsa",
+      "night": "2026-06-21",
+      "zone": -11,
+      "darkStart": "2026-06-21 19:16",
+      "darkEnd": "2026-06-22 05:27"
+    },
+    {
+      "park": "npsa",
+      "night": "2026-09-22",
+      "zone": -11,
+      "darkStart": "2026-09-22 19:26",
+      "darkEnd": "2026-09-23 04:57"
+    },
+    {
+      "park": "npsa",
+      "night": "2026-12-21",
+      "zone": -11,
+      "darkStart": "2026-12-21 20:07",
+      "darkEnd": "2026-12-22 04:29"
+    }
+  ]
+}

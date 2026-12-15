@@ -10,8 +10,10 @@ struct ScienceTests {
     let engine = AstronomyEngine()
     init() throws { parks = try ParkData.load() }
     func evening(_ park: Park, _ iso: String) throws -> Date { try #require(TripDay(iso: iso)).evening(in: park) }
-    func local(_ text: String, _ park: Park) throws -> Date {
-        var style = Date.ParseStrategy(format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits) \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits)", timeZone: park.timeZone)
+    func local(_ text: String, _ park: Park) throws -> Date { try time(text, in: park.timeZone) }
+    /// "2026-04-11 00:30" read in `zone`.
+    func time(_ text: String, in zone: TimeZone) throws -> Date {
+        var style = Date.ParseStrategy(format: "\(year: .defaultDigits)-\(month: .twoDigits)-\(day: .twoDigits) \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits)", timeZone: zone)
         style.isLenient = false
         return try Date(text, strategy: style)
     }
@@ -204,6 +206,39 @@ struct ScienceTests {
                 let predicted = item.event == "moonrise" ? sky.moonrise : sky.moonset
                 #expect(abs(try #require(predicted, "\(item.park) \(item.night) \(item.event)").timeIntervalSince(actual)) < 180, "\(item.park) \(item.night) \(item.event)")
             }
+        }
+    }
+
+    /// True darkness (the Sun 18° down) against USNO's yearly astronomical-twilight tables: Great
+    /// Basin at the 2026 equinoxes and solstices, Denali as true darkness ends in April and returns
+    /// in August, Gates of the Arctic in December and American Samoa. Each start and end lies within
+    /// 60 seconds of USNO's time, which USNO gives to the minute (measured at most 37 seconds, on
+    /// Denali's last short nights); a night USNO calls twilight all night has no true darkness here
+    /// either, and the last and first nights with true darkness fall on USNO's dates.
+    @Test func trueDarknessAgainstUSNO() throws {
+        struct File: Decodable {
+            struct Case: Decodable { let park: String; let night: String; let zone: Int; let darkStart: String?; let darkEnd: String?; let trueDarkness: Bool? }
+            let cases: [Case]
+        }
+        let url = try #require(Bundle(for: BundleAnchor.self).url(forResource: "usno-astronomical-twilight", withExtension: "json"))
+        let file = try JSONDecoder().decode(File.self, from: Data(contentsOf: url))
+        #expect(file.cases.count == 24)
+        for item in file.cases {
+            let park = try park(item.park)
+            let sky = engine.conditions(for: park, on: try evening(park, item.night))
+            let label = "\(item.park) \(item.night)"
+            guard item.trueDarkness != false else {
+                #expect(sky.darkStart == nil && sky.darkEnd == nil && sky.darkHours == 0, "\(label): USNO has no true darkness")
+                #expect(sky.state == .noAstronomicalDarkness, "\(label)")
+                continue
+            }
+            let zone = try #require(TimeZone(secondsFromGMT: item.zone*3600))
+            let start = try time(try #require(item.darkStart), in: zone), end = try time(try #require(item.darkEnd), in: zone)
+            let darkStart = try #require(sky.darkStart, "\(label): USNO has true darkness from \(item.darkStart ?? "")")
+            let darkEnd = try #require(sky.darkEnd, "\(label): USNO has true darkness until \(item.darkEnd ?? "")")
+            #expect(abs(darkStart.timeIntervalSince(start)) < 60, "\(label) true darkness begins")
+            #expect(abs(darkEnd.timeIntervalSince(end)) < 60, "\(label) true darkness ends")
+            #expect(sky.state != .noAstronomicalDarkness && sky.darkHours > 0, "\(label)")
         }
     }
 }

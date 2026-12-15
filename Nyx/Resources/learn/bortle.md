@@ -8,7 +8,7 @@ Classes 1 and 2 describe very dark skies. Class 3 is a rural sky where artificia
 
 Your experience depends on more than artificial light. A full moon can brighten an otherwise remote park. Haze and smoke scatter light. A cloud can reflect light from a town or hide the stars altogether. Trees, cliffs and mountains can block your view without changing the darkness of the open sky. Even your eyes need time to adjust after a bright screen or a car's headlights.
 
-Nyx includes a conservative Bortle estimate for each park. It is a planning assumption, not a measurement made at the moment you arrive. A large park may contain very different viewing conditions. An estimate for the park cannot describe every campground, overlook or trail. This is why the app labels the class as an estimate and keeps weather, moonlight and the length of darkness separate in the score breakdown.
+Nyx includes a conservative Bortle estimate for each park. It is a planning assumption, not a measurement made at the moment you arrive. A large park may contain very different viewing conditions. An estimate for the park cannot describe every campground, overlook or trail. This is why the app labels the class as an estimate and keeps weather, moonlight and the length of true darkness separate in the score breakdown.
 
 When you record a journal entry, choose the class that seems closest to the sky you observed. There is no need to turn your evening into an examination. Note whether the Milky Way was visible, where a bright horizon appeared, and whether haze or the Moon changed the view. Those notes may be more useful on your next trip than the number alone.
 

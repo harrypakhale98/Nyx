@@ -1,7 +1,7 @@
 {
  "retrieved": "2026-10-05",
  "notes": {
-  "meteorShowers": "IMO 2026 Meteor Shower Calendar (Table 5 working list, shower sections, Table 6 radiant positions). peakSolarLongitude is lambda-sun, equinox J2000. peaks = IMO-published date/time (UT); peaksComputed = instants computed by Nyx's reference algorithm from peakSolarLongitude (accuracy about 10-20 min against IMO-stated times; showers whose lambda is given only to 1 degree are good to roughly +/-12 h). 2027 values in peaks come from excerpts of the IMO 2027 calendar and were not read from the PDF itself. driftRA/driftDec are deg/day derived from Table 6 (rounded to whole degrees there, so +/-0.1 deg/day).",
+  "meteorShowers": "IMO 2026 Meteor Shower Calendar (Table 5 working list, shower sections, Table 6 radiant positions). peakSolarLongitude is lambda-sun, equinox J2000. peaks = IMO-published date/time (UT); peaksComputed = instants computed by Nyx's reference algorithm from peakSolarLongitude (accuracy about 10-20 min against IMO-stated times; showers whose lambda is given only to 1 degree are good to roughly +/-12 h). 2027 values in peaks were read from the IMO 2027 Meteor Shower Calendar itself (IMO INFO(3-26), imo.net/files/data/calendar/cal2027.pdf, Table 5 and shower sections) on 2026-12-14; date-only where it gives no time, and date-only for the eta-Aquariids, whose stated 09h UT disagrees with the calendar's own lambda 45.5. driftRA/driftDec are deg/day derived from Table 6 (rounded to whole degrees there, so +/-0.1 deg/day).",
   "lunarEclipses": "NASA/GSFC Espenak eclipse figures (eclipse.gsfc.nasa.gov/LEplot). All contact times UT; NASA assumed DeltaT 75-79 s, the current value is about 69 s so true UT contacts are about 6-10 s later. null = contact does not occur. umbralMagnitude is negative for penumbral eclipses."
  },
  "meteorShowers": [
@@ -29,7 +29,7 @@
     "2026": "2026-01-03T21:00Z",
     "2027": "2027-01-04T03:25Z"
    },
-   "peakNotes": "IMO 2026 text: 'close to 21h UT'",
+   "peakNotes": "IMO 2026 text: 'close to 21h UT'; IMO 2027: Jan 4, 03h25m UT",
    "peaksComputed": {
     "2026": "2026-01-03T21:18Z",
     "2027": "2027-01-04T03:25Z",
@@ -60,9 +60,9 @@
    "parentSource": "IMO 2026 calendar text",
    "peaks": {
     "2026": "2026-04-22T19:40Z",
-    "2027": "2027-04-23"
+    "2027": "2027-04-23T01:40Z"
    },
-   "peakNotes": "IMO 2026: 19h40m UT (ideal maximum, may vary)",
+   "peakNotes": "IMO 2026: 19h40m UT (ideal maximum, may vary); IMO 2027: Apr 23, 01h40m UT",
    "peaksComputed": {
     "2026": "2026-04-22T19:35Z",
     "2027": "2027-04-23T01:42Z",
@@ -90,9 +90,10 @@
    "parent": "1P/Halley",
    "parentSource": "IMO 2025 calendar text",
    "peaks": {
-    "2026": "2026-05-06"
+    "2026": "2026-05-06",
+    "2027": "2027-05-06"
    },
-   "peakNotes": "IMO 2026 Table 5: May 06 (date only; 2025 edition gave 03h UT)",
+   "peakNotes": "IMO 2026 Table 5: May 06 (date only; 2025 edition gave 03h UT); IMO 2027: May 6, 09h UT, but its own lambda 45.5 falls near 15h UT that day (09h is lambda 45.25, the 2026 time), so only the date is kept",
    "peaksComputed": {
     "2026": "2026-05-06T09:06Z",
     "2027": "2027-05-06T15:13Z",
@@ -120,9 +121,10 @@
    "parent": "96P/Machholz (complex; association is uncertain)",
    "parentSource": "literature (not stated in IMO calendar)",
    "peaks": {
-    "2026": "2026-07-31"
+    "2026": "2026-07-31",
+    "2027": "2027-07-31"
    },
-   "peakNotes": "IMO 2026 Table 5: Jul 31 (lambda given only to 1 deg)",
+   "peakNotes": "IMO 2026 Table 5: Jul 31 (lambda given only to 1 deg); IMO 2027 Table 5: Jul 31",
    "peaksComputed": {
     "2026": "2026-07-31T13:29Z",
     "2027": "2027-07-31T19:36Z",
@@ -150,9 +152,10 @@
    "parent": "169P/NEAT",
    "parentSource": "literature (not stated in IMO calendar)",
    "peaks": {
-    "2026": "2026-07-31"
+    "2026": "2026-07-31",
+    "2027": "2027-07-31"
    },
-   "peakNotes": "IMO 2026 Table 5: Jul 31 (lambda given only to 1 deg)",
+   "peakNotes": "IMO 2026 Table 5: Jul 31 (lambda given only to 1 deg); IMO 2027 Table 5: Jul 31",
    "peaksComputed": {
     "2026": "2026-07-31T13:29Z",
     "2027": "2027-07-31T19:36Z",
@@ -183,7 +186,7 @@
     "2026": "2026-08-13T03:00Z",
     "2027": "2027-08-13T09:00Z"
    },
-   "peakNotes": "IMO 2026: 'August 13, 02h to 04h UT' (node at lambda 140.0-140.1); broad traditional maximum Aug 12 21h to Aug 13 09h UT; a dust-trail encounter is predicted Aug 12 16:53 UT",
+   "peakNotes": "IMO 2026: 'August 13, 02h to 04h UT' (node at lambda 140.0-140.1); broad traditional maximum Aug 12 21h to Aug 13 09h UT; a dust-trail encounter is predicted Aug 12 16:53 UT; IMO 2027: 'August 13, 08h to 10h UT' (node at lambda 140.0-140.1, midpoint stored); traditional maximum Aug 13 03h to 16h UT",
    "peaksComputed": {
     "2026": "2026-08-13T02:05Z",
     "2027": "2027-08-13T08:12Z",
@@ -213,9 +216,9 @@
    "parentSource": "IMO 2026 calendar text",
    "peaks": {
     "2026": "2026-10-09T01:00Z",
-    "2027": "2027-10-09"
+    "2027": "2027-10-09T07:00Z"
    },
-   "peakNotes": "IMO 2026: Oct 9, 01h UT (nodal crossing, lambda 195.4)",
+   "peakNotes": "IMO 2026: Oct 9, 01h UT (nodal crossing, lambda 195.4); IMO 2027: Oct 9, 07h UT",
    "peaksComputed": {
     "2026": "2026-10-09T01:19Z",
     "2027": "2027-10-09T07:26Z",
@@ -243,9 +246,10 @@
    "parent": "1P/Halley",
    "parentSource": "IMO 2026 calendar text",
    "peaks": {
-    "2026": "2026-10-21"
+    "2026": "2026-10-21",
+    "2027": "2027-10-22"
    },
-   "peakNotes": "IMO 2026 Table 5: Oct 21 (lambda given only to 1 deg)",
+   "peakNotes": "IMO 2026 Table 5: Oct 21 (lambda given only to 1 deg); IMO 2027 Table 5: Oct 22",
    "peaksComputed": {
     "2026": "2026-10-21T18:28Z",
     "2027": "2027-10-22T00:35Z",
@@ -273,9 +277,10 @@
    "parent": "2P/Encke",
    "parentSource": "IMO 2026 calendar text",
    "peaks": {
-    "2026": "2026-11-05"
+    "2026": "2026-11-05",
+    "2027": "2027-11-06"
    },
-   "peakNotes": "IMO 2026: Nov 05 (secondary early maximum ~Oct 13)",
+   "peakNotes": "IMO 2026: Nov 05 (secondary early maximum ~Oct 13); IMO 2027: Nov 06",
    "peaksComputed": {
     "2026": "2026-11-05T18:58Z",
     "2027": "2027-11-06T01:05Z",
@@ -303,9 +308,10 @@
    "parent": "2P/Encke",
    "parentSource": "IMO 2026 calendar text",
    "peaks": {
-    "2026": "2026-11-12"
+    "2026": "2026-11-12",
+    "2027": "2027-11-13"
    },
-   "peakNotes": "IMO 2026: Nov 12 (peak may be flat for ~10 days)",
+   "peakNotes": "IMO 2026: Nov 12 (peak may be flat for ~10 days); IMO 2027: Nov 13",
    "peaksComputed": {
     "2026": "2026-11-12T18:15Z",
     "2027": "2027-11-13T00:22Z",
@@ -334,9 +340,9 @@
    "parentSource": "IMO 2026 calendar text",
    "peaks": {
     "2026": "2026-11-17T23:45Z",
-    "2027": "2027-11-18"
+    "2027": "2027-11-18T06:00Z"
    },
-   "peakNotes": "IMO 2026: nodal crossing Nov 17 23h45m UT (lambda 235.27); Maslov alternative Nov 17 16h UT (lambda 234.95)",
+   "peakNotes": "IMO 2026: nodal crossing Nov 17 23h45m UT (lambda 235.27); Maslov alternative Nov 17 16h UT (lambda 234.95); IMO 2027: nodal crossing Nov 18, 06h UT (lambda 235.27)",
    "peaksComputed": {
     "2026": "2026-11-17T23:50Z",
     "2027": "2027-11-18T05:58Z",
@@ -367,7 +373,7 @@
     "2026": "2026-12-14T14:00Z",
     "2027": "2027-12-14T20:00Z"
    },
-   "peakNotes": "IMO 2026: Dec 14, 14h UT; past maxima within lambda 261.5-262.4 (Dec 13 21h to Dec 14 18h UT)",
+   "peakNotes": "IMO 2026: Dec 14, 14h UT; past maxima within lambda 261.5-262.4 (Dec 13 21h to Dec 14 18h UT); IMO 2027: Dec 14, centred around 20h UT",
    "peaksComputed": {
     "2026": "2026-12-14T13:45Z",
     "2027": "2027-12-14T19:53Z",
@@ -397,9 +403,9 @@
    "parentSource": "IMO 2025 calendar text",
    "peaks": {
     "2026": "2026-12-22T22:00Z",
-    "2027": "2027-12-23"
+    "2027": "2027-12-23T04:00Z"
    },
-   "peakNotes": "IMO 2026: Dec 22, 22h UT, two days before Full Moon",
+   "peakNotes": "IMO 2026: Dec 22, 22h UT, two days before Full Moon; IMO 2027: Dec 23, 04h UT",
    "peaksComputed": {
     "2026": "2026-12-22T22:11Z",
     "2027": "2027-12-23T04:19Z",
