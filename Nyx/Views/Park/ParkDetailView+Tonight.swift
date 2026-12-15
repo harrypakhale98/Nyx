@@ -69,7 +69,7 @@ extension ParkDetailView {
     }
     /// The dial, square to its drawing: the lines below start just under the times at its open ends.
     private func gauge(range:ClosedRange<Int>?)->some View {
-        CelestialGauge(score:night.score.value,hasForecast:night.score.hasForecast,spokenBasis:night.basisCaption(),
+        CelestialGauge(score:night.score.value,hasForecast:night.score.hasForecast,spokenBasis:night.noForecastSentence,
                        revealKey:ScoreReveals.key(parkID:park.id,night:park.isoDay(night.id),score:night.score.value),
                        range:range,night:model.ring(night))
             .frame(maxWidth:.infinity)

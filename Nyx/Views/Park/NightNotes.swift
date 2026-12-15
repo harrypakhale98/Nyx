@@ -35,12 +35,12 @@ struct NightNotes<Alerts: View>: View {
                 .accessibilityLabel(verdict.spoken)
         }
         // Only the exceptions (no forecast yet, an early look); a full forecast is the norm and goes unsaid.
-        // The gauge speaks the caption; VoiceOver hears only the month's usual clouds here.
+        // VoiceOver reads the caption as it stands, so a finger on it hears it; the gauge says only its opening
+        // ("Cloud forecast unavailable.", `noForecastSentence`). Until 2026-12-14 the gauge spoke the whole caption and
+        // Tonight hid it here: a finger on the visible words heard nothing, and iOS 26's audit reported text with no element.
         if let caption=night.basisCaption(typical:typicalClouds) {
-            let usual=typicalClouds ? night.typicalClouds : nil
             Text(caption).font(.caption).foregroundStyle(palette.muted).multilineTextAlignment(align)
                 .fixedSize(horizontal:false,vertical:true).padding(.horizontal,inset)
-                .accessibilityLabel(usual ?? caption).accessibilityHidden(usual == nil)
         }
         skyLine
         alerts
@@ -67,8 +67,9 @@ struct NightNotes<Alerts: View>: View {
                 .font(.subheadline).foregroundStyle(palette.ink).multilineTextAlignment(align).padding(.horizontal,inset)
                 .accessibilityElement(children:.combine)
         } else if let spread=ForecastSpread.line(agreement:agreement,range:range,tonight:isTonight) {
+            // Readable like every line under the dial (a finger on it hears it), though the gauge also speaks the range.
             Text(spread).font(.caption).monospacedDigit().foregroundStyle(palette.muted).multilineTextAlignment(align)
-                .fixedSize(horizontal:false,vertical:true).padding(.horizontal,inset).accessibilityHidden(true)
+                .fixedSize(horizontal:false,vertical:true).padding(.horizontal,inset)
         }
     }
     /// The night's best clear window when it is still ahead and, with `partialOnly`, covers at most

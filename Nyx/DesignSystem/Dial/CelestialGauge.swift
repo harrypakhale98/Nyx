@@ -46,9 +46,9 @@ struct CelestialGauge: View {
     @ScaledMetric(relativeTo:.caption2) private var timesLine=14.0
     let score: Int
     var hasForecast: Bool=true
-    /// What the night's clouds rest on, spoken after the band as the caption under the dial says it
-    /// (`Night.basisCaption`): a full forecast, an early look, the usual clouds, or the Moon and
-    /// darkness only. Nil keeps the general note.
+    /// What the night's clouds rest on, spoken after the band: the caption's opening where a page reads the
+    /// caption under the dial itself (`Night.noForecastSentence`), or the whole caption where none does. Nil keeps
+    /// the general note ("Includes cloud forecast.", or for an early look "No full cloud forecast; usual clouds count.").
     var spokenBasis: String?=nil
     /// A still drawing for exported images (share cards): the score at once, no ambient motion,
     /// and no claim on the tilt sensor.

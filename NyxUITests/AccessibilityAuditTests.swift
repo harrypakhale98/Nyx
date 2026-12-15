@@ -330,13 +330,20 @@ final class AccessibilityAuditTests:XCTestCase {
         }
         guard let ground=tones.values.max(by:{ $0.count<$1.count }) else { return unmeasured("no ground") }
         let floor=luminance(ground)+0.05
-        let lines=max(1,height/5)
-        guard let glyphs=tones.values.filter({ (luminance($0)+0.05)/floor>=3 && $0.rows.count>=lines }).max(by:{ $0.count<$1.count }) else {
-            return unmeasured("no colour 3:1 over the ground in \(lines)+ rows, \(width)x\(height)")
-        }
+        // Glyphs span at least 10 pixel rows (a fifth of a short capture): a caption-2 numeral at 2x does, a hairline rule does not.
+        // A fifth of every capture (until 2026-12-14) left a small numeral in a tall calendar cell unmeasured.
+        let lines=max(1,min(10,height/5))
         // A core of 24 pixels, or a fortieth of a small capture (at least 12): a caption-2 numeral is only so big.
         let core=min(24,max(12,width*height/40))
-        guard glyphs.count>=core else { return unmeasured("glyph core \(glyphs.count) px, \(width)x\(height)") }
+        // The strongest colour with a glyph's rows and core, not the most common (2026-12-14): on the iOS 26 iPad, a short
+        // night-vision credit line's anti-aliased red edges (3.69:1) outnumbered its letters (6.86:1, measured by hand in a
+        // capture). Stars cannot pass for text here: none spans ten rows. A colour drawn in under a quarter of the pixels of
+        // the commonest one (a glass rim, a highlight) is not the letters.
+        let candidates=tones.values.filter { (luminance($0)+0.05)/floor>=3 && $0.rows.count>=lines && $0.count>=core }
+        let commonest=candidates.map(\.count).max() ?? 0
+        guard let glyphs=candidates.filter({ $0.count*4>=commonest }).max(by:{ luminance($0)<luminance($1) }) else {
+            return unmeasured("no colour 3:1 over the ground in \(lines)+ rows and \(core)+ px, \(width)x\(height)")
+        }
         return (luminance(glyphs)+0.05)/floor
     }
     /// Each exclusion was checked by hand.

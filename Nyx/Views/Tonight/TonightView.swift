@@ -570,7 +570,7 @@ struct TonightView: View {
                     case .after: EmptyView()
                     }
                     // Its column's width and its ring's side, for the glyphs either side of the ring.
-                    dial(night,basis:night.basisCaption(),range:range,offset:offset,ready:ready,beside:true,closure:0).frame(maxWidth:.infinity)
+                    dial(night,basis:night.noForecastSentence,range:range,offset:offset,ready:ready,beside:true,closure:0).frame(maxWidth:.infinity)
                         .onGeometryChange(for:Double.self) { $0.size.width } action:{ besideFit.side=$0 }
                         .onPreferenceChange(GaugeRingSideKey.self) { besideFit.ring=$0 }
                         .accessibilitySortPriority(3)
@@ -597,7 +597,7 @@ struct TonightView: View {
             } else {
                 if !large { context }
                 pill
-                dial(night,basis:night.basisCaption(),range:range,offset:offset,ready:ready,beside:false,closure:closure == nil ? 0 : heroFit.closure)
+                dial(night,basis:night.noForecastSentence,range:range,offset:offset,ready:ready,beside:false,closure:closure == nil ? 0 : heroFit.closure)
                 closureLine
                 // Switch Control and "prefers action slider alternative": the nights a button at a time.
                 if ready && access.preferSteps { dialSteps(offset) }

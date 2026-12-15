@@ -350,7 +350,10 @@ final class NyxUITests:XCTestCase {
         let plan=app.buttons.matching(identifier:target).firstMatch
         XCTAssertTrue(plan.waitForExistence(timeout:5),"No \(target) among the tabs")
         XCTAssertTrue(row.isHittable,"Death Valley is covered")
-        row.coordinate(withNormalizedOffset:CGVector(dx:0.25,dy:0.3)).press(forDuration:1.5,thenDragTo:plan.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.5)),withVelocity:.slow,thenHoldForDuration:3.0)
+        // Held under a second and moved off briskly, as a person lifts a row: held still for 1.5 seconds and dragged
+        // slowly, iOS 26 settles into the row's menu and the drag never lifts it (iOS 27 lifts it either way). A drag by
+        // hand on iOS 26 (0.9 s, then about 900 points a second) lifts the row and opens Plan. Seen in the simulator, 2026-12-14.
+        row.coordinate(withNormalizedOffset:CGVector(dx:0.25,dy:0.3)).press(forDuration:0.8,thenDragTo:plan.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.5)),withVelocity:.default,thenHoldForDuration:3.0)
         XCTAssertTrue(app.navigationBars[target].waitForExistence(timeout:10),"A park held over \(target) did not open it")
     }
     /// Where Parks stacks its rows (every iPhone, an iPad window under 860 points), a tap in a row's blank
