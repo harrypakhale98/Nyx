@@ -26935,7 +26935,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "再びiPhoneの向きに合わせる"
+            "value": "再びiPhoneに合わせる"
           }
         }
       }
@@ -81541,6 +81541,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "このデバイスがロックされている間、ジャーナルは開きません。ロックを解除してから、もう一度尋ねてください。"
+          }
+        }
+      }
+    },
+    "Your key": {
+      "comment": "The National Park Service key field's prompt at accessibility text sizes, under the heading \"Use your own park service key\".",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Schlüssel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your key"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu clave"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre clé"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたのキー"
           }
         }
       }

@@ -295,27 +295,49 @@ final class AccessibilityAuditTests:XCTestCase {
     /// (2.05:1) drawn as a solid 100-pixel disc in Plan's "7" outnumbered the thin numeral's 73 core pixels; no
     /// colour under 3:1 could pass as text, so a text that truly fails still fails (nil keeps the finding). Nil for anything but static text or a button, or when
     /// no such colour is found (the audit's finding then stands).
-    private static func measuredTextContrast(_ element:XCUIElement)->Double? {
-        guard [.staticText,.button].contains(element.elementType), let image=element.screenshot().image.cgImage else { return nil }
+    /// A colour drawn in fewer pixel rows than a fifth of the capture is a rule, not glyphs (2026-12-14): on iPad a credit
+    /// row's element is the whole 992-point row, and its hairline divider (#62605C, 3.35:1) outnumbered a short line's
+    /// starlight glyphs (18.6:1) by two pixels, 2,980 to 2,978, over 7 rows to the text's 27.
+    private static func measuredTextContrast(_ element:XCUIElement,screen:String="")->Double? {
+        func unmeasured(_ reason:String)->Double? { print("AUDITUNMEASURED|\(screen)|'\(element.label)'|\(reason)"); return nil }
+        guard [.staticText,.button].contains(element.elementType) else { return unmeasured("type \(element.elementType.rawValue)") }
+        guard let image=element.screenshot().image.cgImage else { return unmeasured("no capture") }
         let width=image.width, height=image.height
-        guard width>0, height>0, let space=CGColorSpace(name:CGColorSpace.sRGB) else { return nil }
+        guard width>0, height>0, let space=CGColorSpace(name:CGColorSpace.sRGB) else { return unmeasured("empty capture") }
         var pixels=[UInt8](repeating:0,count:width*height*4)
         let drawn=pixels.withUnsafeMutableBytes { buffer->Bool in
             guard let context=CGContext(data:buffer.baseAddress,width:width,height:height,bitsPerComponent:8,bytesPerRow:width*4,space:space,bitmapInfo:CGImageAlphaInfo.noneSkipLast.rawValue) else { return false }
             context.draw(image,in:CGRect(x:0,y:0,width:width,height:height))
             return true
         }
-        guard drawn else { return nil }
-        var counts:[UInt32:Int]=[:]
-        for i in stride(from:0,to:pixels.count,by:4) { counts[UInt32(pixels[i])<<16 | UInt32(pixels[i+1])<<8 | UInt32(pixels[i+2]),default:0]+=1 }
-        func luminance(_ colour:UInt32)->Double {
-            func linear(_ v:UInt32)->Double { let c=Double(v)/255; return c<=0.04045 ? c/12.92 : pow((c+0.055)/1.055,2.4) }
-            return 0.2126*linear(colour>>16 & 255)+0.7152*linear(colour>>8 & 255)+0.0722*linear(colour & 255)
+        guard drawn else { return unmeasured("not drawn") }
+        // Colours are grouped 16 levels to a channel and measured at each group's mean (2026-12-14): a caption-2 glyph
+        // ("/25", "6:53 AM") in an element capture spreads over many near-identical shades, none 24 pixels alone, so the
+        // finding stood unmeasured. Grouping can only pull a glyph's colour towards its anti-aliased edge, so it never
+        // reads a text brighter than it is.
+        struct Tone { var count=0, red=0.0, green=0.0, blue=0.0; var rows=Set<Int>() }
+        var tones:[Int:Tone]=[:]
+        for i in stride(from:0,to:pixels.count,by:4) {
+            let key=Int(pixels[i]>>4)<<8 | Int(pixels[i+1]>>4)<<4 | Int(pixels[i+2]>>4)
+            var tone=tones[key,default:Tone()]
+            tone.count+=1; tone.red+=Double(pixels[i]); tone.green+=Double(pixels[i+1]); tone.blue+=Double(pixels[i+2])
+            tone.rows.insert(i/4/width)
+            tones[key]=tone
         }
-        guard let ground=counts.max(by:{ $0.value<$1.value })?.key else { return nil }
+        func luminance(_ tone:Tone)->Double {
+            func linear(_ v:Double)->Double { let c=v/Double(tone.count)/255; return c<=0.04045 ? c/12.92 : pow((c+0.055)/1.055,2.4) }
+            return 0.2126*linear(tone.red)+0.7152*linear(tone.green)+0.0722*linear(tone.blue)
+        }
+        guard let ground=tones.values.max(by:{ $0.count<$1.count }) else { return unmeasured("no ground") }
         let floor=luminance(ground)+0.05
-        guard let glyphs=counts.filter({ (luminance($0.key)+0.05)/floor>=3 }).max(by:{ $0.value<$1.value }), glyphs.value>=24 else { return nil }
-        return (luminance(glyphs.key)+0.05)/floor
+        let lines=max(1,height/5)
+        guard let glyphs=tones.values.filter({ (luminance($0)+0.05)/floor>=3 && $0.rows.count>=lines }).max(by:{ $0.count<$1.count }) else {
+            return unmeasured("no colour 3:1 over the ground in \(lines)+ rows, \(width)x\(height)")
+        }
+        // A core of 24 pixels, or a fortieth of a small capture (at least 12): a caption-2 numeral is only so big.
+        let core=min(24,max(12,width*height/40))
+        guard glyphs.count>=core else { return unmeasured("glyph core \(glyphs.count) px, \(width)x\(height)") }
+        return (luminance(glyphs)+0.05)/floor
     }
     /// Each exclusion was checked by hand.
     private static func isKnownFalsePositive(_ issue:XCUIAccessibilityAuditIssue,screen:String,pass:String,frame:CGRect,window:CGRect,tabBar:CGRect,navigationBar:CGRect,barLabels:Set<String>,footField:CGRect)->Bool {
@@ -413,7 +435,7 @@ final class AccessibilityAuditTests:XCTestCase {
             // 4.5:1 there (`measuredTextContrast`).
             // iPhone too (2026-10-10): the darkness essay's second paragraph, starlight on black, failed in both palettes
             // while measuring 18.6:1 in its own capture; the still, seeded stars behind the column misled the colour count.
-            guard let element=issue.element, let ratio=measuredTextContrast(element) else { return false }
+            guard let element=issue.element, let ratio=measuredTextContrast(element,screen:screen) else { return false }
             print("AUDITMEASURED|\(screen)|'\(element.label)'|\(String(format:"%.2f",ratio)):1")
             return ratio>=4.5
         case .textClipped:
@@ -460,7 +482,12 @@ final class AccessibilityAuditTests:XCTestCase {
             // A one-line field's prompt, never its contents (the field is named by its label for VoiceOver), on that screen
             // only and at standard sizes only, so a longer translation at AX5 is still measured.
             let keyPrompt=screen=="nps-key" && pass != "ax5" && issue.element?.elementType == .secureTextField
-            return !visible || pastHomeIndicator || learnTitle || privacyCaption || designationLine || symbolRow || planEyebrow || keyPrompt || issue.element?.elementType == .searchField || issue.element?.label=="Park or state" || (screen=="editor" && issue.element?.label=="Choose photos")
+            // iPad Parks map at AX5 (2026-12-14): "71 places on this map" under the night, an `Eyebrow` that wraps with
+            // vertical `fixedSize` and no line limit, so it cannot be cut. On the wide iPad it sets on one line, its frame
+            // hugging it; laid out again by the audit's own measure it wraps. Drawn whole in the audit's own AX5 capture,
+            // both palettes. The same quirk as the Learn title; iPhone's AX5 pass measures it and passes.
+            let mapCount=screen=="parks-map" && pass=="ax5" && UIDevice.current.userInterfaceIdiom == .pad && issue.element?.elementType == .staticText && (issue.element?.label ?? "").hasSuffix("places on this map")
+            return !visible || mapCount || pastHomeIndicator || learnTitle || privacyCaption || designationLine || symbolRow || planEyebrow || keyPrompt || issue.element?.elementType == .searchField || issue.element?.label=="Park or state" || (screen=="editor" && issue.element?.label=="Choose photos")
         case .elementDetection:
             // Decorative "NYX" wordmark; the sky map's Canvas-drawn inset names (Alaska, Hawaiʻi, Am. Samoa, Virgin Is.):
             // decoration; each star is a labelled button and the map has a spoken summary.

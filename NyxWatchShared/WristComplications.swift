@@ -100,7 +100,7 @@ struct MoonComplicationView: View {
             switch family {
             case .accessoryCircular:
                 ZStack {
-                    AccessoryWidgetBackground()
+                    colors.disc
                     VStack(spacing: 0) {
                         glyph.font(.title3).widgetAccentable()
                         Text(verbatim: Percent.text(entry.moon.phase.percentLit)).font(.system(.caption2, design: .serif).weight(.medium)).foregroundStyle(colors.muted)
@@ -110,14 +110,28 @@ struct MoonComplicationView: View {
                 glyph.font(.title2).foregroundStyle(colors.accent).widgetAccentable()
                     .widgetLabel { Text(line(zoned: false)) }
             case .accessoryInline:
-                Text("\(Image(systemName: entry.moon.phase.symbolName(southern: (entry.park?.latitude ?? 0) < 0))) \(line(zoned: true))")
+                // Lit and the next rise or set; short of room, the rise or set alone, then how much is lit.
+                // The park's zone stays with its time (never cut to "11:00 P…").
+                let mark = Image(systemName: entry.moon.phase.symbolName(southern: (entry.park?.latitude ?? 0) < 0))
+                ViewThatFits(in: .horizontal) {
+                    Text("\(mark) \(line(zoned: true))")
+                    if let short = text.shortEvent { Text("\(mark) \(short)") }
+                    Text("\(mark) \(text.lit)")
+                }
             default:
                 HStack(spacing: 8) {
                     glyph.font(.title).foregroundStyle(colors.accent).widgetAccentable()
                     VStack(alignment: .leading, spacing: 0) {
                         Text(entry.moon.phase.name).font(.system(.headline, design: .serif)).lineLimit(1).minimumScaleFactor(0.8)
                         Text(text.litNow).font(.caption2).foregroundStyle(colors.muted).lineLimit(1).minimumScaleFactor(0.8)
-                        if let event = text.event { Text(event).font(.caption2).lineLimit(1).minimumScaleFactor(0.8) }
+                        // The park's name goes before the time is shrunk or cut ("Sets 11:00 PM CST · Bi…").
+                        if let event = text.event {
+                            ViewThatFits(in: .horizontal) {
+                                Text(event).lineLimit(1)
+                                Text(text.shortEvent ?? event).lineLimit(1).minimumScaleFactor(0.8)
+                            }
+                            .font(.caption2)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -161,7 +175,7 @@ struct NextDarkComplicationView: View {
             switch family {
             case .accessoryCircular:
                 ZStack {
-                    AccessoryWidgetBackground()
+                    colors.disc
                     VStack(spacing: 0) {
                         Image(systemName: symbol).font(.caption).widgetAccentable()
                         // The clock time, not a countdown: it fits the circle and never goes stale.
@@ -178,16 +192,27 @@ struct NextDarkComplicationView: View {
                 Image(systemName: symbol).font(.title3).foregroundStyle(colors.accent).widgetAccentable()
                     .widgetLabel { headline }
             case .accessoryInline:
-                Text(inline)
+                // Short of room, the mark stands for the words before the park's time is cut.
+                ViewThatFits(in: .horizontal) {
+                    Text(inline)
+                    if let target, let park = entry.park { Text("\(Image(systemName: symbol)) \(park.zonedTime(target))") }
+                }
             default:
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 4) {
                         Image(systemName: symbol).font(.caption2).foregroundStyle(colors.muted)
-                        Text(entry.park?.shortName ?? "Nyx").font(.system(.headline, design: .serif)).lineLimit(1)
+                        WristParkName(park: entry.park).font(.system(.headline, design: .serif))
                     }
-                    headline.font(.system(.body, design: .serif)).foregroundStyle(colors.accent).widgetAccentable().lineLimit(1).minimumScaleFactor(0.7)
-                    // No place yet, "Choose a place" says it: where would be cut on a 40 mm face, and VoiceOver hears it (`summary`).
-                    if entry.park != nil { Text(detail).font(.caption2).foregroundStyle(colors.muted).lineLimit(1).minimumScaleFactor(0.8) }
+                    // The countdown whole, never cut: smaller steps ViewThatFits can measure (a shrink it
+                    // cannot), then two lines in place of the clock-time line. "Mond untergegangen in
+                    // 1 Std., 10 Min." lost its minutes on every case size at 70%.
+                    ViewThatFits(in: .horizontal) {
+                        lines(headlineSize: .body)
+                        lines(headlineSize: .footnote)
+                        lines(headlineSize: .caption)
+                        headline.font(.system(.caption, design: .serif)).foregroundStyle(colors.accent).widgetAccentable()
+                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -219,6 +244,18 @@ struct NextDarkComplicationView: View {
     /// A self-updating relative time, "in 1 hr, 10 min".
     private func reference(_ date: Date) -> Text {
         now.map { Text(verbatim: inDuration(until: date, from: $0)) } ?? Text(.currentDate, format: .reference(to: date, allowedFields: [.hour, .minute]))
+    }
+    /// The headline on one line at `headlineSize`, and the clock-time line under it.
+    private func lines(headlineSize: Font.TextStyle) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            headline.font(.system(headlineSize, design: .serif)).foregroundStyle(colors.accent).widgetAccentable().lineLimit(1)
+            // No place yet, "Choose a place" says it: where would be cut on a 40 mm face, and VoiceOver hears it (`summary`).
+            // Zero ideal width: only the headline decides which step fits; the clock time shrinks to its row.
+            if entry.park != nil {
+                Text(detail).font(.caption2).foregroundStyle(colors.muted).lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
     @ViewBuilder private var headline: some View {
         if entry.park == nil {

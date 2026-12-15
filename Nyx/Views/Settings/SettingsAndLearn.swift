@@ -370,6 +370,7 @@ struct ForecastRequestsToday: View {
 /// shares. Free from nps.gov; kept in the Keychain on this device; never shown again in full.
 struct NPSKeyField: View {
     @Environment(\.nyx) private var palette
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanModel.self) private var model
     /// `-nyx-advanced` (DEBUG), or its own route (`-nyx-screen nps-key`), opens it for screenshots and audits.
     @State private var expanded=DebugScenario.isEnabled("advanced") || DebugScenario.screen == "nps-key"
@@ -399,7 +400,9 @@ struct NPSKeyField: View {
                     }.frame(minHeight:44)
                 } else {
                     // Monospaced once typed, so a key's characters can be told apart; the prompt in the body face, so it fits whole.
-                    SecureField("Your National Park Service key",text:$draft).textContentType(.password).autocorrectionDisabled().textInputAutocapitalization(.never).font(draft.isEmpty ? .body : .body.monospaced())
+                    // A secure field cannot wrap: at accessibility sizes the prompt is the short "Your key" (the
+                    // heading above names it), and VoiceOver still hears the field's whole name.
+                    SecureField("Your National Park Service key",text:$draft,prompt:typeSize.isAccessibilitySize ? Text("Your key") : nil).textContentType(.password).autocorrectionDisabled().textInputAutocapitalization(.never).font(draft.isEmpty ? .body : .body.monospaced())
                         .submitLabel(.done).onSubmit(save).accessibilityFocused($focus,equals:.field)
                     Button("Use this key",action:save).disabled(draft.isEmpty).frame(minHeight:44)
                 }

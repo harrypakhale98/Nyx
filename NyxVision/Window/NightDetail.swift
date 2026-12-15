@@ -163,7 +163,10 @@ struct NightDetail: View {
         let month = park.calendar.component(.month, from: plan.sky.evening)
         let usual = NightClimate.shared.lines(park, month: month)
         return VStack(alignment: .leading, spacing: 12) {
+            // Fixed to its own tallest card, so every card in the row takes that height: in a scroll view a
+            // row is offered no height, and `maxHeight: .infinity` alone left each card its own.
             layout { factCells(darkness, hours, moonLine, moonNote, park, dipper: LittleDipper.reading(plan.night)) }
+                .fixedSize(horizontal: false, vertical: true)
             if let usual {
                 Text(Sentences.join([usual.temperatures, usual.dew ?? ""])).font(.callout).foregroundStyle(palette.muted)
                     .fixedSize(horizontal: false, vertical: true)

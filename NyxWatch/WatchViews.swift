@@ -987,6 +987,7 @@ struct ParksList: View {
     @Environment(WatchStore.self) private var store
     @Environment(\.nyx) private var palette
     @Environment(\.watchNow) private var now
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         @Bindable var store = store
         Group {
@@ -1014,22 +1015,31 @@ struct ParksList: View {
     private func row(_ park: Park, now: Date, scored: Bool) -> some View {
         let night = scored ? store.tonight(park, at: now) : nil, closure = scored ? store.context?.closures[park.id] : nil
         return NavigationLink(value: WatchRoute.night(WatchLink(park: park, evening: nil))) {
-            HStack(spacing: 6) {
+            // At accessibility sizes the score goes under the name and the name wraps in full: beside the
+            // score on a 40 mm watch it had about 80 points, "Black Canyon of the Gunnison" read "Black Can…".
+            let stacked = typeSize.isAccessibilitySize
+            let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 6))
+            layout {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(park.shortName).font(.system(.body, design: .serif)).lineLimit(2)
+                    Text(park.shortName).font(.system(.body, design: .serif)).lineLimit(stacked ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: stacked)
                     Text(park.statesLine).font(.caption2).foregroundStyle(palette.muted)
                 }
-                Spacer(minLength: 2)
+                if !stacked { Spacer(minLength: 2) }
+                HStack(spacing: 6) { marks(park, night: night, closure: closure) }
+            }
+            // A scored row says what the iPhone's and Vision Pro's rows say (`Night.spokenRow`), the closure in full.
+            .modifier(SpokenRow(label: night?.spokenRow(closure: closure, withBasis: true), pinned: store.pinned == park.id))
+        }
+    }
+    /// The pin, a closure's mark and tonight's score, beside the name or under it.
+    @ViewBuilder private func marks(_ park: Park, night: Night?, closure: String?) -> some View {
                 if store.pinned == park.id { Image(systemName: "pin.fill").font(.caption2).accessibilityLabel("On Tonight") }
                 if let night {
                     // A known closure's mark beside the score, as on the iPhone's rows; its words are on the park's page.
                     if closure != nil { Image(systemName: ClosureLine.symbol).font(.caption2).foregroundStyle(palette.caution) }
                     Text(night.score.value, format: .number).scoreNumeral(.title3, accent: palette.accent)
                 }
-            }
-            // A scored row says what the iPhone's and Vision Pro's rows say (`Night.spokenRow`), the closure in full.
-            .modifier(SpokenRow(label: night?.spokenRow(closure: closure, withBasis: true), pinned: store.pinned == park.id))
-        }
     }
 }
 /// A scored row's VoiceOver words in place of its parts': the row label every device says, then
@@ -1110,19 +1120,6 @@ private struct NyxTitle: ViewModifier {
         .toolbarForegroundStyle(palette.ink, for: .navigationBar)
     }
 }
-extension Park {
-    /// The name the watch's title gives a bundled park whose short name is too long for a 40 mm
-    /// title even at 60% (`NyxTitle`): the form rangers and visitors say. Every other place, and
-    /// every larger watch the whole name fits, keeps `shortName`.
-    var wristName: String? { localShortName == nil ? Self.wristNames[id] : nil }
-    private static let wristNames: [String: String] = [
-        "blca": "Black Canyon", "grsm": "Great Smokies", "gumo": "Guadalupe", "thro": "T. Roosevelt",
-        "gaar": "Gates", "wrst": "Wrangell", "havo": "Volcanoes", "grsa": "Sand Dunes", "cave": "Carlsbad",
-        "npsa": "Am. Samoa", "cuva": "Cuyahoga", "neri": "New River", "romo": "Rocky Mtn", "lavo": "Lassen",
-        "chis": "Channel Isl.", "noca": "N. Cascades", "pefo": "Petrified", "maca": "Mammoth",
-    ]
-}
-
 #Preview("Tonight • At dusk by day") {
     WatchPreviewHost(nightVision: false) { park, store in TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: nil) }
 }

@@ -21,6 +21,10 @@ struct PlannerWindow: View {
     @State private var skyBusy = false
     /// Whether this window is counted in `model.plannerWindows`.
     @State private var counted = false
+    /// The handoff-elsewhere message, shown by the alert or by the red sheet as night vision is off or on.
+    private func handoffElsewhere(nightVision: Bool) -> Binding<Bool> {
+        Binding(get: { model.handoffElsewhere && model.nightVision == nightVision }, set: { if !$0 { model.handoffElsewhere=false } })
+    }
     var body: some View {
         @Bindable var model = model
         let palette = VisionPalette(nightVision: model.nightVision, highContrast: contrast == .increased, solid: reduceTransparency || contrast == .increased, boldText: legibilityWeight == .bold)
@@ -102,10 +106,15 @@ struct PlannerWindow: View {
         .onContinueUserActivity(ParkHandoff.type) { activity in
             if let handoff = ParkHandoff(userInfo: activity.userInfo) { model.open(handoff) }
         }
-        .alert(Text("Only national parks here"), isPresented: $model.handoffElsewhere) {
+        // The system's alert, except in night vision, where it would be the one white panel: the same
+        // words in a small sheet the red filter reaches, as Credits and Your privacy are.
+        .alert(Text(HandoffElsewhere.title), isPresented: handoffElsewhere(nightVision: false)) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Nyx on Apple Vision Pro covers the U.S. national parks. Saved spots and places abroad stay on your iPhone and iPad.")
+            Text(HandoffElsewhere.message)
+        }
+        .sheet(isPresented: handoffElsewhere(nightVision: true)) {
+            HandoffElsewhere { model.handoffElsewhere=false }.environment(\.visionPalette, palette).modifier(DebugTypeSize())
         }
         // And back: the park and night in this window, for Nyx on iPhone or iPad to continue.
         .modifier(VisionHandoff(park: model.park, night: model.park.map { model.night(for: $0) }))
@@ -165,6 +174,25 @@ struct PlannerWindow: View {
 }
 
 /// Night vision on the window: every colour to a dim red over a near-black panel instead of grey glass.
+/// "Only national parks here" in night vision: a handed-off spot or place abroad, said in red.
+struct HandoffElsewhere: View {
+    static let title: LocalizedStringResource = "Only national parks here"
+    static let message: LocalizedStringResource = "Nyx on Apple Vision Pro covers the U.S. national parks. Saved spots and places abroad stay on your iPhone and iPad."
+    @Environment(\.visionPalette) private var palette
+    let dismiss: () -> Void
+    var body: some View {
+        VStack(spacing: 16) {
+            Text(Self.title).font(.system(.title2, design: .serif)).foregroundStyle(palette.ink).accessibilityAddTraits(.isHeader)
+            Text(Self.message).font(.body).foregroundStyle(palette.muted).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("OK", action: dismiss).keyboardShortcut(.defaultAction)
+        }
+        .padding(32)
+        .frame(maxWidth: 440)
+        .modifier(NightVisionFilter(enabled: palette.nightVision, red: palette.base.red))
+        .background { if palette.nightVision { palette.nightPanel } }
+    }
+}
 private struct NightVisionWindow: ViewModifier {
     let enabled: Bool
     let palette: VisionPalette

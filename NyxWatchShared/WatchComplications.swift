@@ -59,6 +59,11 @@ struct WristInk {
     var nightVision: Bool { look.nightVision }
     var highContrast: Bool { look.highContrast }
     var layered: Bool { mode == .fullColor }
+    /// A circular complication's backing disc: the system's, except in full colour with night vision on,
+    /// where the system's grey disc was the one shape on a red face that was not red. A dim disc of the ink there.
+    @ViewBuilder var disc: some View {
+        if nightVision && layered { Circle().fill(ink.opacity(0.18)) } else { AccessoryWidgetBackground() }
+    }
     var ink: Color { look.ink }
     var accent: Color { nightVision || !layered ? ink : look.accent }
     /// A closure's warning glyph: the app's warm red in full colour (`NyxPalette.cautionColor`), so
@@ -293,7 +298,15 @@ struct WatchComplicationView: View {
         Group {
             if let closure = entry.closure { Text("\(Image(systemName: ClosureLine.symbol)) \(ClosureLine.inline(score: night.score.value, closure: closure))") }
             // The park's clock, with its zone where it is not this watch's (`zonedTime`).
-            else if let next = entry.next { Text("\(night.score.value) · \(next.shortTitle) at \(night.park.zonedTime(next.date))") }
+            // Where a face has less room than the words (a park's zone, a longer language), the moment's mark
+            // stands for its word, then the score and band alone: never a time cut short.
+            else if let next = entry.next {
+                ViewThatFits(in: .horizontal) {
+                    Text("\(night.score.value) · \(next.shortTitle) at \(night.park.zonedTime(next.date))")
+                    Text("\(String(night.score.value)) \(Text("\(Image(systemName: next.symbol)) \(night.park.zonedTime(next.date))"))")
+                    Text("\(String(night.score.value)) \(night.score.band.label)")
+                }
+            }
             else { Text("\(night.score.value) \(night.score.band.label) · \(night.park.shortName)") }
         }.foregroundStyle(ink)
     }
@@ -334,7 +347,7 @@ struct WatchComplicationView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 4) {
                 MoonSymbol(night: night).font(.caption2).foregroundStyle(muted)
-                Text(night.park.shortName).font(.system(.headline, design: .serif)).lineLimit(1)
+                WristParkName(park: night.park).font(.system(.headline, design: .serif))
             }
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(night.score.value, format: .number).scoreNumeral(.title2, accent: accent).widgetAccentable()
@@ -374,7 +387,7 @@ struct WatchComplicationView: View {
     private var empty: some View {
         Group {
             switch family {
-            case .accessoryCircular: ZStack { AccessoryWidgetBackground(); Image(systemName: "moon.stars") }
+            case .accessoryCircular: ZStack { colors.disc; Image(systemName: "moon.stars") }
             case .accessoryCorner: Image(systemName: "moon.stars").widgetLabel("Nyx")
             case .accessoryInline: Text("Nyx · choose a place")
             default:
@@ -391,7 +404,7 @@ struct WatchComplicationView: View {
     private var unsaved: some View {
         Group {
             switch family {
-            case .accessoryCircular: ZStack { AccessoryWidgetBackground(); Image(systemName: "mappin.slash") }
+            case .accessoryCircular: ZStack { colors.disc; Image(systemName: "mappin.slash") }
             case .accessoryCorner: Image(systemName: "mappin.slash").widgetLabel("No longer saved")
             case .accessoryInline: Text("\(Image(systemName: "mappin.slash")) \(Text("No longer saved"))")
             default:

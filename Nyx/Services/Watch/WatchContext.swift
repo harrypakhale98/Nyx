@@ -544,6 +544,17 @@ nonisolated struct NightMilestone: Sendable, Equatable, Identifiable {
         case .sunrise: String(localized: "Sunrise")
         }
     }
+    /// The moment's mark, for an inline complication short of room for its word.
+    var symbol: String {
+        switch kind {
+        case .sunset: "sunset"
+        case .darkStart: "moon.stars"
+        case .moonrise: "moonrise"
+        case .moonset: "moonset"
+        case .darkEnd: "sun.horizon"
+        case .sunrise: "sunrise"
+        }
+    }
     static func list(for sky: SkyConditions) -> [NightMilestone] {
         // Within a minute of the window's edges, as the iPhone's list bounds it.
         let window = SkyAlmanac.nightWindow(sky), from = window.start.addingTimeInterval(-60), to = window.end.addingTimeInterval(60)

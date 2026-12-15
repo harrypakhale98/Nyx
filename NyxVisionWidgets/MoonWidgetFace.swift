@@ -68,28 +68,25 @@ struct MoonWidgetFace: View {
             } else if let week {
                 large(week)
             } else if family == .systemSmall {
-                VStack(alignment: .leading, spacing: 6) {
-                    WidgetMoon(facts: facts).frame(width: 64, height: 64)
-                    Spacer(minLength: 4)
-                    Text(facts.phaseName).font(.system(.headline, design: .serif)).foregroundStyle(Self.ink).lineLimit(2).minimumScaleFactor(0.85)
-                    Text(facts.phase.litText).font(.subheadline).monospacedDigit().foregroundStyle(quiet)
-                    Text("New moon \(facts.nextNewMoon.formatted(.dateTime.month(.abbreviated).day()))").font(.caption).foregroundStyle(quiet)
+                // The least needed line goes first where the phase wraps or text is larger (the spoken label
+                // says it all): the next new moon, then a smaller Moon.
+                ViewThatFits(in: .vertical) {
+                    small(moon: 64, newMoon: true)
+                    small(moon: 64, newMoon: false)
+                    small(moon: 44, newMoon: false)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else {
                 HStack(spacing: 20) {
                     WidgetMoon(facts: facts).frame(width: 112, height: 112)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("The Moon").textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.semibold)).kerning(Lettering.spaced ? 1.4 : 0).foregroundStyle(eyebrowInk)
-                        Text(facts.phaseName).font(.system(.title2, design: .serif)).foregroundStyle(Self.ink)
-                        Text(facts.phase.litText).font(.headline).monospacedDigit().foregroundStyle(quiet)
-                        Spacer(minLength: 6)
-                        Text("Next new moon").font(.caption).foregroundStyle(quiet)
-                        Text(facts.nextNewMoon.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())).font(.system(.headline, design: .serif)).foregroundStyle(Self.ink)
-                        Text("The darkest nights of the month come in the week around it.").font(.caption2).foregroundStyle(quiet)
-                            .fixedSize(horizontal: false, vertical: true)
+                    // Seven lines where they fit; above the default text size, or with German's three-line
+                    // sentence, the closing sentence goes, then the eyebrow, never the top or bottom cut off.
+                    ViewThatFits(in: .vertical) {
+                        medium(eyebrow: true, sentence: true)
+                        medium(eyebrow: true, sentence: false)
+                        medium(eyebrow: false, sentence: false)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 }
             }
         }
@@ -98,6 +95,32 @@ struct MoonWidgetFace: View {
         .dynamicTypeSize(.small ... .xxxLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(Sentences.join([facts.spoken, week.map(Self.spokenWeek) ?? ""])))
+    }
+    private func small(moon side: CGFloat, newMoon: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            WidgetMoon(facts: facts).frame(width: side, height: side)
+            Text(facts.phaseName).font(.system(.headline, design: .serif)).foregroundStyle(Self.ink).lineLimit(2).minimumScaleFactor(0.85)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(facts.phase.litText).font(.subheadline).monospacedDigit().foregroundStyle(quiet)
+            if newMoon { Text("New moon \(facts.nextNewMoon.formatted(.dateTime.month(.abbreviated).day()))").font(.caption).foregroundStyle(quiet) }
+        }
+    }
+    private func medium(eyebrow: Bool, sentence: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if eyebrow {
+                Text("The Moon").textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.semibold)).kerning(Lettering.spaced ? 1.4 : 0).foregroundStyle(eyebrowInk)
+            }
+            Text(facts.phaseName).font(.system(.title2, design: .serif)).foregroundStyle(Self.ink).lineLimit(2).minimumScaleFactor(0.85)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(facts.phase.litText).font(.headline).monospacedDigit().foregroundStyle(quiet)
+            Spacer(minLength: 6)
+            Text("Next new moon").font(.caption).foregroundStyle(quiet)
+            Text(facts.nextNewMoon.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())).font(.system(.headline, design: .serif)).foregroundStyle(Self.ink)
+            if sentence {
+                Text("The darkest nights of the month come in the week around it.").font(.caption2).foregroundStyle(quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
     /// Tonight's Moon (at 10 PM) above the week: each night's weekday, its Moon and how much is lit.
     private func large(_ week: MoonWeek) -> some View {

@@ -18,7 +18,8 @@ struct DarkestAhead: View {
             if let ahead = model.ahead, ahead.park.id == park.id {
                 // Side by side; stacked at accessibility sizes, where three columns would clip.
                 let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
-                layout { ForEach(ahead.picks) { pick in row(pick) } }
+                // One height for the row (see `NightDetail`'s fact cells).
+                layout { ForEach(ahead.picks) { pick in row(pick) } }.fixedSize(horizontal: false, vertical: true)
                 footnote(ahead)
             } else {
                 ProgressView().frame(maxWidth: .infinity, alignment: .leading)
