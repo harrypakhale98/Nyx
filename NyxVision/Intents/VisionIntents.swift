@@ -41,7 +41,7 @@ enum VisionIntentError: Error, CustomLocalizedStringResourceConvertible {
 
 /// "What's the darkness score at Joshua Tree tonight?" Answers in words and returns the score,
 /// 0 to 100, so Shortcuts can use it. Reads this headset's cached forecast, smoke and park alerts
-/// and never asks for new ones, so it answers the same with a switch off, and says so.
+/// and never asks for new ones. With a switch off it says so.
 struct DarknessIntent: AppIntent {
     static let title: LocalizedStringResource = "Tonight's darkness score"
     static let description = IntentDescription("Find the on-device darkness score for a national park. Returns the score, 0 to 100.")
@@ -53,12 +53,16 @@ struct DarknessIntent: AppIntent {
         let layers = await SummitLayerService().layers(for: [selected], network: false)[selected.id]
         let smokeOn = NetworkService.smoke.isOn()
         let air = smokeOn ? await ForecastDetailService(extras: false).hydrate([selected])[selected.id]?.air : nil
-        let inputs = ScoreInputs(smokeOn: smokeOn, smokeKnown: air == nil ? [] : [selected.id], alertsOn: NetworkService.alerts.isOn(), alerts: ParkStore.stored([selected]))
+        // The park update counts as checked only while Park alerts is on, as iPhone Siri reads it
+        // (`IntentSky`): off, a park with no known closure hears that alerts are off. A closure
+        // already on this headset is still said, as the window shows it and the other answers say it.
+        let alertsOn = NetworkService.alerts.isOn(), stored = ParkStore.stored([selected])
+        let inputs = ScoreInputs(smokeOn: smokeOn, smokeKnown: air == nil ? [] : [selected.id], alertsOn: alertsOn, alerts: alertsOn ? stored : nil)
         let now = Date.now
         // Tonight scored as the planner scores it (`NightPlan`), said in every device's words (`TonightAnswer`).
         let night = NightPlanner.night(park: selected, sky: AstronomyEngine().conditions(for: selected, on: selected.currentNight(at: now)),
                                        forecast: forecast, detail: ForecastDetail.vision(layers: layers, air: air), now: now)
-        let dialog = inputs.answer(night, closure: inputs.closure(selected), forecastsOn: NetworkService.forecasts.isOn()).dialog(voiceOnly: voiceOnly)
+        let dialog = inputs.answer(night, closure: stored?.closure(for: selected), danger: stored?.danger(for: selected), forecastsOn: NetworkService.forecasts.isOn()).dialog(voiceOnly: voiceOnly)
         return .result(value: night.score.value, dialog: IntentDialog(stringLiteral: dialog))
     }
 }
@@ -74,6 +78,8 @@ nonisolated enum VisionIntentPark {
         return park
     }
     static func closure(_ park: Park) -> String? { ParkStore.stored([park])?.closure(for: park) }
+    /// Where no closure stands, its danger alert from the same update.
+    static func danger(_ park: Park) -> String? { ParkStore.stored([park])?.danger(for: park) }
 }
 private extension AppIntent {
     /// visionOS 27: Siri answers with no window in view, so the answer keeps only what matters.
@@ -95,7 +101,7 @@ struct DarkTonightIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<Date> & ProvidesDialog {
         let selected = try VisionIntentPark.resolve(park)
         let sky = AstronomyEngine().conditions(for: selected, on: selected.currentNight(at: .now))
-        let dialog = DarkWindowAnswer.dialog(park: selected, sky: sky, closure: VisionIntentPark.closure(selected), voiceOnly: voiceOnly)
+        let dialog = DarkWindowAnswer.dialog(park: selected, sky: sky, closure: VisionIntentPark.closure(selected), danger: VisionIntentPark.danger(selected), voiceOnly: voiceOnly)
         return .result(value: sky.darkStart ?? sky.sunset ?? sky.evening, dialog: IntentDialog(stringLiteral: dialog))
     }
 }
@@ -115,7 +121,7 @@ struct WhatsUpTonightIntent: AppIntent {
         // NOAA's aurora forecast as the window last kept it (no request from Siri), unless switched off.
         let outlook = NetworkService.aurora.isOn() ? await AuroraService().cached() : nil
         let whatsUp = WhatsUp(park: selected, sky: sky, isTonight: true, aurora: AuroraForecast.item(outlook, park: selected, sky: sky, now: now))
-        let dialog = WhatsUpAnswer.dialog(whatsUp, park: selected, closure: VisionIntentPark.closure(selected), voiceOnly: voiceOnly)
+        let dialog = WhatsUpAnswer.dialog(whatsUp, park: selected, closure: VisionIntentPark.closure(selected), danger: VisionIntentPark.danger(selected), voiceOnly: voiceOnly)
         return .result(dialog: IntentDialog(stringLiteral: dialog))
     }
 }

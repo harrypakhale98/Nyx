@@ -1,4 +1,8 @@
 {
+  "source": "National Park Service, nps.gov accessibility, place and night-sky pages; one record per viewing spot in parks.json, each claim with its page and a quote.",
+  "license": "Public domain (US Government work, 17 USC 105)",
+  "credit": "National Park Service",
+  "built": "Scripts/build_accessible_spots.py from Research/accessible-spots.json (pages read 2026-10-05; records matched to the viewing spots of 2026-12-15)",
   "retrieved": "2026-10-05",
   "spots": [
     {
@@ -379,15 +383,6 @@
       "checked": "https://www.nps.gov/grba/planyourvisit/physical-mobility-impairments.htm; https://www.blm.gov/visit/baker-archaeological-viewing-site"
     },
     {
-      "park": "grsa",
-      "spot": "Dunes Parking Area",
-      "stepFree": "partial",
-      "features": [],
-      "sourceURL": "https://www.nps.gov/grsa/planyourvisit/accessibility.htm",
-      "evidence": "There is an accessible mat from the dunes parking area to the edge of the Medano Creek and the sand.",
-      "note": "Same page: loose sand and the creek make the dunefield itself nearly impossible for thin-wheeled chairs."
-    },
-    {
       "park": "grsm",
       "spot": "Cades Cove Orientation Shelter (Loop Road entrance)",
       "stepFree": "unknown",
@@ -435,17 +430,6 @@
       "sourceURL": "https://www.nps.gov/hale/planyourvisit/accessibility.htm",
       "evidence": "The Headquarters Visitor Center, Haleakalā Visitor Center, and Hosmer Grove picnic area are all accessible sites in the summit area.",
       "note": "Page is from 2020."
-    },
-    {
-      "park": "hale",
-      "spot": "Hosmer Grove Campground",
-      "stepFree": "partial",
-      "features": [
-        "accessibleRestroom"
-      ],
-      "sourceURL": "https://www.nps.gov/hale/planyourvisit/accessibility.htm",
-      "evidence": "The Headquarters Visitor Center, Haleakalā Visitor Center, and Hosmer Grove picnic area are all accessible sites in the summit area.",
-      "note": "Evidence covers the picnic area; the page also lists accessible restrooms at Hosmer Grove. Page is from 2020."
     },
     {
       "park": "havo",
@@ -646,14 +630,14 @@
     },
     {
       "park": "pefo",
-      "spot": "Chinde Point Picnic Area",
+      "spot": "Hózhó Point Picnic Area",
       "stepFree": "partial",
       "features": [
         "accessibleRestroom"
       ],
       "sourceURL": "https://www.nps.gov/pefo/planyourvisit/accessibility.htm",
       "evidence": "The Hózhó Point picnic area has some accessible sites, including an accessible restroom.",
-      "note": "NPS now labels this site Hózhó Point (1984 Chindesaurus discovery site). Name match is based on that site description."
+      "note": "Formerly called Chinde Point."
     },
     {
       "park": "pinn",
@@ -709,15 +693,6 @@
       "sourceURL": null,
       "evidence": null,
       "note": "Shuttles are accessible; page warns bus stops and trailheads along Bear Lake Road have barriers.",
-      "checked": "https://www.nps.gov/romo/planyourvisit/physical-mobility.htm"
-    },
-    {
-      "park": "romo",
-      "spot": "Upper Beaver Meadows Trailhead",
-      "stepFree": "unknown",
-      "features": [],
-      "sourceURL": null,
-      "evidence": null,
       "checked": "https://www.nps.gov/romo/planyourvisit/physical-mobility.htm"
     },
     {

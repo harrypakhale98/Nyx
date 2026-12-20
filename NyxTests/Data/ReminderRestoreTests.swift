@@ -62,7 +62,7 @@ import Testing
 
     func model() -> PlanModel {
         PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                  detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: isolatedDefaults())
+                  detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
     }
     /// With the journal store unopened, the empty stand-in's spots never replace the ones held.
     @Test func savedSpotsSurviveAnEmptyStandInStore() {

@@ -12,7 +12,7 @@ No account, no ads, no tracking, no backend. Everything is computed on the devic
 
 - **Tonight** – the darkest places near you, with the score and what it's made of.
 - **Parks** – every park with tonight's score, a map, alerts and closures from the NPS, viewing spots and ranger night-sky programs.
-- **Plan** – the best nights in reach over the next 30, a month of nights per park with the best new-moon window marked, and a planner for your free nights.
+- **Plan** – the best nights in reach over the next 30, a month of nights per park with its best stretch marked, and a planner for your free nights.
 - **Tonight's sky** – a full-screen sky with the brightest stars named. Drag to turn it, or let it follow your iPhone.
 - **Journal** – nights you've been out, with notes and photos. Stays on the device.
 - **Field mode** – a red, full-screen view for the night itself: countdown to true darkness, moonrise and moonset, where the Milky Way core is, a dark-adaptation clock.
@@ -26,9 +26,9 @@ The score blends four things: how much moonlight falls during true darkness, how
 
 90+ Pristine, 75+ Excellent, 60+ Good, 40+ Fair, below that Poor.
 
-The weakest condition then limits the total, so a moonless night under heavy cloud or next to a city can't score well just because the other parts are good. Where there is no true darkness, or smoke fills the sky, the score is held down to match. A forecast counts in full for the next few days. Further out it is eased toward each place's usual cover for the month, and past the forecast range the score counts the Moon and darkness only. Each night is labelled with which it is.
+The weakest condition then limits the total, so a moonless night under heavy cloud or next to a city can't score well just because the other parts are good. Where there is no true darkness, or smoke fills the sky, the score is held down to match. A forecast counts in full for the next few days. Further out it is eased toward each place's usual clouds for the month, which stand alone from ten days ahead; a place with no usual clouds is scored on the Moon and darkness only. Each night is labelled with which it is.
 
-The astronomy runs on the device: NOAA solar equations for sunrise, sunset and twilight, and a low-precision Meeus lunar model for the Moon. Moonrise and moonset agree with the U.S. Naval Observatory to within a few minutes (under 4 at mid-latitude parks); terrain can shift what you see. Results were checked against USNO data, including polar and tropical cases.
+The astronomy runs on the device: NOAA solar equations for sunrise, sunset and twilight, and a low-precision Meeus lunar model for the Moon. Moonrise and moonset agree with the U.S. Naval Observatory to within about a minute, at mid-latitude parks and at parks from Alaska to American Samoa; terrain can shift what you see. Results were checked against USNO data, including polar and tropical cases.
 
 ## Privacy
 
@@ -60,7 +60,7 @@ NPS_API_KEY = your_key
 
 ### Other targets
 
-- **NyxWatch** – watchOS 26. It's embedded in the iOS app, so the Nyx scheme builds it too. The watch never uses the network; it gets saved parks and forecasts from the iPhone.
+- **NyxWatch** – watchOS 26. It's embedded in the iOS app, so the Nyx scheme builds it too. The watch never uses the network; it gets saved places and forecasts from the iPhone.
 - **NyxVision** – visionOS 26. It makes the iPhone's optional requests (clouds, smoke, park alerts, the aurora forecast), each behind its own switch, and reads `NPS_API_KEY` from the same xcconfig.
 
 ### Tests

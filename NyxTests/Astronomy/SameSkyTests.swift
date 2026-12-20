@@ -115,12 +115,51 @@ import Testing
         #expect(FollowedData(ids: ids, forecasts: forecasts, details: details, closures: [:]) == FollowedData(ids: ids, forecasts: forecasts, details: details.filter { $0.key != "zion" }, closures: [:]))
     }
 
+    /// A danger alert posted or lifted, or a park's first alert check, is news for the watch and the widgets
+    /// as a closure is: the run that brings it republishes (`ParkUpdateMarks`, compared around the park
+    /// update), and so does a change noticed outside a run (`FollowedData`). Bug-auditor, round 2: only
+    /// closures were compared, so a new "Extreme heat" danger waited on the wrist for the next run.
+    @Test func aDangerOrAFirstCheckIsNewsForTheWatchAndWidgets() throws {
+        let model=PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
+        let jotr=try park("jotr")
+        func alerts(_ list:[ParkAlert]) { model.enrichments[jotr.id]=ParkEnrichment(updated: now, alerts: list, programs: [], description: nil, programsUpdated: nil) }
+        let unchecked=SavedSkySync.marks(model)
+        #expect(!unchecked.checked.contains("jotr"))
+        // First check, nothing posted: no closure and no danger changed, yet the park is now checked.
+        alerts([])
+        let clear=SavedSkySync.marks(model)
+        #expect(clear != unchecked && clear.checked.contains("jotr") && clear.closures == unchecked.closures && clear.dangers == unchecked.dangers)
+        // A danger posted, no closure anywhere: a change.
+        alerts([ParkAlert(id: "d1", title: "Extreme Heat Warning", description: "", category: "Danger")])
+        let danger=SavedSkySync.marks(model)
+        #expect(danger != clear && danger.dangers["jotr"] != nil && danger.closures == clear.closures)
+        // So is what is handed over of the starting park, which the widget and the watch follow.
+        let home=try #require(model.home)
+        model.enrichments[home.id]=nil
+        let followed=model.savedSync.followedData(model)
+        model.enrichments[home.id]=ParkEnrichment(updated: now, alerts: [ParkAlert(id: "d2", title: "Extreme Heat Warning", description: "", category: "Danger")], programs: [], description: nil, programsUpdated: nil)
+        #expect(model.savedSync.followedData(model) != followed)
+        model.enrichments[home.id]=nil
+        // Lifted again: a change back.
+        alerts([])
+        #expect(SavedSkySync.marks(model) == clear)
+        // The followed places' hand-over differs too, for a danger and for a first check.
+        let ids=["jotr"], forecasts=["jotr": forecast(1)]
+        let plain=FollowedData(ids: ids, forecasts: forecasts, details: [:], closures: [:])
+        #expect(FollowedData(ids: ids, forecasts: forecasts, details: [:], closures: [:], dangers: ["jotr": "Extreme Heat Warning"]) != plain)
+        #expect(FollowedData(ids: ids, forecasts: forecasts, details: [:], closures: [:], checked: ["jotr"]) != plain)
+        // At a park nobody follows, neither is.
+        #expect(FollowedData(ids: ids, forecasts: forecasts, details: [:], closures: [:], dangers: ["deva": "Extreme Heat Warning"], checked: ["deva"]) == plain)
+    }
+
     /// The widgets' snapshot scores every followed place as the app does, a widget set to a park
     /// that is not saved included: same score, band, basis and limit, tonight and the week ahead.
     @Test func theSnapshotScoresEveryFollowedPlaceAsTheAppDoes() throws {
         let model = PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                              detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: isolatedDefaults())
-        let saved = ["jotr", "deva", "hale"], reference = Date.now
+                              detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
+        // A fixed moment (a waxing crescent in late January), so the result never rests on today's Moon.
+        let saved = ["jotr", "deva", "hale"], reference = try date("2027-01-12T03:00:00Z")
+        model.pinClock(reference); model.presentOverride = reference
         let ids = SavedSkySync.followedIDs(saved: saved, home: "chis", tonight: "grba", watch: [], widgets: ["yell"])
         model.forecasts = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ($1, forecast($0+1, at: reference)) })
         model.details = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ($1, detail($0+1, at: reference)) })
@@ -147,8 +186,9 @@ import Testing
     /// and the models' ties, tonight and the week ahead.
     @Test func aWidgetSetToAnyParkScoresItAsTheAppDoes() throws {
         let model = PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                              detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: isolatedDefaults())
-        let reference = Date.now
+                              detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
+        let reference = try date("2027-01-12T03:00:00Z")
+        model.pinClock(reference); model.presentOverride = reference
         model.forecasts = Dictionary(uniqueKeysWithValues: model.parks.enumerated().map { ($1.id, forecast($0+1, at: reference)) })
         model.details = Dictionary(uniqueKeysWithValues: model.parks.enumerated().map { ($1.id, detail($0+1, at: reference)) })
         let saved = try ["jotr", "deva"].map(park)

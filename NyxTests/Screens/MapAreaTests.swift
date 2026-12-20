@@ -108,12 +108,12 @@ struct MapSpeedBenchmarks {
     private func ms(_ duration: Duration) -> Double { Double(duration.components.seconds)*1000+Double(duration.components.attoseconds)/1e15 }
     @Test func worldMapFirstOpen() async {
         let clock=ContinuousClock()
-        let cold=PlanModel()
+        let cold=PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
         await cold.catalogReady()
         let frame=SkyMap.frame(.world,origin:nil,radiusMeters:0)
         let pool=SkyMap.pool(cold.mapPlaces,in:frame)
         let before=clock.measure { _=SkyMap.shown(pool) { $0.map { cold.night($0) }.sorted(by:NightPlanner.better).map(\.park) } }
-        let warm=PlanModel()
+        let warm=PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
         await warm.catalogReady()
         let warmPool=SkyMap.pool(warm.mapPlaces,in:frame)
         let off=await clock.measure { await warm.prepareNights(warmPool.rest,count:1) }

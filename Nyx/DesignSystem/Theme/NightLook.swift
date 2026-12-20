@@ -129,6 +129,16 @@ nonisolated enum NightMark: Equatable, Sendable {
     }
     /// One sentence for a legend, said only when the stars are drawn.
     static var legend: String { String(localized:"Star-shaped marks are Excellent or Pristine nights.") }
+    /// What a week's fills mean, one set of words on iPhone and the watch: a night that counts no clouds is
+    /// drawn hollow too, and named where the week has one; the ring only where one is drawn.
+    static func weekLegend(_ nights:[Night],ringed:Bool)->String {
+        switch (ringed,nights.contains { $0.basis == .usual && $0.score.cloudPoints == nil }) {
+        case (true,false): String(localized:"Solid: forecast. Half-filled: an early look. Hollow: usual clouds. The ring marks the week's best night.")
+        case (false,false): String(localized:"Solid: forecast. Half-filled: an early look. Hollow: usual clouds.")
+        case (true,true): String(localized:"Solid: forecast. Half-filled: an early look. Hollow: usual clouds, or the Moon and darkness only. The ring marks the week's best night.")
+        case (false,true): String(localized:"Solid: forecast. Half-filled: an early look. Hollow: usual clouds, or the Moon and darkness only.")
+        }
+    }
     /// A week's dot radius, `largest` being the surface's biggest: the week's lowest score at 0.32 of
     /// it, its highest at all of it, the rest between by score; a week of one score draws every dot
     /// at 0.66. Across the week's own range, so a week of 40s to 60s still shows its peak where sizes

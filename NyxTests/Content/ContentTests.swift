@@ -75,10 +75,10 @@ struct ContentTests {
         #expect(TonightMap.radius(score: 0) == 1.5 && TonightMap.radius(score: 100) == 9.5)
         #expect(abs(TonightMap.radius(score: 50)-(1.5+8*pow(0.5, 1.5)))<1e-12)
         #expect(TonightMap.fillOpacity(score: 0) == 0.45 && TonightMap.fillOpacity(score: 100) == 0.95)
-        // Drawn, the ramp is held at 3:1 (WCAG 1.4.11): from 50% in amber, from 70% through night vision's red.
+        // Drawn, the ramp is held at 3:1 (WCAG 1.4.11): from 50% in amber, from 80% through night vision's red (every eye).
         let standard=NyxPalette(nightVision: false, highContrast: false), night=NyxPalette(nightVision: true, highContrast: false)
         #expect(standard.markOpacity(score: 0) == 0.5 && standard.markOpacity(score: 38) == TonightMap.fillOpacity(score: 38))
-        #expect(night.markOpacity(score: 38) == 0.7 && night.markOpacity(score: 90) == TonightMap.fillOpacity(score: 90))
+        #expect(night.markOpacity(score: 38) == 0.8 && night.markOpacity(score: 90) == TonightMap.fillOpacity(score: 90))
         for s in stride(from: 0, through: 100, by: 5) { #expect(night.markOpacity(score: s) >= standard.markOpacity(score: s)) }
         for s in stride(from: 0, to: 100, by: 5) { #expect(TonightMap.radius(score: s+5)>TonightMap.radius(score: s)) }
         #expect(TonightMap.radius(score: 140) == TonightMap.radius(score: 100) && TonightMap.radius(score: -3) == TonightMap.radius(score: 0))
@@ -246,22 +246,44 @@ struct ContentTests {
             }
         }
     }
-    /// Nothing about From home tonight leaves the device: a full refresh (clouds, detail, alerts,
-    /// campgrounds) never carries the city's or the device's coordinates.
+    /// Nothing about From home tonight leaves the device: with Chicago chosen as the starting point,
+    /// a full refresh (clouds for every place the model follows, detail, alerts, campgrounds, the aurora)
+    /// never carries a coordinate near Chicago's, however a request rounds it. The check reads every
+    /// latitude and longitude in every request, and a control shows it does see a park's.
     @MainActor @Test func fromHomeSendsNothing() async throws {
         let place=try #require(StartingPlaces.named("Chicago, IL"))
-        let origin=try #require(HomeSky.origin(location: (41.8781, -87.6298), place: place, park: nil))
-        _=HomeSky(origin: origin, now: .now)
         let http=HeaderHTTP([:])
         let model=PlanModel(weather: WeatherService(transport: http, persist: false), parkStore: ParkStore(transport: http, persist: false),
-                            detail: ForecastDetailService(transport: http, persist: false))
+                            detail: ForecastDetailService(transport: http, persist: false), aurora: AuroraService(transport: http, persist: false),
+                            defaults: isolatedDefaults())
+        model.choose(place)
+        #expect(model.homePlace == place && model.originName == place.name)
+        await model.catalogReady()
         await model.refresh(model.parks, force: true, programs: true)
+        await model.refreshForecasts(watching: model.places, force: true)
         await model.refreshCampgrounds(force: true)
         let recorded=await http.calls
-        let urls=recorded.map { $0.url.absoluteString }
-        #expect(!urls.isEmpty)
-        for coordinate in ["41.8781", "-87.6298", String(place.latitude), String(place.longitude)] {
-            #expect(!urls.contains { $0.contains(coordinate) }, "\(coordinate)")
+        let urls=recorded.map(\.url)
+        #expect(urls.count >= 2, "\(urls)")
+        /// Every (latitude, longitude) pair a request names, however its parameters spell them.
+        func points(_ url: URL) -> [(Double, Double)] {
+            let items=URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            func numbers(_ names: [String]) -> [Double] {
+                items.filter { names.contains($0.name.lowercased()) }.flatMap { ($0.value ?? "").split(separator: ",").compactMap { Double($0) } }
+            }
+            let lats=numbers(["latitude", "lat"]), lons=numbers(["longitude", "lon", "lng"])
+            return Array(zip(lats, lons))
+        }
+        func near(_ point: (Double, Double), _ latitude: Double, _ longitude: Double) -> Bool {
+            abs(point.0-latitude) < 0.15 && abs(point.1-longitude) < 0.15
+        }
+        // The control: the model's own park requests are read, so a coordinate sent would be seen.
+        let jotr=try #require(model.park("jotr"))
+        #expect(urls.contains { points($0).contains { near($0, jotr.forecastPoint.latitude, jotr.forecastPoint.longitude) } },
+                "no request named Joshua Tree's point: the check reads nothing")
+        for url in urls {
+            #expect(!points(url).contains { near($0, place.latitude, place.longitude) }, "\(url)")
+            #expect(!url.absoluteString.localizedCaseInsensitiveContains("chicago"), "\(url)")
         }
     }
 }

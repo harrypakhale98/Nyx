@@ -85,7 +85,7 @@ struct SpotPanel: View {
                 if !spot.description.isEmpty { Text(spot.description).font(.subheadline).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) }
                 CoordinateActions(latitude:spot.latitude,longitude:spot.longitude,shown:coordinates,copyHint:String(localized:"Copies \(coordinates)."),spacing:14)
                 Text(cloudLine).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
-                Divider().overlay(palette.line)
+                Divider().overlay(palette.rule)
                 ViewThatFits(in:.horizontal) {
                     HStack(spacing:10) { editActions }
                     VStack(alignment:.leading,spacing:6) { editActions }

@@ -63,6 +63,9 @@ nonisolated struct NightChart: Sendable {
         let usual=nights.filter { $0.basis == .usual }
         let estimates=usual.count, cloudless=usual.filter { $0.score.cloudPoints == nil }.count
         let first=best.spokenSummary(.chartBest)
+        // A forecast that should reach a night and is missing or too old is "unavailable", never "yet":
+        // the note under Plan's lists (`UsualCloudsNote`) says so, for every night or the marked ones.
+        if let note=UsualCloudsNote(nights), note.unavailable { return Sentences.join([first,estimates==nights.count ? note.plain : note.marked]) }
         let second=estimates==0 ? (nights.allSatisfy { $0.score.hasForecast } ? String(localized:"Every night includes a cloud forecast.") : String(localized:"Every night includes a cloud forecast; the later ones are an early look."))
             : estimates==nights.count ? (cloudless==0 ? String(localized:"No night has a cloud forecast yet; scores use each park's usual clouds.")
                 : cloudless==estimates ? String(localized:"No night has a cloud forecast yet; scores count the Moon and darkness only.")

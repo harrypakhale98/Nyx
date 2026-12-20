@@ -3,8 +3,8 @@ import SwiftData
 import WidgetKit
 
 /// Nyx in Assistive Access: one answer, in large type, with nothing to learn. Three choices:
-/// "Tonight" (the darkest park within reach of the chosen starting point), "Saved parks" and the
-/// "Red light" switch, which is the same night vision as the full app's.
+/// "Tonight" (the darkest park within reach of the chosen starting point), "Saved places" and the
+/// "Night vision" switch, the same one as the full app's.
 /// Each park is one card: its name, the night in one phrase ("An excellent night for stars"), the Moon as it
 /// will look, when true darkness begins, and a closure if the park reported one. No river,
 /// calendar, journal or Ask Nyx. The same `PlanModel` and journal store as the full app; system
@@ -59,7 +59,7 @@ struct AssistiveHome: View {
             NavigationLink { AssistiveSaved() } label:{ Label("Saved places",systemImage:"star") }
             // Night vision, shared with the full app, widgets, the Live Activity and the watch. Reads
             // the palette, so what the switch says is what the screen shows.
-            Toggle(isOn:Binding(get:{ palette.nightVision },set:{ NightVisionMode.turnedByHand(); nightVision=$0 })) { Label("Red light",systemImage:"flashlight.on.circle") }
+            Toggle(isOn:Binding(get:{ palette.nightVision },set:{ NightVisionMode.turnedByHand(); nightVision=$0 })) { Label("Night vision",systemImage:"flashlight.on.circle") }
                 // A track that stays distinct from the white thumb once the screen is red.
                 .tint(palette.controlTint)
         }
@@ -181,6 +181,7 @@ struct AssistiveParkCard: View {
             // A closure is the second thing said, before the night itself, as on every other surface:
             // the warning glyph in its red, the words in starlight, named in full here (`ClosureLabel`).
             if let closure=model.closure(park) { ClosureLabel(closure, named: true, font: .title3.weight(.semibold)) }
+            else if let danger=model.danger(park) { DangerLabel(danger, named: true, font: .title3.weight(.semibold)) }
             Text(Self.word(night)).font(.title.weight(.semibold)).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
             MoonView(geometry: AstronomyEngine().moon(for: night).geometry).frame(maxWidth: 200).frame(maxWidth: .infinity)
             Text(Self.darkLine(night)).font(.title2).fixedSize(horizontal: false, vertical: true)

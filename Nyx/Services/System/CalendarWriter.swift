@@ -17,7 +17,7 @@ import Foundation
         let done=added(defaults)
         return nights.filter { !done.contains(id($0)) }
     }
-    static func add(_ nights: [Night], closure: String?, defaults: UserDefaults = .standard) async -> Outcome {
+    static func add(_ nights: [Night], closure: String?, danger: String?, defaults: UserDefaults = .standard) async -> Outcome {
         let wanted=fresh(nights,defaults:defaults)
         guard !wanted.isEmpty else { return .alreadyAdded }
         let store=EKEventStore()
@@ -25,7 +25,7 @@ import Foundation
         guard let calendar=store.defaultCalendarForNewEvents else { return .failed }
         var saved: [String]=[]
         for night in wanted {
-            let draft=CalendarDraft(night:night,closure:closure), event=EKEvent(eventStore:store)
+            let draft=CalendarDraft(night:night,closure:closure,danger:danger), event=EKEvent(eventStore:store)
             event.title=draft.title; event.startDate=draft.start; event.endDate=draft.end; event.timeZone=draft.timeZone
             event.location=draft.location; event.notes=draft.notes; event.url=draft.url; event.calendar=calendar
             if (try? store.save(event,span:.thisEvent,commit:false)) != nil { saved.append(id(night)) }

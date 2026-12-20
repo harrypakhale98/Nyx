@@ -94,6 +94,10 @@ import Testing
         #expect(chart.summary.contains("Nights without a cloud forecast yet: 1 of 3. Those count the Moon and darkness only."))
         // Without a spread, one series.
         #expect(NightChart.nights(nights, title: "River").series.count == 1)
+        // A forecast that is missing, not still to come, is "unavailable", never "yet", as the rows say it.
+        let shut = nights.map { Night(park: $0.park, sky: $0.sky, score: $0.score, cloudCover: $0.cloudCover, forecastUpdated: $0.forecastUpdated, beyondForecast: false) }
+        #expect(!NightChart.summary(shut).contains("yet") && NightChart.summary(shut).contains("Cloud forecast unavailable"))
+        #expect(NightChart.summary([shut[2]]).hasSuffix("Cloud forecast unavailable. Only the Moon and darkness count."))
         // A month that counts no clouds at all says so, never that it uses the usual clouds.
         let bare = try ["2026-12-10", "2026-12-11"].map { try night(jotr, $0) }
         #expect(NightChart.summary(bare).hasSuffix("No night has a cloud forecast yet; scores count the Moon and darkness only."))

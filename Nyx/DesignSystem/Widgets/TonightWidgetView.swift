@@ -18,6 +18,14 @@ struct TonightEntry:TimelineEntry {
     var relevance:TimelineEntryRelevance?=nil
     /// The shown park's closure, as the app words it beside the score (from the snapshot).
     var closure:String?=nil
+    /// Where no closure stands, the shown park's danger alert (`SavedSkySnapshot.danger`): the face's first note.
+    var danger:String?=nil
+    /// No park update covered the shown national park, so its closures are not known (`SavedSkySnapshot.closuresUnchecked`).
+    var unchecked=false
+    /// The clouds the shown place's score counts are old (`CloudSource.faceOld`), as Tonight and the watch say.
+    var cloudsOld=false
+    /// "Cloud forecasts" is off in Your privacy: an old forecast names the switch instead of asking to refresh.
+    var forecastsOff=false
     /// Set to a saved spot or world place that is no longer saved: its name ("" when unknown). The
     /// widget says so, rather than showing another place under the setting's name.
     var unsaved:String?=nil
@@ -31,6 +39,15 @@ struct TonightEntry:TimelineEntry {
     var selectionScope:String?=nil
     /// The night on the face: tonight, or the night of the week the buttons moved to.
     var shown:Night? { offset>0 && offset<week.count ? week[offset] : night }
+    /// What a face says under the score where it has room, in the order the watch's faces use
+    /// (`FaceNote`): a danger alert (never beside a closure, which has its own line), no true darkness,
+    /// since it is why the score is low, then closures not checked, then an old forecast.
+    func notes(_ night:Night)->[FaceNote] {
+        FaceNote.notes(cloudsOld:cloudsOld,dataDiffers:false,forecastsOff:forecastsOff,noDarkness:night.sky.darkHours == 0,
+                       danger:shownDanger,unchecked:closure == nil && unchecked)
+    }
+    /// The danger alert the face shows, only where no closure stands.
+    var shownDanger:String? { closure == nil ? danger : nil }
     /// The night on the face carries a soft plate in the week's column or the month's cell, tonight
     /// included, wherever night buttons can move it.
     func marks(_ candidate:Night)->Bool { stepScope != nil && candidate.id == shown?.id }
@@ -101,11 +118,26 @@ struct TonightTimeline {
             months[key]=month
         }
         let relevance=NightPlanner.relevance(at:date,nights:tonight)
+        let place=shown?.park
+        let old=place.map { CloudSource.faceOld($0,forecast:snapshot?.forecasts[$0.id]?.updated,layers:snapshot?.details?[$0.id]?.layers?.updated,at:date) } ?? false
         return TonightEntry(date:date,night:shown,nightVision:SharedSettings.defaults.bool(forKey:NightLook.nightVisionKey),week:week,month:month,
                             position:pinned == nil ? shown.map { WidgetSelection.position(of:$0,in:tonight) } ?? 0 : 0,savedCount:pinned == nil ? parks.count : 0,
                             relevance:TimelineEntryRelevance(score:relevance.score,duration:relevance.duration),
-                            closure:shown.flatMap { snapshot?.closures[$0.park.id] },offset:offset,stepScope:shown == nil ? nil : stepScope,
+                            closure:shown.flatMap { snapshot?.closures[$0.park.id] },danger:place.flatMap { snapshot?.danger($0) },
+                            // Before any snapshot (the app not opened since install) nothing is checked: a national park says so.
+                            unchecked:place.map { p in snapshot.map { $0.closuresUnchecked(p) } ?? (p.nps != nil) } ?? false,
+                            cloudsOld:old,forecastsOff:snapshot?.forecastsOff ?? false,offset:offset,stepScope:shown == nil ? nil : stepScope,
                             selectionScope:shown == nil ? nil : selectionScope)
+    }
+    /// When the clouds each park the widget can show counts turn old (`CloudSource.lifetime` after they
+    /// were issued, as `CloudSource.faceOld` reads them), between `start` and `end`: an entry then puts
+    /// "No recent forecast" on the face on time, not up to an hour late. As the watch's faces do
+    /// (`WatchTimeline.ageMoments`).
+    func ageMoments(from start:Date,to end:Date)->[Date] {
+        guard unsaved == nil else { return [] }
+        return (pinned.map { [$0] } ?? snapshot?.parks ?? []).compactMap { park in
+            CloudSource.issued(park,forecast:snapshot?.forecasts[park.id]?.updated,layers:snapshot?.details?[park.id]?.layers?.updated)?.addingTimeInterval(CloudSource.lifetime)
+        }.filter { $0>start && $0<end }
     }
     /// When each park the widget can show moves on to its next night (`Park.nightTurnovers`).
     func turnovers(from start:Date,to end:Date)->[Date] {
@@ -135,23 +167,26 @@ struct TonightControlValue:Sendable {
     let symbol:String
     /// The park's closure line, when it has one.
     var closure:String?=nil
-    init(parkID:String?,name:String?,score:Int?,symbol:String,closure:String?=nil) {
-        self.parkID=parkID; self.name=name; self.score=score; self.symbol=symbol; self.closure=closure
+    /// Where none stands, its danger alert (`SavedSkySnapshot.danger`).
+    var danger:String?=nil
+    init(parkID:String?,name:String?,score:Int?,symbol:String,closure:String?=nil,danger:String?=nil) {
+        self.parkID=parkID; self.name=name; self.score=score; self.symbol=symbol; self.closure=closure; self.danger=danger
     }
     /// The control's second line: the park, and its closure in the Park Service's words where it has
     /// one ("Joshua Tree · Keys View Road closed at night"), cut by the control if it must be. A control
     /// is drawn from its text and symbol alone, with no label of its own for VoiceOver, so the
-    /// closure is said in words beside the warning glyph rather than left to the glyph.
+    /// closure is said in words beside the warning glyph rather than left to the glyph. Where none
+    /// stands, a danger alert takes its place.
     var subtitle:String {
         guard let name else { return String(localized:"Save a place in Nyx") }
-        guard let closure else { return name }
+        guard let closure=closure ?? danger.map(DangerLine.shown) else { return name }
         return String(localized:"\(name) · \(closure)")
     }
     /// The set park's night, else the darkest saved park's (`NightPlanner.best`, as everywhere);
     /// no score before any park is saved. Never the park the widget's "next" button moved to: the
     /// control answers "where is darkest tonight", whatever a widget is showing. Darkest is the sky
     /// alone: a closure there never moves the answer, and takes the Moon's place as the symbol, as
-    /// on the Lock Screen's inline widget.
+    /// on the Lock Screen's inline widget; where none stands, a danger alert does the same.
     /// Set to a place no longer saved: it says so, and a tap opens Nyx.
     static let unsaved=TonightControlValue(parkID:nil,name:String(localized:"No longer saved"),score:nil,symbol:"mappin.slash")
     init(snapshot:SavedSkySnapshot?,pinned:Park?,now:Date) {
@@ -160,9 +195,9 @@ struct TonightControlValue:Sendable {
         guard let night=NightPlanner.best(parks.map { planner.night($0,on:$0.currentNight(at:now),now:now) }) else {
             self.init(parkID:nil,name:nil,score:nil,symbol:"moon.stars"); return
         }
-        let closure=snapshot?.closures[night.park.id]
+        let closure=snapshot?.closures[night.park.id], danger=closure == nil ? snapshot?.danger(night.park) : nil
         self.init(parkID:night.park.id,name:night.park.shortName,score:night.score.value,
-                  symbol:closure != nil ? ClosureLine.symbol : night.sky.moon.symbolName(southern:night.park.latitude<0),closure:closure)
+                  symbol:closure != nil ? ClosureLine.symbol : danger != nil ? DangerLine.symbol : night.sky.moon.symbolName(southern:night.park.latitude<0),closure:closure,danger:danger)
     }
 }
 /// A widget set to a place no longer saved (a spot deleted, a place abroad unsaved): it names the
@@ -250,17 +285,20 @@ struct TonightWidgetView:View {
         if let night=entry.night {
             if family == .accessoryInline {
                 // Above the clock: "☾ 94 Joshua Tree", tonight's phase as the symbol, or the warning sign in
-                // its place when the park has a closure: this widget can follow any place, so the name stays,
-                // and the spoken summary says the closure in full.
+                // its place when the park has a closure (a danger alert's outline sign where none stands):
+                // this widget can follow any place, so the name stays, and the spoken summary says it in full.
                 Label { Text(verbatim:"\(night.score.value) \(night.park.shortName)") } icon:{
-                    Image(systemName:entry.closure == nil ? night.sky.moon.symbolName(southern:night.park.latitude<0) : ClosureLine.symbol)
+                    Image(systemName:entry.closure != nil ? ClosureLine.symbol : entry.shownDanger != nil ? DangerLine.symbol : night.sky.moon.symbolName(southern:night.park.latitude<0))
                 }.summarized(summary(night))
             } else if family == .accessoryCircular {
                 // The Lock Screen ring echoes the app's celestial gauge.
                 // The Moon in the ring's opening is tonight's actual phase, or the warning glyph when
                 // the park has a closure: the ring keeps the score, the summary says the rest.
                 Gauge(value:Double(night.score.value),in:0...100) {
-                    if entry.closure != nil { Image(systemName:"exclamationmark.triangle.fill").foregroundStyle(caution).widgetAccentable() } else { MoonSymbol(night:night) }
+                    if entry.closure != nil { Image(systemName:"exclamationmark.triangle.fill").foregroundStyle(caution).widgetAccentable() }
+                    // A danger alert where none stands: its outline sign in ink.
+                    else if entry.shownDanger != nil { Image(systemName:DangerLine.symbol).foregroundStyle(ink).widgetAccentable() }
+                    else { MoonSymbol(night:night) }
                 } currentValueLabel: {
                     // Two digits inside a fixed ring: shrink rather than spill over the arc at large sizes.
                     Text("\(night.score.value)").scoreNumeral(.title3,accent:accent).minimumScaleFactor(0.6).widgetAccentable().modifier(NightTurn(value:night.score.value,reduceMotion:reduceMotion))
@@ -272,11 +310,21 @@ struct TonightWidgetView:View {
                 // cut. A closure adds "Closure alert" below; where three lines cannot fit, it takes the
                 // band's place beside the score (the band stays in the spoken summary). The score and
                 // the closure are never cut.
+                // A note ("Closures not checked", "No true darkness") rides under the score where it fits. A
+                // danger alert is the first note and, like a closure, never gives way: where its line cannot
+                // fit, its mark takes the band's place.
                 ViewThatFits(in:.vertical) {
-                    lockHero(night,numeral:.title)
-                    lockHero(night,numeral:.title3)
-                    lockHero(night,numeral:.title3,shortBand:true)
-                    if entry.closure != nil { lockHero(night,numeral:.title3,closureBesideScore:true) }
+                    if !entry.notes(night).isEmpty && entry.closure == nil {
+                        lockHero(night,numeral:.title,note:true)
+                        lockHero(night,numeral:.title3,note:true)
+                        if entry.shownDanger != nil { lockHero(night,numeral:.title3,shortBand:true,note:true) }
+                    }
+                    if entry.shownDanger == nil {
+                        lockHero(night,numeral:.title)
+                        lockHero(night,numeral:.title3)
+                        lockHero(night,numeral:.title3,shortBand:true)
+                    }
+                    if entry.closure != nil || entry.shownDanger != nil { lockHero(night,numeral:.title3,closureBesideScore:true) }
                 }.dynamicTypeSize(.small ... .xxxLarge).summarized(summary(night))
             } else if portraitXL, let month=entry.month, !typeSize.isAccessibilitySize {
                 portraitContent(night,month:month).summarized(summary(night)).overlay(alignment:.topTrailing) { cycleButton(night) }
@@ -296,11 +344,16 @@ struct TonightWidgetView:View {
                         weekStrip(entry.week)
                     }
                     closureLine(.caption2).accessibilityHidden(true)
+                    // Where no closure stands, the first note takes its line.
+                    noteLines(shown,.caption2,limit:1).accessibilityHidden(true)
                 }.overlay(alignment:.topTrailing) { cycleButton(night) }
             } else {
                 // The small widget (and medium at accessibility sizes) marks a closure in a short
                 // line; the whole of it is in the spoken summary and on the park's page.
                 ViewThatFits(in:.vertical) {
+                    // The notes under the place's name where they fit, else the first; the summary says them all.
+                    homeContent(night,closureMark:true,notes:2)
+                    homeContent(night,closureMark:true,notes:1)
                     homeContent(night,closureMark:true)
                     // Prefer full Dynamic Type; only a fixed widget footprint needs
                     // the compact fallback. The app's detail remains fully reflowing.
@@ -351,6 +404,8 @@ struct TonightWidgetView:View {
             .buttonStyle(.plain).dynamicTypeSize(.small ... .large)
             .accessibilityLabel("Next saved place")
             .accessibilityValue("Showing \(night.park.shortName), \(entry.position) of \(entry.savedCount)")
+            // Voice Control answers to the name and to what the button shows ("2 of 3").
+            .accessibilityInputLabels([Text("Next saved place"),Text("\(entry.position) of \(entry.savedCount)")])
         }
     }
     /// The park's closure as the app shows it beside the score: the warning glyph in its warm red, the
@@ -370,6 +425,37 @@ struct TonightWidgetView:View {
         if let closure=entry.closure {
             Label { Text(closure).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.85) } icon:{ Image(systemName:"exclamationmark.triangle.fill").foregroundStyle(caution).accessibilityHidden(true) }
                 .font(font.weight(.medium)).widgetAccentable()
+        }
+    }
+    /// A danger alert where no closure stands, in one line where a note line cannot show it whole: its
+    /// outline sign and the Park Service's words, both in ink (`DangerLine`), cut by the line if they must
+    /// be; the whole of it is in the spoken summary and on the park's page.
+    @ViewBuilder private func dangerMark(_ font:Font)->some View {
+        if let danger=entry.shownDanger {
+            Label { Text(DangerLine.shown(danger)).lineLimit(1).minimumScaleFactor(0.85) } icon:{ Image(systemName:DangerLine.symbol).accessibilityHidden(true) }
+                .foregroundStyle(ink).font(font.weight(.medium)).widgetAccentable()
+        }
+    }
+    /// The closure's mark, else the danger alert's.
+    @ViewBuilder private func accessMark(_ font:Font)->some View {
+        if entry.closure != nil { closureMark(font) } else { dangerMark(font) }
+    }
+    /// The face's notes (`FaceNote`), muted, one to a line, never cut: `limit` keeps the first ones
+    /// where room is short. Nothing with a closure beside the score, which is the line that must show.
+    /// A danger alert, first, is safety: its outline sign and its words in ink (`DangerLine`), two lines at most.
+    @ViewBuilder private func noteLines(_ night:Night,_ font:Font,limit:Int=3)->some View {
+        let notes=Array(entry.notes(night).prefix(limit))
+        if entry.closure == nil, !notes.isEmpty {
+            VStack(alignment:.leading,spacing:1) {
+                ForEach(notes,id:\.self) { note in
+                    if let danger=note.danger {
+                        Label { Text(DangerLine.shown(danger)).lineLimit(2).minimumScaleFactor(0.85) } icon:{ Image(systemName:DangerLine.symbol).accessibilityHidden(true) }
+                            .foregroundStyle(ink).fontWeight(.medium).widgetAccentable()
+                    } else {
+                        Text(note.short).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true)
+                    }
+                }
+            }.font(font).frame(maxWidth:.infinity,alignment:.leading)
         }
     }
     /// The small and medium widgets' eyebrow, never cut: spaced capitals where they fit, then a
@@ -430,36 +516,41 @@ struct TonightWidgetView:View {
     /// The Lock Screen rectangle: the park, then the score as the hero with its band beside it,
     /// then a closure's mark. `closureBesideScore` puts the mark in the band's place, for two lines;
     /// `shortBand` shows the band's one word where its whole line would not fit.
-    private func lockHero(_ night:Night,numeral:Font.TextStyle,closureBesideScore:Bool=false,shortBand:Bool=false)->some View {
+    private func lockHero(_ night:Night,numeral:Font.TextStyle,closureBesideScore:Bool=false,shortBand:Bool=false,note:Bool=false)->some View {
         VStack(alignment:.leading,spacing:0) {
             // Serif, as the park's name is on every other face.
             Text(night.park.shortName).font(.system(.headline,design:.serif)).lineLimit(1)
             HStack(alignment:.firstTextBaseline,spacing:6) {
                 Text("\(night.score.value)").scoreNumeral(numeral,accent:accent).widgetAccentable().modifier(NightTurn(value:night.score.value,reduceMotion:reduceMotion))
-                if closureBesideScore { closureMark(.caption) }
+                if closureBesideScore { accessMark(.caption) }
                 else if shortBand { Text(night.compactBandLabel).font(.caption).lineLimit(1).minimumScaleFactor(0.8) }
                 // Unlimited here, so a band that needs a third line does not fit and the short word is chosen.
                 else { Text(night.bandWithBasis).font(.caption).fixedSize(horizontal:false,vertical:true) }
             }
             if !closureBesideScore { closureMark(.caption) }
+            if note { noteLines(night,.caption,limit:1) }
         }.frame(maxWidth:.infinity,alignment:.leading)
     }
     /// `closureMark` puts "Closure alert" in the eyebrow's place (the small widget); the medium
     /// widget shows the closure's own words below instead. The Moon rides the widget's top trailing
     /// corner on the small widget; on the medium one, whose corner belongs to the week, it sits just
     /// after the eyebrow, never floating mid-row at the edge of a narrow column.
-    private func homeContent(_ night:Night,closureMark mark:Bool=false)->some View {
+    private func homeContent(_ night:Night,closureMark mark:Bool=false,notes:Int=0)->some View {
         let pinned=family == .systemSmall
         return VStack(alignment:.leading,spacing:4) {
             if !typeSize.isAccessibilitySize {
                 HStack(alignment:.center,spacing:6) {
                     if mark && entry.closure != nil { closureMark(.caption2) }
+                    // A danger alert takes the eyebrow's place too where no note line shows it.
+                    else if mark && notes == 0 && entry.shownDanger != nil { dangerMark(.caption2) }
                     else { nightEyebrow(night) }
                     if pinned { Spacer(minLength:4) }
                     moon(night).frame(width:18,height:18).id(night.id)
                     if !pinned { Spacer(minLength:0) }
                 }
-            } else if mark { closureMark(.caption2) }
+            } else if mark && entry.closure != nil { closureMark(.caption2) }
+            // Only where no note line below shows it (`noteLines`): never the same alert twice.
+            else if mark && notes == 0 { dangerMark(.caption2) }
             // The band word straight under the numeral, as on the dial.
             VStack(alignment:.leading,spacing:0) {
                 Text("\(night.score.value)").scoreNumeral(size:48,accent:accent).widgetAccentable()
@@ -468,6 +559,7 @@ struct TonightWidgetView:View {
             }
             Text(night.park.shortName).font(.system(.caption,design:.serif)).fixedSize(horizontal:false,vertical:true)
             basisNote(night,.caption2)
+            if notes>0 { noteLines(night,.caption2,limit:notes) }
         }.frame(maxWidth:.infinity,alignment:.leading)
         // While a night button's tap is being answered, the system marks what is about to change.
         .invalidatableContent(entry.stepScope != nil)
@@ -557,14 +649,14 @@ struct TonightWidgetView:View {
             HStack(spacing:0) {
                 ForEach(week) { night in
                     VStack(spacing:5) {
-                        Text(night.park.weekdayInitial(night.id)).font(.caption2.weight(night.id==best ? .bold : .regular)).foregroundStyle(night.id==best ? ink : muted)
+                        Text(night.park.weekdayInitial(night.id)).font(.caption2.weight(night.id==best ? .bold : .regular)).foregroundStyle(night.id==best || entry.marks(night) ? ink : muted)
                         ZStack {
                             if night.id==best { Circle().stroke(accent.opacity(0.8),lineWidth:0.8).frame(width:22,height:22) }
                             // 8 pt at most, so the 11 pt ring stays just outside the largest dot, as in the app.
                             let d=2*NightMark.drawnRadius(NightMark.radius(score:night.score.value,low:low,high:high,largest:8),fill:night.basis.fill,lineWidth:1,stroke:1)
                             NightDot(fill:night.basis.fill,color:accent,fillOpacity:palette.markOpacity(score:night.score.value),lineWidth:palette.stroke,mark:NightMark.mark(night,differentiate:differentiate)).frame(width:d,height:d).widgetAccentable()
                         }.frame(height:24)
-                        Text("\(night.score.value)").font(.caption2.monospacedDigit()).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.8)
+                        Text("\(night.score.value)").font(.caption2.monospacedDigit()).foregroundStyle(entry.marks(night) ? ink : muted).lineLimit(1).minimumScaleFactor(0.8)
                     }.frame(maxWidth:.infinity)
                     // The night on the face, where the buttons can move it.
                     .background { if entry.marks(night) { RoundedRectangle(cornerRadius:8).fill(ink.opacity(tinted ? 0.2 : 0.12)) } }
@@ -579,7 +671,7 @@ struct TonightWidgetView:View {
     }
     private func compactContent(_ night:Night)->some View {
         VStack(alignment:.leading,spacing:4) {
-            closureMark(.caption2)
+            accessMark(.caption2)
             // In the accent group as on every other face, so a tinted Home Screen keeps the score its hero.
             VStack(alignment:.leading,spacing:0) {
                 Text("\(night.score.value)").scoreNumeral(size:40,accent:accent).widgetAccentable().modifier(NightTurn(value:night.score.value,reduceMotion:reduceMotion))
@@ -627,8 +719,18 @@ struct TonightWidgetView:View {
                 }.invalidatableContent(entry.stepScope != nil)
                 monthGrid(night.park,month:month,shown:entry.marks(night) ? night.id : nil)
                 HStack(spacing:6) {
-                    // The ring already marks the best night; a closure the header cannot hold takes its line.
+                    // The ring already marks the best night; a closure the header cannot hold takes its line,
+                    // and so does a note (`FaceNote`), a danger alert first, with its own mark.
                     if !isTonight(night), entry.closure != nil { closureMark(.caption2) }
+                    else if entry.shownDanger != nil { dangerMark(.caption2) }
+                    else if entry.closure == nil, let note=entry.notes(night).first {
+                        // Two notes share the line where they fit whole, else the first alone.
+                        let both=entry.notes(night).prefix(2).map(\.short).joined(separator:" · ")
+                        ViewThatFits(in:.horizontal) {
+                            Text(verbatim:both).lineLimit(1)
+                            Text(note.short).lineLimit(1).minimumScaleFactor(0.8)
+                        }.font(.caption2).foregroundStyle(muted)
+                    }
                     else if let best=month.best, let top=month.nights.compactMap({ $0 }).first(where:{ $0.id==best }) {
                         Text(Self.bestLine(top,shown:night,tonightShown:isTonight(night))).font(.caption2).lineLimit(1).minimumScaleFactor(0.8)
                     }
@@ -656,6 +758,7 @@ struct TonightWidgetView:View {
                 VStack(alignment:.leading,spacing:0) { band(night,.title3); basisNote(night,.subheadline,keyed:keysHollow(night,month)) }
                 // Directly under the score, before the Moon and the month's best, as the spoken summary says it.
                 closureLine(.caption).padding(.top,4)
+                noteLines(night,.caption).padding(.top,4)
                 HStack(alignment:.center,spacing:10) {
                     moon(night).frame(width:34,height:34)
                     VStack(alignment:.leading,spacing:2) {
@@ -701,6 +804,7 @@ struct TonightWidgetView:View {
                 }
             }
             closureLine(.subheadline)
+            noteLines(night,.subheadline)
             Spacer(minLength:0)
             monthGrid(night.park,month:month,scale:1.4)
             Spacer(minLength:0)
@@ -746,7 +850,7 @@ struct TonightWidgetView:View {
         let d=(4+9*Double(night.score.value)/100)*scale
         return VStack(spacing:0) {
             Text(night.park.calendar.component(.day,from:night.id),format:.number).font((scale>1 ? Font.caption : .caption2).weight(tonight ? .bold : .regular)).monospacedDigit()
-                .foregroundStyle(tonight ? ink : muted)
+                .foregroundStyle(tonight || shown ? ink : muted)
             ZStack {
                 if best { Circle().stroke(accent.opacity(0.85),lineWidth:0.9).frame(width:17*scale,height:17*scale) }
                 NightDot(fill:night.basis.fill,color:accent.opacity(night.basis.fill == .full ? 1 : 0.85),fillOpacity:palette.markOpacity(score:night.score.value),lineWidth:0.9*palette.stroke,mark:NightMark.mark(night,differentiate:differentiate)).frame(width:d,height:d).widgetAccentable()
@@ -773,7 +877,11 @@ struct TonightWidgetView:View {
         // Another night of the week, moved to with the night buttons: its date, then its Moon.
         let ahead=entry.night.map { $0.id != night.id } ?? false
         // The watch's complications say the same words (`Night.widgetSummary`).
-        var tonight=night.widgetSummary(closure:entry.closure,ahead:ahead)
+        var tonight=night.widgetSummary(closure:entry.closure,danger:entry.shownDanger,ahead:ahead)
+        // What the face's notes say, right after the score and any closure, in every family; a danger
+        // alert and no true darkness are already in the night's own words.
+        let notes=entry.notes(night).filter(\.spokenAfterSummary).map { $0.spoken(wrist:false) }
+        if !notes.isEmpty { tonight=Sentences.join([tonight]+notes) }
         var portraitXL=false
         if #available(iOS 27.0,*) { portraitXL = family == .systemExtraLargePortrait }
         if family == .systemLarge || family == .systemExtraLarge || portraitXL, let month=entry.month, let best=month.best, let top=month.nights.compactMap({ $0 }).first(where:{ $0.id==best }) {
@@ -879,6 +987,22 @@ struct WidgetReviewView:View {
     var portrait=false
     /// The Moon widget for the shown park.
     var moon:MoonEntry?=nil
+    /// `widgets-notes`: the notes under the score (`FaceNote`): closures not checked, an old forecast
+    /// (and with Cloud forecasts off), and Denali in June with no true darkness, in each family with room.
+    var notes=false
+    private func noted(unchecked:Bool=false,old:Bool=false,off:Bool=false,danger:String?=nil)->TonightEntry {
+        var noted=entry; noted.closure=nil; noted.unchecked=unchecked; noted.cloudsOld=old; noted.forecastsOff=off; noted.danger=danger
+        return noted
+    }
+    /// A danger alert's words, illustrative only.
+    private let heat="Extreme heat. Carry water and avoid hiking after 10 a.m."
+    /// Denali on a June night: no true darkness, and closures not checked.
+    private var polar:TonightEntry? {
+        guard let dena=(try? ParkData.load())?.first(where:{ $0.id == "dena" }),
+              let june=dena.calendar.date(from:DateComponents(year:2026,month:6,day:20,hour:22)) else { return nil }
+        var builder=TonightTimeline(snapshot:SavedSkySnapshot(parks:[dena],forecasts:[:]),large:true)
+        return builder.entry(at:june)
+    }
     private func with(_ entry:TonightEntry,closure:String?,pinned:Bool=false,nightVision:Bool?=nil)->TonightEntry {
         TonightEntry(date:entry.date,night:entry.night,nightVision:nightVision ?? entry.nightVision,week:entry.week,month:entry.month,
                      position:pinned ? 0 : entry.position,savedCount:pinned ? 0 : entry.savedCount,closure:closure)
@@ -891,8 +1015,32 @@ struct WidgetReviewView:View {
     }
     var body:some View {
         ScrollView { VStack(alignment:.leading,spacing:20) {
-            Text(verbatim:stepped || steppedLarge ? "Night buttons review" : portrait ? "Portrait extra-large widget review" : newer ? "New widgets review" : extraLarge ? "Extra-large widget review" : large ? "Large widget review" : "Widget content review").font(.system(size:20,design:.serif))
-            if stepped {
+            Text(verbatim:notes ? "Widget notes review" : stepped || steppedLarge ? "Night buttons review" : portrait ? "Portrait extra-large widget review" : newer ? "New widgets review" : extraLarge ? "Extra-large widget review" : large ? "Large widget review" : "Widget content review").font(.system(size:20,design:.serif))
+            if notes {
+                Text(verbatim:"Closures not checked: small, medium, Lock Screen").font(.caption)
+                card(.systemSmall,noted(unchecked:true),height:158)
+                card(.systemMedium,noted(unchecked:true),height:158)
+                TonightWidgetView(previewFamily:.accessoryRectangular,entry:noted(unchecked:true)).frame(width:160,height:72).foregroundStyle(.white)
+                Text(verbatim:"A danger alert (illustrative words), with an old forecast: every family").font(.caption)
+                card(.systemSmall,noted(old:true,danger:heat),height:158)
+                card(.systemMedium,noted(old:true,danger:heat),height:158)
+                card(.systemLarge,noted(old:true,danger:heat),height:338)
+                HStack(spacing:12) {
+                    TonightWidgetView(previewFamily:.accessoryCircular,entry:noted(danger:heat)).frame(width:68,height:68)
+                    TonightWidgetView(previewFamily:.accessoryRectangular,entry:noted(old:true,danger:heat)).frame(width:160,height:72)
+                }.foregroundStyle(.white)
+                TonightWidgetView(previewFamily:.accessoryInline,entry:noted(danger:heat)).frame(height:22).foregroundStyle(.white)
+                Text(verbatim:"An old forecast; Cloud forecasts off").font(.caption)
+                card(.systemLarge,noted(old:true),height:338)
+                card(.systemMedium,noted(old:true,off:true),height:158)
+                if let polar {
+                    Text(verbatim:"Denali in June: no true darkness, closures not checked").font(.caption)
+                    card(.systemSmall,polar,height:158)
+                    card(.systemLarge,polar,height:338)
+                    TonightWidgetView(previewFamily:.accessoryRectangular,entry:polar).frame(width:160,height:72).foregroundStyle(.white)
+                    card(.systemExtraLarge,polar,height:330).frame(maxWidth:715+32)
+                }
+            } else if stepped {
                 let sample="Keys View Road closed at night"
                 Text(verbatim:"Medium: tonight, three nights ahead, the last night").font(.caption)
                 card(.systemMedium,steppedEntry(entry,offset:0,family:"medium"),height:158)

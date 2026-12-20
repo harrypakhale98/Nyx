@@ -119,7 +119,8 @@ nonisolated enum SkyDome {
     /// (`.usual`) or the forecast has no value for that hour: a sky never shows invented clouds.
     /// `reference` is where the score measures that lead, the middle of the night's cloud window
     /// (`NightPlanner.night`), so every hour of a night is eased by the night's one weight and the
-    /// clouds drawn near the three- and ten-day edges are the clouds scored; without it, `moment`.
+    /// clouds drawn near the three- and ten-day edges are the clouds scored (a forecast night's are the
+    /// forecast's own, as its score's are); without it, `moment`.
     static func cloud(at moment: Date, forecast: Forecast?, basis: CloudBasis, usual: Double?, reference: Date? = nil) -> Double? {
         guard basis != .usual, let forecast else { return nil }
         let t = moment.timeIntervalSince1970

@@ -85,7 +85,7 @@ struct CatalogSmokeTests {
         let (kruger, _)=try Self.requests()
         let http=PerPointHTTP()
         let model=PlanModel(weather: WeatherService(transport: http, persist: false), parkStore: ParkStore(transport: http, persist: false),
-                            detail: ForecastDetailService(transport: http, persist: false), defaults: isolatedDefaults())
+                            detail: ForecastDetailService(transport: http, persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         await model.catalogReady()
         await model.refresh([kruger], parkUpdates: false)
         #expect(await http.urls.allSatisfy { $0.host != Self.airHost })

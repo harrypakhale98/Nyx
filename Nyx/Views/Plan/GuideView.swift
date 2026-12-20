@@ -33,7 +33,7 @@ struct GuideView:View {
     /// Forecast ages on the app's clock (`present`), so model spread, "not yet" and ties agree with the park
     /// page; tonight itself on `today`, so it is the Tonight tab's night even just after sunrise.
     static func lookup(_ model:PlanModel)->NightLookup {
-        NightLookup(parks:model.parks,forecasts:model.forecasts,now:model.present,details:model.details,others:model.spots+model.catalog,closed:model.closedParks,today:model.today,aurora:model.aurora)
+        NightLookup(parks:model.parks,forecasts:model.forecasts,now:model.present,details:model.details,others:model.spots+model.catalog,closed:model.closedParks,endangered:model.endangeredParks,today:model.today,aurora:model.aurora)
     }
     /// The places in reach, weighed as Tonight weighs them (`TonightReach`): from a US starting point with
     /// only US places in range, the national parks; otherwise every place in range (`PlanModel.wholeReach`).
@@ -46,7 +46,7 @@ struct GuideView:View {
     private var waitsForReach:Bool { mode.isPlanning && model.home != nil && inReach == nil }
     /// Where a record's access stands, in Nyx's own fixed words (`PlanModel.guideAccess`); a closure
     /// is already flagged in the night's own line (`NightLookup.describe`).
-    private func closures(_ park:Park,lookup:NightLookup)->String? { lookup.closed.contains(park.id) ? nil : model.guideAccess(park) }
+    private func closures(_ park:Park,lookup:NightLookup)->String? { lookup.closed.contains(park.id) || lookup.endangered.contains(park.id) ? nil : model.guideAccess(park) }
     /// The records the model is given, each with what its row shows kept as data (`GuideFact`).
     private var records:[GuideFact] {
         switch mode {
@@ -252,9 +252,9 @@ struct GuideRecords: View {
                 let first=order.cited.map { rows[$0] }, others=order.folded.map { rows[$0] }
                 recordRows(first,nights:nights,shared:shared,firsts:firsts)
                 if !others.isEmpty {
-                    Divider().overlay(palette.line)
+                    Divider().overlay(palette.rule)
                     DisclosureGroup(isExpanded:$othersOpen) {
-                        VStack(alignment:.leading,spacing:0) { Divider().overlay(palette.line); recordRows(others,nights:nights,shared:shared,firsts:firsts) }
+                        VStack(alignment:.leading,spacing:0) { Divider().overlay(palette.rule); recordRows(others,nights:nights,shared:shared,firsts:firsts) }
                     } label:{
                         Text("\(others.count) other records").font(.subheadline.weight(.medium)).foregroundStyle(palette.ink)
                             .fixedSize(horizontal:false,vertical:true).frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
@@ -284,9 +284,9 @@ struct GuideRecords: View {
     private func recordRows(_ rows:[(offset:Int,element:GuideRecord)],nights:[Night?],shared:String?,firsts:Set<Int>)->some View {
         ForEach(Array(rows.enumerated()),id:\.element.offset) { position,item in
             let index=item.offset, record=item.element, says=firsts.contains(index)
-            GuideRecordRow(number:index+1,record:record,night:nights[index],showsBasis:shared == nil,closure:says ? record.park.flatMap { model.closure($0) } : nil,showsAccess:says,lit:lit==index)
+            GuideRecordRow(number:index+1,record:record,night:nights[index],showsBasis:shared == nil,closure:says ? record.park.flatMap { model.closure($0) } : nil,danger:says ? record.park.flatMap { model.danger($0) } : nil,showsAccess:says,lit:lit==index)
                 .id("record-\(index)")
-            if position<rows.count-1 { Divider().overlay(palette.line) }
+            if position<rows.count-1 { Divider().overlay(palette.rule) }
         }
     }
     /// The night a scored park record is about, as Nyx scores it, for the row's Moon and basis.
@@ -481,6 +481,8 @@ struct GuideRecordRow: View {
     var night:Night?=nil
     var showsBasis=true
     var closure:String?=nil
+    /// Where none stands, the park's danger alert (`PlanModel.danger`), in the closure's place.
+    var danger:String?=nil
     /// The park's access note: on the park's first record only (`GuideRecords.firstPerPark`).
     var showsAccess=true
     var lit=false
@@ -519,6 +521,10 @@ struct GuideRecordRow: View {
         }
         .accessibilityElement(children:.combine)
     }
+    /// A cited row's fill through night vision: muted words on it fall under 4.5:1 for protan eyes, so they
+    /// are in ink there (`quiet`), on no more fill than in starlight (at 20%, ink itself falls short).
+    private var onFill:Bool { lit && palette.nightVision }
+    private var quiet:Color { onFill ? palette.ink : palette.muted }
     /// Side by side at most sizes; at accessibility sizes the number, the lines and the score
     /// stack, so a park's name and its band are never broken mid-word.
     private var content:some View {
@@ -545,11 +551,11 @@ struct GuideRecordRow: View {
             }
         }
         .padding(.vertical,12).padding(.horizontal,8)
-        .background { if lit { RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(palette.nightVision ? 0.2 : 0.1)) } }
+        .background { if lit { RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(0.1)) } }
         .contentShape(Rectangle())
     }
     private var badge:some View {
-        Text("\(number)").font(.caption.monospacedDigit().weight(.semibold)).foregroundStyle(palette.muted)
+        Text("\(number)").font(.caption.monospacedDigit().weight(.semibold)).foregroundStyle(quiet)
             .frame(minWidth:24,minHeight:24).padding(.horizontal,typeSize.isAccessibilitySize ? 8 : 0)
             .overlay(Capsule().stroke(palette.line,lineWidth:0.8)).fixedSize()
             .accessibilityLabel(String(localized:"Record \(number)"))
@@ -558,34 +564,31 @@ struct GuideRecordRow: View {
         VStack(alignment:.leading,spacing:4) {
             if let park=record.park {
                 Text(park.shortName).font(.system(.headline,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
-                if let night=record.night { Text(park.dayLabel(night)).font(.caption).foregroundStyle(palette.muted) }
+                if let night=record.night { Text(park.dayLabel(night)).font(.caption).foregroundStyle(quiet) }
             }
             if let night { nightLines(night) }
-            else if !record.line.isEmpty { Text(record.line).font(.subheadline).foregroundStyle(record.park == nil ? palette.ink : palette.muted).lineLimit(typeSize.isAccessibilitySize ? nil : 3).fixedSize(horizontal:false,vertical:true) }
+            else if !record.line.isEmpty { Text(record.line).font(.subheadline).foregroundStyle(record.park == nil ? palette.ink : quiet).lineLimit(typeSize.isAccessibilitySize ? nil : 3).fixedSize(horizontal:false,vertical:true) }
         }
     }
     private func scoreNumeral(_ score:Int)->some View {
         Text("\(score)").scoreNumeral(.title2,accent:palette.accent)
     }
     @ViewBuilder private var bandLabel:some View {
-        if let band=record.band { Text(band).font(.caption2).foregroundStyle(palette.muted) }
+        if let band=record.band { Text(band).font(.caption2).foregroundStyle(quiet) }
     }
     /// A scored night: a "parks near" record's distance (its second part, the only thing the row
     /// cannot work out itself), the Moon and the basis, the closure, and how to get there.
     @ViewBuilder private func nightLines(_ night:Night)->some View {
-        if let distance=record.detail { Text(distance).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+        if let distance=record.detail { Text(distance).font(.subheadline).foregroundStyle(quiet).fixedSize(horizontal:false,vertical:true) }
         let moon=night.sky.moon
         let line=showsBasis ? "\(moon.litText) · \(Self.basis(night))" : moon.litText
         Label { Text(line).fixedSize(horizontal:false,vertical:true) } icon:{ Self.moonGlyph(night).accessibilityHidden(true) }
-            .font(.subheadline).foregroundStyle(palette.muted).labelStyle(GuideLineLabelStyle())
+            .font(.subheadline).foregroundStyle(quiet).labelStyle(GuideLineLabelStyle())
             .accessibilityElement(children:.ignore)
             .accessibilityLabel(showsBasis ? Phrase.sentences([moon.spoken,Self.basis(night)]) : moon.spoken)
-        if let closure {
-            // The caution glyph and starlight words, as every closure (`CautionLabelStyle`), in this row's column.
-            Label { Text(closure).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) } icon:{ Image(systemName:"exclamationmark.triangle.fill").foregroundStyle(palette.caution).accessibilityHidden(true) }
-                .font(.subheadline.weight(.medium)).labelStyle(GuideLineLabelStyle())
-        }
-        if showsAccess, let park=record.park { AccessNoteLabel(park:park) }
+        // Said as every closure is, on screen and to VoiceOver ("Closure alert: …").
+        if let closure { ClosureLabel(closure,centered:false,font:.subheadline.weight(.medium)) } else if let danger { DangerLabel(danger,font:.subheadline.weight(.medium)) }
+        if showsAccess, let park=record.park { AccessNoteLabel(park:park).environment(\.nyx,onFill ? NyxPalette(nightVision:true,highContrast:true,brighterRed:palette.brighterRed) : palette) }
     }
 }
 /// An icon and its line on one baseline, the icon in a fixed column so lines align.
@@ -661,5 +664,17 @@ struct FlowLayout: Layout {
     ScrollView {
         GuideRecords(all:texts.map { GuideRecord($0,parks:model.parks,tonight:{ model.tonight($0) }) },citations:[3],othersOpen:$open).padding(24)
     }.background(.black).environment(model).preferredColorScheme(.dark)
+}
+#Preview("Record • danger, cited, night vision") {
+    let model=PlanModel()
+    if let park=model.home {
+        let night=model.night(park)
+        let record=GuideRecord("\(park.shortName); tonight; score 80/100 Excellent",parks:model.parks,tonight:{ model.tonight($0) })
+        VStack(spacing:16) {
+            GuideRecordRow(number:1,record:record,night:night,danger:"Extreme heat. Carry water and avoid hiking after 10 a.m.")
+            GuideRecordRow(number:2,record:record,night:night,danger:"Extreme heat. Carry water and avoid hiking after 10 a.m.",lit:true)
+                .environment(\.nyx,NyxPalette(nightVision:true,highContrast:false)).modifier(NightVisionFilter(enabled:true))
+        }.padding(24).background(.black).environment(model).preferredColorScheme(.dark)
+    }
 }
 #Preview("Ask Nyx AX5") { NavigationStack { GuideView(mode:.planning) }.environment(PlanModel()).dynamicTypeSize(.accessibility5).preferredColorScheme(.dark) }

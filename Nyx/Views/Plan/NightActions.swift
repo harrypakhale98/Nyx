@@ -22,7 +22,7 @@ struct AddNightToCalendar: View {
         .accessibilityHint("Opens a calendar event to review and save. Nyx does not read your calendars.")
         .accessibilityInputLabels([Text("Add to Calendar"),Text("Calendar")])
         .sheet(isPresented:$editing) {
-            CalendarEditor(draft:CalendarDraft(night:night,closure:model.closure(night.park))) { editing=false }.ignoresSafeArea().nyxPresentation()
+            CalendarEditor(draft:CalendarDraft(night:night,closure:model.closure(night.park),danger:model.danger(night.park))) { editing=false }.ignoresSafeArea().nyxPresentation()
         }
     }
 }
@@ -89,7 +89,7 @@ struct NightDirections: View {
             AccessNoteLabel(park:park).frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
         case .nothing:
             // Said rather than left as a blank row under the divider: a road park with no viewing spot listed yet.
-            Text("No viewing spot is listed for this park yet. The park's own site says where night visitors go.")
+            Text(Park.noViewingSpot)
                 .font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
                 .frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
         case .directions(let spot,let url,let stepFree):

@@ -692,7 +692,7 @@ private struct DialFace: View, Animatable {
                 let aPoint=CGPoint(x:center.x+cos(a)*outer,y:center.y+sin(a)*outer)
                 let bPoint=CGPoint(x:center.x+cos(a)*inner,y:center.y+sin(a)*inner)
                 var line=Path(); line.move(to:aPoint); line.addLine(to:bPoint)
-                context.stroke(line,with:.color(tick%10==0 ? palette.ink.opacity(0.35) : palette.line),lineWidth:(tick%10==0 ? 0.9 : 0.6)*palette.stroke)
+                context.stroke(line,with:.color(tick%10==0 ? palette.muted : palette.line),lineWidth:(tick%10==0 ? 0.9 : 0.6)*palette.stroke)
             }
         }
     }

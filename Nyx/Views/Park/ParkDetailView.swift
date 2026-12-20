@@ -55,7 +55,8 @@ struct ParkDetailView: View {
     @State private var breakdown=false
     /// The breakdown beside the page in a wide window (`WideLayout.inspector`); a sheet otherwise.
     @State private var inspector=false
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.horizontalSizeClass) var sizeClass
+    @Environment(\.verticalSizeClass) var verticalSize
     @Environment(\.supportsMultipleWindows) private var multipleWindows
     @Environment(SceneCommands.self) private var commands: SceneCommands?
     @State private var persistenceError=false
@@ -372,8 +373,8 @@ private struct SaveButtonWords: ViewModifier {
             content.accessibilityLabel(SaveWords.title(saved:saved,spot:false,place:true))
                 .accessibilityInputLabels(saved ? [Text("Remove from saved places"),Text("Unsave")] : [Text("Save"),Text("Save place")])
         } else {
-            content.accessibilityLabel(saved ? "Remove from saved parks" : "Save park")
-                .accessibilityInputLabels(saved ? [Text("Remove from saved parks"),Text("Unsave"),Text("Unsave park")] : [Text("Save"),Text("Save park")])
+            content.accessibilityLabel(SaveWords.title(saved:saved,spot:false,place:false))
+                .accessibilityInputLabels(saved ? [Text("Remove from saved places"),Text("Unsave"),Text("Unsave park")] : [Text("Save"),Text("Save park")])
         }
     }
 }

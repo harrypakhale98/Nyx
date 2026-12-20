@@ -128,7 +128,7 @@ struct SkyMapCanvas: View {
             for star in lit {
                 let p=screen(star.point), b=star.brightness
                 let core=(1.2+2.6*b)*born(star)
-                context.fill(Path(ellipseIn:CGRect(x:p.x-core/2,y:p.y-core/2,width:core,height:core)),with:.color(palette.ink.opacity(0.55+0.45*b)))
+                context.fill(Path(ellipseIn:CGRect(x:p.x-core/2,y:p.y-core/2,width:core,height:core)),with:.color(palette.ink.opacity(palette.legible(0.55+0.45*b))))
                 if star.ringed {
                     context.stroke(Path(ellipseIn:CGRect(x:p.x-9,y:p.y-9,width:18,height:18)),with:.color(palette.accent.opacity(palette.highContrast ? 1 : 0.8)),lineWidth:0.9*palette.stroke)
                 }

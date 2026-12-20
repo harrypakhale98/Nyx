@@ -44,6 +44,46 @@ func isolatedDefaults(_ name: String = #function) -> UserDefaults {
     return defaults
 }
 
+/// Services that can reach no host and keep nothing on disk: every `PlanModel` a unit test builds
+/// takes these (or stubs of its own) for all four, so no test can ask a real server, NOAA's aurora
+/// file included, or share a backoff with the app (`NoNetworkInTestsTests` holds every call site to it).
+enum Offline {
+    static var weather: WeatherService { WeatherService(transport: StubHTTP([:]), persist: false) }
+    static var parks: ParkStore { ParkStore(transport: StubHTTP([:]), persist: false) }
+    static var detail: ForecastDetailService { ForecastDetailService(transport: StubHTTP([:]), persist: false) }
+    static var aurora: AuroraService { AuroraService(transport: StubHTTP([:]), persist: false) }
+}
+
+/// Tests that change `JournalAccess`'s shared container or lock state take turns: two at once, in
+/// suites that run in parallel, would each see the other's store or `unlocked` between their awaits.
+@MainActor enum JournalAccessTurn {
+    private static var busy=false
+    private static var waiting: [CheckedContinuation<Void, Never>]=[]
+    /// Runs `body` alone among the callers, and puts `JournalAccess` back as it found it.
+    static func run<T>(_ body: @MainActor () async throws -> T) async rethrows -> T {
+        while busy { await withCheckedContinuation { waiting.append($0) } }
+        busy=true
+        let before=(JournalAccess.container, JournalAccess.unavailable, JournalAccess.unlocked)
+        defer {
+            JournalAccess.configure(container: before.0, unavailable: before.1); JournalAccess.unlocked=before.2
+            busy=false
+            if !waiting.isEmpty { waiting.removeFirst().resume() }
+        }
+        return try await body()
+    }
+}
+
+/// Polls `condition` with `Task.yield()` until it holds, at most `limit` turns: a regression that
+/// never meets it fails the test instead of hanging the run. Returns whether it held.
+@discardableResult
+func yieldUntil(_ limit: Int = 100_000, isolation: isolated (any Actor)? = #isolation, _ condition: () -> Bool) async -> Bool {
+    for _ in 0..<limit {
+        if condition() { return true }
+        await Task.yield()
+    }
+    return condition()
+}
+
 /// Records every request with its headers; answers by path, optionally after a pause, so tests
 /// can hold one request open while another screen asks.
 actor HeaderHTTP {

@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import Nyx
 
@@ -95,6 +96,72 @@ import Testing
         // Past nights never carry the ring.
         #expect(stretch.nights.allSatisfy { $0.id>=nights[6].id })
     }
+    /// "Best" never stands on a Poor night (Kenai Fjords, 2026-12-19: the best five in a row were 61, 53, 10,
+    /// 13 and 14). The ring is two to five nights in a row, none under 40, with the highest total; the longer
+    /// run, then the earlier, on a tie.
+    struct Ringing:Sendable { let scores:[Int], ringed:[Int] }
+    nonisolated static let ringings:[Ringing]=[
+        Ringing(scores:[61,53,10,13,14,12,11,10,9,8],ringed:[0,1]),
+        // A Poor night between two fine ones ends the run: it is never ringed, nor is either night alone.
+        Ringing(scores:[85,20,82,10,41,42,12,11,10,9],ringed:[4,5]),
+        Ringing(scores:[60,60,10,60,60,60,12,11,10,9],ringed:[3,4,5]),
+        Ringing(scores:[40,40,39,39,40,40,39,39,39,39],ringed:[0,1]),
+        // No Poor night near the best five: the five, as before.
+        Ringing(scores:[50,60,70,80,90,80,70,60,50,45],ringed:[2,3,4,5,6]),
+        // A forecast with fewer than five nights left still names its own.
+        Ringing(scores:[90,90,90,90],ringed:[0,1,2,3]),
+        Ringing(scores:[70,80],ringed:[0,1]),
+    ]
+    @Test(arguments:ringings) func theBestStretchHoldsNoPoorNight(_ example:Ringing) throws {
+        let kefj=try park("kefj"), first=TripDay(year:2026,month:12,day:1)
+        let nights=example.scores.enumerated().map { i,score in night(kefj,first.adding(i),score:score,illumination:0.6,forecast:true) }
+        let stretch=CalendarView.stretch(nights,month:nights,after:nights[0].id)
+        #expect(stretch.kind == .best && stretch.inMonth)
+        #expect(stretch.nights.map(\.id)==example.ringed.map { nights[$0].id })
+    }
+    /// The run keeps at least one night in the month shown, however fine the nights beyond it are.
+    @Test func theBestStretchTouchesTheMonth() throws {
+        let kefj=try park("kefj"), first=TripDay(year:2026,month:12,day:28)
+        let nights=[50,50,20,20,90,90,90].enumerated().map { i,score in night(kefj,first.adding(i),score:score,illumination:0.6,forecast:true) }
+        let stretch=CalendarView.stretch(nights,month:Array(nights[0..<4]),after:nights[0].id)
+        #expect(stretch.nights.map(\.id)==nights[0..<2].map(\.id))
+    }
+    /// Forecasts reach the month and no two nights in a row are better than Poor: no ring, told apart from a
+    /// month whose nights have passed, and no note that describes a ring. Past the forecasts the Moon's own
+    /// stretch may still be ringed, and never on a night a forecast already calls Poor.
+    @Test func withNothingButPoorNightsForecastNoBestStretchIsNamed() throws {
+        let kefj=try park("kefj"), first=TripDay(year:2026,month:12,day:1)
+        let poor=(0..<10).map { night(kefj,first.adding($0),score:$0==4 ? 80 : 12,illumination:0.03,forecast:true) }
+        let none=CalendarView.stretch(poor,month:poor,after:poor[0].id)
+        #expect(none.kind == .best && none.nights.isEmpty)
+        #expect(CalendarView.stretchNote(none)==nil && CalendarView.apart(best:poor[4],from:none)==nil)
+        let past=CalendarView.stretch(poor,month:poor,after:first.adding(20).evening(in:kefj))
+        #expect(past.kind == .moon && past.nights.isEmpty)
+        let beyond=poor+(10..<24).map { night(kefj,first.adding($0),score:70,illumination:(14...18).contains($0) ? 0.03 : 0.6,forecast:false) }
+        let moon=CalendarView.stretch(beyond,month:beyond,after:beyond[0].id)
+        #expect(moon.kind == .moon && moon.inMonth)
+        #expect(moon.nights.map(\.id)==beyond[14...18].map(\.id))
+    }
+    /// A forecast six days old reaches four more nights. Fine, they carry the ring; Poor, at the new Moon,
+    /// none of them is ever in the Moon's, which says its nights' clouds are not known yet.
+    @Test func anOldForecastsLastNightsAreStillForecastNights() throws {
+        let jotr=try park("jotr"), first=TripDay(year:2026,month:12,day:5)
+        func month(_ score:Int)->[Night] { (0..<20).map { night(jotr,first.adding($0),score:$0<4 ? score : 70,illumination:(0...8).contains($0) ? 0.03 : 0.6,forecast:$0<4) } }
+        let fine=month(90), ringed=CalendarView.stretch(fine,month:fine,after:fine[0].id)
+        #expect(ringed.kind == .best && ringed.nights.map(\.id)==fine[0..<4].map(\.id))
+        let poor=month(12), moon=CalendarView.stretch(poor,month:poor,after:poor[0].id)
+        #expect(moon.kind == .moon && moon.nights.map(\.id)==poor[4..<9].map(\.id))
+    }
+    /// "One night alone scores higher" is said only where one does: not of a night that equals the stretch's best.
+    @Test func aBestNightOutsideTheRingScoresHigherOrSaysNothing() throws {
+        let kefj=try park("kefj"), first=TripDay(year:2026,month:12,day:1)
+        func month(_ scores:[Int])->[Night] { scores.enumerated().map { night(kefj,first.adding($0),score:$1,illumination:0.6,forecast:true) } }
+        let tied=month([85,20,85,85,85,85,85]), ring=CalendarView.stretch(tied,month:tied,after:tied[0].id)
+        #expect(ring.nights.map(\.id)==tied[2...6].map(\.id))
+        #expect(CalendarView.apart(best:tied[0],from:ring)==nil)
+        let higher=month([90,20,85,85,85,85,85])
+        #expect(CalendarView.apart(best:higher[0],from:CalendarView.stretch(higher,month:higher,after:higher[0].id)) != nil)
+    }
     @Test func beyondTheForecastTheRingMarksTheDarkestMoon() throws {
         let jotr=try park("jotr"), first=TripDay(year:2026,month:11,day:1)
         let nights=(0..<30).map { i in night(jotr,first.adding(i),score:70,illumination:(5...9).contains(i) ? 0.03 : 0.6,forecast:false) }
@@ -123,6 +190,71 @@ import Testing
             #expect(CalendarView.apart(best:best,from:stretch)==nil)
         }
     }
+    /// A moon stretch belongs to the month only if its new Moon does (DECISIONS 2026-12-15). Mid-December
+    /// 2026 at Joshua Tree, past the forecasts and with December's own new Moon behind tonight, no December
+    /// night under 12% lit is left: the month rings nothing and names the next stretch, around the January
+    /// new Moon (January 7), which the engine puts on the 4th to the 8th: the least moonlight the score
+    /// counts, no more than the 5th to the 9th that the round-1 audit estimated by phase. The old rule rang
+    /// Dec 31 to Jan 4, which touched December. January's own page rings the same five nights as its own.
+    @Test func theMonthRingsOnlyAStretchWhoseNewMoonItHolds() throws {
+        let jotr=try park("jotr"), engine=AstronomyEngine()
+        let tonight=TripDay(year:2026,month:12,day:15).evening(in:jotr)
+        func page(_ month:TripDay,days:Int)->(nights:[Night],month:[Night]) {
+            // As the page asks for them: four nights before the month to 38 past its first, with no forecast.
+            let nights=(-4..<(days+38)).map { i in
+                NightPlanner.night(park:jotr,sky:engine.conditions(for:jotr,on:month.adding(i).evening(in:jotr)),forecast:nil,detail:nil,now:tonight)
+            }
+            return (nights,Array(nights[4..<(4+days)]))
+        }
+        func days(_ stretch:CalendarView.Stretch)->[String] { stretch.nights.map { jotr.isoDay($0.id) } }
+        let december=page(TripDay(year:2026,month:12,day:1),days:31)
+        let next=CalendarView.stretch(december.nights,month:december.month,after:tonight)
+        #expect(next.kind == .moon && !next.inMonth)
+        #expect(days(next)==["2027-01-04","2027-01-05","2027-01-06","2027-01-07","2027-01-08"])
+        #expect(!days(next).contains("2026-12-31"))
+        // Darkest by the moonlight the score counts: no more than the five nights a day later.
+        func moonlight(_ from:String)->Double {
+            guard let i=december.nights.firstIndex(where:{ jotr.isoDay($0.id)==from }) else { return .infinity }
+            return december.nights[i..<(i+5)].reduce(0) { $0+$1.sky.scoredMoonlight }
+        }
+        #expect(moonlight("2027-01-04")<=moonlight("2027-01-05"))
+        // Its new Moon lies past December, and no December night ahead is under 12% lit.
+        #expect(next.nights.contains { $0.sky.moon.illumination<0.12 && $0.id>december.month.last!.id })
+        #expect(!december.month.contains { $0.id>=tonight && $0.sky.moon.illumination<0.12 })
+        // The panel names it with its dates in the reader's language, outside the grid.
+        let span=CalendarView.span(next.nights.first!.id,next.nights.last!.id,park:jotr,weekday:true,locale:Locale(identifier:"en_US"))
+        #expect(span.hasPrefix("Mon, Jan 4") && span.hasSuffix("Fri, Jan 8") && span.contains("–"),"\(span)")
+        let january=page(TripDay(year:2027,month:1,day:1),days:31)
+        let own=CalendarView.stretch(january.nights,month:january.month,after:tonight)
+        #expect(own.kind == .moon && own.inMonth && days(own)==days(next))
+        // The next stretch's dates turn the page to January, the month that holds its new Moon and rings it
+        // (design-critic, round 1: "Next darkest stretch" pointed nowhere); a stretch in the month turns nothing.
+        let turn=try #require(CalendarView.stretchMonthNight(next,after:december.month.last?.id))
+        #expect(CalendarView.monthOffset(jotr,tonight:tonight,to:turn)==1)
+        #expect(january.month.contains { $0.id==turn })
+        #expect(CalendarView.stretchMonthNight(own,after:january.month.last?.id)==nil)
+    }
+    /// Three layout rules from round 1: a section's veil is as dark as Settings' wherever glass turns solid;
+    /// on iPad at accessibility sizes the designation stays with the park's name; and the Parks list puts
+    /// its resting row back only for a real change of width at rest (never for a change of height or inset,
+    /// which its own scroll can cause: answering those fed back into itself and hung the iPad audit).
+    @Test func layoutRulesForVeilsDesignationAndTheRestingRow() {
+        let plain=NyxPalette(nightVision:false,highContrast:false)
+        #expect(Panel<EmptyView>.veil(plain,reduceTransparency:false)==0.6)
+        #expect(Panel<EmptyView>.veil(plain,reduceTransparency:true)==0.85)
+        #expect(Panel<EmptyView>.veil(NyxPalette(nightVision:false,highContrast:true),reduceTransparency:false)==0.85)
+        #expect(Panel<EmptyView>.veil(NyxPalette(nightVision:true,highContrast:false),reduceTransparency:false)==0.85)
+        #expect(ParkDetailView.designationUnderName(large:false,regularWidth:false,regularHeight:true))
+        #expect(ParkDetailView.designationUnderName(large:true,regularWidth:true,regularHeight:true))
+        #expect(!ParkDetailView.designationUnderName(large:true,regularWidth:false,regularHeight:true))
+        #expect(!ParkDetailView.designationUnderName(large:true,regularWidth:true,regularHeight:false))
+        #expect(ParksView.keepsRow(oldWidth:834,newWidth:1194,settled:true,refreshing:false))
+        #expect(!ParksView.keepsRow(oldWidth:834,newWidth:834,settled:true,refreshing:false))
+        #expect(!ParksView.keepsRow(oldWidth:834,newWidth:834.2,settled:true,refreshing:false))
+        #expect(!ParksView.keepsRow(oldWidth:0,newWidth:834,settled:true,refreshing:false))
+        #expect(!ParksView.keepsRow(oldWidth:834,newWidth:1194,settled:false,refreshing:false))
+        #expect(!ParksView.keepsRow(oldWidth:834,newWidth:1194,settled:true,refreshing:true))
+    }
     /// A best night outside the ring always says why, for either kind of stretch, in words true of
     /// what its score rests on; one inside the ring needs no reason.
     @Test func aBestNightOutsideTheRingSaysWhy() throws {
@@ -131,16 +263,16 @@ import Testing
         let moon=CalendarView.stretch(nights,month:nights,after:nights[0].id)
         #expect(moon.kind == .moon)
         #expect(CalendarView.apart(best:nights[6],from:moon)==nil)
-        #expect(CalendarView.apart(best:nights[20],from:moon)=="This stretch has the least moonlight; the score also counts usual clouds and the hours of true darkness.")
+        #expect(CalendarView.apart(best:nights[20],from:moon)=="Past the forecasts, this stretch has the least moonlight near the new moon; the score also counts usual clouds and the hours of true darkness.")
         let bare=nights[20], noClouds=Night(park:jotr,sky:bare.sky,score:DarknessScore(value:80,moonPoints:40,cloudPoints:nil,bortlePoints:20,lengthPoints:15,basis:.usual),cloudCover:nil,forecastUpdated:nil)
-        #expect(CalendarView.apart(best:noClouds,from:moon)=="This stretch has the least moonlight; the score also counts the hours of true darkness.")
+        #expect(CalendarView.apart(best:noClouds,from:moon)=="Past the forecasts, this stretch has the least moonlight near the new moon; the score also counts the hours of true darkness.")
         let forecast=night(jotr,first.adding(1),score:90,illumination:0.6,forecast:true)
-        #expect(CalendarView.apart(best:forecast,from:moon)=="This stretch has the least moonlight past the forecasts; the best night is one a forecast reaches.")
+        #expect(CalendarView.apart(best:forecast,from:moon)=="Past the forecasts, this stretch has the least moonlight near the new moon; the best night is one a forecast reaches.")
         #expect(CalendarView.apart(best:forecast,from:CalendarView.Stretch(kind:.moon,nights:[],inMonth:false))==nil)
         let best=CalendarView.Stretch(kind:.best,nights:nights[0..<5],inMonth:true)
         #expect(CalendarView.apart(best:nights[20],from:best)=="The stretch keeps to forecast nights; the best night lies beyond.")
         #expect(CalendarView.apart(best:forecast,from:best)==nil)
-        #expect(CalendarView.apart(best:night(jotr,first.adding(12),score:90,illumination:0.6,forecast:true),from:best)=="The stretch is the best five nights in a row; one night alone scores higher.")
+        #expect(CalendarView.apart(best:night(jotr,first.adding(12),score:90,illumination:0.6,forecast:true),from:best)=="The stretch is the best run of nights; one night alone scores higher.")
     }
     /// The accessibility-size list draws no ring, dots, fills or streaks, so its key and stretch lines
     /// never describe them; the grid's key still does.
@@ -198,6 +330,9 @@ import Testing
         #expect(draft.start==CalendarDraft(stop:stops[0]).start && draft.end==CalendarDraft(stop:stops[2]).end)
         #expect(draft.notes.components(separatedBy:"\n").filter { $0.contains(" out of 100 ") }.count==3)
         #expect(CalendarDraft(stay:[]) == nil)
+        // A stay's one event says the park's danger alert once, where no closure stands.
+        #expect(CalendarDraft(stay:stays[0],danger:"Extreme heat")?.notes.components(separatedBy:"The last park update listed a safety alert: Extreme heat").count==2)
+        #expect(CalendarDraft(stay:[stops[3]],danger:"Extreme heat")?.notes.contains("The last park update listed a safety alert: Extreme heat") == true)
         #expect(CalendarDraft(stay:[stops[3]])==CalendarDraft(stop:stops[3]))
         #expect(TripStay(stays[0])?.best?.isBest == true)
     }
@@ -223,6 +358,34 @@ import Testing
         #expect(OnDeviceGuide.grounded("Arches on Oct 9 scores 94.",facts:facts))
         #expect(!OnDeviceGuide.grounded("Arches on Oct 9 scores 97.",facts:facts))
         #expect(!OnDeviceGuide.grounded("Arches is Pristine!",facts:facts))
+    }
+    /// Japanese words that contain a numeral character (一番 "best", 十分 "enough") are words, not
+    /// numbers: an answer using them is not thrown away as misquoting (bug-auditor, round 1). Digits
+    /// are counted after NFKC, so a full-width number is still checked and a full-width "！" still fails.
+    @Test func kanjiNumeralsAreWordsAndFullWidthDigitsAreNumbers() {
+        let facts=["Arches; Fri, Oct 9 (2026-10-09); score 94/100 Pristine"]
+        #expect(OnDeviceGuide.grounded("10月9日のアーチーズが一番暗く、94点です。",facts:facts))
+        #expect(OnDeviceGuide.grounded("アーチーズの空は十分に暗いです。",facts:facts))
+        #expect(OnDeviceGuide.grounded("アーチーズは９４点です。",facts:facts))
+        #expect(!OnDeviceGuide.grounded("アーチーズは９７点です。",facts:facts))
+        #expect(!OnDeviceGuide.grounded("アーチーズは最高です！",facts:facts))
+    }
+    /// A score in kanji is a number: misquoted, it fails as one in digits does (bug-auditor, round 2:
+    /// "九十七点" against a fact of 94 passed once kanji were read as words). Kanji that state a score or
+    /// a share are read; the words beside them (一番, 十分, 三日月, 一点の雲) stay words.
+    @Test func kanjiScoresAreCheckedAgainstTheFacts() {
+        let facts=["Arches; Fri, Oct 9 (2026-10-09); score 94/100 Pristine; 3% cloud"]
+        #expect(!OnDeviceGuide.grounded("アーチーズは九十七点です。",facts:facts))
+        #expect(OnDeviceGuide.grounded("アーチーズは九十四点です。",facts:facts))
+        #expect(OnDeviceGuide.grounded("アーチーズは百点中九十四点です。",facts:facts))
+        #expect(!OnDeviceGuide.grounded("アーチーズは九七点です。",facts:facts))
+        #expect(OnDeviceGuide.grounded("雲は三パーセントです。",facts:facts))
+        #expect(!OnDeviceGuide.grounded("雲は三十％です。",facts:facts))
+        #expect(OnDeviceGuide.grounded("一番暗い夜は三日月で、一点の雲もなく、十分に暗いです。",facts:facts))
+        #expect(OnDeviceGuide.kanjiQuantities("九十七点、百二十点、九七点、十点、二〇%") == ["97","120","97","10","20"])
+        // While it streams, a kanji number still arriving is held back until what follows it shows what it is.
+        #expect(OnDeviceGuide.heldBack("アーチーズは九十") == "アーチーズは")
+        #expect(OnDeviceGuide.partial("アーチーズは九十七点",ids:[0],valid:[0],facts:facts) == nil)
     }
 
     // MARK: Review prompt

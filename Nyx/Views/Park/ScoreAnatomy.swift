@@ -22,8 +22,9 @@ struct ScoreAnatomy:View {
     @State private var filled=0
     /// The breakdown's own words (`ScoreReadout`), so the recipe and every night's score name the same four parts.
     private let parts:[(LocalizedStringKey,Int)]=[("Moonlight",40),("Clouds",25),("Sky glow",20),("True darkness",15)]
-    /// Each share a step dimmer, so the four read apart without colour; gaps divide them too.
-    private func shade(_ i:Int)->Double { [1,0.75,0.55,0.4][i] }
+    /// Each share a step dimmer, so the four read apart without colour; gaps divide them too. The last
+    /// stays at 3:1 in starlight (amber at 50%) and through night vision's red (80%), where the steps are closer.
+    private func shade(_ i:Int)->Double { (palette.nightVision ? [1,0.93,0.86,0.8] : [1,0.8,0.64,0.5])[i] }
     var body:some View {
         VStack(spacing:compact ? 8 : 12) {
             CelestialGauge(score:94,haptics:false,night:example).id(active)

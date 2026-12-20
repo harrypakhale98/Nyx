@@ -18,8 +18,8 @@
     "viewingSpots": [
       {
         "name": "Seawall",
-        "latitude": 44.239,
-        "longitude": -68.304,
+        "latitude": 44.23833,
+        "longitude": -68.3022,
         "sourceURL": "https://www.nps.gov/acad/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -44,8 +44,8 @@
     "viewingSpots": [
       {
         "name": "Panorama Point",
-        "latitude": 38.722,
-        "longitude": -109.565,
+        "latitude": 38.71844,
+        "longitude": -109.55399,
         "sourceURL": "https://www.nps.gov/arch/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -66,12 +66,12 @@
     "bortleEstimate": 2,
     "description": "The rugged beauty of the Badlands draws visitors from around the world. These striking geologic deposits contain one of the world’s richest fossil beds. Ancient horses and rhinos once roamed here. The park’s 244,000 acres protect an expanse of mixed-grass prairie where bison, bighorn sheep, prairie dogs, and black-footed ferrets live today.",
     "sourceURL": "https://www.nps.gov/badl/index.htm",
-    "sourceNote": "NPS park inventory, retrieved 2026-10-02. Bortle is a conservative planning estimate, not a measurement; park lighting, terrain, smoke and skyglow vary. Certification cross-checked against NPS International Dark Sky Places list (2025-04-16).",
+    "sourceNote": "NPS park inventory, retrieved 2026-10-02. Bortle is a conservative planning estimate, not a measurement; park lighting, terrain, smoke and skyglow vary. Certification cross-checked against NPS International Dark Sky Places list (2025-04-16). Certified an International Dark Sky Park by DarkSky International: NPS news release, 2026-07-17.",
     "viewingSpots": [
       {
         "name": "Cedar Pass Amphitheater",
-        "latitude": 43.749,
-        "longitude": -101.941,
+        "latitude": 43.74415,
+        "longitude": -101.95016,
         "sourceURL": "https://www.nps.gov/thingstodo/badl-ranger-programs.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -97,21 +97,21 @@
       {
         "name": "Fossil Discovery Exhibit",
         "latitude": 29.4189,
-        "longitude": -103.1371,
+        "longitude": -103.13712,
         "sourceURL": "https://www.nps.gov/thingstodo/night-sky-big-bend.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Sotol Vista Overlook",
-        "latitude": 29.2147,
-        "longitude": -103.3774,
+        "latitude": 29.21477,
+        "longitude": -103.37724,
         "sourceURL": "https://www.nps.gov/thingstodo/night-sky-big-bend.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Rio Grande Overlook",
-        "latitude": 29.2003,
-        "longitude": -102.9743,
+        "latitude": 29.20158,
+        "longitude": -102.97507,
         "sourceURL": "https://www.nps.gov/thingstodo/night-sky-big-bend.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -137,7 +137,7 @@
       {
         "name": "Dante Fascell Visitor Center (Convoy Point)",
         "latitude": 25.4645,
-        "longitude": -80.3348,
+        "longitude": -80.33478,
         "sourceURL": "https://www.nps.gov/planyourvisit/event-details.htm?id=DE30BE1E-FDF7-0433-7CC1BE9D5DAE87E3",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -167,22 +167,22 @@
     "viewingSpots": [
       {
         "name": "Chasm View Overlook (South Rim)",
-        "latitude": 38.5814,
-        "longitude": -107.7144,
+        "latitude": 38.58146,
+        "longitude": -107.71433,
         "sourceURL": "https://www.nps.gov/blca/planyourvisit/astronomy.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Dragon Point Overlook",
-        "latitude": 38.575,
-        "longitude": -107.7259,
+        "latitude": 38.57494,
+        "longitude": -107.72589,
         "sourceURL": "https://www.nps.gov/blca/planyourvisit/astronomy.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Sunset View Overlook",
-        "latitude": 38.5693,
-        "longitude": -107.7337,
+        "latitude": 38.56861,
+        "longitude": -107.73306,
         "sourceURL": "https://www.nps.gov/blca/planyourvisit/astronomy.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -207,8 +207,8 @@
     "viewingSpots": [
       {
         "name": "Sunset Point",
-        "latitude": 37.623,
-        "longitude": -112.167,
+        "latitude": 37.62257,
+        "longitude": -112.16599,
         "sourceURL": "https://www.nps.gov/thingstodo/stargazing-at-bryce-canyon.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -233,8 +233,8 @@
     "viewingSpots": [
       {
         "name": "Grand View Point",
-        "latitude": 38.3123,
-        "longitude": -109.85767,
+        "latitude": 38.31076,
+        "longitude": -109.85662,
         "sourceURL": "https://www.nps.gov/cany/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -259,8 +259,8 @@
     "viewingSpots": [
       {
         "name": "Panorama Point",
-        "latitude": 38.293,
-        "longitude": -111.262,
+        "latitude": 38.30735,
+        "longitude": -111.29549,
         "sourceURL": "https://www.nps.gov/thingstodo/stargaze.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -285,8 +285,8 @@
     "viewingSpots": [
       {
         "name": "Visitor Center East Parking Lot",
-        "latitude": 32.1751,
-        "longitude": -104.4426,
+        "latitude": 32.17548,
+        "longitude": -104.44422,
         "sourceURL": "https://www.nps.gov/cave/learn/news/star-party-august.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -334,8 +334,8 @@
     "viewingSpots": [
       {
         "name": "Harry Hampton Visitor Center",
-        "latitude": 33.8297,
-        "longitude": -80.8234,
+        "latitude": 33.82962,
+        "longitude": -80.82337,
         "sourceURL": "https://www.nps.gov/planyourvisit/event-details.htm?id=AF2B43F9-B9EE-465F-8BC6823E5AF3134B",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -360,8 +360,8 @@
     "viewingSpots": [
       {
         "name": "Rim Village (Community House)",
-        "latitude": 42.9115,
-        "longitude": -122.1466,
+        "latitude": 42.91115,
+        "longitude": -122.14518,
         "sourceURL": "https://www.nps.gov/planyourvisit/event-details.htm?id=5E614D39-E5BC-FBE8-CD19F14DC58C8034",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -386,22 +386,22 @@
     "viewingSpots": [
       {
         "name": "Pine Hollow Trailhead (Quick Road)",
-        "latitude": 41.214,
-        "longitude": -81.5314,
+        "latitude": 41.21399,
+        "longitude": -81.53088,
         "sourceURL": "https://www.nps.gov/cuva/learn/nature/lightscape.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Oak Hill Trailhead (Oak Hill Road)",
-        "latitude": 41.2194,
-        "longitude": -81.5771,
+        "latitude": 41.21919,
+        "longitude": -81.57748,
         "sourceURL": "https://www.nps.gov/cuva/learn/nature/lightscape.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Horseshoe Pond (Major Road)",
-        "latitude": 41.2334,
-        "longitude": -81.5691,
+        "latitude": 41.23345,
+        "longitude": -81.5693,
         "sourceURL": "https://www.nps.gov/cuva/learn/nature/lightscape.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -426,15 +426,15 @@
     "viewingSpots": [
       {
         "name": "Harmony Borax Works",
-        "latitude": 36.48,
-        "longitude": -116.875,
+        "latitude": 36.48009,
+        "longitude": -116.87328,
         "sourceURL": "https://www.nps.gov/deva/night-exploration.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Mesquite Flat Sand Dunes",
-        "latitude": 36.615,
-        "longitude": -117.113,
+        "latitude": 36.60658,
+        "longitude": -117.11563,
         "sourceURL": "https://www.nps.gov/deva/night-exploration.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -488,8 +488,8 @@
     "viewingSpots": [
       {
         "name": "Garden Key Campground",
-        "latitude": 24.6271,
-        "longitude": -82.873,
+        "latitude": 24.62701,
+        "longitude": -82.87341,
         "sourceURL": "https://www.nps.gov/drto/learn/nature/lightscape.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -519,22 +519,22 @@
     "viewingSpots": [
       {
         "name": "Flamingo – Guy Bradley Visitor Center",
-        "latitude": 25.1412,
-        "longitude": -80.924,
+        "latitude": 25.14088,
+        "longitude": -80.9241,
         "sourceURL": "https://www.nps.gov/ever/planyourvisit/everglades-dark-sky-celebration.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Shark Valley Visitor Center",
-        "latitude": 25.7569,
-        "longitude": -80.7654,
+        "latitude": 25.75696,
+        "longitude": -80.76535,
         "sourceURL": "https://www.nps.gov/ever/planyourvisit/everglades-dark-sky-celebration.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Mahogany Hammock",
-        "latitude": 25.3236,
-        "longitude": -80.8321,
+        "latitude": 25.32357,
+        "longitude": -80.83196,
         "sourceURL": "https://www.nps.gov/ever/learn/news/newmoonstargazingeverpr032112.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -582,8 +582,8 @@
     "viewingSpots": [
       {
         "name": "Arch Visitor Center West Entrance Plaza",
-        "latitude": 38.625,
-        "longitude": -90.1866,
+        "latitude": 38.62525,
+        "longitude": -90.18732,
         "sourceURL": "https://www.nps.gov/jeff/learn/news/star-gaze-this-summer-during-gateway-to-the-stars-events-at-gateway-arch-national-park.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -631,22 +631,22 @@
     "viewingSpots": [
       {
         "name": "Logan Pass (visitor center parking lot)",
-        "latitude": 48.6953,
-        "longitude": -113.718,
+        "latitude": 48.69528,
+        "longitude": -113.71793,
         "sourceURL": "https://www.nps.gov/glac/planyourvisit/astronomy-programs.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "St. Mary Visitor Center (Dusty Star Observatory)",
-        "latitude": 48.7473,
-        "longitude": -113.439,
+        "latitude": 48.74748,
+        "longitude": -113.43909,
         "sourceURL": "https://www.nps.gov/glac/planyourvisit/astronomy-programs.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Apgar Visitor Center / Apgar Transit Center",
-        "latitude": 48.5231,
-        "longitude": -113.9885,
+        "latitude": 48.52311,
+        "longitude": -113.98848,
         "sourceURL": "https://www.nps.gov/glac/learn/news/summer-astronomy-program-begins.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -671,8 +671,8 @@
     "viewingSpots": [
       {
         "name": "Mather Point",
-        "latitude": 36.061,
-        "longitude": -112.108,
+        "latitude": 36.06172,
+        "longitude": -112.1077,
         "sourceURL": "https://www.nps.gov/grca/learn/nature/night-skies.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -697,15 +697,15 @@
     "viewingSpots": [
       {
         "name": "Craig Thomas Discovery and Visitor Center",
-        "latitude": 43.6533,
-        "longitude": -110.7187,
+        "latitude": 43.65338,
+        "longitude": -110.71861,
         "sourceURL": "https://www.nps.gov/grte/learn/news/star-party-scheduled-for-october-28.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Colter Bay Amphitheater",
-        "latitude": 43.9037,
-        "longitude": -110.645,
+        "latitude": 43.90366,
+        "longitude": -110.64498,
         "sourceURL": "https://www.nps.gov/grte/learn/news/night-sky-festival-underway-this-weekend-at-colter-bay.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -730,15 +730,15 @@
     "viewingSpots": [
       {
         "name": "Astronomy Amphitheater (Lehman Caves Visitor Center)",
-        "latitude": 39.0087,
-        "longitude": -114.2182,
+        "latitude": 39.00863,
+        "longitude": -114.21834,
         "sourceURL": "https://www.nps.gov/grba/planyourvisit/great-basin-stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Mather Overlook",
-        "latitude": 39.0204,
-        "longitude": -114.2748,
+        "latitude": 39.02036,
+        "longitude": -114.27475,
         "sourceURL": "https://www.nps.gov/grba/planyourvisit/great-basin-stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
@@ -767,15 +767,13 @@
     "description": "The tallest dunes in North America are the centerpiece in a diverse landscape of grasslands, wetlands, forests, alpine lakes, and tundra. Stay on a moonless night to experience countless stars in this International Dark Sky Park! Open 24 hours a day, 7 days a week year-round. There are no timed entries or reservations to visit.",
     "sourceURL": "https://www.nps.gov/grsa/index.htm",
     "sourceNote": "NPS park inventory, retrieved 2026-10-02. Bortle is a conservative planning estimate, not a measurement; park lighting, terrain, smoke and skyglow vary. Certification cross-checked against NPS International Dark Sky Places list (2025-04-16).",
-    "viewingSpots": [
-      {
-        "name": "Dunes Parking Area",
-        "latitude": 37.733,
-        "longitude": -105.512,
-        "sourceURL": "https://www.nps.gov/grsa/planyourvisit/experiencethenight.htm",
-        "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
-      }
-    ]
+    "viewingSpots": [],
+    "forecastSite": {
+      "name": "Great Sand Dunes Visitor Center",
+      "latitude": 37.73321,
+      "longitude": -105.51213,
+      "sourceURL": "https://www.nps.gov/grsa/planyourvisit/visitor-center.htm"
+    }
   },
   {
     "id": "grsm",
@@ -796,8 +794,8 @@
     "viewingSpots": [
       {
         "name": "Cades Cove Orientation Shelter (Loop Road entrance)",
-        "latitude": 35.6065,
-        "longitude": -83.7765,
+        "latitude": 35.60646,
+        "longitude": -83.77711,
         "sourceURL": "https://www.nps.gov/grsm/learn/news/park-hosts-star-gazing-event-at-cades-cove.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
@@ -830,14 +828,14 @@
       {
         "name": "Pine Springs Amphitheater",
         "latitude": 31.8969,
-        "longitude": -104.8262,
+        "longitude": -104.82621,
         "sourceURL": "https://www.nps.gov/planyourvisit/event-details.htm?id=F5A2FAAF-E521-4A75-9409FBC270B3202D",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Salt Basin Dunes Trailhead",
-        "latitude": 31.9235,
-        "longitude": -105.0063,
+        "latitude": 31.92359,
+        "longitude": -105.00616,
         "sourceURL": "https://www.nps.gov/gumo/learn/news/under-the-stars-at-the-salt-basin-dunes.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -863,15 +861,8 @@
     "viewingSpots": [
       {
         "name": "Haleakalā Visitor Center",
-        "latitude": 20.7151,
-        "longitude": -156.2498,
-        "sourceURL": "https://www.nps.gov/hale/planyourvisit/stargazing.htm",
-        "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
-      },
-      {
-        "name": "Hosmer Grove Campground",
-        "latitude": 20.7685,
-        "longitude": -156.2377,
+        "latitude": 20.71512,
+        "longitude": -156.24986,
         "sourceURL": "https://www.nps.gov/hale/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -901,8 +892,8 @@
     "viewingSpots": [
       {
         "name": "Kīlauea Overlook",
-        "latitude": 19.4239,
-        "longitude": -155.2846,
+        "latitude": 19.4236,
+        "longitude": -155.28435,
         "sourceURL": "https://www.nps.gov/havo/learn/news/20180327_pr_national_park_week.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -945,8 +936,8 @@
     "viewingSpots": [
       {
         "name": "Kemil Beach Parking Lot",
-        "latitude": 41.6774,
-        "longitude": -87.0095,
+        "latitude": 41.67743,
+        "longitude": -87.00953,
         "sourceURL": "https://www.nps.gov/indu/learn/news/stargazing-jan-20.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -994,15 +985,15 @@
     "viewingSpots": [
       {
         "name": "Cap Rock",
-        "latitude": 33.954,
-        "longitude": -116.163,
+        "latitude": 33.9892,
+        "longitude": -116.16375,
         "sourceURL": "https://www.nps.gov/jotr/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Hidden Valley",
-        "latitude": 34.012,
-        "longitude": -116.168,
+        "latitude": 34.01244,
+        "longitude": -116.16811,
         "sourceURL": "https://www.nps.gov/jotr/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1144,21 +1135,21 @@
       {
         "name": "Bumpass Hell parking area",
         "latitude": 40.4658,
-        "longitude": -121.5145,
+        "longitude": -121.51445,
         "sourceURL": "https://www.nps.gov/lavo/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Kohm Yah-mah-nee Visitor Center",
-        "latitude": 40.4378,
-        "longitude": -121.5338,
+        "latitude": 40.43778,
+        "longitude": -121.53384,
         "sourceURL": "https://www.nps.gov/lavo/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Loomis Museum / Manzanita Lake",
-        "latitude": 40.5362,
-        "longitude": -121.563,
+        "latitude": 40.53612,
+        "longitude": -121.56315,
         "sourceURL": "https://www.nps.gov/lavo/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1183,8 +1174,8 @@
     "viewingSpots": [
       {
         "name": "Visitor Center bus loop and fields",
-        "latitude": 37.187,
-        "longitude": -86.1012,
+        "latitude": 37.18702,
+        "longitude": -86.10107,
         "sourceURL": "https://www.nps.gov/maca/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1209,15 +1200,15 @@
     "viewingSpots": [
       {
         "name": "Morefield Campground Amphitheater",
-        "latitude": 37.3053,
-        "longitude": -108.4183,
+        "latitude": 37.30647,
+        "longitude": -108.42016,
         "sourceURL": "https://www.nps.gov/meve/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Far View Lodge",
-        "latitude": 37.2582,
-        "longitude": -108.4938,
+        "latitude": 37.25822,
+        "longitude": -108.49378,
         "sourceURL": "https://www.nps.gov/meve/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1242,22 +1233,22 @@
     "viewingSpots": [
       {
         "name": "Paradise – Jackson Visitor Center plaza",
-        "latitude": 46.7859,
-        "longitude": -121.7367,
+        "latitude": 46.78586,
+        "longitude": -121.73671,
         "sourceURL": "https://www.nps.gov/thingstodo/stargazing-in-paradise-stevens-canyon.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Sunrise Point",
-        "latitude": 46.9174,
-        "longitude": -121.5884,
+        "latitude": 46.91748,
+        "longitude": -121.58817,
         "sourceURL": "https://www.nps.gov/thingstodo/star-gazing-at-sunrise.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Inspiration Point (Stevens Canyon Road)",
-        "latitude": 46.7734,
-        "longitude": -121.7444,
+        "latitude": 46.77331,
+        "longitude": -121.74388,
         "sourceURL": "https://www.nps.gov/thingstodo/stargazing-in-paradise-stevens-canyon.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1305,22 +1296,22 @@
     "viewingSpots": [
       {
         "name": "New River Gorge Bridge Overlook (Canyon Rim Visitor Center)",
-        "latitude": 38.07,
-        "longitude": -81.0784,
+        "latitude": 38.07005,
+        "longitude": -81.07594,
         "sourceURL": "https://www.nps.gov/neri/planyourvisit/sunsets-and-night-skies.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Grandview Main Overlook",
-        "latitude": 37.8309,
-        "longitude": -81.0613,
+        "latitude": 37.83049,
+        "longitude": -81.06335,
         "sourceURL": "https://www.nps.gov/neri/planyourvisit/sunsets-and-night-skies.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Meadow Creek Campground",
-        "latitude": 37.7979,
-        "longitude": -80.9207,
+        "latitude": 37.79789,
+        "longitude": -80.92105,
         "sourceURL": "https://www.nps.gov/neri/planyourvisit/sunsets-and-night-skies.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1345,8 +1336,8 @@
     "viewingSpots": [
       {
         "name": "Diablo Lake Overlook",
-        "latitude": 48.7098,
-        "longitude": -121.0972,
+        "latitude": 48.70985,
+        "longitude": -121.09699,
         "sourceURL": "https://www.nps.gov/noca/planyourvisit/evening-explorations.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1376,8 +1367,8 @@
     "viewingSpots": [
       {
         "name": "Hurricane Ridge (visitor center area)",
-        "latitude": 47.9691,
-        "longitude": -123.499,
+        "latitude": 47.96916,
+        "longitude": -123.49857,
         "sourceURL": "https://www.nps.gov/olym/planyourvisit/nightsky.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1402,15 +1393,15 @@
     "viewingSpots": [
       {
         "name": "Kachina Point",
-        "latitude": 35.0845,
-        "longitude": -109.7881,
+        "latitude": 35.08447,
+        "longitude": -109.78817,
         "sourceURL": "https://www.nps.gov/pefo/learn/news/stargazing-at-petrified-forest-national-park.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
-        "name": "Chinde Point Picnic Area",
-        "latitude": 35.0867,
-        "longitude": -109.7959,
+        "name": "Hózhó Point Picnic Area",
+        "latitude": 35.08695,
+        "longitude": -109.79603,
         "sourceURL": "https://www.nps.gov/pefo/learn/news/nightsky101915.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1435,22 +1426,22 @@
     "viewingSpots": [
       {
         "name": "Bacon Ranch",
-        "latitude": 36.4957,
-        "longitude": -121.1425,
+        "latitude": 36.49568,
+        "longitude": -121.14231,
         "sourceURL": "https://www.nps.gov/thingstodo/pinnacles-night-sky-viewing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Peaks View Parking Area",
-        "latitude": 36.4825,
-        "longitude": -121.1619,
+        "latitude": 36.48239,
+        "longitude": -121.16179,
         "sourceURL": "https://www.nps.gov/thingstodo/pinnacles-night-sky-viewing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Chaparral Parking Area",
-        "latitude": 36.4918,
-        "longitude": -121.2097,
+        "latitude": 36.49181,
+        "longitude": -121.20966,
         "sourceURL": "https://www.nps.gov/thingstodo/pinnacles-night-sky-viewing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1475,15 +1466,15 @@
     "viewingSpots": [
       {
         "name": "Schoolhouse Peak Fire Lookout (Bald Hills)",
-        "latitude": 41.1514,
-        "longitude": -123.883,
+        "latitude": 41.15139,
+        "longitude": -123.88305,
         "sourceURL": "https://www.nps.gov/redw/learn/news/star-party.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Redwood Creek Overlook",
-        "latitude": 41.2578,
-        "longitude": -123.9889,
+        "latitude": 41.25797,
+        "longitude": -123.9892,
         "sourceURL": "https://www.nps.gov/places/redwoodcreekoverlook.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1508,22 +1499,15 @@
     "viewingSpots": [
       {
         "name": "Park & Ride (Bear Lake Road)",
-        "latitude": 40.3298,
-        "longitude": -105.6014,
-        "sourceURL": "https://www.nps.gov/romo/planyourvisit/astronomy_programs.htm",
-        "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
-      },
-      {
-        "name": "Upper Beaver Meadows Trailhead",
-        "latitude": 40.3729,
-        "longitude": -105.6141,
+        "latitude": 40.32933,
+        "longitude": -105.60105,
         "sourceURL": "https://www.nps.gov/romo/planyourvisit/astronomy_programs.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Holzwarth Historic Site Parking Area",
-        "latitude": 40.3729,
-        "longitude": -105.8545,
+        "latitude": 40.37293,
+        "longitude": -105.85448,
         "sourceURL": "https://www.nps.gov/romo/planyourvisit/astronomy_programs.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1548,22 +1532,22 @@
     "viewingSpots": [
       {
         "name": "Red Hills Visitor Center (Tucson Mountain District)",
-        "latitude": 32.2545,
-        "longitude": -111.1973,
+        "latitude": 32.25448,
+        "longitude": -111.19732,
         "sourceURL": "https://www.nps.gov/planyourvisit/event-details.htm?id=8B44213A-EF79-CCD8-3E421265E6BA3B41",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Rincon Mountain Visitor Center (Rincon Mountain District)",
-        "latitude": 32.1801,
-        "longitude": -110.736,
+        "latitude": 32.18012,
+        "longitude": -110.73603,
         "sourceURL": "https://www.nps.gov/planyourvisit/event-details.htm?id=92598C53-9F71-1AE6-FFC430D08EC83D77",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Loma Alta Trailhead",
-        "latitude": 32.1331,
-        "longitude": -110.6872,
+        "latitude": 32.13439,
+        "longitude": -110.68733,
         "sourceURL": "https://www.nps.gov/sagu/learn/nature/dark-sky.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1588,8 +1572,8 @@
     "viewingSpots": [
       {
         "name": "Moro Rock",
-        "latitude": 36.5441,
-        "longitude": -118.7651,
+        "latitude": 36.54415,
+        "longitude": -118.76506,
         "sourceURL": "https://www.nps.gov/seki/planyourvisit/dark-sky-festival.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1614,15 +1598,15 @@
     "viewingSpots": [
       {
         "name": "Big Meadows",
-        "latitude": 38.5265,
-        "longitude": -78.4397,
+        "latitude": 38.51649,
+        "longitude": -78.43848,
         "sourceURL": "https://www.nps.gov/shen/learn/nature/nightsky.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Skyland Amphitheater",
-        "latitude": 38.5902,
-        "longitude": -78.3841,
+        "latitude": 38.59017,
+        "longitude": -78.38404,
         "sourceURL": "https://www.nps.gov/shen/learn/nature/nightsky.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1647,22 +1631,22 @@
     "viewingSpots": [
       {
         "name": "Peaceful Valley Ranch",
-        "latitude": 46.9589,
-        "longitude": -103.5036,
+        "latitude": 46.95895,
+        "longitude": -103.50414,
         "sourceURL": "https://www.nps.gov/thro/learn/nature/dakota-nights-festival.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Buck Hill",
-        "latitude": 46.9256,
-        "longitude": -103.3888,
+        "latitude": 46.92661,
+        "longitude": -103.38979,
         "sourceURL": "https://www.nps.gov/places/buck-hill.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Oxbow Overlook (North Unit)",
-        "latitude": 47.6028,
-        "longitude": -103.4417,
+        "latitude": 47.60272,
+        "longitude": -103.44161,
         "sourceURL": "https://www.nps.gov/thingstodo/see-the-stars-in-theodore-roosevelt-national-park.htm",
         "note": "The North Unit keeps Central Time, one hour ahead of the times Nyx shows for this park. Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1687,8 +1671,8 @@
     "viewingSpots": [
       {
         "name": "Cinnamon Bay Beach",
-        "latitude": 18.3523,
-        "longitude": -64.7541,
+        "latitude": 18.35231,
+        "longitude": -64.75408,
         "sourceURL": "https://www.nps.gov/planyourvisit/event-details.htm?id=EB18447A-DCF1-A26C-1F274CFABBE7DEA5",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1718,15 +1702,15 @@
     "viewingSpots": [
       {
         "name": "Rainy Lake Visitor Center Upper Parking Lot",
-        "latitude": 48.5848,
-        "longitude": -93.1611,
+        "latitude": 48.58471,
+        "longitude": -93.16115,
         "sourceURL": "https://www.nps.gov/voya/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       },
       {
         "name": "Kabetogama Lake Visitor Center",
         "latitude": 48.445,
-        "longitude": -93.03,
+        "longitude": -93.02999,
         "sourceURL": "https://www.nps.gov/voya/learn/news/2026-08-11-voyageurs-national-park-sixth-annual-star-party.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1756,8 +1740,8 @@
     "viewingSpots": [
       {
         "name": "Dunes Drive Amphitheater (Evening Program Area)",
-        "latitude": 32.82,
-        "longitude": -106.2645,
+        "latitude": 32.82043,
+        "longitude": -106.26375,
         "sourceURL": "https://www.nps.gov/whsa/planyourvisit/full-moon-night.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1782,8 +1766,8 @@
     "viewingSpots": [
       {
         "name": "Elk Mountain Campground (Elk Mountain trail)",
-        "latitude": 43.5665,
-        "longitude": -103.4925,
+        "latitude": 43.56547,
+        "longitude": -103.48823,
         "sourceURL": "https://www.nps.gov/wica/learn/nature/dark-sky.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1831,8 +1815,8 @@
     "viewingSpots": [
       {
         "name": "Madison Information Station parking lot",
-        "latitude": 44.6429,
-        "longitude": -110.8605,
+        "latitude": 44.64294,
+        "longitude": -110.86048,
         "sourceURL": "https://www.nps.gov/planyourvisit/event-details.htm?id=C8D5BE8C-C461-9378-F2897B441ACFBC63",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1857,8 +1841,8 @@
     "viewingSpots": [
       {
         "name": "Glacier Point Overlook",
-        "latitude": 37.728,
-        "longitude": -119.574,
+        "latitude": 37.73067,
+        "longitude": -119.57378,
         "sourceURL": "https://www.nps.gov/yose/planyourvisit/stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
@@ -1883,8 +1867,8 @@
     "viewingSpots": [
       {
         "name": "Checkerboard Mesa Pullout",
-        "latitude": 37.224,
-        "longitude": -112.882,
+        "latitude": 37.23039,
+        "longitude": -112.87872,
         "sourceURL": "https://www.nps.gov/zion/planyourvisit/sunset-stargazing.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }

@@ -59,7 +59,7 @@ struct MoonView: View {
     /// The limb ring's strength: starlight at 30%, or at the palette's hairline strength (3:1 or
     /// more against black) under Increase Contrast and in night vision, which mirrors `NyxPalette.line`.
     nonisolated static func limbOpacity(nightVision:Bool,highContrast:Bool)->Double {
-        nightVision ? 0.7 : highContrast ? 0.6 : 0.3
+        nightVision ? 0.8 : highContrast ? 0.6 : 0.3
     }
     @ViewBuilder private func limb(side:Double)->some View {
         if side<Self.smallSide {

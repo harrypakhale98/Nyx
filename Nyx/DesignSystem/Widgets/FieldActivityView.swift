@@ -83,12 +83,9 @@ struct FieldActivityLockView: View {
                     HStack(spacing:12) { headingMarks(symbols:true).fixedSize() }
                     VStack(alignment:.leading,spacing:2) { headingMarks(symbols:false) }
                 }.font(.caption).foregroundStyle(colors.muted)
-                if let closure=attributes.closure(state) {
-                    // The warning in its red and the words in ink, as in the app: amber is the score's and light's.
-                    // VoiceOver hears it with the score, first (`spokenScore`).
-                    Label { Text(closure).foregroundStyle(colors.ink).lineLimit(2) } icon:{ Image(systemName:ClosureLine.symbol).foregroundStyle(colors.caution) }
-                        .font(.caption.weight(.medium)).accessibilityHidden(true)
-                }
+                // VoiceOver hears it with the score, first (`FieldActivityAttributes.spokenScore(_:heading:)`).
+                FieldActivityAccess(attributes:attributes,state:state,colors:colors).lineLimit(2)
+                    .font(.caption.weight(.medium)).accessibilityHidden(true)
             } else if !state.finished {
                 FieldNightLine(attributes:attributes,colors:colors).frame(height:isStale ? 10 : 16)
                 if isStale {
@@ -133,13 +130,8 @@ struct FieldActivityLockView: View {
             Spacer(minLength:8)
             score()
                 .monospacedDigit().multilineTextAlignment(.trailing).layoutPriority(2)
-                .accessibilityElement(children:.ignore).accessibilityLabel(spokenScore)
+                .accessibilityElement(children:.ignore).accessibilityLabel(attributes.spokenScore(state,heading:heading))
         }
-    }
-    /// The score as VoiceOver hears it, and before arrival the closure first, as everywhere ("Closure
-    /// alert: Keys View Road closed at night. Darkness score 78, Excellent."): the warning glyph is silent.
-    private var spokenScore: String {
-        ClosureLine.first(attributes.spokenScore(state),closure:heading ? attributes.closure(state) : nil)
     }
     /// "Tonight at Zion" before arrival where it fits whole, else the park's name alone, which
     /// truncates when it must but keeps its floor. VoiceOver hears the whole line either way.
@@ -437,9 +429,24 @@ struct FieldIslandTitle: View {
         if mark.namedByCountdown { title.accessibilityHidden(true) } else { title }
     }
 }
+/// Before arrival, the one line that decides whether to go: the park's closure, its filled glyph in the
+/// caution colour and its words in ink, as in the app (amber is the score's and light's), else its
+/// danger alert, the outline glyph and the words both in ink (`DangerLine`). Nothing with neither.
+struct FieldActivityAccess: View {
+    let attributes: FieldActivityAttributes
+    let state: FieldActivityAttributes.ContentState
+    let colors: FieldActivityColors
+    var body: some View {
+        if let closure=attributes.closure(state) {
+            Label { Text(closure).foregroundStyle(colors.ink) } icon:{ Image(systemName:ClosureLine.symbol).foregroundStyle(colors.caution) }
+        } else if let danger=attributes.danger(state) {
+            Label { Text(DangerLine.shown(danger)) } icon:{ Image(systemName:DangerLine.symbol) }.foregroundStyle(colors.ink)
+        }
+    }
+}
 /// The expanded island's bottom: the night's line, then the park and its score, or when Nyx last
-/// updated it once stale. Heading out with a closure, as on the Lock Screen, the closure takes the
-/// line's place: one line, cut if it must be, never dropped. In the same colours as the title.
+/// updated it once stale. Heading out with a closure or a danger alert, as on the Lock Screen, that takes
+/// the line's place: one line, cut if it must be, never dropped. In the same colours as the title.
 struct FieldIslandBottom: View {
     let attributes: FieldActivityAttributes
     let state: FieldActivityAttributes.ContentState
@@ -448,10 +455,10 @@ struct FieldIslandBottom: View {
     var body: some View {
         let colors=FieldActivityColors(nightVision:state.nightVision,contrast:contrast)
         VStack(alignment:.leading,spacing:6) {
-            if let closure=attributes.closure(state), state.heading == true, !isStale, !state.finished {
-                Label { Text(closure).foregroundStyle(colors.ink).lineLimit(1) } icon:{ Image(systemName:ClosureLine.symbol).foregroundStyle(colors.caution) }
+            if let access=ClosureLine.sentence(closure:attributes.closure(state),danger:attributes.danger(state)), state.heading == true, !isStale, !state.finished {
+                FieldActivityAccess(attributes:attributes,state:state,colors:colors).lineLimit(1)
                     .font(.caption2.weight(.medium))
-                    .accessibilityElement(children:.ignore).accessibilityLabel(ClosureLine.spoken(closure))
+                    .accessibilityElement(children:.ignore).accessibilityLabel(access)
             } else {
                 FieldNightLine(attributes:attributes,colors:colors).frame(height:14)
             }
@@ -689,12 +696,12 @@ extension FieldActivityAttributes {
         let wrapped=((offset+half)%day+day)%day-half
         let zone=String(format:"GMT%@%02d%02d",wrapped<0 ? "-" : "+",abs(wrapped)/3600,abs(wrapped)%3600/60)
         return FieldActivityAttributes(parkID:parkID,parkName:parkName,score:score,band:band,dusk:dusk+seconds,dawn:dawn+seconds,darkStart:darkStart.map { $0+seconds },darkEnd:darkEnd.map { $0+seconds },
-            milestones:milestones.map { Milestone(title:$0.title,date:$0.date+seconds,symbol:$0.symbol) },timeZoneID:zone,nightID:nightID,closure:closure)
+            milestones:milestones.map { Milestone(title:$0.title,date:$0.date+seconds,symbol:$0.symbol) },timeZoneID:zone,nightID:nightID,closure:closure,danger:danger)
     }
-    /// A state carrying a later score, band and closure, for previews and the review screen.
-    static func rescored(_ state:ContentState,score:Int,band:String,closure:String?,at:Date)->ContentState {
+    /// A state carrying a later score, band, closure and danger alert, for previews and the review screen.
+    static func rescored(_ state:ContentState,score:Int,band:String,closure:String?,danger:String?=nil,at:Date)->ContentState {
         var state=state
-        state.scored=Scored(score:score,band:band,closure:closure,at:at)
+        state.scored=Scored(score:score,band:band,closure:closure,danger:danger,at:at)
         return state
     }
     /// A real-looking night for previews: dusk at 6:20 PM, darkness 7:45 PM to 5:30 AM.
@@ -713,6 +720,9 @@ extension FieldActivityAttributes {
         FieldActivityLockView(attributes:a,state:a.state(at:a.dusk.addingTimeInterval(-1200),nightVision:false,heading:true),isStale:false)
         FieldActivityLockView(attributes:a,state:FieldActivityAttributes.rescored(a.state(at:a.dusk.addingTimeInterval(-1200),nightVision:false,heading:true),
             score:71,band:"Good",closure:nil,at:a.dusk.addingTimeInterval(-3*24*3600)),isStale:false)
+        // A danger alert, where no closure stands.
+        FieldActivityLockView(attributes:a,state:FieldActivityAttributes.rescored(a.state(at:a.dusk.addingTimeInterval(-1200),nightVision:false,heading:true),
+            score:94,band:"Pristine",closure:nil,danger:"Extreme heat. Carry water and avoid hiking after 10 a.m.",at:a.dusk.addingTimeInterval(-3600)),isStale:false)
         FieldActivityLockView(attributes:a,state:a.state(at:a.dusk.addingTimeInterval(3000),nightVision:false),isStale:false)
         FieldActivityLockView(attributes:a,state:a.state(at:a.dusk.addingTimeInterval(3000),nightVision:true),isStale:false)
         FieldActivityLockView(attributes:a,state:a.state(at:a.dusk.addingTimeInterval(3000),nightVision:false),isStale:true)

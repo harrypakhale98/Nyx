@@ -141,7 +141,7 @@ struct PlannerWindow: View {
         }
         // Black on starlight, as the iPhone's primary buttons (amber is the score's and light's alone).
         // Night vision's grey button keeps its white label, which the red filter then tints.
-        .buttonStyle(.borderedProminent).tint(model.nightVision ? .white.opacity(0.3) : NyxPalette.starlight.opacity(0.85))
+        .buttonStyle(.borderedProminent).tint(model.nightVision ? .white.opacity(0.12) : NyxPalette.starlight.opacity(0.85))
         .foregroundStyle(model.nightVision ? Color.white : Color.black)
         .disabled(skyBusy || model.plan == nil)
         .accessibilityHint(open ? Text("Returns to the room. The window stays where it is.")
@@ -210,48 +210,79 @@ struct DebugTypeSize: ViewModifier {
     }
 }
 
-/// Every park in alphabetical order (a place you can reach matters more than a rank), each with
-/// its score for the chosen night.
+/// Every park, darkest first for the chosen night (`VisionModel.listedParks`, the iPhone's ranking
+/// as Tonight lists it), each with its score and any closure beside it; alphabetical until the
+/// first nights are scored. A new ranking (a night stepped to, a forecast arriving) moves the rows
+/// on the shared spring, and at once under Reduce Motion; a chosen park that was in view stays in
+/// view, and someone reading further down is left where they are. While it is scored, the last
+/// ranking stays.
 struct ParkList: View {
     @Environment(VisionModel.self) private var model
     @Environment(\.visionPalette) private var palette
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The rows on screen now, by park id; read only when the order changes.
+    @State private var inView: Set<String> = []
+    /// True once this list has followed its first new ranking, which brings the chosen park into view.
+    @State private var settled = false
     let query: String
     var body: some View {
         @Bindable var model = model
-        let parks = model.parks.filter { $0.matches(query) }, inputs = model.inputs
-        List(selection: $model.selectedID) {
-            Section {
-                ForEach(parks) { park in
-                    ParkRow(park: park, night: model.listNights[park.id], closure: inputs.closure(park), notes: inputs.spoken(park, night: model.listNights[park.id])).tag(park.id)
-                }
-            } header: {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(model.nightOffset == 0 ? String(localized: "Tonight") : nightName)
-                    // What no score below counts yet (smoke, closures), said once rather than in every row.
-                    if let note = inputs.listNote(model.parks, nights: model.listNights) {
-                        Text(note).font(.caption).foregroundStyle(palette.muted).textCase(nil).fixedSize(horizontal: false, vertical: true)
+        let parks = model.listedParks.filter { $0.matches(query) }, inputs = model.inputs
+        let order = model.listedParks.map(\.id)
+        ScrollViewReader { proxy in
+            List(selection: $model.selectedID) {
+                Section {
+                    ForEach(parks) { park in
+                        ParkRow(park: park, night: model.listNights[park.id], closure: inputs.closure(park), notes: inputs.spoken(park, night: model.listNights[park.id])).tag(park.id)
+                            .onAppear { inView.insert(park.id) }
+                            .onDisappear { inView.remove(park.id) }
                     }
-                    // Outside the US, said before anyone looks for a park near them: the iPhone and iPad
-                    // app covers the world; the headset, the U.S. national parks.
-                    if Self.showsScope {
-                        Text("Nyx on Apple Vision Pro covers the U.S. national parks. Saved spots and places abroad stay on your iPhone and iPad.")
-                            .font(.caption).foregroundStyle(palette.muted).textCase(nil).fixedSize(horizontal: false, vertical: true)
+                } header: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(nightName)
+                        // What a row reading "Estimate" rests on, in the iPhone's words (`UsualCloudsNote`), only
+                        // when a row shown reads it.
+                        if let note = UsualCloudsNote(parks.compactMap { model.listNights[$0.id] }) {
+                            Text(note.estimate).font(.caption).foregroundStyle(palette.muted).textCase(nil).fixedSize(horizontal: false, vertical: true)
+                        }
+                        // What no score below counts yet (smoke, closures), said once rather than in every row.
+                        if let note = inputs.listNote(model.parks, nights: model.listNights) {
+                            Text(note).font(.caption).foregroundStyle(palette.muted).textCase(nil).fixedSize(horizontal: false, vertical: true)
+                        }
+                        // Outside the US, said before anyone looks for a park near them: the iPhone and iPad
+                        // app covers the world; the headset, the U.S. national parks.
+                        if Self.showsScope {
+                            Text("Nyx on Apple Vision Pro covers the U.S. national parks. Saved spots and places abroad stay on your iPhone and iPad.")
+                                .font(.caption).foregroundStyle(palette.muted).textCase(nil).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
             }
-        }
-        .overlay {
-            if model.parks.isEmpty { ParkDataUnavailable() }
-            else if parks.isEmpty { ContentUnavailableView.search(text: query) }
+            .overlay {
+                if model.parks.isEmpty { ParkDataUnavailable() }
+                else if parks.isEmpty { ContentUnavailableView.search(text: query) }
+            }
+            // Rows travel to their new places on the shared spring; under Reduce Motion they are simply there.
+            .animation(reduceMotion ? nil : NyxMotion.spring, value: order)
+            // The chosen park stays in view as the rows move, scrolled no further than it takes. A
+            // forecast arriving never pulls the list back from where someone has scrolled to.
+            .onChange(of: order) {
+                guard let selected = model.selectedID, parks.contains(where: { $0.id == selected }), !settled || inView.contains(selected) else { return }
+                settled = true
+                withAnimation(reduceMotion ? nil : NyxMotion.spring) { proxy.scrollTo(selected) }
+            }
         }
     }
     /// Where the device's region is not the US (as the iPhone's onboarding decides its first sentence).
     static var showsScope: Bool { VisionDebug.isEnabled("vision-abroad") || !inUS(Locale.current.region?.identifier) }
     /// The United States and its territories, as on iPhone (`HomeRegion`).
     nonisolated static func inUS(_ region: String?) -> Bool { HomeRegion.isUS(region) }
+    /// The night the rows' scores are for, by name: the scored night itself, so the header never
+    /// stands over another night's scores while a stepped-to night is being scored.
     private var nightName: String {
-        guard let park = model.park else { return "" }
-        return park.dayLabel(model.night(for: park))
+        guard let park = model.park else { return model.nightOffset == 0 ? String(localized: "Tonight") : "" }
+        let night = model.listNights[park.id]?.id ?? model.night(for: park)
+        return park.calendar.isDate(night, inSameDayAs: park.currentNight(at: model.now)) ? String(localized: "Tonight") : park.dayLabel(night)
     }
 }
 /// A park and its night: the score, and under it the band, or "Early look" / "Estimate" when the
@@ -364,5 +395,42 @@ struct ParkRow: View {
 
 #Preview("Planner, park data unavailable") {
     PlannerWindow().environment(VisionModel(now: .now, parks: []))
+}
+
+#Preview("Park list, no forecast on this headset: Estimate rows explained") {
+    NavigationStack { ParkList(query: "") }.environment(VisionModel(now: .now))
+}
+
+#Preview("Park list, past the forecast") {
+    // Twenty nights ahead: every row reads "Estimate", and the header says why, once.
+    let model = VisionModel(now: .now)
+    model.forecasts = VisionModel.fixture(parks: model.parks, cover: 30, issued: .now)
+    model.nightOffset = 20
+    return NavigationStack { ParkList(query: "") }.environment(model)
+}
+
+#Preview("Park list, forecast tonight, darkest first") {
+    let model = VisionModel(now: .now)
+    model.forecasts = VisionModel.fixture(parks: model.parks, cover: 10, issued: .now)
+    return NavigationStack { ParkList(query: "") }.environment(model)
+}
+
+#Preview("Park list, no match") {
+    NavigationStack { ParkList(query: "Atlantis") }.environment(VisionModel(now: .now))
+}
+
+#Preview("Park list, largest accessibility size") {
+    let model = VisionModel(now: .now)
+    model.forecasts = VisionModel.fixture(parks: model.parks, cover: 30, issued: .now)
+    model.nightOffset = 20
+    return NavigationStack { ParkList(query: "") }.environment(model).frame(width: 420).dynamicTypeSize(.accessibility5)
+}
+
+#Preview("Park list, night vision") {
+    let model = VisionModel(now: .now)
+    model.nightVision = true
+    return NavigationStack { ParkList(query: "") }.environment(model)
+        .environment(\.visionPalette, VisionPalette(nightVision: true))
+        .modifier(NightVisionFilter(enabled: true, red: VisionPalette(nightVision: true).base.red))
 }
 #endif

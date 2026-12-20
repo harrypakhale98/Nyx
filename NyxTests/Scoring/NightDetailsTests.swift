@@ -103,7 +103,7 @@ struct NightDetailsTests {
         let dusty=outlook(ForecastDetail(air:air))
         #expect(dusty.dusty && dusty.dust==120 && dusty.fineParticles==30)
         #expect(dusty.airLabel=="Dust or haze")
-        #expect(dusty.airSentence=="Dust in the air: the Milky Way will look faint.")
+        #expect(dusty.airSentence=="Dust in the air: the Milky Way may look faint.")
         var smoky=dusty
         smoky.dust=40
         #expect(!smoky.dusty && smoky.airLabel=="Haze or smoke")
@@ -210,7 +210,7 @@ struct SmokeCaveatTests {
         night.aerosol=0.2
         #expect(night.smokeCaveat==nil && night.smokeCaveatLabel==nil)
         night.aerosol=0.3
-        #expect(night.smokeCaveat=="Haze or smoke: the Milky Way will look faint." && night.smokeCaveatLabel=="Haze or smoke")
+        #expect(night.smokeCaveat=="Haze or smoke: the Milky Way may look faint." && night.smokeCaveatLabel=="Haze or smoke")
         night.aerosol=0.6
         #expect(night.smokeCaveat=="Heavy smoke or haze: faint stars hidden." && night.smokeCaveatLabel=="Heavy smoke or haze")
     }

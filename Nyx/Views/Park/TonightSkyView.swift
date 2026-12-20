@@ -359,7 +359,7 @@ struct TonightSkyView: View {
             .toggleStyle(.button)
             .buttonStyle(.bordered).buttonBorderShape(.capsule).font(.footnote.weight(.medium))
             .tint(following ? palette.ink : palette.muted)
-            .overlay { if following { Capsule().strokeBorder(palette.ink.opacity(palette.highContrast ? 1 : 0.7),lineWidth:palette.stroke).allowsHitTesting(false) } }
+            .overlay { if following { Capsule().strokeBorder(palette.ink.opacity(palette.legible(palette.highContrast ? 1 : 0.7)),lineWidth:palette.stroke).allowsHitTesting(false) } }
             if following && fixedPose == nil {
                 VStack(alignment:.leading,spacing:4) {
                     Text(motion.trueNorth ? String(localized:"Directions use true north.") : String(localized:"Directions use magnetic north, which can differ from true north by several degrees."))
@@ -387,7 +387,7 @@ struct TonightSkyView: View {
         return Button(name) { completeReveal(); turn(toward:azimuth) }
             .buttonStyle(.bordered).buttonBorderShape(.capsule).font(.footnote.weight(.medium))
             .tint(facingIt ? palette.ink : palette.muted)
-            .overlay { if facingIt { Capsule().strokeBorder(palette.ink.opacity(palette.highContrast ? 1 : 0.7),lineWidth:palette.stroke).allowsHitTesting(false) } }
+            .overlay { if facingIt { Capsule().strokeBorder(palette.ink.opacity(palette.legible(palette.highContrast ? 1 : 0.7)),lineWidth:palette.stroke).allowsHitTesting(false) } }
             .accessibilityLabel(String(localized:"Face \(name)"))
             .accessibilityAddTraits(facingIt ? .isSelected : [])
     }

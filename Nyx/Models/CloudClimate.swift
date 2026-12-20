@@ -3,7 +3,7 @@ import Foundation
 /// How cloudy each park's nights usually are, month by month: ten years (2015–2024) of ERA5
 /// reanalysis over each night's true-dark hours (Copernicus
 /// Climate Change Service, CC BY 4.0). Where no forecast reaches, a night is scored with its park's
-/// usual cloud for the month, and a forecast more than three days ahead is eased toward it
+/// usual cloud for the month, and a forecast more than about three days ahead (3.35) is eased toward it
 /// (`CloudBasis`), so a night nobody can forecast yet is neither assumed clear nor ignored. It is
 /// never shown as a forecast: such nights say "No cloud forecast yet" or "Early look". A place
 /// the file does not hold reads the world grid's usual clouds instead (`SkyGrid`).
@@ -306,13 +306,18 @@ extension Night {
     }
     /// What VoiceOver says for a night on the iPhone's Tonight widget and the watch's complications,
     /// one wording for both: the place, the score and its band; any closure in full right after the
-    /// score it stands beside (a family that shows only its mark still says it); what the clouds rest
-    /// on, or "Includes cloud forecast."; and smoke that holds the score down. `ahead`: another night
-    /// of the week, said with its date. Each surface adds its own after it.
-    nonisolated func widgetSummary(closure: String?, ahead: Bool = false) -> String {
+    /// score it stands beside (a family that shows only its mark still says it); on a night with no
+    /// true darkness, that sentence ("No true darkness tonight at this latitude."), as the iPhone's
+    /// screens say it, so a Poor polar summer score is never heard without its reason; what the
+    /// clouds rest on, or "Includes cloud forecast."; and smoke that holds the score down. `ahead`:
+    /// another night of the week, said with its date. Each surface adds its own after it.
+    /// `danger`: a danger alert where no closure stands, said where a closure would be ("Safety alert: …", `DangerLine`).
+    nonisolated func widgetSummary(closure: String?, danger: String? = nil, ahead: Bool = false) -> String {
         let lead = ahead ? String(localized: "\(park.shortName), \(park.dayLabel(id)): \(score.value) out of 100, \(score.band.label).")
             : String(localized: "\(park.shortName), \(score.value) out of 100, \(score.band.label).")
-        return Sentences.join([lead, closure.map { Sentences.end(ClosureLine.spoken($0)) } ?? "", cloudSentence(), smokeSentence(tonight: !ahead) ?? ""])
+        let noDarkness = sky.darkHours <= 0 ? SkyConditions.noDarknessMessage(tonight: !ahead) : ""
+        let access = ClosureLine.sentence(closure: closure, danger: danger) ?? ""
+        return Sentences.join([lead, access, noDarkness, cloudSentence(), smokeSentence(tonight: !ahead) ?? ""])
     }
 }
 extension CloudBasis {
@@ -329,13 +334,16 @@ extension CloudBasis {
 
 /// Siri's answer about tonight at a place, built once for every device: `DarknessAnswer` on iPhone
 /// and iPad, the darkness intent on Vision Pro and on Apple Watch. In order: a closure first, since a
-/// long drive to a closed road is the worst outcome Nyx can cause; the score, its band and what its
+/// long drive to a closed road is the worst outcome Nyx can cause; where none stands, a danger alert
+/// ("Safety alert: …", `DangerLine`), the same kind of harm; the score, its band and what its
 /// clouds rest on, and to confirm before traveling; smoke that holds the score down, or why smoke is
 /// not counted; and why closures are not known, so silence never reads as "nothing is closed".
 nonisolated struct TonightAnswer: Sendable {
     let night: Night
     /// The park's closure as Nyx words it beside the score.
     var closure: String? = nil
+    /// The park's danger alert (`AlertRanking.danger`) as Nyx words it beside the score; said only where no closure stands.
+    var danger: String? = nil
     /// The clouds' sentence where a device says it its own way (the watch: when its iPhone sent the
     /// forecast); nil for the night's own (`Night.cloudSentence`).
     var clouds: String? = nil
@@ -347,9 +355,9 @@ nonisolated struct TonightAnswer: Sendable {
     /// "Cloud forecasts" in Your privacy; off, the answer says why a forecast that should reach the night is missing.
     var forecastsOn = true
 
-    /// `voiceOnly` (iOS 27, no screen in view): the closure, "Tonight at Arches: 94, Pristine.", smoke
-    /// that holds the score down, at most one other caveat (the clouds, else why smoke is not counted),
-    /// and the closures line, which is never dropped.
+    /// `voiceOnly` (iOS 27, no screen in view): the closure or danger alert, "Tonight at Arches: 94,
+    /// Pristine.", smoke that holds the score down, at most one other caveat (the clouds, else why smoke
+    /// is not counted), and the closures line, which is never dropped.
     func dialog(voiceOnly: Bool = false) -> String {
         let park = night.park, score = night.score
         let cap = night.smokeSentence(tonight: true), smoke = cap ?? smokeNote
@@ -365,7 +373,8 @@ nonisolated struct TonightAnswer: Sendable {
                         : String(localized: "\(park.shortName): \(score.value) out of 100, \(score.band.label). \(clouds)"), smoke ?? ""]
         }
         parts.append(ClosureLine.unknown(park) ?? (closure == nil ? unchecked ?? "" : ""))
-        return ClosureLine.first(Sentences.join(parts), closure: closure)
+        // A closure first, else a danger alert: never both, as beside the score (`AlertRanking.danger`).
+        return ClosureLine.first(Sentences.join(parts), closure: closure, danger: danger)
     }
 }
 
@@ -430,10 +439,11 @@ extension Night {
                 : Sentences.join([String(localized:"Darkness score \(score.value) out of 100 (\(score.band.label))."), basisCaption(typical:true) ?? ""])
         case .siriBest(let count,let voiceOnly,let noDarkness):
             let day=park.programDate(park.isoDay(id))
+            // Said only when no night searched has true darkness, and then first, by voice alone as
+            // on screen: the short voice answer would name a Poor night with no reason for it. A best
+            // night without true darkness among nights that have some is named as the best, as any other.
+            if noDarkness { return park.noDarknessAhead(count, best: self) }
             if voiceOnly { return voiceAnswer(day) }
-            // Said only when no night searched has true darkness; a best night without it among
-            // nights that have some is named as the best, as any other.
-            if noDarkness { return String(localized:"No true darkness at \(park.shortName) in the next \(count) nights. The best is \(day), \(score.value) out of 100.") }
             let basis=basisCaption(typical:true) ?? String(localized:"Includes cloud forecast.")
             // Where the Park Service has no alerts, the answer ends by saying to check access (`ClosureLine.around`): not twice.
             if ClosureLine.unknown(park) != nil { return String(localized:"The best of the next \(count) nights: \(day) at \(park.shortName), \(score.value) out of 100, \(score.band.label). \(basis)") }
@@ -443,9 +453,25 @@ extension Night {
         }
     }
 }
+#endif
+
+#if os(iOS) || os(visionOS)
+// Shared by the iPhone and iPad app (with its widgets) and Vision Pro; the guard keeps these keys out
+// of the watch's string extraction.
+extension Park {
+    /// "No true darkness at Denali in the next 30 nights.", said one way on every device that says it:
+    /// when none of the nights searched has any true darkness (an Alaskan summer; `NightsAhead.noDarkness`
+    /// on Vision Pro, `BestNightSearch.Answer.noDarkness` for Siri). `best`, the darkest of them, adds
+    /// "The best is Mon, Jun 22, 31 out of 100." where the answer names it (Siri's best night); the
+    /// first sentence is the same either way.
+    nonisolated func noDarknessAhead(_ nights: Int, best: Night? = nil) -> String {
+        guard let best else { return String(localized:"No true darkness at \(shortName) in the next \(nights) nights.") }
+        return String(localized:"No true darkness at \(shortName) in the next \(nights) nights. The best is \(programDate(isoDay(best.id))), \(best.score.value) out of 100.")
+    }
+}
 /// How the early looks shown treat their forecast (`NightPlanner.night`): eased toward the usual
 /// clouds, counted as it stands where a place has no usual clouds for the month, or both. One
-/// source for the calendar's key and the trip planner's note. Nil when no night is given.
+/// source for the calendar's key, the trip planner's note and Plan's best nights. Nil when no night is given.
 nonisolated struct EarlyLookNote: Equatable, Sendable {
     let eased: Bool, asItStands: Bool
     init?(_ nights: [Night]) {
@@ -453,11 +479,21 @@ nonisolated struct EarlyLookNote: Equatable, Sendable {
         eased=nights.contains { $0.usualCloud != nil }; asItStands=nights.contains { $0.usualCloud == nil }
     }
 }
+#endif
+#if os(iOS) || os(visionOS)
 /// What the nights shown on the usual clouds rest on, in the rows' own words: "not yet" or
 /// "unavailable" as `basisLabel` says it (`beyondForecast`), the usual clouds or the Moon and
 /// darkness only as `basisCaption` says it (`usualCloud`). One source for the note under a list
-/// ("Scores marked Estimate: …", where such a row reads "Estimate") and a month's key ("Hollow: …").
-/// Nil when no night shown rests on the usual clouds, so nothing is explained that no row shows.
+/// (`estimate`, where such a row reads "Estimate"; `plain`, where a row names its clouds) and a
+/// month's key ("Hollow: …"). Nil when no night shown rests on the usual clouds, so nothing is
+/// explained that no row shows.
+///
+/// The facts, as `NightPlanner.night` scores them: a night on the usual clouds (`CloudBasis.usual`)
+/// has no forecast that counts, either because none reaches it yet (`beyondForecast`: ten days or
+/// more after the forecast was issued, or past its last hour) or because one that should is missing
+/// or too old ("unavailable"). Its clouds are the place's usual clouds, read at the nearest new Moon;
+/// a place with none on record, or Haleakalā's summit past its seven days of cloud layers, counts
+/// the Moon and darkness only.
 nonisolated struct UsualCloudsNote: Equatable, Sendable {
     let notYet: Bool, unavailable: Bool, usual: Bool, bare: Bool
     init?(_ nights: [Night]) {
@@ -474,14 +510,48 @@ nonisolated struct UsualCloudsNote: Equatable, Sendable {
         default: String(localized:"cloud forecast unavailable")
         }
     }
-    /// Under a list of places' scores (Tonight, Parks, the map).
-    var estimate: String {
+    /// What those nights' scores count in place of a forecast, one sentence for every note below:
+    /// "Usual clouds count instead.", "Only the Moon and darkness count.", or both.
+    var counts: String {
         switch (usual, bare) {
-        case (true, true): String(localized:"Scores marked Estimate: \(label). They use each park's usual clouds, or the Moon and darkness only where those cannot be used.")
-        case (true, false): String(localized:"Scores marked Estimate: \(label). They use each park's usual clouds.")
-        default: String(localized:"Scores marked Estimate: \(label). They count the Moon and darkness only.")
+        case (true, true): String(localized:"Usual clouds count instead, or only the Moon and darkness where those cannot be used.")
+        case (true, false): String(localized:"Usual clouds count instead.")
+        default: String(localized:"Only the Moon and darkness count.")
         }
     }
+    /// Under a list whose rows read "Estimate" (Tonight, Parks, the map, Vision Pro):
+    /// "Estimate: no cloud forecast yet. Usual clouds count instead."
+    var estimate: String { String(localized:"Estimate: \(label). \(counts)") }
+    /// Under a list whose rows name what each night rests on ("Thu, Nov 5, usual clouds"; Plan's best
+    /// nights): "No cloud forecast yet. Usual clouds count instead. Check again as the nights come
+    /// closer.", the last only while a forecast is still to come (`notYet`).
+    var plain: String {
+        let lead=switch (notYet, unavailable) {
+        case (true, true): String(localized:"No cloud forecast yet, or unavailable.")
+        case (true, false): String(localized:"No cloud forecast yet.")
+        default: String(localized:"Cloud forecast unavailable.")
+        }
+        return Sentences.join([lead, counts, notYet ? String(localized:"Check again as the nights come closer.") : ""])
+    }
+    /// `plain` for the nights on the usual clouds, then what an early look does with its forecast
+    /// (eased toward each place's usual clouds, or counted as it stands where those are not known,
+    /// `EarlyLookNote`), each only where a night shown has it. Nil when every night has a full forecast.
+    static func plain(_ nights: [Night]) -> String? {
+        let early: String?=EarlyLookNote(nights.filter { $0.basis.isEarlyLook }).map { note in
+            switch (note.eased, note.asItStands) {
+            case (true, true): String(localized:"An early look eases the forecast toward each place's usual clouds, or counts it as it stands where those are not known.")
+            case (false, true): String(localized:"An early look counts the forecast as it stands: there are no usual clouds for those places.")
+            default: String(localized:"An early look eases the forecast toward each place's usual clouds.")
+            }
+        }
+        let parts=[UsualCloudsNote(nights)?.plain, early].compactMap { $0 }
+        return parts.isEmpty ? nil : Sentences.join(parts)
+    }
+}
+#endif
+
+#if os(iOS)
+nonisolated extension UsualCloudsNote {
     /// One place's nights drawn hollow (the calendar's key, the river's tip).
     var hollow: String {
         switch (usual, bare) {

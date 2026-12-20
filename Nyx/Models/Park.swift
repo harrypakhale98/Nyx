@@ -332,6 +332,14 @@ nonisolated struct ViewingSpot: Codable, Hashable, Sendable {
         }
         return Sentences.join([localLead, local])
     }
+    /// The note without the caveat every spot shares, which a list of spots says once (the iPhone's
+    /// park page, Vision Pro's night); nil when the note is only that caveat.
+    var lead: String? {
+        let note=localizedNote
+        let caveat=String(localized:"Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide.")
+        let lead=note.hasSuffix(caveat) ? String(note.dropLast(caveat.count)).trimmingCharacters(in:.whitespaces) : note
+        return lead.isEmpty ? nil : lead
+    }
 }
 nonisolated struct ParkAlert: Codable, Identifiable, Sendable, Equatable {
     let id: String
@@ -615,4 +623,19 @@ nonisolated struct Lenient<T:Decodable>:Decodable {
 /// for, so a device set to any of them is never told the parks are abroad.
 nonisolated enum HomeRegion {
     static func isUS(_ region: String?) -> Bool { ["US", "PR", "VI", "GU", "AS", "MP", "UM"].contains(region?.uppercased() ?? "") }
+}
+
+/// Fixed sentences every device says the same way (the iPhone and iPad app, Apple Watch, Vision
+/// Pro): one copy here, never one per screen, under the String Catalog keys they always had, so
+/// their translations carry over.
+nonisolated extension Place {
+    /// The sky glow the score counts, on its scale (the iPhone's breakdown, the watch's night):
+    /// "Bortle class 4 of 9 (1 is the darkest), estimated."
+    var bortleLine: String { String(localized: "Bortle class \(bortleEstimate) of 9 (1 is the darkest), estimated.") }
+    /// The class alone, as a value under a sky glow heading (the iPhone's sky glow page, Vision Pro's night): "Class 4 of 9".
+    var bortleValue: String { String(localized: "Class \(bortleEstimate) of 9") }
+    /// What the class is and is not, said under it wherever the score's sky glow is explained.
+    static var bortleNote: String { String(localized: "Artificial light in the sky, as a conservative Bortle estimate. It is not a measurement.") }
+    /// A park with no viewing spot named for the night sky on nps.gov: where to ask instead.
+    static var noViewingSpot: String { String(localized: "Ask a ranger for a permitted viewing area with an open horizon. Nyx has no verified viewing spot for this park yet.") }
 }

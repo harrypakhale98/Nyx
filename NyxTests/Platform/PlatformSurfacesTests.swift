@@ -244,6 +244,13 @@ import Testing
         let open=TonightControlValue(snapshot: snapshot, pinned: jotr, now: now)
         #expect(open.closure == nil && open.symbol != ClosureLine.symbol && open.subtitle == jotr.shortName)
         #expect(empty.subtitle == "Save a place in Nyx")
+        // Where none stands, the park's danger alert takes the closure's place, with its own glyph; never both.
+        var alerted=snapshot
+        alerted.dangers=["jotr": "Extreme heat", "deva": "Extreme heat"]
+        let danger=TonightControlValue(snapshot: alerted, pinned: jotr, now: now)
+        #expect(danger.symbol == DangerLine.symbol && danger.subtitle == "\(jotr.shortName) · Extreme heat" && danger.score == open.score)
+        let shut=TonightControlValue(snapshot: alerted, pinned: deva, now: now)
+        #expect(shut.symbol == ClosureLine.symbol && shut.subtitle == closed.subtitle && shut.danger == nil)
         // The widget's default setting is no park (today's behaviour), so placed widgets keep it.
         #expect(TonightWidgetIntent().park == nil && MoonWidgetIntent().park == nil && TonightControlIntent().park == nil)
     }

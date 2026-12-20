@@ -62,7 +62,7 @@ struct LightPollution: View {
     private var estimate: some View {
         VStack(alignment:.leading,spacing:12) {
             VStack(alignment:.leading,spacing:6) {
-                LabeledContent("Bortle estimate",value:String(localized:"Class \(park.bortleEstimate) of 9"))
+                LabeledContent("Bortle estimate",value:park.bortleValue)
                     .accessibilityElement(children:.ignore).speechLabel(String(localized:"Bortle estimate, class \(park.bortleEstimate) of 9"))
                 // A saved spot's class is the satellite grid's (or an assumed suburban sky), and says which;
                 // a world catalogue place's is the grid's at its one point.
@@ -167,10 +167,10 @@ struct ViewingSpots: View {
     var body: some View {
         VStack(alignment:.leading,spacing:22) {
             Eyebrow(text:"Places to settle in")
-            if park.viewingSpots.isEmpty { Text("Ask a ranger for a permitted viewing area with an open horizon. Nyx has no verified viewing spot for this park yet.").foregroundStyle(palette.muted) }
+            if park.viewingSpots.isEmpty { Text(Park.noViewingSpot).foregroundStyle(palette.muted) }
             ForEach(park.viewingSpots,id:\.name) { spot in
                 ViewingSpotRow(park:park,spot:spot)
-                if spot != park.viewingSpots.last { Divider().overlay(palette.line) }
+                if spot != park.viewingSpots.last { Divider().overlay(palette.rule) }
             }
             if !park.viewingSpots.isEmpty {
                 Text("Coordinates are approximate, from nps.gov. This is not a navigation guide: check current access, hours and closures with the park.")
@@ -196,13 +196,9 @@ nonisolated enum SpotGlow {
     static func fromParkService(_ lead:String)->Bool {
         lead != String(localized:"The North Unit keeps Central Time, one hour ahead of the times Nyx shows for this park.")
     }
-    /// The note a spot carries without the shared caveat, which the panel says once.
-    static func lead(_ spot:ViewingSpot)->String? {
-        let note=spot.localizedNote
-        let caveat=String(localized:"Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide.")
-        let lead=note.hasSuffix(caveat) ? String(note.dropLast(caveat.count)).trimmingCharacters(in:.whitespaces) : note
-        return lead.isEmpty ? nil : lead
-    }
+    /// The note a spot carries without the shared caveat, which the panel says once (`ViewingSpot.lead`,
+    /// which Vision Pro reads too).
+    static func lead(_ spot:ViewingSpot)->String? { spot.lead }
 }
 struct ViewingSpotRow: View {
     @Environment(\.nyx) private var palette
@@ -241,7 +237,7 @@ struct ViewingSpotRow: View {
             }
             // The Park Service's night or seasonal rules that name this spot (the park's After dark panel has the details).
             ForEach(NightAccess.shared.rules(park.id,spot:spot.name)) { rule in
-                Label { Text(rule.title).fixedSize(horizontal:false,vertical:true) } icon:{ Image(systemName:rule.symbol).foregroundStyle(palette.ink).accessibilityHidden(true) }
+                Label { Text(rule.shownTitle).fixedSize(horizontal:false,vertical:true) } icon:{ Image(systemName:rule.symbol).foregroundStyle(palette.ink).accessibilityHidden(true) }
                     .font(.footnote).foregroundStyle(palette.ink)
             }
             if let access, let summary=access.summary {
@@ -338,7 +334,7 @@ struct ProtectThisSky: View {
             VStack(alignment:.leading,spacing:2) {
                 Text("At home, anyone can help").font(.subheadline.weight(.medium))
                 NavigationLink { EssayView(essay:.darkness) } label:{
-                    HStack { Text("Read \"\(Essay.darkness.title)\"").fixedSize(horizontal:false,vertical:true); Spacer(); Image(systemName:"chevron.forward").font(.footnote).accessibilityHidden(true) }.frame(minHeight:44).contentShape(Rectangle())
+                    HStack { Text("Read \"\(Essay.darkness.title)\"").multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true); Spacer(); Image(systemName:"chevron.forward").font(.footnote).accessibilityHidden(true) }.frame(minHeight:44).contentShape(Rectangle())
                 }.font(.subheadline).foregroundStyle(palette.ink)
             }
         }

@@ -19,7 +19,7 @@ enum Essay: String,CaseIterable,Identifiable {
     /// The same, from the starting park and its tonight (park-local `YYYY-MM-DD`); pure, so it is tested.
     func link(home:Park?,tonight:String?)->(label:String,url:URL)? {
         switch self {
-        case .score,.darkness: return URL(string:"nyx://tonight").map { (String(localized:"Tonight's darkest park"),$0) }
+        case .score,.darkness: return URL(string:"nyx://tonight").map { (String(localized:"Tonight's darkest place",comment:"An essay's link to the Tonight tab, whose list holds parks and other dark-sky places."),$0) }
         case .safety: return home.flatMap { URL(string:"nyx://park/\($0.id)") }.map { (String(localized:"Your starting park's alerts"),$0) }
         case .photo,.milkyway,.meteors:
             guard let park=home,let tonight else { return nil }

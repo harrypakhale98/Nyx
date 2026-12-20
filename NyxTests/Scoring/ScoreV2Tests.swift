@@ -258,7 +258,9 @@ import Testing
             #expect(other.score.value == reference.score.value && other.basis == reference.basis && other.cloudCover == reference.cloudCover
                     && other.score.limit == reference.score.limit && other.usualCloud == reference.usualCloud, "\(name)")
         }
-        let model = PlanModel()
+        let model = PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
+        // The model on the fixture's clock, as every other path is: never today's date or Moon.
+        model.pinClock(now); model.presentOverride = now
         model.forecasts = ["jotr": f]; model.details = ["jotr": d]
         same(model.night(jotr, on: night), "PlanModel")
         same(NightPlanner(forecasts: ["jotr": f], details: ["jotr": d]).night(jotr, on: night, now: now), "NightPlanner")
@@ -313,7 +315,7 @@ import Testing
     }
     /// Parks sorted by "Darkest tonight" follow `NightPlanner.better` exactly, never alphabetical order on a tie.
     @Test func parksListBreaksTiesByGlow() throws {
-        let model = PlanModel()
+        let model = PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
         model.forecasts = [:]; model.details = [:]
         let ranked = model.ranked(model.parks)
         let nights = ranked.map { model.night($0) }
@@ -459,8 +461,8 @@ import Testing
     // MARK: Smoke: one value for the score and its words (L)
 
     @Test func smokeCaveatDescribesTheSmokeTheScoreUsed() throws {
-        let model = PlanModel(weather: WeatherService(persist: false), parkStore: ParkStore(persist: false),
-                              detail: ForecastDetailService(persist: false), defaults: isolatedDefaults())
+        let model = PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
+                              detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         model.smokeEnabled = true
         let deva = try park("deva")
         let tonight = model.night(deva)
@@ -484,8 +486,8 @@ import Testing
     /// redrawn before the page hands it the new night). Its outlook is worked out first, but the
     /// page's current night must still get its own: the Air row once went missing this way.
     @Test func anOlderNightNeverLendsItsOutlookToTheCurrentOne() throws {
-        let model = PlanModel(weather: WeatherService(persist: false), parkStore: ParkStore(persist: false),
-                              detail: ForecastDetailService(persist: false), defaults: isolatedDefaults())
+        let model = PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
+                              detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         model.smokeEnabled = true
         let deva = try park("deva")
         model.forecasts = [:]; model.details = [:]
@@ -505,8 +507,8 @@ import Testing
     /// A model that last looked at the clock hours ago moves to the current night when asked, as
     /// the saved-park refresh does before it publishes.
     @Test func tickMovesTonightAcrossTheTurnover() throws {
-        let model = PlanModel(weather: WeatherService(persist: false), parkStore: ParkStore(persist: false),
-                              detail: ForecastDetailService(persist: false))
+        let model = PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
+                              detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         let jotr = try park("jotr")
         let before = model.tonight(jotr)
         let later = model.today.addingTimeInterval(2*86400)

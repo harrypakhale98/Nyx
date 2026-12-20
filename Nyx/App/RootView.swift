@@ -54,6 +54,16 @@ struct RootView:View {
     @State private var routerID=UUID()
     /// Requests waiting for this window to be brought forward (`forward`).
     @State private var forwarded:[()->Void]=[]
+    /// The Tonight tab's stack: the parks its dial and rows opened. Emptied, it pops back to Tonight's first
+    /// screen with the system's own transition, for a link that asks for Tonight itself (`showTonight`).
+    @State private var tonightPath=NavigationPath()
+    /// The navigation controller under Tonight's stack, for a page pushed by a link that is not in the
+    /// path (`resetTonight`). Held weakly; never observed.
+    @State private var tonightNavigation=NavigationHolder()
+    /// Plan's, whose pages (the next six months, Ask Nyx) would hide the month a link turns to.
+    @State private var planNavigation=NavigationHolder()
+    /// A page is pushed over Tonight's first screen (it left while its tab stayed chosen).
+    @State private var tonightPushed=false
     /// The tab bar recedes as a page scrolls down and returns on the way up, except where a bar that
     /// moves would cost someone their place: VoiceOver, Switch Control and accessibility text sizes.
     private var tabBarMinimize:TabBarMinimizeBehavior {
@@ -75,10 +85,18 @@ struct RootView:View {
                 // Each tab's content is tinted starlight (back buttons, menus, links, the close and done
                 // buttons); only the selected tab below is amber, as the place you are.
                 TabView(selection:$commands.tab) {
-                    Tab(value:AppTab.tonight) { NavigationStack { TonightView() }.modifier(TabChrome(tab:.tonight,tint:palette.ink)) } label:{ Label { Text(AppTab.tonight.title) } icon:{ moonIcon } }
+                    Tab(value:AppTab.tonight) {
+                        NavigationStack(path:$tonightPath) {
+                            TonightView()
+                                .onAppear { tonightPushed=false }
+                                // Leaving while Tonight stays the chosen tab is a page pushed over it, not a tab switch.
+                                .onDisappear { if commands.tab == .tonight { tonightPushed=true } }
+                                .background(NavigationReader(holder:tonightNavigation).frame(width:0,height:0).accessibilityHidden(true))
+                        }.modifier(TabChrome(tab:.tonight,tint:palette.ink))
+                    } label:{ Label { Text(AppTab.tonight.title) } icon:{ moonIcon } }
                     // Parks becomes a list beside the park on a wide iPad; a stack in narrow windows and on iPhone.
                     Tab(AppTab.parks.title,systemImage:AppTab.parks.symbol,value:.parks) { ParksTab().modifier(TabChrome(tab:.parks,tint:palette.ink)) }
-                    Tab(AppTab.plan.title,systemImage:AppTab.plan.symbol,value:.plan) { NavigationStack { PlanView() }.modifier(TabChrome(tab:.plan,tint:palette.ink)) }
+                    Tab(AppTab.plan.title,systemImage:AppTab.plan.symbol,value:.plan) { NavigationStack { PlanView().background(NavigationReader(holder:planNavigation).frame(width:0,height:0).accessibilityHidden(true)) }.modifier(TabChrome(tab:.plan,tint:palette.ink)) }
                         // A park held over Plan's tab item or sidebar row opens Plan, whose screen takes the drop (its month).
                         .springLoadingBehavior(.enabled)
                     Tab(AppTab.journal.title,systemImage:AppTab.journal.symbol,value:.journal) { NavigationStack { JournalView() }.modifier(TabChrome(tab:.journal,tint:palette.ink)) }
@@ -271,23 +289,99 @@ struct RootView:View {
         switch link {
         case .park(let id): withPlace(id) { open($0) }
         case .parkNight(let id,let day): withPlace(id) { open($0,night:LaunchPark.night(day.evening(in:$0),tonight:model.tonight($0),whatsUp:false)) }
-        case .tonight: commands.tab = .tonight
+        case .tonight: showTonight()
         case .field(let id): withPlace(id) { FieldPresenter.present(park:$0,model:model,from:commands.topController) }
         case .whatsUp(let id,let day): withPlace(id) { open($0,night:LaunchPark.night(day.evening(in:$0),tonight:model.tonight($0),whatsUp:true)) }
         case .calendar(let id,let year,let month):
-            withPlace(id) { _ in commands.tab = .plan; commands.calendarRequest=CalendarRequest(parkID:id,year:year,month:month) }
+            withPlace(id) { _ in
+                commands.tab = .plan
+                let closed=closeParkPages()
+                // Plan's stack goes back to its month, as Tonight's does, only with nothing (a journal draft) left above it.
+                if closed.remaining == 0, let navigation=planNavigation.controller, navigation.viewControllers.count>1 { navigation.popToRootViewController(animated:true) }
+                commands.calendarRequest=CalendarRequest(parkID:id,year:year,month:month,closesNight:closed.close == .night,waits:closed.remaining>0)
+            }
         case nil: break
         }
+    }
+    /// Tonight itself (`nyx://tonight`: a widget, an essay's "Tonight's darkest place", the Tonight control):
+    /// its first screen, whatever was pushed over it or opened over the window as a park page. Asked from a
+    /// page already on the Tonight tab, choosing the tab alone would change nothing. Anything else presented
+    /// (a journal draft, ⌘N's editor) stays, and so does the page it was opened from: Tonight's stack goes
+    /// back only when nothing is left above it. Tonight hears the request every time (`SceneCommands.askTonight`)
+    /// and returns its dial to tonight and its page to the top; Plan closes its night sheet.
+    private func showTonight() {
+        commands.tab = .tonight
+        let closed=closeParkPages()
+        commands.askTonight(closesNight:closed.close == .night)
+        if closed.remaining == 0 { resetTonight() }
+    }
+    /// Tonight's stack back to its first screen, by the system's pop: the path emptied (the parks its dial
+    /// and rows opened, and every page pushed above them), or, for a page a capsule pushed with no value in
+    /// the path, the navigation controller's own pop to its root, which SwiftUI follows as it does a back swipe.
+    private func resetTonight() {
+        if !tonightPath.isEmpty { tonightPath=NavigationPath() }
+        else if tonightPushed, let navigation=tonightNavigation.controller, navigation.viewControllers.count>1 { navigation.popToRootViewController(animated:true) }
+    }
+    /// Closes the park pages a link opened over this window, from the top down to the first presentation
+    /// that is not one; that one and what lies under it stay (`LinkedPages.close`). Returns what closes, and
+    /// how many presentations stay above the tabs. For a link to Tonight or to Plan's calendar, which would
+    /// otherwise change unseen under a park's page.
+    private func closeParkPages()->(close:LinkedPages.Close,remaining:Int) {
+        guard let top=commands.topController else { return (.none,0) }
+        // This window's presentations, bottom first: not one already closing (Settings, as a link from Learn
+        // leaves it), nor a tip's popover, which goes with the page it points at.
+        var stack:[UIViewController]=[]
+        var page=top
+        while let under=page.presentingViewController {
+            if !page.isBeingDismissed, page.modalPresentationStyle != .popover { stack.insert(page,at:0) }
+            page=under
+        }
+        let layers=stack.enumerated().map { index,page in
+            if page is ParkSheetHost { return LinkedPages.Layer.park }
+            guard index == 0 else { return .other }
+            return launch != nil ? .launch : commands.nightSheet ? .night : commands.settingsOpen ? .settings : .other
+        }
+        let close=LinkedPages.close(layers)
+        switch close {
+        // Plan closes its own sheet when it hears the request (`showTonight`).
+        case .none, .night: break
+        // The first park opened over the tabs is SwiftUI's own sheet (`launch`): closing it closes what is above it too.
+        case .launch: launch=nil
+        // The tab's own sheet, closed as an essay's link closes it.
+        case .settings: commands.closeSettings+=1
+        case .from(let index): stack[index].presentingViewController?.dismiss(animated:true)
+        }
+        return (close,LinkedPages.remaining(layers,after:close))
     }
     /// Opens a park from a reminder, Spotlight, a widget or a link (at a given night, and at What's
     /// up, when the link names one). When another sheet is already up (a journal draft, a
     /// breakdown), the park is presented above it instead of waiting or dismissing it, so nothing
     /// the person was doing is lost.
     private func open(_ park:Park,night:(date:Date,whatsUp:Bool)?=nil) {
+        let page=LaunchPark(park:park,night:night?.date,whatsUp:night?.whatsUp ?? false)
         // This window's own stack: a link or reminder never opens over another iPad window.
-        guard let top=commands.topController, top.presentingViewController != nil else { launch=LaunchPark(park:park,night:night?.date,whatsUp:night?.whatsUp ?? false); return }
-        let detail=ParkSheet(park:park,initialDate:night?.date,whatsUp:night?.whatsUp ?? false,commands:commands).environment(model).modelContainer(context.container)
-        top.present(UIHostingController(rootView:detail),animated:true)
+        guard let top=commands.topController, top.presentingViewController != nil else { launch=page; return }
+        // The same page already on top (a widget or reminder tapped twice, or a link from inside it): a fresh
+        // one replaces it, at the night and place the link names, never stacked twice and never ignored, since
+        // the page may have moved to another night or pushed an essay since it opened.
+        if LaunchPark.replaces(page,onTop:onTop(top)) {
+            if let launch, !(top is ParkSheetHost) { self.launch=page.replacing(launch); return }
+            let under=top.presentingViewController
+            top.dismiss(animated:true) { under?.present(parkHost(page),animated:true) }
+            return
+        }
+        top.present(parkHost(page),animated:true)
+    }
+    private func parkHost(_ page:LaunchPark)->ParkSheetHost {
+        let detail=ParkSheet(park:page.park,initialDate:page.night,whatsUp:page.whatsUp,commands:commands).environment(model).modelContainer(context.container)
+        return ParkSheetHost(page:page.key,rootView:AnyView(detail))
+    }
+    /// The page on top of this window's presentations, when it is a park a link opened: one presented
+    /// here (`ParkSheetHost`), or the first, SwiftUI's own sheet over the tabs while nothing is above it.
+    private func onTop(_ top:UIViewController)->String? {
+        if let host=top as? ParkSheetHost { return host.page }
+        guard let launch, top.presentingViewController?.presentingViewController == nil else { return nil }
+        return launch.key
     }
     /// Opens field mode when Control Center, Siri or Shortcuts asked for it: the named place and no
     /// other (a place abroad on a cold launch once the catalogue is read); with none named, the last
@@ -312,7 +406,7 @@ struct RootView:View {
     private func openRequestedPark() {
         guard DebugScenario.screen == nil, let request=ParkOpenRequest.take() else { return }
         forward {
-            guard let id=request.parkID else { commands.tab = .tonight; return }
+            guard let id=request.parkID else { showTonight(); return }
             // A night the best-night card named opens as a widget's link to that night does.
             if let day=request.night.flatMap(TripDay.init(iso:)) { route(.parkNight(park:id,day:day)) } else { withPlace(id) { open($0) } }
         }
@@ -337,18 +431,92 @@ struct RootView:View {
     }
 }
 /// What a link, reminder or Spotlight asked the main window to open: the park, the night, and
-/// whether to scroll to What's up. Its identity is all three, so a different night is a new sheet.
+/// whether to scroll to What's up. Which page it is (`key`) is all three, so a different night is a new
+/// sheet; its identity adds how many times that page was opened afresh in its place (`replacing`).
 struct LaunchPark: Identifiable, Equatable {
     let park:Park
     var night:Date?=nil
     var whatsUp=false
-    var id:String { "\(park.id)|\(night?.timeIntervalSince1970 ?? 0)|\(whatsUp)" }
+    /// Opened afresh over the same page this many times: a new identity, so SwiftUI's sheet presents it again.
+    var opening=0
+    var key:String { "\(park.id)|\(night?.timeIntervalSince1970 ?? 0)|\(whatsUp)" }
+    var id:String { opening == 0 ? key : "\(key)#\(opening)" }
+    /// This page again, to replace `shown` (the same page, already on screen) with a fresh one.
+    func replacing(_ shown:LaunchPark)->LaunchPark { var fresh=self; fresh.opening=shown.opening+1; return fresh }
     /// The night a link, reminder or Handoff names, while it is still ahead: one already past opens
     /// tonight instead (at What's up, when that was asked for), as a restored park window does.
     nonisolated static func night(_ evening:Date,tonight:Date,whatsUp:Bool)->(date:Date,whatsUp:Bool)? {
         if evening>=tonight { return (evening,whatsUp) }
         return whatsUp ? (tonight,true) : nil
     }
+    /// Whether a page asked for replaces the one on top (`onTop`, its `key`) rather than opening above it:
+    /// the same park, night and What's up, so a second tap of a widget or reminder never stacks the same
+    /// page twice (a fresh one takes its place, back at the night asked for), while another park or
+    /// another night still opens above it.
+    static func replaces(_ page:LaunchPark,onTop:String?)->Bool { page.key == onTop }
+}
+/// The park pages a link opened over a window, and what `nyx://tonight` closes of them: from the top down,
+/// every park page, to the first presentation that is not one (a journal draft), which stays with all under
+/// it. Settings, with nothing but park pages above it, closes too. The first park page over the tabs is SwiftUI's own sheet (`launch`), and Plan's night sheet (`night`)
+/// may hold the page the link was followed from; closing either closes everything above it, so each closes
+/// only when nothing but park pages stands above it.
+nonisolated enum LinkedPages {
+    nonisolated enum Layer: Equatable { case park, launch, night, settings, other }
+    nonisolated enum Close: Equatable {
+        case none
+        /// SwiftUI's sheet over the tabs, with everything above it.
+        case launch
+        /// Plan's night sheet, with everything above it.
+        case night
+        /// The tab's Settings, with everything above it.
+        case settings
+        /// The presentation at this index (bottom first) and everything above it.
+        case from(Int)
+    }
+    /// What to close of `layers`, this window's presentations bottom first.
+    static func close(_ layers:[Layer])->Close {
+        var index=layers.count-1
+        while index>=0, layers[index] == .park { index-=1 }
+        if index<0 { return layers.isEmpty ? .none : .from(0) }
+        if index == 0, layers[0] == .launch { return .launch }
+        if index == 0, layers[0] == .night { return .night }
+        if index == 0, layers[0] == .settings { return .settings }
+        return index == layers.count-1 ? .none : .from(index+1)
+    }
+    /// How many presentations stay above the tabs after `close`.
+    static func remaining(_ layers:[Layer],after close:Close)->Int {
+        switch close {
+        case .none: layers.count
+        case .launch, .night, .settings: 0
+        case .from(let index): index
+        }
+    }
+}
+/// The navigation controller under a SwiftUI stack, held weakly (`NavigationReader`).
+@MainActor final class NavigationHolder {
+    weak var controller:UINavigationController?
+}
+/// A view controller with no view of its own inside a stack's first screen, which hands its holder the
+/// navigation controller the stack is drawn in.
+private struct NavigationReader:UIViewControllerRepresentable {
+    let holder:NavigationHolder
+    func makeUIViewController(context:Context)->Probe { Probe(holder:holder) }
+    func updateUIViewController(_ probe:Probe,context:Context) { probe.holder=holder; probe.report() }
+    final class Probe:UIViewController {
+        var holder:NavigationHolder
+        init(holder:NavigationHolder) { self.holder=holder; super.init(nibName:nil,bundle:nil) }
+        @available(*,unavailable) required init?(coder:NSCoder) { return nil }
+        override func didMove(toParent parent:UIViewController?) { super.didMove(toParent:parent); report() }
+        override func viewWillAppear(_ animated:Bool) { super.viewWillAppear(animated); report() }
+        func report() { if let navigationController { holder.controller=navigationController } }
+    }
+}
+/// A park page presented by `RootView.open` above another sheet, carrying which page it is, so the same
+/// link tapped again finds it on top.
+private final class ParkSheetHost:UIHostingController<AnyView> {
+    let page:String
+    init(page:String,rootView:AnyView) { self.page=page; super.init(rootView:rootView) }
+    @available(*,unavailable) required init?(coder:NSCoder) { return nil }
 }
 /// A park opened from a reminder, Spotlight or a widget. It reads night vision and Increase
 /// Contrast itself, so it matches the app (and follows a Control Center switch) wherever it is

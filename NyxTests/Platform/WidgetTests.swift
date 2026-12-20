@@ -13,7 +13,7 @@ import SwiftUI
     private let closure = "Keys View Road closed at night"
 
     @Test func everyFamilySpeaksTheClosureWholeAfterTheScore() throws {
-        var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park("jotr")], forecasts: [:]), large: true)
+        var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park("jotr")], forecasts: [:], closuresUpdated: now), large: true)
         var entry = builder.entry(at: now)
         let night = try #require(entry.night)
         var families: [WidgetFamily] = [.accessoryInline, .accessoryCircular, .accessoryRectangular, .systemSmall, .systemMedium, .systemLarge, .systemExtraLarge]

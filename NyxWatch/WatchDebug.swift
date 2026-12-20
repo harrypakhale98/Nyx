@@ -4,7 +4,7 @@ import WidgetKit
 
 /// Screenshot routes for the watch, DEBUG only (Release always starts on Tonight):
 /// `-nyx-watch-screen tonight | milestones | whatsup | week | dark | parks | chooser | credits | complications`
-/// `-nyx-watch-state synced | unsynced | polar | samoa | closure | alertsoff | unchecked | refused | busy | stale | stalebusy | expired | models | fresh-unchecked | fresh-alertsoff`, `-nyx-watch-palette automatic | red | phone | standard`,
+/// `-nyx-watch-state synced | unsynced | polar | samoa | closure | danger | forecastsoff | alertsoff | unchecked | refused | busy | stale | stalebusy | expired | models | fresh-unchecked | fresh-alertsoff`, `-nyx-watch-palette automatic | red | phone | standard`,
 /// `-nyx-watch-night 0…6` (Tonight turned to that night with the Crown), `-nyx-watch-adaptation <minutes>`
 /// (the adaptation clock started that long ago), `-nyx-watch-info` (the dark-adaptation info sheet), `-nyx-watch-aod` (Always-On, which the simulator cannot show),
 /// `-nyx-watch-face` (with `complications`: the full-colour renders alone, unlabelled, for the store frame).
@@ -161,6 +161,17 @@ enum WatchDebug {
                                        alertsOff: off, checkedParkIDs: off ? nil : ["deva"], alertsRefusal: state == "refused" ? .shared : nil,
                                        alertsBusy: state == "busy" || state == "refused")
             store.debugSet(context: context, pinned: "jotr")
+        case "danger":
+            // A danger alert where no closure stands (illustrative words), as the iPhone hands it over
+            // (`WatchContext.dangers`), for review of the line under the score; it never touches a score.
+            let context = WatchContext(sent: .now, savedParkIDs: synced.savedParkIDs, homeParkID: "jotr", nightVision: true, forecasts: [:],
+                                       checkedParkIDs: ["jotr", "deva"], dangers: ["jotr": "Extreme heat. Carry water and avoid hiking after 10 a.m."])
+            store.debugSet(context: context, pinned: "jotr")
+        case "forecastsoff":
+            // Cloud forecasts off on the iPhone: no forecast, and the line names the switch rather than asking to refresh.
+            let context = WatchContext(sent: .now, savedParkIDs: synced.savedParkIDs, homeParkID: "jotr", nightVision: true, forecasts: [:],
+                                       checkedParkIDs: ["jotr", "deva"], forecastsOff: true)
+            store.debugSet(context: context, pinned: "jotr")
         case "stale", "stalebusy":
             // A park update that covered Joshua Tree, kept while the Park Service refuses requests
             // (`MissingInput.stale`): its closure, with the shared key refused for `stale`, or no
@@ -250,6 +261,7 @@ private struct ComplicationReview: View {
         let night = store.tonight(park, at: .now)
         let red = store.nightVision(at: .now)
         let entry = WatchSkyEntry(date: .now, night: night, next: NightMilestone.next(after: .now, in: night.sky), nightVision: red, closure: store.context?.closures[park.id],
+                                  danger: store.context?.danger(park), unchecked: store.context?.closuresUnchecked(park) ?? false,
                                   cloudsOld: WatchTimeline.cloudsOld(park, forecast: store.context?.cloudForecasts[park.id], detail: store.context?.forecastDetails[park.id], at: .now),
                                   dataDiffers: store.context?.dataDiffers ?? false)
         let moon = MoonEntry(date: .now, park: park, moon: MoonNow(at: .now, park: park, night: park.currentNight(at: .now)), nightVision: red)

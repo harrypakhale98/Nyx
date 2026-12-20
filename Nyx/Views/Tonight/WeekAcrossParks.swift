@@ -64,13 +64,8 @@ nonisolated struct WeekAcrossParks: Sendable {
         if isBest { parts.append(String(localized:"The best night this week")) }
         return Phrase.sentences(parts)
     }
-    /// What the fills mean, under the grid: a night that counts no clouds is drawn hollow too, and
-    /// named where the week has one, as on the watch.
-    var legend: String {
-        let cloudless=rows.contains { $0.nights.contains { $0.basis == .usual && $0.score.cloudPoints == nil } }
-        return cloudless ? String(localized:"Solid: forecast. Half-filled: an early look. Hollow: usual clouds, or the Moon and darkness only. The ring marks the week's best night.")
-            : String(localized:"Solid: forecast. Half-filled: an early look. Hollow: usual clouds. The ring marks the week's best night.")
-    }
+    /// What the fills mean, under the grid (`NightMark.weekLegend`, the watch's words too).
+    var legend: String { NightMark.weekLegend(rows.flatMap(\.nights),ringed:true) }
 }
 /// The week as a compact grid on Tonight (wide windows): each night drawn as the calendar draws it
 /// (dot size by score; solid, half or hollow by forecast), its score beneath, the week's best ringed.
@@ -105,7 +100,7 @@ struct WeekAcrossParksPanel: View {
                         // A closed park's name carries the closure mark; its cells say the closure.
                         HStack(alignment:.firstTextBaseline,spacing:4) {
                             Text(row.park.shortName).font(.system(.subheadline,design:.serif)).foregroundStyle(palette.ink)
-                            if week.closures[row.park.id] != nil { Image(systemName:"exclamationmark.triangle").font(.caption).foregroundStyle(palette.caution).accessibilityHidden(true) }
+                            if week.closures[row.park.id] != nil { Image(systemName:ClosureLine.symbol).font(.caption).foregroundStyle(palette.caution).accessibilityHidden(true) }
                         }
                         .fixedSize(horizontal:false,vertical:true).frame(width:150,alignment:.leading)
                         .accessibilityElement(children:.combine).accessibilityAddTraits(.isHeader)
@@ -158,7 +153,7 @@ struct WeekAcrossParksPanel: View {
                     let center=CGPoint(x:size.width/2,y:size.height/2), radius=1.5+8*pow(Double(night.score.value)/100,1.5)
                     if isBest {
                         let ring=12.5
-                        context.stroke(Path(ellipseIn:CGRect(x:center.x-ring,y:center.y-ring,width:2*ring,height:2*ring)),with:.color(palette.accent.opacity(0.75)),lineWidth:0.8*palette.stroke)
+                        context.stroke(Path(ellipseIn:CGRect(x:center.x-ring,y:center.y-ring,width:2*ring,height:2*ring)),with:.color(palette.accent.opacity(palette.legible(0.75))),lineWidth:0.8*palette.stroke)
                     }
                     NightMark.mark(night,differentiate:access.differentiate).draw(in:&context,center:center,radius:radius,fill:night.basis.fill,color:palette.accent,fillOpacity:palette.markOpacity(score:night.score.value),stroke:palette.stroke)
                 }.frame(width:28,height:28).accessibilityHidden(true)
@@ -166,7 +161,7 @@ struct WeekAcrossParksPanel: View {
                 else { Text("\(night.score.value)").font(.caption.monospacedDigit()).foregroundStyle(isBest ? palette.accent : palette.ink) }
             }
             .frame(maxWidth:.infinity,minHeight:58)
-            .background { if isBest { RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(palette.nightVision ? 0.18 : 0.08)) } }
+            .background { if isBest { RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(palette.nightVision ? 0.05 : 0.08)) } }
             .contentShape(.hoverEffect,RoundedRectangle(cornerRadius:NyxMetrics.chipRadius)).contentShape(Rectangle())
         }
         .buttonStyle(.plain).hoverEffect(.highlight)

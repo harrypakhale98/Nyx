@@ -94,8 +94,9 @@ nonisolated final class SnapshotWriter:Sendable {
 /// widget until the app is next opened.
 nonisolated struct SavedSkySnapshot:Codable,Sendable {
     /// 2 adds the version and the per-park closures (1.1); 3 the carried usual clouds (2.0); 4 when
-    /// the closures were fetched. Readers never refuse a version: every field after the parks is optional.
-    static let currentVersion=4
+    /// the closures were fetched; 5 which parks the last park update covered, and the cloud forecasts
+    /// switch; 6 each park's danger alert. Readers never refuse a version: every field after the parks is optional.
+    static let currentVersion=6
     /// Joshua Tree tonight, with its usual clouds: the widget and complication galleries' sky and the
     /// redacted placeholder's shape, on iPhone and Apple Watch. Nil only if the bundled parks cannot be read.
     static var sample:SavedSkySnapshot? {
@@ -118,6 +119,25 @@ nonisolated struct SavedSkySnapshot:Codable,Sendable {
     /// When the park alerts behind `closures` were fetched, so a reader can tell them from a newer
     /// copy of the alerts (`IntentClosure`). Nil before 2.3, and before any alerts were fetched.
     var closuresUpdated:Date?=nil
+    /// The national parks here the last park update covered, so a widget says "Closures not checked."
+    /// beside any other park's score, as the app does (`ScoreInputs.unchecked`). Nil before 2.17: a
+    /// widget then reads `closuresUpdated` (no park update at all is "not checked").
+    var checkedParkIDs:[String]?=nil
+    /// "Cloud forecasts" is off in Your privacy, so an old forecast's note names the switch rather than
+    /// asking to refresh. Nil before 2.17 (read as on).
+    var forecastsOff:Bool?=nil
+    /// Each park's danger alert where no closure stands (`AlertRanking.danger`), worded as beside the
+    /// score, for a widget's note (`FaceNote.danger`). Nil from an older app: no danger shown, as before.
+    var dangers:[String:String]?=nil
+    /// The park's danger alert for a widget, only where no closure stands beside its score.
+    func danger(_ park:Park)->String? { closures[park.id] == nil ? dangers?[park.id] : nil }
+    /// Whether a national park's closures are unknown here: no closure stands beside its score and
+    /// the last park update did not cover it (or there was none). Never for a place the Park Service does not run.
+    func closuresUnchecked(_ park:Park)->Bool {
+        guard park.nps != nil, closures[park.id] == nil else { return false }
+        if let checkedParkIDs { return !checkedParkIDs.contains(park.id) }
+        return closuresUpdated == nil
+    }
     /// The climate every night here is scored with: the bundled one plus the carried months.
     var climate:CloudClimate { CloudClimate.shared.carrying(usualClouds) }
     /// Bulk reminder planning is safe to run off the main actor. It never reads
@@ -140,5 +160,8 @@ nonisolated extension SavedSkySnapshot {
         // Absent before 2.0 (15); one place's months that no longer decode cost only that place's usual clouds.
         usualClouds=(try? container.decodeIfPresent([String:Lenient<CloudClimate.Months>].self,forKey:.usualClouds))?.compactMapValues(\.value)
         closuresUpdated=(try? container.decodeIfPresent(Date.self,forKey:.closuresUpdated)) ?? nil
+        checkedParkIDs=(try? container.decodeIfPresent([String].self,forKey:.checkedParkIDs)) ?? nil
+        forecastsOff=(try? container.decodeIfPresent(Bool.self,forKey:.forecastsOff)) ?? nil
+        dangers=(try? container.decodeIfPresent([String:String].self,forKey:.dangers)) ?? nil
     }
 }

@@ -74,7 +74,7 @@ struct BestNightsView: View {
     /// The best night in reach, or why there is none yet.
     @ViewBuilder private var answer:some View {
         if !loading, let ranking, let best=ranking.best {
-            BestNightHero(night:best,closure:ranking.closures[best.park.id]) { saveFailed=true }
+            BestNightHero(night:best,closure:ranking.closures[best.park.id],danger:model.danger(best.park)) { saveFailed=true }
         } else if !loading, ranking != nil {
             CalmState(symbol:"moon.stars",title:"A little farther from here",message:"No parks or dark-sky places fall inside this radius. Widen it or choose a different starting point.")
         } else {
@@ -92,7 +92,7 @@ struct BestNightsView: View {
                     VStack(spacing:0) {
                         ForEach(others) { row in
                             self.row(row.best,closure:ranking.closures[row.id])
-                            if row.id != others.last?.id { Divider().overlay(palette.line) }
+                            if row.id != others.last?.id { Divider().overlay(palette.rule) }
                         }
                     }
                 }
@@ -106,7 +106,9 @@ struct BestNightsView: View {
             else if ranking.total>ranking.rows.count { Text("The \(ranking.rows.count) best of \(ranking.total) places in reach.") }
             // A closure moves a place down without changing its score, so a lower number can lead: say why.
             if ranking.rows.contains(where:{ ranking.closures[$0.id] != nil }) { Text("A place with a closure in its latest park alert ranks lower. Its score stays the same.") }
-            if ranking.rows.contains(where:{ $0.best.basis != .forecast }) { Text("Nights past the forecast are ranked on each place's usual clouds and the Moon. Check again as they come closer.") }
+            // What the rows' words ("usual clouds", "Moon and darkness only", "early look") rest on, only
+            // where a row shows it, in the shared note (`UsualCloudsNote.plain`).
+            if let note=UsualCloudsNote.plain(ranking.rows.map(\.best)) { Text(note) }
         }.font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
     }
     /// The place and its night beside the score; at accessibility sizes the score goes underneath, as
@@ -170,6 +172,8 @@ struct BestNightHero: View {
     @ScaledMetric(relativeTo:.largeTitle) private var heroSize=96.0
     let night: Night
     let closure: String?
+    /// Where none stands, the park's danger alert (`PlanModel.danger`), in the closure's place.
+    var danger: String?=nil
     /// Why this night (the trip planner's reason), under the closure.
     var reason: String?=nil
     /// A save from the menu could not be stored.
@@ -184,7 +188,7 @@ struct BestNightHero: View {
                 Text("\(night.score.value)").scoreNumeral(size:min(heroSize,150),accent:palette.accent)
                     .contentTransition(.counting(Double(night.score.value),reduced:reduceMotion))
                 Text(night.bandWithBasis).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center)
-                if let closure { ClosureLabel(closure,prominence:.hero) }
+                if let closure { ClosureLabel(closure,prominence:.hero) } else if let danger { DangerLabel(danger,centered:true) }
                 if let reason { Text(reason).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true) }
                 AccessNoteLabel(park:park,alignment:.center)
             }.frame(maxWidth:.infinity).contentShape(Rectangle())
@@ -202,6 +206,17 @@ struct BestNightHero: View {
     let m=PlanModel()
     if let p=m.home {
         NavigationStack { ScrollView { BestNightHero(night:m.night(p),closure:"Keys View Road closed at night",reason:"Moon-free through all of true darkness") {}.padding(24) } }
+            .environment(m).background(.black).dynamicTypeSize(.accessibility5).preferredColorScheme(.dark)
+    }
+}
+#Preview("The best night • danger") {
+    let m=PlanModel()
+    if let p=m.home { NavigationStack { BestNightHero(night:m.night(p),closure:nil,danger:"Extreme heat. Carry water and avoid hiking after 10 a.m.",reason:"Moon-free through all of true darkness") {}.padding(24) }.environment(m).background(.black).preferredColorScheme(.dark) }
+}
+#Preview("The best night • danger, AX5") {
+    let m=PlanModel()
+    if let p=m.home {
+        NavigationStack { ScrollView { BestNightHero(night:m.night(p),closure:nil,danger:"Extreme heat. Carry water and avoid hiking after 10 a.m.") {}.padding(24) } }
             .environment(m).background(.black).dynamicTypeSize(.accessibility5).preferredColorScheme(.dark)
     }
 }

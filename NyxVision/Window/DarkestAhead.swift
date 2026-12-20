@@ -65,11 +65,12 @@ struct DarkestAhead: View {
     private func name(_ pick: NightsAhead.Pick) -> String {
         pick.offset == 0 ? String(localized: "Tonight") : park.dayLabel(pick.night.id)
     }
-    /// Why the nights rank low (no true darkness in reach), or what the first night without a full
-    /// forecast rests on, in the words under the score above.
+    /// Why the nights rank low (no true darkness in reach), in Siri's words on every device
+    /// (`Park.noDarknessAhead`), or what the first night without a full forecast rests on, in the
+    /// words under the score above.
     @ViewBuilder private func footnote(_ ahead: NightsAhead) -> some View {
         if ahead.noDarkness {
-            Text("No true darkness in the next \(NightPlanner.horizon) nights at this latitude.")
+            Text(verbatim: park.noDarknessAhead(NightPlanner.horizon))
                 .font(.footnote).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
         } else if let estimate = ahead.firstEstimate {
             VStack(alignment: .leading, spacing: 2) {

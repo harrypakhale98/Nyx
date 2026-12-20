@@ -223,7 +223,7 @@ nonisolated enum AirClarity: String, Sendable, Equatable {
         switch self {
         case .clear: String(localized:"Clear air.")
         case .lightHaze: String(localized:"Light haze.")
-        case .haze: dusty ? String(localized:"Dust in the air: the Milky Way will look faint.") : String(localized:"Haze or smoke: the Milky Way will look faint.")
+        case .haze: dusty ? String(localized:"Dust in the air: the Milky Way may look faint.") : String(localized:"Haze or smoke: the Milky Way may look faint.")
         case .heavy: dusty ? String(localized:"Heavy dust in the air: faint stars hidden.") : String(localized:"Heavy smoke or haze: faint stars hidden.")
         }
     }
@@ -234,7 +234,7 @@ nonisolated enum AirClarity: String, Sendable, Equatable {
 /// not it is what holds the score down. Smoke's words; dust is named only in the park's air details.
 nonisolated extension Night {
     var airClarity: AirClarity? { aerosol.map(AirClarity.band) }
-    /// "Haze or smoke: the Milky Way will look faint." or "Heavy smoke or haze: faint stars hidden."
+    /// "Haze or smoke: the Milky Way may look faint." or "Heavy smoke or haze: faint stars hidden."
     var smokeCaveat: String? { airClarity.flatMap { $0.isCaveat ? $0.sentence() : nil } }
     /// "Haze or smoke" or "Heavy smoke or haze", where a line is short.
     var smokeCaveatLabel: String? { airClarity.flatMap { $0.isCaveat ? $0.label() : nil } }

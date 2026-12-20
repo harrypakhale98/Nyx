@@ -38,7 +38,9 @@ struct TonightComplicationProvider: AppIntentTimelineProvider {
         // The face gallery shows a real sky (Joshua Tree tonight, with its usual clouds), not an empty state.
         if context.isPreview, snapshot?.parks.isEmpty ?? true { snapshot = SavedSkySnapshot.sample }
         var cache: [String: SkyConditions] = [:]
-        return WatchTimeline.entry(at: .now, snapshot: snapshot, look: .current, dataDiffers: WatchSky.dataDiffers, cache: &cache)
+        let sent = WatchSky.readContext()
+        return WatchTimeline.entry(at: .now, snapshot: snapshot, look: .current, dataDiffers: sent?.dataDiffers ?? false, forecastsOff: sent?.forecastsOff ?? false,
+                                   alerts: sent, cache: &cache)
     }
     func timeline(for configuration: TonightParkIntent, in context: Context) async -> Timeline<WatchSkyEntry> {
         await Self.noteFacePlaces()
@@ -47,7 +49,9 @@ struct TonightComplicationProvider: AppIntentTimelineProvider {
             // Until the face is set to another place (or the place is saved again, which reloads every timeline).
             return Timeline(entries: [WatchSkyEntry(date: now, night: nil, next: nil, nightVision: WristLook.current.nightVision(park: nil, at: now), unsaved: true)], policy: .never)
         }
-        return WatchTimeline.timeline(WatchTimeline.entries(from: now, snapshot: choice.snapshot, look: .current, dataDiffers: WatchSky.dataDiffers), now: now, until: choice.until)
+        let sent = WatchSky.readContext()
+        return WatchTimeline.timeline(WatchTimeline.entries(from: now, snapshot: choice.snapshot, look: .current, dataDiffers: sent?.dataDiffers ?? false,
+                                                            forecastsOff: sent?.forecastsOff ?? false, alerts: sent), now: now, until: choice.until)
     }
     /// Notes the places the Tonight complications on the faces are set to (`WatchSky.facePlaces`), so
     /// the watch names them the next time it asks the iPhone for clouds. Left as it was when the
@@ -126,7 +130,7 @@ struct MoonComplication: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "NyxMoon", provider: MoonProvider()) { entry in MoonComplicationView(entry: entry) }
             .configurationDisplayName("Moon")
-            .description("The Moon's phase and light, and when it next rises or sets at your park.")
+            .description("The Moon's phase and light, and when it next rises or sets at the place Tonight shows.")
             .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryCorner, .accessoryInline])
     }
 }
@@ -227,8 +231,9 @@ struct DuskProvider: RelevanceEntriesProvider {
         // The closure from the snapshot, or from the iPhone's context for a park the snapshot no longer weighs.
         let closure = parks.contains { $0.id == id } ? snapshot?.closures[id] : context?.closures[id]
         return DuskEntry(entry: WatchSkyEntry(date: now, night: night, next: NightMilestone.next(after: now, in: night.sky), nightVision: look.nightVision(park: park, at: now),
-                                              closure: closure, cloudsOld: WatchTimeline.cloudsOld(park, forecast: forecast, detail: detail, at: now),
-                                              dataDiffers: context?.dataDiffers ?? false))
+                                              closure: closure, danger: context?.danger(park), unchecked: context?.closuresUnchecked(park) ?? false,
+                                              cloudsOld: WatchTimeline.cloudsOld(park, forecast: forecast, detail: detail, at: now),
+                                              dataDiffers: context?.dataDiffers ?? false, forecastsOff: context?.forecastsOff ?? false))
     }
     func placeholder(context: Context) -> DuskEntry {
         var cache: [String: SkyConditions] = [:]
@@ -242,7 +247,7 @@ struct DuskWidget: Widget {
             WatchComplicationView(previewFamily: .accessoryRectangular, entry: entry.entry, clockTimes: true)
         }
         .configurationDisplayName("Dark night ahead")
-        .description("Appears in the Smart Stack at dusk on Good nights or better, and at your saved places.")
+        .description("Appears in the Smart Stack at dusk on Good nights with a cloud forecast, Excellent ones without, and at your saved places.")
     }
 }
 

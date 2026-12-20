@@ -38,12 +38,12 @@ struct WhereToStayPanel: View {
             let shown=showsAll ? list : Array(list.prefix(initialCount))
             VStack(alignment:.leading,spacing:0) {
                 ForEach(Array(shown.enumerated()),id:\.element.id) { index,campground in
-                    if index>0 { Divider().overlay(palette.line) }
+                    if index>0 { Divider().overlay(palette.rule) }
                     CampgroundRow(campground:campground).padding(.vertical,12)
                 }
                 // The list's last row, under the same rule as the rest, so it reads as the end of the list.
                 if list.count>shown.count {
-                    Divider().overlay(palette.line)
+                    Divider().overlay(palette.rule)
                     Button { showsAll=true } label:{ Text("Show all \(list.count) campgrounds").frame(minHeight:44) }
                         .font(.subheadline.weight(.medium)).foregroundStyle(palette.ink)
                 }

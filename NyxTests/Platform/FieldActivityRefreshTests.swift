@@ -112,6 +112,46 @@ import Testing
         #expect(FieldActivities.scored(nil, attributes: attributes, previous: carried, now: now) == carried.scored)
     }
 
+    /// Where no closure stands the activity says the park's danger alert, before arrival and in its
+    /// spoken score; it appears, clears and, with the alerts unread, stays as the closure does.
+    @Test func aDangerAlertFollowsTheStateWhereNoClosureStands() throws {
+        let (jotr, sky, closedAttributes, heading)=try followed()
+        let attributes=FieldActivityAttributes(night: FieldNight(park: jotr, sky: sky), score: 94, band: "Pristine", closure: nil, danger: "Extreme heat")
+        #expect(attributes.danger(heading) == "Extreme heat")
+        #expect(attributes.spokenScore(heading, heading: true).hasPrefix("Safety alert: Extreme heat. Darkness score 94"))
+        #expect(!attributes.spokenScore(heading, heading: false).contains("Safety alert"))
+        let night=NightPlanner(forecasts: [:]).night(jotr, on: sky.evening, now: attributes.dusk.addingTimeInterval(-86400)), now=attributes.dusk.addingTimeInterval(-3600)
+        func next(_ closure: String?, _ danger: String?, known: Bool=true, held: Bool=false) -> Scored? {
+            FieldActivities.scored(FieldActivities.Now(night: night, closure: closure, danger: danger, closureKnown: known), attributes: attributes, previous: heading, now: now, held: held)
+        }
+        // Arrived, cleared, and kept while the park's alerts are not known; the same while field mode holds the score.
+        for held in [false, true] {
+            #expect(next(nil, "Flash flood watch", held: held)?.danger == "Flash flood watch")
+            #expect(next(nil, nil, held: held)?.danger == nil)
+            #expect(next(nil, nil, known: false, held: held)?.danger == "Extreme heat")
+        }
+        // A closure always replaces it, in the state as in the attributes.
+        let both=FieldActivityAttributes.rescored(heading, score: 94, band: "Pristine", closure: "Keys View Road closed", danger: "Extreme heat", at: now)
+        #expect(attributes.danger(both) == nil && attributes.closure(both) == "Keys View Road closed")
+        #expect(attributes.spokenScore(both, heading: true).hasPrefix("Closure alert: Keys View Road closed.") && !attributes.spokenScore(both, heading: true).contains("Safety alert"))
+        #expect(closedAttributes.danger(heading) == nil)
+        // A danger alert posted or cleared is a change the face shows.
+        let calm=FieldActivityAttributes.rescored(heading, score: 94, band: "Pristine", closure: nil, at: now)
+        let warned=Scored(score: 94, band: "Pristine", closure: nil, danger: "Extreme heat", at: now)
+        #expect(FieldActivities.action(pending: true, canRequest: true, attributes: attributes, previous: calm, scored: warned) == .reschedule)
+        // It round-trips within ActivityKit's 4 KB, and a state and attributes from before the field still decode.
+        let warnedState=FieldActivityAttributes.rescored(heading, score: 94, band: "Pristine", closure: nil, danger: String(repeating: "Extreme heat. ", count: 12), at: now)
+        let data=try JSONEncoder().encode(warnedState)
+        #expect(try JSONDecoder().decode(State.self, from: data) == warnedState && JSONEncoder().encode(attributes).count+data.count<4096)
+        let old=#"{"nightVision":false,"finished":false,"heading":true,"score":71,"band":"Good"}"#.data(using: .utf8) ?? Data()
+        let before=try JSONDecoder().decode(State.self, from: old)
+        #expect(before.danger == nil && attributes.danger(before) == nil && attributes.score(before) == 71)
+        var keys=try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(attributes)) as? [String: Any])
+        let had=keys.removeValue(forKey: "danger") != nil
+        #expect(had)
+        #expect(try JSONDecoder().decode(FieldActivityAttributes.self, from: JSONSerialization.data(withJSONObject: keys)).danger == nil)
+    }
+
     /// The score's time is its forecast's; a night no forecast reaches is scored now.
     @Test func scoreTimeIsTheForecastsTime() throws {
         let (jotr, sky, attributes, _)=try followed()
@@ -188,7 +228,7 @@ import Testing
     /// Field mode opens its Live Activity with the park's closure, as Tonight and the park page show it.
     @Test func fieldActivityStartsWithTheClosure() throws {
         let model=PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                            detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: isolatedDefaults())
+                            detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         let jotr=try park("jotr")
         model.enrichments[jotr.id]=ParkEnrichment(updated: .now, alerts: [ParkAlert(id: "c", title: "Keys View Road closed", description: "", category: "Park Closure")],
                                                   programs: [], description: nil, programsUpdated: nil)

@@ -16,7 +16,7 @@ struct FollowNightButton: View {
     private var following: Bool { NightFollowing.shared.isFollowing(park:night.park,night:night.id) }
     var body: some View {
         if FollowNight.offered(night,now:model.present) {
-            Button { Task { await FollowNight.toggle(night,closure:model.closure(night.park),nightVision:nightVision) } } label:{
+            Button { Task { await FollowNight.toggle(night,closure:model.closure(night.park),danger:model.danger(night.park),nightVision:nightVision) } } label:{
                 HStack(alignment:.firstTextBaseline,spacing:8) {
                     Image(systemName:following ? "moon.stars.fill" : "moon.stars").accessibilityHidden(true)
                     VStack(alignment:.leading,spacing:2) {
@@ -49,7 +49,7 @@ struct FollowNightMenuItem: View {
         if FollowNight.offered(night,now:model.present) {
             let following=NightFollowing.shared.isFollowing(park:night.park,night:night.id)
             Button(following ? "Stop following" : "Follow this night",systemImage:following ? "moon.stars.fill" : "moon.stars") {
-                Task { await FollowNight.toggle(night,closure:model.closure(night.park),nightVision:nightVision) }
+                Task { await FollowNight.toggle(night,closure:model.closure(night.park),danger:model.danger(night.park),nightVision:nightVision) }
             }
         }
     }
@@ -59,9 +59,9 @@ struct FollowNightMenuItem: View {
     static func offered(_ night: Night, now: Date) -> Bool {
         FieldPresenter.supported && FieldActivities.enabled && !FieldNight.isOver(night.sky,at:now)
     }
-    static func toggle(_ night: Night, closure: String?, nightVision: Bool) async {
+    static func toggle(_ night: Night, closure: String?, danger: String?, nightVision: Bool) async {
         if NightFollowing.shared.isFollowing(park:night.park,night:night.id) { await FieldActivities.unfollow(park:night.park,night:night.id) }
-        else { await FieldActivities.follow(night:night,closure:closure,nightVision:nightVision) }
+        else { await FieldActivities.follow(night:night,closure:closure,danger:danger,nightVision:nightVision) }
     }
     /// "On your Lock Screen from 5:50 PM" (park time), or what following will do.
     static func caption(_ night: Night, following: Bool, now: Date) -> String {
@@ -91,7 +91,7 @@ struct FollowNightIntent: LiveActivityIntent {
         let now=Date.now
         let planner=NightPlanner(forecasts:BestNightSearch.forecasts(for:[chosen],shared:shared),details:BestNightSearch.details(for:[chosen],shared:shared))
         let found=planner.night(chosen,on:night.map { FollowNightWords.evening(of:$0,at:chosen) } ?? chosen.currentNight(at:now),now:now)
-        let result=await FieldActivities.follow(night:found,closure:IntentClosure.closure(chosen,shared:shared),nightVision:SharedSettings.defaults.bool(forKey:NightLook.nightVisionKey),now:now)
+        let result=await FieldActivities.follow(night:found,closure:IntentClosure.closure(chosen,shared:shared),danger:IntentClosure.danger(chosen,shared:shared),nightVision:SharedSettings.defaults.bool(forKey:NightLook.nightVisionKey),now:now)
         BestNightSnippetIntent.reload()
         return .result(dialog:IntentDialog(stringLiteral:FollowNightWords.followed(result,park:chosen,night:found.id)))
     }
@@ -283,7 +283,7 @@ nonisolated struct NightStatus: Equatable, Sendable {
     static func install(_ model: PlanModel) {
         guard DebugScenario.isEnabled("following"), let park=model.home else { return }
         let night=model.night(park)
-        fixture=NightFollowing.Followed(attributes:FieldActivityAttributes(night:FieldNight(park:park,sky:night.sky),score:night.score.value,band:night.score.band.label,closure:model.closure(park)),started:true)
+        fixture=NightFollowing.Followed(attributes:FieldActivityAttributes(night:FieldNight(park:park,sky:night.sky),score:night.score.value,band:night.score.band.label,closure:model.closure(park),danger:model.danger(park)),started:true)
         NightFollowing.shared.reload()
     }
 }

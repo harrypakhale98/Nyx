@@ -175,7 +175,9 @@ struct SkyGridTests {
         #expect(bare.light == .assumed && bare.place.bortleEstimate == HomeSky.assumedBortle)
         #expect(bare.usualClouds == nil && bare.usualCloudsTitle == nil && bare.skyClass == nil && bare.skyLine == nil)
         #expect(!bare.summary.contains("Usual clouds") && !bare.summary.contains("Sky brightness"))
-        if let shower = bare.shower { #expect(shower.detail.contains("suburban sky") && !shower.detail.contains("satellite")) }
+        // The fixture night is December 13, the Geminids' peak: the shower is there to read.
+        let shower = try #require(bare.shower)
+        #expect(shower.detail.contains("suburban sky") && !shower.detail.contains("satellite"))
         // The cloud layer alone adds the month's usual clouds and nothing about light.
         let clouds = try home(SkyGrid(bundle: bundle, layers: [.clouds]))
         #expect(clouds.light == .assumed && clouds.place.bortleEstimate == HomeSky.assumedBortle && clouds.skyClass == nil)
@@ -193,7 +195,8 @@ struct SkyGridTests {
         #expect(abs(magnitude-21.9) < 1e-9 && lit.place.bortleEstimate == 2 && lit.skyClass == "Bortle 2")
         #expect(lit.skyLine?.contains("Estimated from satellite data") == true && lit.summary.contains("Sky brightness: Bortle 2."))
         #expect(abs((lit.usualClouds?.cloud ?? 0)-Self.decemberAtNewMoon) < 1e-6)
-        if let shower = lit.shower { #expect(shower.detail.contains("Bortle 2 sky, estimated from satellite data") && !shower.detail.contains("suburban")) }
+        let shower = try #require(lit.shower)
+        #expect(shower.detail.contains("Bortle 2 sky, estimated from satellite data") && !shower.detail.contains("suburban"))
         // At sea or off the grid the assumed sky returns.
         let sea = try home(grid, 35, -119.9), offGrid = try home(grid, 50, 10)
         #expect(sea.light == .assumed && offGrid.light == .assumed && offGrid.place.bortleEstimate == HomeSky.assumedBortle)

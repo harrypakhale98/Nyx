@@ -17,10 +17,22 @@ struct SkyGlowTests {
             #expect(site.spots?.count==park.viewingSpots.count,"\(park.id)")
             for spot in park.viewingSpots { #expect(glow.spot(spot.name,park:park.id) != nil,"\(park.id) \(spot.name)") }
         }
-        #expect(parks.flatMap(\.viewingSpots).count==87)
+        // 84 since the spots were re-sourced on 2026-12-15 (each from a nps.gov page that names it for
+        // the night sky; Research/notes/viewing-spots.md): three dropped for want of such a page (Great
+        // Sand Dunes' Dunes Parking Area, Haleakalā's Hosmer Grove Campground, Rocky Mountain's Upper
+        // Beaver Meadows Trailhead) and Petrified Forest's Chinde Point picnic area under its present
+        // name. A park with no named spot has none, never a stand-in.
+        #expect(parks.flatMap(\.viewingSpots).count==84)
+        let grsa=try #require(parks.first { $0.id=="grsa" })
+        #expect(grsa.viewingSpots.isEmpty && glow.park("grsa")?.spots?.isEmpty != false)
+        for (park,gone) in [("grsa","Dunes Parking Area"),("hale","Hosmer Grove Campground"),("romo","Upper Beaver Meadows Trailhead"),("pefo","Chinde Point Picnic Area")] {
+            #expect(glow.spot(gone,park:park)==nil && access.access(park:park,spot:gone)==nil,"\(park) \(gone)")
+        }
+        #expect(glow.spot("Hózhó Point Picnic Area",park:"pefo") != nil)
     }
     @Test func everySpotHasAnAccessRecord() throws {
-        #expect(access.spots.count==87)
+        // One record for each of the 84 spots, and none for a spot that is gone.
+        #expect(access.spots.count==parks.flatMap(\.viewingSpots).count && access.spots.count==84)
         for park in parks { for spot in park.viewingSpots {
             let record=try #require(access.access(park:park.id,spot:spot.name),"\(park.id) \(spot.name)")
             // A claim is never made without the official page it rests on.

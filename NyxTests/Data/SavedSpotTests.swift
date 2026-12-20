@@ -106,7 +106,8 @@ struct SavedSpotTests {
     /// With the sky grid bundled, a spot's Bortle class is the grid's, "estimated from satellite data".
     @Test func aSpotReadsTheSkyGrid() throws {
         let grid=SkyGrid.shared
-        guard let magnitude=grid.skyBrightness(latitude: 34.0123, longitude: -116.1789) else { return }
+        // The grid is bundled with the app the tests run in: a missing reading is a failure, not a skip.
+        let magnitude=try #require(grid.skyBrightness(latitude: 34.0123, longitude: -116.1789))
         let place=Place(spot: Self.spot(), grid: grid)
         #expect(place.bortleEstimate == SkyGrid.bortle(fromMagnitude: magnitude))
         #expect(place.sourceNote == Place.satelliteSkyNote)
@@ -134,7 +135,7 @@ struct SavedSpotTests {
     /// The planner finds a spot by its id, scores it like a park and keeps the catalogue as it was.
     @MainActor @Test func thePlannerResolvesSpots() throws {
         let model=PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                            detail: ForecastDetailService(transport: StubHTTP([:]), persist: false))
+                            detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         let catalogue=model.parks
         let spot=Self.place(Self.jotr, 38.9, -106.9)
         model.setSpots(places: [spot])
@@ -249,17 +250,27 @@ struct SavedSpotTests {
     }
     /// The planner asks for spots in their own request, after the parks', and only when both switches allow it.
     @MainActor @Test func thePlannerAsksForSpotsSeparately() async throws {
-        let http=StubHTTP([:])
-        let model=PlanModel(weather: WeatherService(transport: http, persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                            detail: ForecastDetailService(transport: StubHTTP([:]), persist: false))
-        model.setSpots(places: [Self.place(Self.jotr, 34.0123, -116.1789)])
-        await model.refreshForecasts(watching: model.places, force: true)
-        let urls=await http.urls
-        let ofSpots=urls.filter { $0.absoluteString.contains("latitude=34.0&") }
-        #expect(ofSpots.count == (model.weatherEnabled && model.spotForecastsEnabled ? 1 : 0))
+        // Each case on its own defaults, so the simulator's switches never decide what is checked.
+        func asked(forecasts: Bool, spots: Bool) async -> (all: [URL], ofSpots: [URL]) {
+            let defaults=isolatedDefaults("spots-\(forecasts)-\(spots)")
+            defaults.set(forecasts, forKey: NetworkService.forecasts.key); defaults.set(spots, forKey: SpotForecast.key)
+            let http=StubHTTP([:])
+            let model=PlanModel(weather: WeatherService(transport: http, persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
+                                detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: defaults)
+            #expect(model.weatherEnabled == forecasts && model.spotForecastsEnabled == spots)
+            model.setSpots(places: [Self.place(Self.jotr, 34.0123, -116.1789)])
+            await model.refreshForecasts(watching: model.places, force: true)
+            let urls=await http.urls
+            return (urls, urls.filter { $0.absoluteString.contains("latitude=34.0&") })
+        }
+        let both=await asked(forecasts: true, spots: true)
+        #expect(both.ofSpots.count == 1)
         // No request mixes a spot with a park.
-        for url in urls where !ofSpots.contains(url) { #expect(!url.absoluteString.contains("34.0,") && !url.absoluteString.contains(",34.0&")) }
-        for url in ofSpots { #expect(url.absoluteString.contains("longitude=-116.2&")) }
+        for url in both.all where !both.ofSpots.contains(url) { #expect(!url.absoluteString.contains("34.0,") && !url.absoluteString.contains(",34.0&")) }
+        for url in both.ofSpots { #expect(url.absoluteString.contains("longitude=-116.2&")) }
+        // Either switch off: the spot is never asked for.
+        #expect(await asked(forecasts: true, spots: false).ofSpots.isEmpty)
+        #expect(await asked(forecasts: false, spots: true).ofSpots.isEmpty)
     }
 
     // MARK: The journal archive

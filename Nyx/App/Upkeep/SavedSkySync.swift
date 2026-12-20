@@ -118,11 +118,12 @@ import WidgetKit
         // In the background, alerts wait for the next run when time is up or the forecasts were
         // slow, and ask for one page only; the next refresh was already requested.
         if background, Task.isCancelled || ContinuousClock.now-started>Self.alertsAfter { return }
-        let closures=Self.closures(model)
+        let marks=Self.marks(model)
         await model.refreshParkUpdates(parks,alertPages:background ? 1 : ParkStore.alertPages)
-        // A new closure reaches the widget's snapshot (and the watch) without waiting for the next refresh.
-        // Reminders too: a pending one names the closure (or stops naming it) before it fires.
-        if again == nil, Self.closures(model) != closures {
+        // A new or lifted closure or danger alert, or a park's first check, reaches the widget's snapshot
+        // (and the watch) without waiting for the next refresh. Reminders too: a pending one names the
+        // closure (or stops naming it) before it fires.
+        if again == nil, Self.marks(model) != marks {
             // What is published is what the snapshot was built from: a change landing during the write is still seen as new.
             let data=followedData(model), snapshot=await writeSnapshot(model,parks); pushWatch(model); published=data; await Self.refreshFollowed(model)
             await remind(model,snapshot)
@@ -185,12 +186,12 @@ import WidgetKit
         return widgets>0 || controls.contains(WidgetSelection.controlKind)
     }
     /// Brings followed nights' Live Activities up to date with what Nyx knows now: each night's
-    /// score and band from the latest forecasts, and its park's closure line once alerts are read.
+    /// score and band from the latest forecasts, and its park's closure or danger alert once alerts are read.
     static func refreshFollowed(_ model:PlanModel) async {
         await FieldActivities.refresh(nightVision:SharedSettings.defaults.bool(forKey:NightLook.nightVisionKey)) { attributes in
             guard let park=model.park(attributes.parkID) else { return nil }
             return FieldActivities.Now(night:model.night(park,on:attributes.nightID ?? park.evening(attributes.dusk)),closure:model.closure(park),
-                                       closureKnown:model.enrichments[park.id] != nil)
+                                       danger:model.danger(park),closureKnown:model.enrichments[park.id] != nil)
         }
     }
     static let backgroundBudget:Duration = .seconds(20)
@@ -250,7 +251,8 @@ import WidgetKit
     }
     func followed(_ model:PlanModel)->[Park] { followedIDs(model).compactMap { model.park($0) } }
     func followedData(_ model:PlanModel)->FollowedData {
-        FollowedData(ids:followedIDs(model),forecasts:model.forecasts,details:model.details,closures:Self.closures(model),aurora:model.aurora?.updated)
+        FollowedData(ids:followedIDs(model),forecasts:model.forecasts,details:model.details,closures:Self.closures(model),aurora:model.aurora?.updated,
+                     dangers:Self.dangers(model),checked:Self.checkedIDs(model))
     }
     /// The parks the Tonight's sky widgets and the Tonight control are set to (`followed`: their
     /// clouds are fetched and carried), and those the Moon widgets are set to (`moons`: their Moon
@@ -290,11 +292,33 @@ import WidgetKit
     private static func closures(_ model:PlanModel)->[String:String] {
         Dictionary(model.parks.compactMap { park in model.closure(park).map { (park.id,$0) } },uniquingKeysWith:{ first,_ in first })
     }
+    /// What a park update can change that the widget, the watch and reminders say (`ParkUpdateMarks`).
+    static func marks(_ model:PlanModel)->ParkUpdateMarks {
+        ParkUpdateMarks(closures:closures(model),dangers:dangers(model),checked:checkedIDs(model))
+    }
+    /// The parks the last park update covered (any of them, as `closures`: a widget can be set to one not
+    /// saved): where neither widget nor watch says "not checked".
+    private static func checkedIDs(_ model:PlanModel)->Set<String> {
+        Set(model.parks.filter { $0.nps != nil && model.enrichments[$0.id] != nil }.map(\.id))
+    }
+    /// Each park's danger alert where it has no closure, worded as beside the score (`AlertRanking.danger`), for Apple Watch and the widgets.
+    private static func dangers(_ model:PlanModel)->[String:String] {
+        Dictionary(model.parks.compactMap { park in
+            model.enrichments[park.id].flatMap { AlertRanking.danger($0.alerts) }.map { (park.id,$0.displayTitle(park:park)) }
+        },uniquingKeysWith:{ first,_ in first })
+    }
     /// Writes the snapshot (off the main actor, in order: `SnapshotWriter`) and, once written and only
     /// when it says something new (or new Moon pictures were drawn), reloads the widgets and the
     /// Tonight control once and refreshes the Smart Stack's hints.
     @discardableResult private func writeSnapshot(_ model:PlanModel,_ parks:[Park],moonsDrawn:Bool=false) async -> SavedSkySnapshot {
-        let snapshot=Self.snapshot(parks:parks,followed:followed(model),bundled:model.parks,forecasts:model.forecasts,details:model.details,closures:Self.closures(model),closuresUpdated:model.alertsUpdated)
+        var snapshot=Self.snapshot(parks:parks,followed:followed(model),bundled:model.parks,forecasts:model.forecasts,details:model.details,closures:Self.closures(model),closuresUpdated:model.alertsUpdated)
+        // Which parks the last park update covered (any of them, as `closures`: a widget can be set to
+        // one not saved), and the cloud forecasts switch: what a widget says beside the score when
+        // closures are not known, or why a forecast is old.
+        snapshot.checkedParkIDs=model.parks.map(\.id).filter(Self.checkedIDs(model).contains)
+        snapshot.forecastsOff=model.weatherEnabled ? nil : true
+        // Each park's danger alert where no closure stands, as the watch is handed it: a widget's note (`FaceNote.danger`).
+        snapshot.dangers=Self.dangers(model)
         if await writer.write(snapshot) || moonsDrawn {
             WidgetCenter.shared.reloadAllTimelines()
             ControlCenter.shared.reloadControls(ofKind:WidgetSelection.controlKind)
@@ -383,10 +407,12 @@ import WidgetKit
                     // (location stays on this iPhone), so the two turn together except while Near me has found you.
                     dusk:NightVisionDusk.startingPoint(model),
                     // The parks the last park update covers, so the wrist says "Access not checked" for the rest, as here.
-                    checkedParkIDs:Set(model.parks.filter { $0.nps != nil && model.enrichments[$0.id] != nil }.map(\.id)),
+                    checkedParkIDs:Self.checkedIDs(model),
                     // A key the Park Service refused is named there too, rather than "Access not checked",
                     // and so are alerts the Park Service is too busy to give.
-                    alertsRefusal:model.alertsRefusal,alertsBusy:model.alertsBusy,complete:complete)
+                    alertsRefusal:model.alertsRefusal,alertsBusy:model.alertsBusy,
+                    // A danger alert stands under the score where no closure does, as here and on Vision Pro.
+                    dangers:Self.dangers(model),complete:complete)
         if watch { pushWatchMoons(model) }
     }
     /// The places whose Moons the watch is handed (`WatchMoons.places`); none without a watch with Nyx.
@@ -496,8 +522,8 @@ import WidgetKit
         // The nights kept as going are checked against what was just published.
         await GoingWatch.check(model)
     }
-    /// Reminders planned from the snapshot just written: the nights, smoke, layers and closures the
-    /// widget shows, so a reminder never says less than the park page.
+    /// Reminders planned from the snapshot just written: the nights, smoke, layers, closures and danger
+    /// alerts the widget shows, so a reminder never says less than the park page.
     private func remind(_ model:PlanModel,_ snapshot:SavedSkySnapshot) async {
         let defaults=UserDefaults.standard
         guard defaults.bool(forKey:"notificationsEnabled") else { return }
@@ -505,7 +531,7 @@ import WidgetKit
         let nights=await Task.detached(priority:.utility) { snapshot.nights(from:today,count:14) }.value
         // Reminders may have been switched off while the nights were computed.
         if defaults.bool(forKey:"notificationsEnabled") {
-            await NotificationScheduler().reschedule(nights:nights,showers:showers,details:snapshot.details ?? [:],closures:snapshot.closures)
+            await NotificationScheduler().reschedule(nights:nights,showers:showers,details:snapshot.details ?? [:],closures:snapshot.closures,dangers:snapshot.dangers ?? [:])
         }
     }
     /// The next week's Moons for each saved park, drawn once each for the widgets, so a widget left
@@ -558,10 +584,11 @@ import WidgetKit
 }
 
 /// What the widget, the watch and reminders show of each followed place, reduced to when each part
-/// was issued: the clouds, the models, the cloud layers, the smoke, and the closure, and when the
-/// aurora forecast the watch's What's up reads was received. Two moments
-/// with the same value would hand over the same thing; any new forecast or detail, a closure, or a
-/// change in which places are followed makes it differ.
+/// was issued: the clouds, the models, the cloud layers, the smoke, the closure, the danger alert and
+/// whether its access was checked, and when the aurora forecast the watch's What's up reads was
+/// received. Two moments with the same value would hand over the same thing; any new forecast or
+/// detail, a closure or danger posted or lifted, a park's first check, or a change in which places
+/// are followed makes it differ.
 nonisolated struct FollowedData:Equatable,Sendable {
     nonisolated struct Stamp:Equatable,Sendable {
         var clouds:Date?
@@ -569,17 +596,31 @@ nonisolated struct FollowedData:Equatable,Sendable {
         var layers:Date?
         var air:Date?
         var closure:String?
+        var danger:String?=nil
+        var checked=false
     }
     let ids:[String]
     let stamps:[Stamp]
     var aurora:Date?=nil
-    init(ids:[String],forecasts:[String:Forecast],details:[String:ForecastDetail],closures:[String:String],aurora:Date?=nil) {
+    init(ids:[String],forecasts:[String:Forecast],details:[String:ForecastDetail],closures:[String:String],aurora:Date?=nil,
+         dangers:[String:String]=[:],checked:Set<String>=[]) {
         self.ids=ids; self.aurora=aurora
         stamps=ids.map { id in
             let detail=details[id]
-            return Stamp(clouds:forecasts[id]?.updated,models:detail?.models?.updated,layers:detail?.layers?.updated,air:detail?.air?.updated,closure:closures[id])
+            return Stamp(clouds:forecasts[id]?.updated,models:detail?.models?.updated,layers:detail?.layers?.updated,air:detail?.air?.updated,closure:closures[id],
+                         danger:dangers[id],checked:checked.contains(id))
         }
     }
+}
+/// What one park update can change that the widget's snapshot, the watch and reminders carry for any
+/// park (not only the followed ones: a widget or the control can be set to any): each closure, each
+/// danger alert where no closure stands, and which parks the update covered. A run republishes when it
+/// differs before and after the update, so a new or lifted danger and a park's first check reach the
+/// wrist and the widget in the same run, as a closure does.
+nonisolated struct ParkUpdateMarks:Equatable,Sendable {
+    let closures:[String:String]
+    let dangers:[String:String]
+    let checked:Set<String>
 }
 
 /// What a scene watches to keep the widgets, the watch and reminders in line (`SavedSkySync`): the

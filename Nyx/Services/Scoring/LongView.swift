@@ -75,15 +75,21 @@ nonisolated enum DarkWeekends {
     }
     /// The basis a row shows beside its new moon: none for usual clouds, which the header says once;
     /// "Moon and darkness only" for a night that counts no clouds; a forecast's own words otherwise.
+    /// A better night with no true darkness (Alaska near midsummer) says that first, as its score is
+    /// capped below 40 for it (`noDarkness`).
     static func rowLabels(_ weekend: Weekend) -> [String] {
         let best=weekend.best
-        return best.basis == .usual && best.score.cloudPoints != nil ? [] : best.standaloneBasisLabels
+        return noDarkness(weekend)+(best.basis == .usual && best.score.cloudPoints != nil ? [] : best.standaloneBasisLabels)
+    }
+    /// "No true darkness" when the row's better night has none; empty otherwise.
+    static func noDarkness(_ weekend: Weekend) -> [String] {
+        weekend.best.sky.darkHours>0 ? [] : [String(localized:"No true darkness")]
     }
     /// What VoiceOver hears for a row.
     static func spoken(_ weekend: Weekend) -> String {
         let park=weekend.firstNight.park
         return Sentences.join([String(localized:"\(park.dayLabel(weekend.firstNight.id)) and \(park.dayLabel(weekend.secondNight.id)): \(weekend.firstNight.score.value) and \(weekend.secondNight.score.value)."),
-                               Sentences.end(newMoonLine(weekend))]+weekend.best.standaloneBasisLabels.map(Sentences.end))
+                               Sentences.end(newMoonLine(weekend))]+(noDarkness(weekend)+weekend.best.standaloneBasisLabels).map(Sentences.end))
     }
 }
 
@@ -132,6 +138,8 @@ nonisolated struct DarkNightsCalendar: Transferable {
     let park: Park
     let nights: [Night]
     var closure: String?=nil
+    /// The park's danger alert, where no closure stands.
+    var danger: String?=nil
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType:.calendarEvent) { file in
             let url=FileManager.default.temporaryDirectory.appendingPathComponent(file.fileName)
@@ -164,7 +172,7 @@ nonisolated struct DarkNightsCalendar: Transferable {
     func text(now: Date = .now) -> String {
         var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Nyx//Dark nights//EN","CALSCALE:GREGORIAN"]
         for night in nights {
-            let draft=CalendarDraft(night:night,closure:closure)
+            let draft=CalendarDraft(night:night,closure:closure,danger:danger)
             lines+=["BEGIN:VEVENT","UID:nyx-\(park.id)-\(park.isoDay(night.id))","DTSTAMP:\(Self.stamp(now))","DTSTART:\(Self.stamp(draft.start))","DTEND:\(Self.stamp(draft.end))",
                     "SUMMARY:"+Self.escape(draft.title),"LOCATION:"+Self.escape(draft.location),"DESCRIPTION:"+Self.escape(draft.notes)]
             if let url=draft.url { lines.append("URL:"+url.absoluteString) }

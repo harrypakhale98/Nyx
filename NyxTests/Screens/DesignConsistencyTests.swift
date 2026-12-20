@@ -62,7 +62,7 @@ struct DesignConsistencyTests {
     }
 
     @MainActor @Test func theJournalEditorKnowsWhenThereIsSomethingToLose() {
-        let editor = JournalEditorModel()
+        let editor = JournalEditorModel(defaults: isolatedDefaults())
         #expect(!editor.hasChanges)
         editor.notes = "Zodiacal light before dawn"
         #expect(editor.hasChanges)

@@ -110,25 +110,25 @@ nonisolated struct WhatsUp: Sendable {
         /// notable shower (whatever the score; a washed-out peak is still worth knowing about).
         var glyph: Glyph? {
             if eclipse?.visible != nil { return .eclipse }
-            if let shower, shower.isPeakNight, Self.isNotable(shower.shower), shower.best != nil { return .meteors }
+            if let shower, shower.isPeakNight, Self.isNotable(shower), shower.best != nil { return .meteors }
             return nil
         }
         /// Showers whose rate rounds to under two an hour are left out, except on a notable
         /// shower's peak night, where saying plainly that it will be poor here is useful.
         static func featured(_ nights: [SkyAlmanac.ShowerNight]) -> SkyAlmanac.ShowerNight? {
-            nights.filter { $0.hourlyRate>=2 || ($0.isPeakNight && isNotable($0.shower)) }
+            nights.filter { $0.hourlyRate>=2 || ($0.isPeakNight && isNotable($0)) }
                 .max { ($0.hourlyRate, $0.isPeakNight ? 1 : 0) < ($1.hourlyRate, $1.isPeakNight ? 1 : 0) }
         }
-        /// Published peak rate of 15 or more: the showers people plan around.
-        static func isNotable(_ shower: SkyAlmanac.MeteorShower) -> Bool { shower.zhr>=15 }
-        /// The big three, and anything with a published rate of 50 or more.
-        static func isMajor(_ shower: SkyAlmanac.MeteorShower) -> Bool { shower.zhr>=50 || ["GEM","PER","QUA"].contains(shower.code) }
+        /// Published peak rate of 15 or more for this return (`ShowerNight.zhr`): the showers people plan around.
+        static func isNotable(_ night: SkyAlmanac.ShowerNight) -> Bool { night.zhr>=15 }
+        /// The big three, and anything with a published rate of 50 or more for this return.
+        static func isMajor(_ night: SkyAlmanac.ShowerNight) -> Bool { night.zhr>=50 || ["GEM","PER","QUA"].contains(night.shower.code) }
         /// Penumbral eclipses shallower than 0.7 are not noticeable to the eye (NASA).
         static func worthShowing(_ eclipse: SkyAlmanac.LunarEclipse) -> Bool { eclipse.type != "penumbral" || (eclipse.penumbralMagnitude ?? 0)>=0.7 }
         /// A shower peak worth a reminder or a line on Tonight: a major shower's peak night with
         /// at least 20 an hour expected at its best moment, and the Moon down then.
         var reminderShower: SkyAlmanac.ShowerNight? {
-            guard let shower, shower.isPeakNight, Self.isMajor(shower.shower), shower.hourlyRate>=20, shower.moonDownAtBest, shower.best != nil else { return nil }
+            guard let shower, shower.isPeakNight, Self.isMajor(shower), shower.hourlyRate>=20, shower.moonDownAtBest, shower.best != nil else { return nil }
             return shower
         }
         /// The mark a calendar night or river night carries, with its short name.
@@ -323,14 +323,14 @@ nonisolated struct WhatsUp: Sendable {
     /// park-worded fallback (the observer line already says why under city lights).
     static func showerItem(_ night: SkyAlmanac.ShowerNight, park: Park, sky: SkyConditions, isTonight: Bool, homeObserver: String? = nil) -> Item {
         let shower=night.shower, note=peakNote(night, park: park, sky: sky, isTonight: isTonight)
-        let published=shower.variable == true ? String(localized: "The published peak rate is \(Int(shower.zhr)) an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization); it varies from year to year.")
-            : String(localized: "The published peak rate is \(Int(shower.zhr)) an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization).")
+        let published=shower.variable == true ? String(localized: "The published peak rate is \(Int(night.zhr)) an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization); it varies from year to year.")
+            : String(localized: "The published peak rate is \(Int(night.zhr)) an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization).")
         let value: String, lead: String
         if let best=night.best {
             value=rateText(night.hourlyRate)
             let moon=night.moonDownAtBest ? String(localized: "Moon down") : String(localized: "Moon up, \(sky.moon.percentLit)% lit")
             // A peak night far below the published rate says why, plainly.
-            var poor=night.isPeakNight && Double(night.hourlyRate)<0.25*shower.zhr ? poorReason(night, park: park, sky: sky) : ""
+            var poor=night.isPeakNight && Double(night.hourlyRate)<0.25*night.zhr ? poorReason(night, park: park, sky: sky) : ""
             if homeObserver != nil, poor == String(localized: "A weak return from this park; a rough guide.") { poor="" }
             lead=Sentences.join([String(localized: "Best \(whenPhrase(best, sky: sky, park: park)), \(moon)."), poor, homeObserver ?? String(localized: "For one observer under this park's sky; a rough guide.")])
         } else {

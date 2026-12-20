@@ -3,7 +3,7 @@ import Foundation
 /// What the Park Service says about reaching a park's dark skies at night and through the year,
 /// bundled as `night-access.json`: night gate and road closures, seasonal road closures that cut off
 /// a viewing spot, and reservations that bear on arriving after dark, each with the nps.gov page and
-/// the exact sentence it rests on (retrieved 2026-10-15, every sentence re-checked against its page).
+/// the exact sentence it rests on (each with the day it was retrieved, every sentence re-checked against its page).
 /// Usual patterns, not live status: closures in force tonight come from the park alerts.
 nonisolated struct NightAccess: Sendable {
     nonisolated struct Rule: Codable, Sendable, Equatable, Identifiable {
@@ -18,6 +18,11 @@ nonisolated struct NightAccess: Sendable {
         let note: String
         let sourceURL: String
         let evidence: String
+        /// The title and note in the reader's language. The catalog key is the exact English
+        /// (`night.<English>`), so an edited text shows its new English, never a translation of the old one.
+        var shownTitle: String { Self.shown(title) }
+        var shownNote: String { Self.shown(note) }
+        private static func shown(_ english: String) -> String { Bundle.main.localizedString(forKey: "night.\(english)", value: english, table: nil) }
         /// Usually in effect in this month (1–12): a listed month, or any month when none is listed.
         func applies(inMonth month: Int) -> Bool { months.map { $0.contains(month) } ?? true }
         var source: URL? {

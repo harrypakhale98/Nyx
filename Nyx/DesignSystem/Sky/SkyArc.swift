@@ -104,15 +104,7 @@ struct SkyArc: View {
             // Outside the drawing's text-size cap, so the finger's words grow for the readers who use it.
             .overlay(alignment:.topLeading) { finger }
             .accessibilityHidden(true)
-            // One row where it fits, else two by two, else one key to a line.
-            ViewThatFits(in:.horizontal) {
-                HStack(spacing:16) { ForEach(LegendStroke.Kind.allCases,id:\.self) { legendItem($0) }; Spacer() }
-                Grid(alignment:.leading,horizontalSpacing:20,verticalSpacing:8) {
-                    GridRow { legendItem(.sun); legendItem(.moon) }
-                    GridRow { legendItem(.core); legendItem(.darkness) }
-                }
-                VStack(alignment:.leading,spacing:8) { ForEach(LegendStroke.Kind.allCases,id:\.self) { legendItem($0) } }
-            }.font(.caption).foregroundStyle(palette.muted)
+            SkyArcKey(night:night).equatable()
             // One sentence to a line, so neither leaves a word or two alone on a line of its own; at
             // larger sizes each wraps within itself. VoiceOver's hint already explains direct touch,
             // where "touch and hold" would be wrong.
@@ -326,16 +318,6 @@ struct SkyArc: View {
         touchColumns=[]
     }
 
-    /// Each line as the picture draws it, so the key is read off the strokes themselves.
-    private func legendItem(_ kind:LegendStroke.Kind)->some View {
-        let title:LocalizedStringKey=switch kind {
-        case .sun: "Sun"
-        case .moon: "Moon"
-        case .core: "Milky Way core"
-        case .darkness: "True darkness"
-        }
-        return Label { Text(title) } icon:{ LegendStroke(kind:kind,palette:palette,glow:access.glow) }
-    }
     private func timeLabel(_ title:LocalizedStringKey,value:String,alignment:HorizontalAlignment = .leading)->some View {
         VStack(alignment:alignment,spacing:4) { Text(title).font(.caption).foregroundStyle(palette.muted); Text(value).font(.system(.title3,design:.serif)).fixedSize(horizontal:false,vertical:true) }
     }
@@ -407,7 +389,7 @@ private struct SkyArcPicture: View, Equatable {
         context.fill(skyRect,with:.linearGradient(sky,startPoint:.zero,endPoint:CGPoint(x:size.width,y:0)))
         context.fill(skyRect,with:.linearGradient(Gradient(stops:[.init(color:.black.opacity(0.3),location:0),.init(color:.clear,location:0.75)]),startPoint:.zero,endPoint:CGPoint(x:0,y:horizon)))
         // Moonlight washing over the dark hours: brighter for a fuller Moon.
-        let samples=72
+        let samples=SkyArc.samples
         let moonPoints=(0...samples).map { step -> (Date,Double) in
             let d=start.addingTimeInterval(duration*Double(step)/Double(samples))
             return (d,engine.lunarAltitude(at:d,park:park))
@@ -499,7 +481,7 @@ private struct SkyArcPicture: View, Equatable {
                 band.addFilter(.blur(radius:4))
                 for path in corePaths { band.stroke(path,with:.color(palette.ink.opacity(0.16*access.glow)),style:StrokeStyle(lineWidth:10*grow,lineCap:.round,lineJoin:.round)) }
             }
-            for path in corePaths { context.stroke(path,with:.color(palette.ink.opacity(0.7)),style:StrokeStyle(lineWidth:1.3*palette.stroke,lineCap:.round,dash:[0.1,3.6])) }
+            for path in corePaths { context.stroke(path,with:.color(palette.ink.opacity(SkyArcInk.core(palette))),style:StrokeStyle(lineWidth:1.3*palette.stroke,lineCap:.round,dash:[0.1,3.6])) }
             if let peak=corePeak, peak.altitude>=8 {
                 let label=context.resolve(Text("Core").font(.caption2).foregroundStyle(palette.muted))
                 let measured=label.measure(in:CGSize(width:80,height:20))
@@ -508,7 +490,7 @@ private struct SkyArcPicture: View, Equatable {
             }
         }
         // The Sun only frames the night: a quieter dashed trace (`LegendStroke.sun`).
-        trace(sunPoints,color:palette.ink.opacity(SkyArcInk.sun),width:1.4,dash:SkyArcInk.sunDash)
+        trace(sunPoints,color:palette.ink.opacity(SkyArcInk.sun(palette)),width:1.4,dash:SkyArcInk.sunDash)
         // The Moon itself sits at its highest point in view; its track stops at the disc's edge.
         let moonPeak:CGPoint?=moonPoints.max(by:{ $0.1<$1.1 }).flatMap { peak in
             guard peak.1>0 else { return nil }
@@ -532,7 +514,7 @@ private struct SkyArcPicture: View, Equatable {
             let a=max(SkyArcInk.corner,x(darkStart)), b=min(size.width-SkyArcInk.corner,x(darkEnd)), barY=horizon+9
             if b>a {
                 var bar=Path(); bar.move(to:CGPoint(x:a,y:barY)); bar.addLine(to:CGPoint(x:b,y:barY))
-                context.stroke(bar,with:.color(palette.ink.opacity(SkyArcInk.darkness(contrast:palette.highContrast))),style:StrokeStyle(lineWidth:2*palette.stroke,lineCap:.round))
+                context.stroke(bar,with:.color(palette.ink.opacity(SkyArcInk.darkness(palette))),style:StrokeStyle(lineWidth:2*palette.stroke,lineCap:.round))
                 if b-a>70 {
                     let label=context.resolve(Text("True darkness").font(.caption2).foregroundStyle(palette.muted))
                     context.draw(label,at:CGPoint(x:(a+b)/2,y:barY+11))
@@ -574,7 +556,7 @@ private struct SkyArcPicture: View, Equatable {
             let s=label.measure(in:size)
             // The marker starts under the label at any text size, and the label keeps clear of the rounded corners.
             var marker=Path(); marker.move(to:CGPoint(x:nx,y:3+s.height+2)); marker.addLine(to:CGPoint(x:nx,y:horizon))
-            context.stroke(marker,with:.color(palette.ink.opacity(0.7)),style:StrokeStyle(lineWidth:0.8*palette.stroke,dash:[2,2]))
+            context.stroke(marker,with:.color(palette.ink.opacity(SkyArcInk.now(palette))),style:StrokeStyle(lineWidth:0.8*palette.stroke,dash:[2,2]))
             context.fill(Path(ellipseIn:CGRect(x:nx-3.5,y:horizon-3.5,width:7,height:7)),with:.color(palette.ink))
             context.draw(label,at:CGPoint(x:min(max(nx,s.width/2+SkyArcInk.corner),size.width-s.width/2-SkyArcInk.corner),y:3),anchor:.top)
         }
@@ -582,13 +564,62 @@ private struct SkyArcPicture: View, Equatable {
 
 }
 /// The sky arc's starlight inks, shared by the picture and its legend so the key matches the lines.
+/// Every one carries meaning, so through night vision's red none falls under `line`'s 80%
+/// (`NyxPalette.legible`): 70% measured 2.88:1 for protan eyes in the standard red (2026-12-15). In
+/// starlight each keeps its own step.
 nonisolated enum SkyArcInk {
     /// The Sun's path: frames the night, so a step below the Moon's.
-    static let sun=0.55
+    static func sun(_ palette:NyxPalette)->Double { palette.legible(0.55) }
     static let sunDash:[CGFloat]=[4,3.5]
+    /// The Milky Way core's dotted path, and the dashed "Now" marker: a step under full ink.
+    static func core(_ palette:NyxPalette)->Double { palette.legible(0.7) }
+    static func now(_ palette:NyxPalette)->Double { palette.legible(0.7) }
     /// The true-darkness bar, as the dial's dark hours: a step under full ink, more under Increase Contrast.
-    static func darkness(contrast:Bool)->Double { contrast ? 0.85 : 0.7 }
+    static func darkness(_ palette:NyxPalette)->Double { palette.legible(palette.highContrast ? 0.85 : 0.7) }
     static let corner:CGFloat=14
+}
+/// The key under the arc, each line as the picture draws it, so it is read off the strokes themselves. Its own
+/// view, told only the night, so a finger crossing the arc never works the core out again.
+private struct SkyArcKey: View, Equatable {
+    let night:Night
+    @Environment(\.nyx) private var palette
+    @Environment(\.nyxAccess) private var access
+    nonisolated static func ==(a:SkyArcKey,b:SkyArcKey)->Bool { a.night.id==b.night.id && a.night.park.id==b.night.park.id }
+    var body:some View {
+        // The Milky Way core only where this night's picture has it.
+        let core=SkyArc.drawsCore(night), kinds=LegendStroke.Kind.allCases.filter { $0 != .core || core }
+        // One row where it fits, else two by two, else one key to a line.
+        ViewThatFits(in:.horizontal) {
+            HStack(spacing:16) { ForEach(kinds,id:\.self) { item($0) }; Spacer() }
+            Grid(alignment:.leading,horizontalSpacing:20,verticalSpacing:8) {
+                GridRow { item(.sun); item(.moon) }
+                GridRow { if core { item(.core) }; item(.darkness) }
+            }
+            VStack(alignment:.leading,spacing:8) { ForEach(kinds,id:\.self) { item($0) } }
+        }.font(.caption).foregroundStyle(palette.muted)
+    }
+    private func item(_ kind:LegendStroke.Kind)->some View {
+        let title:LocalizedStringKey=switch kind {
+        case .sun: "Sun"
+        case .moon: "Moon"
+        case .core: "Milky Way core"
+        case .darkness: "True darkness"
+        }
+        return Label { Text(title) } icon:{ LegendStroke(kind:kind,palette:palette,glow:access.glow) }
+    }
+}
+extension SkyArc {
+    /// How many steps the picture takes across the window, for every path it draws.
+    nonisolated static let samples=72
+    /// Whether the picture draws the Milky Way core: above the horizon with the Sun down for two of its own steps in a row.
+    nonisolated static func drawsCore(_ night:Night)->Bool {
+        let engine=AstronomyEngine(), window=ArcTouch.window(night), length=window.end.timeIntervalSince(window.start)
+        let up=(0...samples).map { step in
+            let date=window.start.addingTimeInterval(length*Double(step)/Double(samples))
+            return engine.solarAltitude(at:date,park:night.park) < -0.833 && engine.horizontal(date:date,park:night.park,ra:SkyAlmanac.coreRA,dec:SkyAlmanac.coreDec).altitude>0
+        }
+        return zip(up,up.dropFirst()).contains { $0 && $1 }
+    }
 }
 /// A short sample of one of the sky arc's lines, drawn as the picture draws it, for the legend.
 private struct LegendStroke: View {
@@ -602,7 +633,7 @@ private struct LegendStroke: View {
             let y=size.height/2
             var line=Path(); line.move(to:CGPoint(x:1.5,y:y)); line.addLine(to:CGPoint(x:size.width-1.5,y:y))
             switch kind {
-            case .sun: context.stroke(line,with:.color(palette.ink.opacity(SkyArcInk.sun)),style:StrokeStyle(lineWidth:1.4*palette.stroke,lineCap:.round,dash:SkyArcInk.sunDash))
+            case .sun: context.stroke(line,with:.color(palette.ink.opacity(SkyArcInk.sun(palette))),style:StrokeStyle(lineWidth:1.4*palette.stroke,lineCap:.round,dash:SkyArcInk.sunDash))
             case .moon:
                 // A small arc with the Moon at its top, as the picture draws it: a shape of its own, so
                 // the key never rests on ink alone beside the darkness bar's straight stroke.
@@ -619,8 +650,8 @@ private struct LegendStroke: View {
                     band.addFilter(.blur(radius:2))
                     band.stroke(line,with:.color(palette.ink.opacity(0.22*glow)),style:StrokeStyle(lineWidth:6,lineCap:.round))
                 }
-                context.stroke(line,with:.color(palette.ink.opacity(0.7)),style:StrokeStyle(lineWidth:1.3*palette.stroke,lineCap:.round,dash:[0.1,3.6]))
-            case .darkness: context.stroke(line,with:.color(palette.ink.opacity(SkyArcInk.darkness(contrast:palette.highContrast))),style:StrokeStyle(lineWidth:2*palette.stroke,lineCap:.round))
+                context.stroke(line,with:.color(palette.ink.opacity(SkyArcInk.core(palette))),style:StrokeStyle(lineWidth:1.3*palette.stroke,lineCap:.round,dash:[0.1,3.6]))
+            case .darkness: context.stroke(line,with:.color(palette.ink.opacity(SkyArcInk.darkness(palette))),style:StrokeStyle(lineWidth:2*palette.stroke,lineCap:.round))
             }
         }
         .frame(width:width,height:10).accessibilityHidden(true)
@@ -654,6 +685,8 @@ private struct ArcHold: UIGestureRecognizerRepresentable {
     }
 }
 #Preview("Arc") { if let p=try? ParkData.load().first(where:{$0.id=="jotr"}) { let sky=AstronomyEngine().conditions(for:p,on:.now); SkyArc(night:Night(park:p,sky:sky,score:ScoreEngine().score(sky:sky,bortle:p.bortleEstimate,cloudCover:nil),cloudCover:nil,forecastUpdated:nil)).padding().background(.black) } }
+
+#Preview("Arc • night vision") { if let p=try? ParkData.load().first(where:{$0.id=="jotr"}) { let sky=AstronomyEngine().conditions(for:p,on:.now); SkyArc(night:Night(park:p,sky:sky,score:ScoreEngine().score(sky:sky,bortle:p.bortleEstimate,cloudCover:nil),cloudCover:nil,forecastUpdated:nil)).padding().background(.black).environment(\.nyx,NyxPalette(nightVision:true,highContrast:false)).modifier(NightVisionFilter(enabled:true)) } }
 
 #Preview("Arc • Bold Text") { if let p=try? ParkData.load().first(where:{$0.id=="jotr"}) { let sky=AstronomyEngine().conditions(for:p,on:.now); SkyArc(night:Night(park:p,sky:sky,score:ScoreEngine().score(sky:sky,bortle:p.bortleEstimate,cloudCover:nil),cloudCover:nil,forecastUpdated:nil)).padding().background(.black).environment(\.nyx,NyxPalette(nightVision:false,highContrast:false,boldText:true)) } }
 

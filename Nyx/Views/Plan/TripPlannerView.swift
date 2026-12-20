@@ -7,6 +7,8 @@ import EventKitUI
 /// a line on why. Planned on this iPhone from cached forecasts and park updates; nothing is fetched.
 /// Plan's second mode ("My free nights"); the choices are kept for the window while the month is open.
 struct TripPlannerView: View {
+    /// A link to a month that came while a stay's calendar event was being edited is followed once that closes.
+    @Environment(SceneCommands.self) private var commands: SceneCommands?
     @Environment(PlanModel.self) private var model
     @Environment(\.nyx) private var palette
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -65,7 +67,7 @@ struct TripPlannerView: View {
                 FoldColumns(narrow:.leading,narrowMax:420,spacing:NyxMetrics.columnGap) {
                     VStack(alignment:.leading,spacing:22) { intro; startingPoint; Panel { controls } }.frame(maxWidth:.infinity,alignment:.leading)
                     VStack(alignment:.leading,spacing:24) {
-                        if let best=plan?.best { BestNightHero(night:best.night,closure:best.closure,reason:best.reason) { saveFailed=true } }
+                        if let best=plan?.best { BestNightHero(night:best.night,closure:best.closure,danger:model.danger(best.night.park),reason:best.reason) { saveFailed=true } }
                         results
                     }.frame(maxWidth:.infinity)
                 }.padding(NyxMetrics.pagePadding).readableColumn(WideLayout.twoColumnMaximum)
@@ -73,7 +75,7 @@ struct TripPlannerView: View {
                 VStack(alignment:.leading,spacing:24) {
                     intro
                     // The answer first; the questions that shape it just below.
-                    if let best=plan?.best { BestNightHero(night:best.night,closure:best.closure,reason:best.reason) { saveFailed=true } }
+                    if let best=plan?.best { BestNightHero(night:best.night,closure:best.closure,danger:model.danger(best.night.park),reason:best.reason) { saveFailed=true } }
                     startingPoint
                     Panel { controls }
                     results
@@ -92,8 +94,8 @@ struct TripPlannerView: View {
         } } }
         .modifier(StartingPointSheets(choosing:$choosingStart,explaining:$explainLocation))
         .parkSaveAlert(isPresented:$saveFailed,journalUnavailable:model.journalUnavailable)
-        .sheet(item:$calendarStay) { stay in
-            if let draft=CalendarDraft(stay:stay.stops) { CalendarEditor(draft:draft) { calendarStay=nil }.ignoresSafeArea().nyxPresentation() }
+        .sheet(item:$calendarStay,onDismiss:{ commands?.followHeldCalendarRequest() }) { stay in
+            if let draft=CalendarDraft(stay:stay.stops,danger:(stay.stops.first?.night.park).flatMap(model.danger)) { CalendarEditor(draft:draft) { calendarStay=nil }.ignoresSafeArea().nyxPresentation() }
         }
         .sensoryFeedback(.selection,trigger:planned)
         .onChange(of:weekendsOnly) { clampLast() }
@@ -142,7 +144,7 @@ struct TripPlannerView: View {
             DatePicker("Last night",selection:lastBinding,in:first...TripPlanner.latestLast(first:first,weekendsOnly:weekendsOnly),displayedComponents:.date)
             Toggle(isOn:$weekendsOnly) { VStack(alignment:.leading,spacing:2) { Text("Weekends only"); Text("Nights before your days off").font(.caption).foregroundStyle(palette.muted) } }.tint(palette.controlTint)
             Text("\(days.count) nights, at most \(TripPlanner.maxNights)").font(.caption).foregroundStyle(palette.muted)
-            Divider().overlay(palette.line)
+            Divider().overlay(palette.rule)
             distancePicker(title:"Farthest between nights",selection:$maxHop,values:SearchRadius.hopSteps(),note:"straight line, back-to-back nights")
             Toggle(isOn:$drivableOnly) { VStack(alignment:.leading,spacing:2) { Text("Parks you can drive to"); Text("Leaves out parks reached only by boat or plane").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) } }.tint(palette.controlTint)
         }
@@ -182,7 +184,7 @@ struct TripPlannerView: View {
                     let firsts=Set(stays.filter { $0.park.id != heroPark }.reduce(into:[String:String]()) { seen,stay in if seen[stay.park.id]==nil { seen[stay.park.id]=stay.id } }.values)
                     ForEach(stays) { stay in
                         TripStayRow(stay:stay,addToCalendar:{ calendarStay=stay },distance:Self.miles,saysPlace:firsts.contains(stay.id))
-                        if stay.id != stays.last?.id { Divider().overlay(palette.line) }
+                        if stay.id != stays.last?.id { Divider().overlay(palette.rule) }
                     }
                 }
                 VStack(alignment:.leading,spacing:6) {
@@ -269,7 +271,7 @@ struct TripStayRow: View {
                             // so neither the dates nor the park's name are squeezed beside the numeral.
                             VStack(alignment:.leading,spacing:6) {
                                 lines(first:first,last:last,lead:lead)
-                                HStack(alignment:.firstTextBaseline,spacing:8) { scoreNumeral(night); Text(night.compactBandLabel).font(.caption2).foregroundStyle(palette.muted) }
+                                HStack(alignment:.firstTextBaseline,spacing:8) { scoreNumeral(night); Text(Self.basisWord(night)).font(.caption2).foregroundStyle(palette.muted) }
                             }.frame(maxWidth:.infinity,alignment:.leading)
                         } else {
                             HStack(alignment:.top,spacing:14) {
@@ -277,7 +279,7 @@ struct TripStayRow: View {
                                 Spacer(minLength:8)
                                 VStack(alignment:.trailing,spacing:0) {
                                     scoreNumeral(night)
-                                    Text(basisWord(night)).font(.caption2).foregroundStyle(palette.muted)
+                                    Text(Self.basisWord(night)).font(.caption2).foregroundStyle(palette.muted)
                                 }
                             }
                         }
@@ -294,7 +296,8 @@ struct TripStayRow: View {
                     .accessibilityLabel(several ? String(localized:"Add \(stay.stops.count) nights at \(park.shortName) to Calendar") : String(localized:"Add \(park.shortName) on \(park.dayLabel(night.id)) to Calendar"))
                     .accessibilityInputLabels([Text("Add to Calendar"),Text("Add \(park.shortName) to Calendar")])
             }.padding(.vertical,14)
-            .background { if stay.isBest { RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(palette.nightVision ? 0.1 : 0.06)).padding(.horizontal,-12) } }
+            // Through night vision a fainter fill: at 10% the muted lines on it fall under 4.5:1 for protan eyes.
+            .background { if stay.isBest { RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(palette.nightVision ? 0.05 : 0.06)).padding(.horizontal,-12) } }
         }
     }
     /// The dates, the park, why, and what to check.
@@ -304,16 +307,16 @@ struct TripStayRow: View {
             // At accessibility sizes the badge goes under the dates rather than squeezing them.
             dateRow {
                 (several ? Text("\(park.dayLabel(first.night.id)) – \(park.dayLabel(last.night.id))") : Text(verbatim:park.dayLabel(night.id))).font(.caption.weight(.medium)).foregroundStyle(palette.muted)
-                if stay.isBest { Text("Best night").font(.caption2.weight(.semibold)).padding(.horizontal,8).padding(.vertical,3).foregroundStyle(palette.nightVision ? palette.ink : Color.black).background(Capsule().fill(palette.ink.opacity(palette.nightVision ? 0.35 : 1))) }
+                if stay.isBest { Text("Best night").font(.caption2.weight(.semibold)).padding(.horizontal,8).padding(.vertical,3).foregroundStyle(Color.black).background(Capsule().fill(palette.ink)) }
             }
             Text(several ? String(localized:"\(stay.stops.count) nights at \(park.shortName)") : park.shortName).font(.system(.title3,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
             if several { Text(nightly).font(.caption.monospacedDigit()).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) }
             // The best stay's why is the hero's, said just above it; the row keeps its place in the itinerary.
             if !stay.isBest { Text(lead.reason).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             if let hop=first.hopMeters, hop>1000 { Label(String(localized:"\(distance(hop)) from the night before"),systemImage:"arrow.triangle.turn.up.right.diamond").font(.caption).foregroundStyle(palette.muted) }
-            // Not the word already under the score: "Early look" there (`basisWord`, and `compactBandLabel`
-            // at accessibility sizes) is not said again; "No cloud forecast yet" and "Moon and darkness only" say more.
-            if let label=night.standaloneBasisLabel, label != basisWord(night) { Text(label).font(.caption).foregroundStyle(palette.muted) }
+            // Not the word already under the score: "Early look" there (`basisWord`, at every text size)
+            // is not said again; "No cloud forecast yet" and "Moon and darkness only" say more.
+            if let label=night.standaloneBasisLabel, label != Self.basisWord(night) { Text(label).font(.caption).foregroundStyle(palette.muted) }
             if saysPlace, let closure=stay.stops.compactMap(\.closure).first { ClosureLabel(closure,named:true) }
             if saysPlace { AccessNoteLabel(park:park) }
         }
@@ -328,7 +331,8 @@ struct TripStayRow: View {
     }
     /// The word under a stay's score in the three words every surface uses: the band on a full
     /// forecast, "Early look", or "Usual clouds" (the band alone where the place has no usual clouds).
-    private func basisWord(_ night:Night)->String {
+    /// The same word at every text size: beside the score, or under it at accessibility sizes.
+    nonisolated static func basisWord(_ night:Night)->String {
         switch night.basis {
         case .forecast: night.score.band.label
         case .blended: String(localized:"Early look")

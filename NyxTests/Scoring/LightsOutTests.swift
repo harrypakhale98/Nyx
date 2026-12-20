@@ -29,8 +29,10 @@ import Testing
     @Test func homeClassFromTheGridElseSuburban() {
         let vegas = LightsOut.homeClass(latitude: 36.17, longitude: -115.14)
         #expect(vegas.known && vegas.bortle >= 7)
-        let sea = LightsOut.homeClass(latitude: 0, longitude: -150)
-        #expect(sea.bortle == HomeSky.assumedBortle || sea.known)
+        // With no sky reading for the place (here, a grid without its sky layer): the assumed suburban
+        // Bortle 7, said to be assumed.
+        let unread = LightsOut.homeClass(latitude: 36.17, longitude: -115.14, grid: SkyGrid(layers: [.clouds]))
+        #expect(!unread.known && unread.bortle == HomeSky.assumedBortle)
     }
     @Test func bestNightIsTheHighestAndSaidPlainly() throws {
         let grba = try park("grba")
@@ -43,6 +45,8 @@ import Testing
         #expect(LightsOut.bestLine(best).hasSuffix(", 88."))
         let target = LightsOut.Target(place: grba, meters: 257_000, homeClass: 8, homeKnown: true, best: best)
         #expect(LightsOut.sentence(target).hasPrefix("That's the sky at \(grba.shortName), "))
+        // Straight-line, said with the distance.
+        #expect(LightsOut.sentence(target).hasSuffix(" away in a straight line."))
         #expect(LightsOut.spoken(target, origin: "Las Vegas").contains("Class 8") && LightsOut.spoken(target, origin: "Las Vegas").contains("Class \(grba.bortleEstimate)"))
         let assumed = LightsOut.Target(place: grba, meters: 257_000, homeClass: 7, homeKnown: false)
         #expect(LightsOut.spoken(assumed, origin: "your location").contains("suburban"))

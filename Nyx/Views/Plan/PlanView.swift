@@ -51,8 +51,16 @@ struct PlanView: View {
         .acceptsPark("Plan this park",systemImage:"calendar") { park in
             commands?.calendarRequest=CalendarRequest(parkID:park.id,year:nil,month:nil)
         }
-        // A `nyx://calendar` link always lands on the month it names.
-        .onChange(of:commands?.calendarRequest,initial:true) { _,request in if request != nil { forced=nil; mode = .month } }
+        // A `nyx://calendar` link lands on the month it names: now, or, where something
+        // being written stands over Plan, once Plan's first screen is back (`CalendarRequest.waits`).
+        .onChange(of:commands?.calendarRequest) { _,request in if let request, !request.waits { turnToMonth() } }
+        .onAppear { if commands?.calendarRequest != nil { turnToMonth() } }
+    }
+    /// A DEBUG route is moved to the month, not cleared: the window's saved mode arrives a frame later, and the
+    /// calendar would be made again without the month it had just been asked for.
+    private func turnToMonth() {
+        mode = .month
+        if forced != nil { forced = .month }
     }
     /// Segmented where its three names fit; a menu otherwise (`FittingPicker`), which grows with the
     /// text instead of truncating ("My free nights" does not fit a third of a 375 pt phone at the

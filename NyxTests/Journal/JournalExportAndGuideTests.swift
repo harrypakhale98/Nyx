@@ -21,6 +21,27 @@ private func jpeg(_ color: UIColor) throws -> Data {
 
     // MARK: Journal
 
+    /// The year's recap in its season opens on the year it recaps: in the first week of January, the year
+    /// just ended, even when a night is already logged in the new one (bug-auditor, round 1: it opened on
+    /// the new year's single night). Out of season, or with no night in that year, there is no season.
+    @Test func theRecapSeasonOpensOnTheYearJustEnded() throws {
+        let zone=try #require(TimeZone(identifier: "America/Denver"))
+        let calendar=JournalYear.calendar(zone)
+        func day(_ y: Int, _ m: Int, _ d: Int, hour: Int = 12) throws -> Date { try #require(calendar.date(from: DateComponents(year: y, month: m, day: d, hour: hour))) }
+        let october=LoggedNight(id: UUID(), date: try day(2026, 10, 9, hour: 22), parkID: "grba", observedBortle: 1, timeZone: zone)
+        let newYear=LoggedNight(id: UUID(), date: try day(2027, 1, 2, hour: 22), parkID: "jotr", observedBortle: 2, timeZone: zone)
+        let both=[october, newYear]
+        // The fixed clock: January 1 to 7, 2027, the recap is 2026's, even with a 2027 night logged.
+        #expect(JournalYear.recapSeason(try day(2027, 1, 1, hour: 0), zone: zone, nights: both) == 2026)
+        #expect(JournalYear.recapSeason(try day(2027, 1, 7, hour: 23), zone: zone, nights: both) == 2026)
+        // The 8th ends the season; December is its own year's.
+        #expect(JournalYear.recapSeason(try day(2027, 1, 8, hour: 0), zone: zone, nights: both) == nil)
+        #expect(JournalYear.recapSeason(try day(2026, 12, 1), zone: zone, nights: both) == 2026)
+        #expect(JournalYear.recapSeason(try day(2026, 11, 30), zone: zone, nights: both) == nil)
+        // No night in the year just ended: no season, so the page opens on the newest night's year as before.
+        #expect(JournalYear.recapSeason(try day(2027, 1, 3), zone: zone, nights: [newYear]) == nil)
+    }
+
     /// The export written straight to disk, a night's photos at a time, is the same package byte for
     /// byte as the archive made in memory, and it imports.
     @Test func exportOnDiskMatchesTheArchiveAndImports() async throws {
@@ -68,21 +89,21 @@ private func jpeg(_ color: UIColor) throws -> Data {
     /// Clearing the picker after a load changes it to an empty pick: that pick loads nothing and
     /// leaves the last load's message ("This photo is too large…") on screen.
     @Test func anEmptyPickKeepsTheMessage() async {
-        let editor=JournalEditorModel()
+        let editor=JournalEditorModel(defaults: isolatedDefaults())
         editor.error="This photo is too large. Choose a smaller image."
         await editor.load([])
         #expect(editor.error == "This photo is too large. Choose a smaller image." && !editor.loadingPhotos && editor.photos.isEmpty)
     }
     /// A photo removed while a description is being suggested for a later one: the spinner and the
     /// answer move with that photo; an answer for a photo removed meanwhile is dropped.
-    @Test func aSuggestionFollowsItsPhoto() async {
-        let editor=JournalEditorModel(restoring:false)
+    @Test func aSuggestionFollowsItsPhoto() async throws {
+        let editor=JournalEditorModel(restoring:false, defaults: isolatedDefaults())
         editor.photos=[Data([1]),Data([2]),Data([3])]
         editor.suggestions=[2:"Third"]
         editor.unsuggested=[0]
         let gate=SuggestionGate()
         let asking=Task { await editor.suggest(1) { _ in await gate.answer() } }
-        while !gate.waiting { await Task.yield() }
+        try #require(await yieldUntil { gate.waiting }, "the suggestion never asked")
         #expect(editor.suggesting == [1])
         editor.removePhoto(at:0)
         #expect(editor.suggesting == [0] && editor.suggestions == [1:"Third"] && editor.unsuggested.isEmpty)
@@ -91,7 +112,7 @@ private func jpeg(_ color: UIColor) throws -> Data {
         #expect(editor.suggesting.isEmpty && editor.suggestions == [0:"A dark ridge",1:"Third"])
         // The photo itself removed while asked about: nothing lands on another photo.
         let again=Task { await editor.suggest(1) { _ in await gate.answer() } }
-        while !gate.waiting { await Task.yield() }
+        try #require(await yieldUntil { gate.waiting }, "the suggestion never asked")
         editor.removePhoto(at:1)
         gate.release("Gone")
         await again.value

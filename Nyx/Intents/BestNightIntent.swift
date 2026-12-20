@@ -34,7 +34,7 @@ struct FindBestNightIntent: AppIntent {
         BestNightBrowse.reset()
         var voiceOnly=false
         if #available(iOS 27.0,*) { voiceOnly=systemContext.isVoiceOnly }
-        return .result(value:BestNightSearch.value(answer),dialog:IntentDialog(stringLiteral:BestNightSearch.dialog(answer,voiceOnly:voiceOnly,closure:sky.closures[answer.best.park.id])),
+        return .result(value:BestNightSearch.value(answer),dialog:IntentDialog(stringLiteral:BestNightSearch.dialog(answer,voiceOnly:voiceOnly,closure:sky.closures[answer.best.park.id],danger:sky.danger(answer.best.park))),
                        snippetIntent:BestNightSnippetIntent(parkIDs:sky.parks.map(\.id),start:start,nights:answer.count))
     }
 }
@@ -74,14 +74,23 @@ nonisolated enum BestNightSearch {
     /// Smoke and cloud layers: the app's own cache, else what the widget was handed.
     static func details(for parks: [Park], shared: SavedSkySnapshot?) -> [String: ForecastDetail] {
         var result: [String: ForecastDetail]=[:]
-        for park in parks { result[park.id]=CacheDirectory.read(ForecastDetail.self,name:"detail-\(park.id)") ?? shared?.details?[park.id] }
+        for park in parks { result[park.id]=CacheDirectory.read(ForecastDetail.self,name:"detail-\(park.id)") ?? ours(park,shared)?.details?[park.id] }
         return result
+    }
+    /// The widgets' copy, where it was made for the park's own forecast point: after an update that moved the
+    /// point, what it still holds is a forecast for somewhere else (`ForecastPoints`).
+    private static func ours(_ park: Park, _ shared: SavedSkySnapshot?) -> SavedSkySnapshot? {
+        let copy=shared?.parks.first { $0.id == park.id }
+        // It carries forecasts for parks it does not name (the ones not saved): for a park whose point moved,
+        // a copy from before version 6 was made for the old point.
+        if copy == nil, let shared, shared.version < 6, ForecastPoints.movedBeforeLedger.contains(park.id) { return nil }
+        return ForecastPoints.sharesPoint(park,with:copy) ? shared : nil
     }
     static func forecasts(for parks: [Park], shared: SavedSkySnapshot?) -> [String: Forecast] {
         var result: [String: Forecast]=[:]
         for park in parks {
             // The name the forecast client writes: "weather-jotr" for a park, no colon for a place abroad or a spot.
-            let candidates=[shared?.forecasts[park.id],CacheDirectory.read(Forecast.self,name:SpotForecast.cacheName(park.id))].compactMap { $0 }
+            let candidates=[ours(park,shared)?.forecasts[park.id],CacheDirectory.read(Forecast.self,name:SpotForecast.cacheName(park.id))].compactMap { $0 }
             result[park.id]=candidates.max { $0.updated<$1.updated }
         }
         return result
@@ -96,8 +105,8 @@ nonisolated enum BestNightSearch {
     /// screen in view) keeps the night, the score and the one caveat that matters. At a place the Park
     /// Service does not run, it ends by saying Nyx cannot check closures there. `closure`: the best
     /// night's park's closure, said first.
-    static func dialog(_ answer: Answer, voiceOnly: Bool, closure: String? = nil) -> String {
-        ClosureLine.around(answer.best.spokenSummary(.siriBest(count:answer.count,voiceOnly:voiceOnly,noDarkness:answer.noDarkness)),park:answer.best.park,closure:closure)
+    static func dialog(_ answer: Answer, voiceOnly: Bool, closure: String? = nil, danger: String? = nil) -> String {
+        ClosureLine.around(answer.best.spokenSummary(.siriBest(count:answer.count,voiceOnly:voiceOnly,noDarkness:answer.noDarkness)),park:answer.best.park,closure:closure,danger:danger)
     }
 }
 
@@ -133,7 +142,7 @@ struct BestNightSnippetIntent: SnippetIntent {
         // "Follow this night" where Live Activities are on and the night is still ahead.
         let follow: Bool?=FieldActivities.enabled && !FieldNight.isOver(night.sky,at:now) ? FieldActivities.isFollowing(park:night.park,night:night.id) : nil
         return .result(view:BestNightSnippetView(night:night,rank:rank,total:answer.ranked.count,nights:answer.count,following:follow,
-                                                 closure:sky.closures[night.park.id]))
+                                                 closure:sky.closures[night.park.id],danger:sky.danger(night.park)))
     }
 }
 /// "Next best": steps the snippet to the next of the ranked nights, then back to the best.
@@ -159,6 +168,8 @@ struct BestNightSnippetView: View {
     var following: Bool?=nil
     /// The shown night's park's closure, as the spoken answer says it first.
     var closure: String?=nil
+    /// That park's danger alert, where no closure stands.
+    var danger: String?=nil
     @Environment(\.colorSchemeContrast) private var contrast
     /// The hero numeral follows Dynamic Type, held to a size the card can carry.
     @ScaledMetric(relativeTo:.largeTitle) private var numeral=56.0
@@ -179,9 +190,13 @@ struct BestNightSnippetView: View {
             }
             // A closure is the one line that must never be lost: beside the score, as on the park's page.
             if let closure {
-                Label(closure,systemImage:"exclamationmark.triangle").font(.subheadline).labelStyle(.caution)
+                Label(closure,systemImage:ClosureLine.symbol).font(.subheadline).labelStyle(.caution)
                     .fixedSize(horizontal:false,vertical:true)
                     .accessibilityLabel(ClosureLine.spoken(closure))
+            } else if let danger {
+                Label(DangerLine.shown(danger),systemImage:DangerLine.symbol).font(.subheadline)
+                    .fixedSize(horizontal:false,vertical:true)
+                    .accessibilityLabel(DangerLine.spoken(danger))
             }
             HStack(alignment:.firstTextBaseline,spacing:10) {
                 Text("\(night.score.value)").scoreNumeral(size:min(numeral,76),accent:palette.accent)

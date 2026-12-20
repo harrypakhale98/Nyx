@@ -64,7 +64,7 @@ struct WhatsUpPage: View {
             Text("Times in \(night.park.timeZoneName)").font(.caption2).foregroundStyle(palette.muted).nonEssential()
         }
     }
-    private var divider: some View { Rectangle().fill(palette.line).frame(height: 0.5).padding(.vertical, 1).accessibilityHidden(true) }
+    private var divider: some View { Rectangle().fill(palette.rule).frame(height: 0.5).padding(.vertical, 1).accessibilityHidden(true) }
     /// A name (with a word such as "very bright" or "peak tonight"), the figure to read at a glance,
     /// in ink, then one plain sentence. VoiceOver reads the iPhone's spoken form, which says ranges
     /// as "from … to …".

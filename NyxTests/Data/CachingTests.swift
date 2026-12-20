@@ -11,7 +11,7 @@ import SwiftUI
     let engine=AstronomyEngine()
     func named(_ id:String) throws -> Park { try #require(try ParkData.load().first { $0.id==id }) }
     func offline() -> PlanModel {
-        PlanModel(weather:WeatherService(transport:RoutedHTTP(),persist:false),parkStore:ParkStore(transport:RoutedHTTP(),persist:false),detail:ForecastDetailService(transport:RoutedHTTP(),persist:false))
+        PlanModel(weather:WeatherService(transport:RoutedHTTP(),persist:false), parkStore:ParkStore(transport:RoutedHTTP(),persist:false), detail:ForecastDetailService(transport:RoutedHTTP(),persist:false), aurora: Offline.aurora, defaults: isolatedDefaults())
     }
     /// The night as `night(_:on:)` worked it out before it kept anything.
     func uncached(_ model:PlanModel,_ park:Park,_ date:Date) -> Night {
@@ -237,15 +237,33 @@ struct ForecastPointsTests {
     }
     @Test func firstRunDropsOnlyTheParksMovedBefore() throws {
         let parks=try ParkData.load(), dir=try folder(), old=try folder()
-        try keep(["weather-grba","detail-grba","summit-grba","weather-jotr","detail-jotr","alerts"],in:dir)
+        try keep(["weather-grba","detail-grba","summit-grba","weather-jotr","weather-grsm","detail-grsm","alerts"],in:dir)
         try keep(["weather-grba"],in:old)
-        #expect(ForecastPoints.reconcile(parks:parks,folders:[dir,old])==["dena","grba","kefj"])
+        #expect(ForecastPoints.reconcile(parks:parks,folders:[dir,old]).sorted()==ForecastPoints.movedBeforeLedger.sorted())
         #expect(!kept("weather-grba",in:dir) && !kept("detail-grba",in:dir) && !kept("summit-grba",in:dir) && !kept("weather-grba",in:old))
-        #expect(kept("weather-jotr",in:dir) && kept("detail-jotr",in:dir) && kept("alerts",in:dir))
+        // Joshua Tree's spot moved 3.9 km when the spots were re-sourced; Great Smoky's did not move.
+        #expect(!kept("weather-jotr",in:dir))
+        #expect(kept("weather-grsm",in:dir) && kept("detail-grsm",in:dir) && kept("alerts",in:dir))
         #expect(kept("points",in:dir))
         // Kept points now: Great Basin's new forecasts stay.
         try keep(["weather-grba"],in:dir)
         #expect(ForecastPoints.reconcile(parks:parks,folders:[dir]).isEmpty && kept("weather-grba",in:dir))
+    }
+    /// After an update moved a park's point, Siri leaves out the forecast the widgets' copy still holds for
+    /// the old one, and keeps it where the point is the same.
+    @Test func siriLeavesOutASharedForecastForAnOldPoint() throws {
+        let jotr=try #require(try ParkData.load().first { $0.id=="jotr" }), old=try moved(jotr,metres:3900)
+        #expect(!ForecastPoints.sharesPoint(jotr,with:old) && ForecastPoints.sharesPoint(jotr,with:jotr) && ForecastPoints.sharesPoint(jotr,with:nil))
+        // Newer than anything on disk, so it is the one chosen wherever it may be read at all.
+        let forecast=Forecast(updated:Date(timeIntervalSinceNow:3600),times:[0],clouds:[10])
+        let stale=SavedSkySnapshot(parks:[old],forecasts:["jotr":forecast]), same=SavedSkySnapshot(parks:[jotr],forecasts:["jotr":forecast])
+        #expect(BestNightSearch.forecasts(for:[jotr],shared:same)["jotr"]?.updated==forecast.updated)
+        #expect(BestNightSearch.forecasts(for:[jotr],shared:stale)["jotr"]?.updated != forecast.updated)
+        // Not saved, so the copy names no point: one written by an earlier version was made for the old one.
+        var unnamed=SavedSkySnapshot(parks:[],forecasts:["jotr":forecast])
+        #expect(BestNightSearch.forecasts(for:[jotr],shared:unnamed)["jotr"]?.updated==forecast.updated)
+        unnamed.version=4
+        #expect(BestNightSearch.forecasts(for:[jotr],shared:unnamed)["jotr"]?.updated != forecast.updated)
     }
     /// Forecasts unwritten for 30 days go (a place looked at once abroad, a deleted spot); fresher ones,
     /// and every other kept file, stay.

@@ -13,7 +13,7 @@ import Testing
     }
     func model() -> PlanModel {
         PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                  detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: isolatedDefaults())
+                  detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
     }
 
     // MARK: A kept night follows the forecast's age
@@ -49,15 +49,15 @@ import Testing
         let hours = (0..<(17*24)).map { (floor(now.timeIntervalSince1970/3600)-24+Double($0))*3600 }
         #expect(UsualCloudsNote([night(jotr, forecast: Forecast(updated: now, times: hours, clouds: hours.map { _ in 0 }))]) == nil)
         let unavailable = try #require(UsualCloudsNote([tonight]))
-        #expect(unavailable.estimate == "Scores marked Estimate: cloud forecast unavailable. They use each park's usual clouds.")
+        #expect(unavailable.estimate == "Estimate: cloud forecast unavailable. Usual clouds count instead.")
         #expect(unavailable.estimate.localizedCaseInsensitiveContains(try #require(tonight.basisLabel)))
         #expect(!unavailable.estimate.contains("yet"))
         let notYet = try #require(UsualCloudsNote([later]))
-        #expect(notYet.estimate == "Scores marked Estimate: no cloud forecast yet. They use each park's usual clouds.")
+        #expect(notYet.estimate == "Estimate: no cloud forecast yet. Usual clouds count instead.")
         #expect(notYet.estimate.localizedCaseInsensitiveContains(try #require(later.basisLabel)))
-        #expect(UsualCloudsNote([bare])?.estimate == "Scores marked Estimate: cloud forecast unavailable. They count the Moon and darkness only.")
+        #expect(UsualCloudsNote([bare])?.estimate == "Estimate: cloud forecast unavailable. Only the Moon and darkness count.")
         #expect(UsualCloudsNote([tonight, later, bare])?.estimate
-                == "Scores marked Estimate: no cloud forecast yet, or unavailable. They use each park's usual clouds, or the Moon and darkness only where those cannot be used.")
+                == "Estimate: no cloud forecast yet, or unavailable. Usual clouds count instead, or only the Moon and darkness where those cannot be used.")
         #expect(notYet.hollow == "Hollow: no cloud forecast yet. Nyx uses the park's usual clouds.")
         #expect(UsualCloudsNote([bare])?.hollow == "Hollow: cloud forecast unavailable. Nyx uses only the Moon and darkness.")
     }
@@ -151,6 +151,19 @@ import Testing
         #expect(scheduler.showerPlans(nights: [jotr, deva], now: now, delivered: [], closures: ["deva": "Badwater Road closed"]).map(\.parkID) == ["jotr"])
         #expect(scheduler.showerPlans(nights: [jotr, deva], now: now, delivered: []).count == 1)
     }
+    /// A shower reminder opens with the park's danger alert where no closure stands, and still advises on
+    /// closures; a danger never sends the reminder to another park, as a closure does.
+    @Test func showerReminderSaysADangerAlertWhereNoClosureStands() throws {
+        let (now, jotr, deva) = try showerNights()
+        let scheduler = NotificationScheduler(center: StubNotifications(), ledger: ReminderLedger(suite: "nyx-ledger-test-\(UUID().uuidString)"))
+        let plain = try #require(scheduler.showerPlans(nights: [jotr], now: now, delivered: []).first?.body)
+        let danger = try #require(scheduler.showerPlans(nights: [jotr], now: now, delivered: [], dangers: ["jotr": "Extreme cold"]).first?.body)
+        #expect(danger == "Safety alert: Extreme cold. "+plain, "\(danger)")
+        let shut = try #require(scheduler.showerPlans(nights: [jotr], now: now, delivered: [], closures: ["jotr": "Park Boulevard closed"], dangers: ["jotr": "Extreme cold"]).first?.body)
+        #expect(shut.hasPrefix("Closure alert: Park Boulevard closed.") && !shut.contains("Safety alert"))
+        let pick = scheduler.showerPlans(nights: [jotr, deva], now: now, delivered: []).map(\.parkID)
+        for id in ["jotr", "deva"] { #expect(scheduler.showerPlans(nights: [jotr, deva], now: now, delivered: [], dangers: [id: "Extreme cold"]).map(\.parkID) == pick) }
+    }
     /// The shower's best time is the park's, with its zone where the iPhone keeps another clock.
     @Test func showerReminderNamesTheZoneOnAnotherClock() throws {
         let (now, jotr, _) = try showerNights()
@@ -160,9 +173,11 @@ import Testing
         let home = try #require(scheduler.showerPlans(nights: [jotr], now: now, delivered: [], device: jotr.park.timeZone).first?.body)
         let denver = try #require(TimeZone(identifier: "America/Denver"))
         let away = try #require(scheduler.showerPlans(nights: [jotr], now: now, delivered: [], device: denver).first?.body)
-        #expect(!home.contains(zone))
-        #expect(away == home || away.contains(zone))
-        #expect(home.contains("before dawn") || away.contains(zone))
+        // The Geminids' best is about 2 AM, hours before dawn, so the reminder names a clock time. On the
+        // park's own clock that time stands alone; on Denver's clock it carries the park's zone.
+        #expect(!home.contains("before dawn") && !zone.isEmpty, "\(home)")
+        #expect(!home.contains(zone), "\(home)")
+        #expect(away.contains(zone) && away != home, "\(away)")
     }
     /// Death Valley's shower reminder was delivered at 16:00; a closure there since makes Joshua Tree
     /// the open pick, but that night already had its reminder: no second one.

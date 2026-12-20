@@ -69,7 +69,7 @@ import Testing
         let defaults=try #require(UserDefaults(suiteName: "nyx-first-answer-\(UUID().uuidString)"))
         defaults.set(home, forKey: "homePark"); defaults.set(true, forKey: "startChosen")
         let model=PlanModel(weather: weather, parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                            detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: defaults)
+                            detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: defaults)
         model.radiusMeters=321_869
         return model
     }

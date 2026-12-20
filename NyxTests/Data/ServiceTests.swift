@@ -174,7 +174,7 @@ struct ServiceTests {
     /// Forecasts are always requested for every park, so the request never reflects where someone is.
     @MainActor @Test func forecastsAreRequestedForEveryPark() async throws {
         let http=StubHTTP([:])
-        let model=PlanModel(weather:WeatherService(transport:http,persist:false),parkStore:ParkStore(transport:http,persist:false),detail:ForecastDetailService(transport:http,persist:false),defaults:isolatedDefaults())
+        let model=PlanModel(weather:WeatherService(transport:http,persist:false), parkStore:ParkStore(transport:http,persist:false), detail:ForecastDetailService(transport:http,persist:false), aurora: Offline.aurora, defaults:isolatedDefaults())
         model.weatherEnabled=true
         model.smokeEnabled=true
         let nearby=Array(model.parks.prefix(2))
@@ -341,6 +341,24 @@ struct ServiceTests {
         await scheduler.reschedule(nights:[night],now:now.addingTimeInterval(1200))
         #expect(await center.addCount==3)
         #expect(await center.requests.first?.body==open.body)
+    }
+    /// Where no closure stands the reminder opens with the danger alert, in place of "Check park alerts";
+    /// a closure replaces it, and a danger never moves a park's place in the ranking.
+    @Test func reminderNamesADangerAlertWhereNoClosureStands() async throws {
+        let parks=try ParkData.load(), zion=try #require(parks.first { $0.id=="zion" }), arch=try #require(parks.first { $0.id=="arch" })
+        let now=Date(timeIntervalSince1970:1790899200),engine=AstronomyEngine(),heat=["zion":"Extreme heat"]
+        func night(_ park:Park,_ score:Int)->Night {
+            Night(park:park,sky:engine.conditions(for:park,on:park.date(now,addingDays:2)),score:DarknessScore(value:score,moonPoints:39,cloudPoints:24,bortlePoints:18,lengthPoints:13),cloudCover:4,forecastUpdated:now)
+        }
+        let center=StubNotifications(),scheduler=NotificationScheduler(center:center,ledger:ReminderLedger(suite:"nyx-ledger-test-\(UUID().uuidString)"))
+        await scheduler.reschedule(nights:[night(zion,94)],now:now,dangers:heat)
+        let danger=try #require(await center.requests.first)
+        #expect(danger.body.hasPrefix("Safety alert: Extreme heat. 94 out of 100.") && !danger.body.contains("Check park alerts"))
+        await scheduler.reschedule(nights:[night(zion,94)],now:now.addingTimeInterval(600),closures:["zion":"Kolob Canyons Road closed"],dangers:heat)
+        let shut=try #require(await center.requests.first)
+        #expect(shut.body.hasPrefix("Closure alert: Kolob Canyons Road closed. 94 out of 100.") && !shut.body.contains("Safety alert"))
+        let both=[night(zion,94),night(arch,91)]
+        #expect(scheduler.plans(nights:both,now:now,dangers:heat).map(\.parkID)==scheduler.plans(nights:both,now:now).map(\.parkID))
     }
     /// Two nights at one park scoring 94: the later one rests on more (a darker Moon held at the
     /// cap). A reminder, the trip planner, Siri's best night, the calendar's chart and the river's

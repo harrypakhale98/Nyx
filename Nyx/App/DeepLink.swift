@@ -62,4 +62,11 @@ struct CalendarRequest: Equatable {
     let parkID: String
     let year: Int?
     let month: Int?
+    /// Plan closes its night sheet as it turns to the month (`LinkedPages.close` found only that, or park
+    /// pages above it); false where something else is open over it, a journal draft above all.
+    var closesNight=false
+    /// Something the person must not lose stands above the tabs (a journal draft, a trip's calendar event being
+    /// edited). Plan then keeps the mode it is in, since a sheet goes with the mode it was opened from. The
+    /// request stays until Plan is next on screen or is turned to the month.
+    var waits=false
 }

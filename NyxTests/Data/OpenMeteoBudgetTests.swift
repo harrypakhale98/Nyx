@@ -524,7 +524,7 @@ struct OpenMeteoBudgetTests {
         #expect(await refused.lastAttempt() == .answered)
         // Tonight's model reads the same.
         let model=PlanModel(weather: WeatherService(transport: RoutedHTTP(clouds: "{}"), persist: false, backoff: HostBackoff(file: nil)), parkStore: ParkStore(transport: RoutedHTTP(), persist: false),
-                            detail: ForecastDetailService(transport: RoutedHTTP(), persist: false), defaults: isolatedDefaults())
+                            detail: ForecastDetailService(transport: RoutedHTTP(), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         model.weatherEnabled=true
         await model.refreshForecasts(watching: Array(model.parks.prefix(3)))
         #expect(model.forecastAttempt == .unusable && !model.forecastsHeldBack && !model.staleForecasts.isEmpty)

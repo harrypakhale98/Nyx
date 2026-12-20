@@ -96,9 +96,10 @@ import UIKit
         let contrast=MoonView.limbOpacity(nightVision:false,highContrast:true)
         #expect(ColorVision.typical.contrast(ink*contrast,black)>=3)
         let nightOpacity=MoonView.limbOpacity(nightVision:true,highContrast:false)
-        for tint in NightTint.allCases {
-            #expect(ColorVision.typical.contrast(SIMD3(repeating:nightOpacity)*tint.rgb,black)>=3)
-        }
+        // Every eye, protan included: 70% measured 2.88:1 for protan eyes in the standard red (2026-12-15).
+        for tint in NightTint.allCases { for vision in ColorVision.allCases {
+            #expect(vision.contrast(SIMD3(repeating:nightOpacity)*tint.rgb,black)>=3)
+        } }
         #expect(MoonView.limbOpacity(nightVision:false,highContrast:false)<contrast)
     }
     @Test func smallMoonsKeepAVisibleNightSide() throws {
@@ -164,5 +165,15 @@ import UIKit
         let plain=ShareArtwork(night:night,shape:.card,why:nil,range:nil,palette:nil,scale:1)
         let withClosure=ShareArtwork(night:night,shape:.card,why:nil,range:nil,palette:nil,scale:1,closure:"Keys View Road closed")
         #expect(plain.key != withClosure.key)
+    }
+    /// Where no closure stands, the park's danger alert travels in its place; never both.
+    @Test func aDangerAlertIsSaidWhereNoClosureStands() throws {
+        let jotr=try park("jotr"), night=try night(jotr,"2026-10-16"), open=ShareCard(night:night)
+        let danger=ShareCard(night:night,danger:"Extreme heat")
+        #expect(danger.summary=="Safety alert: Extreme heat. "+open.summary)
+        #expect(ShareCard(night:night,closure:" ",danger:"Extreme heat").summary==danger.summary && ShareCard(night:night,danger:" ").summary==open.summary)
+        #expect(ShareCard(night:night,closure:"Keys View Road closed",danger:"Extreme heat").summary==ShareCard(night:night,closure:"Keys View Road closed").summary)
+        let plain=ShareArtwork(night:night,shape:.card,why:nil,range:nil,palette:nil,scale:1)
+        #expect(plain.key != ShareArtwork(night:night,shape:.card,why:nil,range:nil,palette:nil,scale:1,danger:"Extreme heat").key)
     }
 }

@@ -44,7 +44,7 @@ struct DarkTonightIntent: AppIntent {
         var voiceOnly=false
         if #available(iOS 27.0,*) { voiceOnly=systemContext.isVoiceOnly }
         let closure=IntentClosure.closure(selected,shared:shared)
-        let dialog=DarkWindowAnswer.dialog(park:selected,sky:sky,closure:closure,voiceOnly:voiceOnly)
+        let dialog=DarkWindowAnswer.dialog(park:selected,sky:sky,closure:closure,danger:IntentClosure.danger(selected,shared:shared),voiceOnly:voiceOnly)
         return .result(value:sky.darkStart ?? sky.sunset ?? sky.evening,dialog:IntentDialog(stringLiteral:dialog))
     }
 }
@@ -71,7 +71,7 @@ struct WhatsUpTonightIntent: AppIntent {
         var voiceOnly=false
         if #available(iOS 27.0,*) { voiceOnly=systemContext.isVoiceOnly }
         let closure=IntentClosure.closure(selected,shared:shared)
-        let dialog=WhatsUpAnswer.dialog(whatsUp,park:selected,closure:closure,voiceOnly:voiceOnly)
+        let dialog=WhatsUpAnswer.dialog(whatsUp,park:selected,closure:closure,danger:IntentClosure.danger(selected,shared:shared),voiceOnly:voiceOnly)
         return .result(dialog:IntentDialog(stringLiteral:dialog))
     }
 }

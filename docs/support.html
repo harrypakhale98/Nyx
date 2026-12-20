@@ -31,7 +31,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="sky" aria-hidden="true"><div class="band"></div></div>
-<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="nv-red" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0 0.0574 0.1931 0.0195 0 0 0.0483 0.1624 0.0164 0 0 0 0 0 1 0"/></filter></svg>
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="nv-red" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0 0.0765 0.2575 0.026 0 0 0.0532 0.1788 0.0181 0 0 0 0 0 1 0"/></filter></svg>
 
 <header class="site-header">
   <div class="inner">
@@ -45,7 +45,7 @@
     </nav>
     <a class="get" href="https://apps.apple.com/app/nyx-dark-sky-planner/id6818817800">Get Nyx<span class="visually-hidden"> on the App Store</span></a>
     <input type="checkbox" id="nv" role="switch" aria-describedby="nv-note">
-    <label class="nv-switch" for="nv"><span class="label-long">Night vision</span><span class="label-short">Red light</span><span class="track" aria-hidden="true"></span></label>
+    <label class="nv-switch" for="nv"><span class="label">Night vision</span><span class="track" aria-hidden="true"></span></label>
     <span id="nv-note" class="visually-hidden">Shows this page in red. Other pages open in normal colours.</span>
   </div>
 </header>
@@ -77,7 +77,7 @@
       <p>The four parts add up, then the weakest one can cap the total: a bright Moon, heavy cloud, a bright sky glow, smoke or short hours of true darkness. The line under the score names the cap that applies.</p>
     </details>
     <details>
-      <summary>"Access not checked", "Park alerts are busy" or "Park alerts are unavailable"</summary>
+      <summary>"Access not checked", "Closures not checked", "Park alerts are busy" or "Park alerts are unavailable"</summary>
       <p>Nyx could not get current alerts for a US national park. Use the link to the park's current conditions on nps.gov, or contact the park before traveling.</p>
       <p>"Park alerts are unavailable in this version of Nyx" or "This version of Nyx cannot update park alerts. Check current conditions on nps.gov before you go." means the National Park Service did not accept the key that comes with this version of Nyx. Nyx does not ask with that key again for a day, and any alerts it already has stay on screen, so check the park's current conditions on nps.gov before you go.</p>
       <p>"The Park Service did not accept your key" means the key you entered was refused: it may be mistyped, revoked or not yet active. Check it, or remove it to use the shared key again.</p>
@@ -109,7 +109,7 @@
     </details>
     <details>
       <summary>Where is Nyx available?</summary>
-      <p>In every App Store storefront except mainland China and the European Union.</p>
+      <p>In every App Store storefront except mainland China.</p>
     </details>
     <details>
       <summary>Languages</summary>
@@ -129,7 +129,7 @@
     </details>
     <details>
       <summary>"I'm going" and Your night</summary>
-      <p>On a park's page, choose a night, then I'm going under the 30 nights. Nyx keeps the night with its score at that moment, up to four nights, on your device only. While a kept night is under a week away, Tonight leads with it: how it stands, any closure, when to leave to arrive by sunset from a drive time you enter (Nyx uses no routing service), when the forecast and park alerts on your device were last updated, and Tell someone, a message you send yourself from the share sheet. Nyx sends nothing.</p>
+      <p>On a park's page, choose a night, then I'm going under the 30 nights. Nyx keeps the night with its score at that moment, up to four nights, on your device only. While a kept night is under a week away, Tonight leads with it: how it stands, any closure or safety alert, when to leave to arrive by sunset from a drive time you enter (Nyx uses no routing service), when the forecast and park alerts on your device were last updated, and Tell someone, a message you send yourself from the share sheet. Nyx sends nothing.</p>
     </details>
     <details>
       <summary>Why did Nyx tell me my night got worse?</summary>
@@ -185,7 +185,7 @@
     </details>
     <details>
       <summary>Assistive Access</summary>
-      <p>When your iPhone or iPad uses Assistive Access, Nyx shows one answer in large type: tonight's darkest park within your distance, and your saved parks, each with one word for the night, the Moon, when true darkness begins and any closure.</p>
+      <p>When your iPhone or iPad uses Assistive Access, Nyx shows one answer in large type: tonight's darkest place within the straight-line distance you set, and your saved places, each with one word for the night, the Moon, when true darkness begins and any closure or safety alert.</p>
     </details>
     <details>
       <summary>An age range request</summary>
@@ -208,12 +208,12 @@
       <p>When the three forecast models disagree about a night's clouds, the watch shows their range beside the score, as the dial on your iPhone does. The range comes from Nyx on your iPhone with the forecasts; the watch shows it only on nights it scores from a full forecast.</p>
     </details>
     <details>
-      <summary>Red at dusk</summary>
-      <p>With the Automatic palette, the watch turns red from dusk to dawn at the park on Tonight. Choose another palette in Nyx on the watch, or use the Red light control.</p>
+      <summary>Night vision on the watch</summary>
+      <p>Nyx on the watch has its own Night vision setting: Off, On, At dusk and Match iPhone. At dusk, the default, is red from dusk to dawn at your iPhone's starting point. On keeps it red day and night, Off never turns it red, and Match iPhone follows Night vision on your iPhone. The Night vision control turns it on from Control Center.</p>
     </details>
     <details>
-      <summary>Saved parks</summary>
-      <p>The watch shows the parks, places and spots you follow on your iPhone.</p>
+      <summary>Saved places</summary>
+      <p>The watch shows the places you saved on your iPhone: parks, places around the world and your own spots.</p>
     </details>
   </div>
 
@@ -225,7 +225,7 @@
     </details>
     <details>
       <summary>"Usual clouds"</summary>
-      <p>Nyx on Vision Pro uses the cloud forecast when it has one and each park's usual clouds otherwise (or when you switch forecasts off in Your privacy). Smoke and haze count as on iPhone, and a park closure stands beside its score; each has its own switch in Your privacy, and the score says when one is off. For places outside the US and field mode, use Nyx on iPhone or iPad.</p>
+      <p>Nyx on Vision Pro uses the cloud forecast when it has one and each park's usual clouds otherwise (or when you switch forecasts off in Your privacy). Smoke and haze count as on iPhone, and a park closure or safety alert stands beside its score; each has its own switch in Your privacy, and the score says when one is off. For places outside the US and field mode, use Nyx on iPhone or iPad.</p>
     </details>
     <details>
       <summary>Which way is south?</summary>
@@ -242,7 +242,7 @@
   </div>
 
   <h2 id="data">About the data</h2>
-  <p>Sun and Moon positions are calculated on your device; moonrise and moonset agree with the U.S. Naval Observatory to within a few minutes, and terrain can shift what you see. Sky glow (Bortle) classes are conservative estimates, not measurements. Heavy smoke or haze from the Copernicus (CAMS) forecast can cap the score; telescope seeing is not forecast. The Milky Way core, planets (to about a degree) and meteor showers are also calculated on your device; shower rates are a rough guide from the International Meteor Organization calendar, and lunar eclipse times are Eclipse Predictions by Fred Espenak, NASA's GSFC. None of these sky events change the score. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), averaged over each night's true darkness by Nyx. Air-quality data: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Aurora forecast: NOAA's Space Weather Prediction Center. Moon names: the IAU Gazetteer of Planetary Nomenclature. Places around the world: Wikidata (CC0); towns: GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and the U.S. Census Bureau. Park data: National Park Service. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. The app's About the data screen has the full sources.</p>
+  <p>Sun and Moon positions are calculated on your device; moonrise and moonset agree with the U.S. Naval Observatory to within about a minute, and terrain can shift what you see. Sky glow (Bortle) classes are conservative estimates, not measurements. Heavy smoke or haze from the Copernicus (CAMS) forecast can cap the score; telescope seeing is not forecast. The Milky Way core, planets (to about a degree) and meteor showers are also calculated on your device; shower rates are a rough guide from the International Meteor Organization calendar, and lunar eclipse times are Eclipse Predictions by Fred Espenak, NASA's GSFC. None of these sky events change the score. <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), averaged over each night's true darkness by Nyx. Air-quality data: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Aurora forecast: NOAA's Space Weather Prediction Center. Moon names: the IAU Gazetteer of Planetary Nomenclature. Places around the world: Wikidata (CC0); towns: GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and the U.S. Census Bureau. Park data: National Park Service. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. The app's About the data screen has the full sources.</p>
   </div>
 </main>
 
@@ -283,7 +283,7 @@
         </ul>
       </div>
     </div>
-    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015–2024. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
+    <p class="credits">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo. Usual clouds: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, Hersbach et al. 2020, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains. Night lights and Moon imagery: NASA. Places: Wikidata (CC0) and GeoNames (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Maps: Natural Earth. Park data: National Park Service. Aurora forecast: NOAA Space Weather Prediction Center. Meteor showers: International Meteor Organization. Lunar eclipses: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx is not affiliated with or endorsed by the National Park Service, NASA or DarkSky International. © 2026 Hardik Pakhale.</p>
   </div>
 </footer>
 </body>

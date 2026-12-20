@@ -39,8 +39,8 @@ import UIKit
     /// A saved spot lives in the person's store, not the bundle: dropped on Plan or the Journal, its id is
     /// found through the app's model, as a park's is.
     @MainActor @Test func aDroppedSpotIsFoundThroughTheModel() async throws {
-        let model=PlanModel(weather:WeatherService(transport:StubHTTP([:]),persist:false),parkStore:ParkStore(transport:StubHTTP([:]),persist:false),
-                            detail:ForecastDetailService(transport:StubHTTP([:]),persist:false))
+        let model=PlanModel(weather:WeatherService(transport:StubHTTP([:]),persist:false), parkStore:ParkStore(transport:StubHTTP([:]),persist:false),
+                            detail:ForecastDetailService(transport:StubHTTP([:]),persist:false), aurora: Offline.aurora, defaults: isolatedDefaults())
         let id="pin:3f2a8c1e-5b7d-4e9a-8c6f-1d2e3f4a5b6c"
         let spot=Place(spotID:id,name:"Spot",latitude:38.9,longitude:-106.9,timeZoneID:"America/Denver",countryCode:"US",region:"CO",grid:SkyGrid(bundle:.main,layers:[]))
         model.setSpots(places:[spot])
@@ -138,6 +138,19 @@ import UIKit
         one.calendarRequest=CalendarRequest(parkID:"jotr",year:nil,month:nil)
         #expect(one.calendarRequest?.parkID=="jotr" && two.calendarRequest==nil)
     }
+    /// A link to a month that had to wait is followed, as the same request, once what it waited for closes.
+    @MainActor @Test func aHeldCalendarRequestIsFollowedOnce() {
+        let commands=SceneCommands()
+        commands.followHeldCalendarRequest()
+        #expect(commands.calendarRequest==nil)
+        let held=CalendarRequest(parkID:"deva",year:2027,month:1,waits:true)
+        commands.calendarRequest=held
+        commands.followHeldCalendarRequest()
+        let followed=commands.calendarRequest
+        #expect(followed != held && followed?.waits==false && followed?.parkID=="deva" && followed?.month==1)
+        commands.followHeldCalendarRequest()
+        #expect(commands.calendarRequest==followed)
+    }
     @MainActor @Test func aLaunchedParkIsOneValueWithItsNight() throws {
         let jotr=try #require(park("jotr"))
         let night=jotr.evening(Date(timeIntervalSince1970:1_791_400_000))
@@ -145,6 +158,63 @@ import UIKit
         // Another night or What's up is another sheet; the same request twice is the same one.
         #expect(Set([plain.id,dated.id,whatsUp.id]).count==3)
         #expect(LaunchPark(park:jotr,night:night).id==dated.id)
+    }
+    /// A widget or reminder tapped twice never stacks the same park page twice, and never does nothing:
+    /// the page on top is the one asked for, so a fresh one replaces it, back at the night and place asked
+    /// for, though the page on top was scrubbed to another night or pushed an essay (bug-auditor, round 2).
+    /// Another night, What's up or another park still opens above it, and so does any page over a sheet
+    /// that is not a park (a journal draft).
+    @MainActor @Test func theSameParkPageIsReplacedNeverStackedTwice() throws {
+        let jotr=try #require(park("jotr")), arch=try #require(park("arch"))
+        let night=jotr.evening(Date(timeIntervalSince1970:1_791_400_000))
+        let shown=LaunchPark(park:jotr,night:night)
+        #expect(LaunchPark.replaces(LaunchPark(park:jotr,night:night),onTop:shown.key))
+        #expect(!LaunchPark.replaces(LaunchPark(park:jotr),onTop:shown.key))
+        #expect(!LaunchPark.replaces(LaunchPark(park:jotr,night:night,whatsUp:true),onTop:shown.key))
+        #expect(!LaunchPark.replaces(LaunchPark(park:arch,night:night),onTop:shown.key))
+        #expect(!LaunchPark.replaces(shown,onTop:nil))
+        // The fresh page is the same page with a new identity, so SwiftUI's sheet over the tabs presents it again.
+        let fresh=LaunchPark(park:jotr,night:night).replacing(shown), again=LaunchPark(park:jotr,night:night).replacing(fresh)
+        #expect(fresh.key==shown.key && fresh.id != shown.id && again.id != fresh.id && again.key==shown.key)
+        #expect(LaunchPark.replaces(LaunchPark(park:jotr,night:night),onTop:fresh.key))
+    }
+    /// `nyx://tonight` closes only the park pages a link opened, from the top down to the first presentation
+    /// that is not one; a journal draft (or ⌘N's editor) and everything under it stays, and Tonight's stack
+    /// goes back only when nothing at all stays above the tabs, so a draft opened from a page pushed on
+    /// Tonight is never torn down with it (bug-auditor, round 2: the stack's `.id` rebuild lost its photos).
+    @Test func aLinkToTonightLeavesEveryPresentationButParkPages() {
+        typealias L=LinkedPages.Layer
+        func check(_ layers:[L],_ close:LinkedPages.Close,stay:Int,_ comment:Comment) {
+            #expect(LinkedPages.close(layers)==close,comment)
+            #expect(LinkedPages.remaining(layers,after:LinkedPages.close(layers))==stay,comment)
+        }
+        check([],.none,stay:0,"nothing presented: Tonight goes back to its first screen")
+        check([.other],.none,stay:1,"a journal draft over a page pushed on Tonight stays, and so does the page under it")
+        check([.night],.night,stay:0,"Plan's night sheet closes, so an essay's link from a page in it shows Tonight")
+        check([.night,.park],.night,stay:0,"a linked park page over it closes with it")
+        check([.night,.other],.none,stay:2,"a draft over Plan's night sheet stays, and so does the sheet")
+        check([.settings],.settings,stay:0,"Settings closes, so a link from outside Nyx is seen")
+        check([.settings,.park],.settings,stay:0,"a linked park page over it closes with it")
+        check([.settings,.other],.none,stay:2,"a sheet of Settings' own (a file being saved) stays, and so does Settings")
+        check([.launch],.launch,stay:0,"the park page a link opened over the tabs closes")
+        check([.launch,.park,.park],.launch,stay:0,"park pages above it close with it")
+        check([.launch,.other],.none,stay:2,"a draft kept from a linked park page stays with that page")
+        check([.launch,.other,.park],.from(2),stay:2,"a park page over that draft closes; the draft and its page stay")
+        check([.other,.park],.from(1),stay:1,"a park page over a draft closes; the draft stays")
+        check([.night,.other,.park,.park],.from(2),stay:2,"two park pages over a draft close; the draft and the sheet under it stay")
+    }
+    /// Each link to Tonight is a new request of the window it came to, heard every time (Tonight's dial back
+    /// to tonight, its page to the top) whether or not a page was pushed; it moves nothing else the window
+    /// holds, and another window never hears it.
+    @MainActor @Test func aRequestForTonightIsNewEachTimeAndBelongsToOneWindow() {
+        let one=SceneCommands(), two=SceneCommands()
+        one.tab = .plan; one.calendarRequest=CalendarRequest(parkID:"jotr",year:nil,month:nil)
+        one.askTonight(closesNight:false)
+        let first=one.tonightRequest
+        one.askTonight(closesNight:true)
+        #expect(first != nil && one.tonightRequest != first && one.tonightRequest?.closesNight==true)
+        #expect(one.tab == .plan && one.calendarRequest?.parkID=="jotr" && one.closeSettings==0 && one.layers.isEmpty)
+        #expect(two.tonightRequest==nil)
     }
     /// A link, reminder or Handoff for a night already past opens tonight (What's up kept when asked for).
     @Test func aPastNightFromALinkOpensTonight() {

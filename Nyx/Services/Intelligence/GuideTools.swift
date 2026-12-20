@@ -36,6 +36,8 @@ nonisolated struct NightLookup: Sendable {
     /// Places with a closure in the last park update: their lines carry Nyx's fixed closure flag
     /// (`OnDeviceGuide.closureRecord`), never the Park Service's words.
     var closed: Set<String> = []
+    /// Places with a danger alert and no closure: the same, with Nyx's fixed safety flag (`OnDeviceGuide.dangerRecord`).
+    var endangered: Set<String> = []
     /// Where "tonight" is judged from: the app's `today`, so Ask Nyx's tonight is the Tonight tab's even
     /// in the minutes after sunrise before it moves on. `now` stays the clock a forecast's age is read by.
     var today: Date?
@@ -91,7 +93,12 @@ nonisolated struct NightLookup: Sendable {
         let hours=night.sky.darkHours.formatted(.number.precision(.fractionLength(1)))
         let dark=night.sky.darkHours>0 ? String(localized: "\(hours) hours of true darkness") : String(localized: "no true darkness")
         let line=String(localized: "\(park.shortName); \(park.dayLabel(night.id)) (\(park.isoDay(night.id))); score \(night.score.value)/100 \(night.score.band.label); \(basis); \(night.sky.moon.name) \(Int((night.sky.moon.illumination*100).rounded()))% lit; \(dark)")+access(park)
-        return closed.contains(park.id) ? Phrase.sentences([line, OnDeviceGuide.closureRecord]) : line
+        return flagged(line, at: park)
+    }
+    /// A record with the place's closure flag, else its safety flag, in Nyx's fixed words.
+    private func flagged(_ record: String, at park: Park) -> String {
+        if closed.contains(park.id) { return Phrase.sentences([record, OnDeviceGuide.closureRecord]) }
+        return endangered.contains(park.id) ? Phrase.sentences([record, OnDeviceGuide.dangerRecord]) : record
     }
     /// A night's record (`describe`) with its place, night and score kept as data for the row.
     func fact(_ night: Night) -> GuideFact {
@@ -208,7 +215,7 @@ nonisolated struct NightLookup: Sendable {
             let night=tonight[park.id], basis=night.map(Self.basis) ?? "", whole=Int(distance.rounded()), score=night?.score.value ?? 0, band=night?.score.band.label ?? ""
             let (detail, line)=Self.nearRecord(park.shortName, region: Self.locality(park), whole: whole, from: origin.label, score: score, band: band, system: system)
             let record=line+(basis.isEmpty ? "" : "; "+basis)+access(park)
-            return GuideFact(text: closed.contains(park.id) ? Phrase.sentences([record, OnDeviceGuide.closureRecord]) : record,
+            return GuideFact(text: flagged(record, at: park),
                              place: park, night: night?.id, score: night?.score.value, band: night?.score.band.label, detail: detail)
         }+farther
     }

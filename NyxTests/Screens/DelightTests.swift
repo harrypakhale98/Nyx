@@ -147,6 +147,9 @@ struct DelightTests {
         #expect(draft.notes.contains("Wheeler Peak Scenic Drive closed") && draft.notes.contains(String(localized:"Check closures and the forecast before you go.")))
         #expect(draft.notes.contains(try #require(real.noForecastSentence)) && draft.notes.contains(String(localized:"This score uses the usual clouds at Great Basin around the October new moon.")))
         #expect(draft.url?.absoluteString=="nyx://whatsup?date=2026-10-10&park=grba")
+        // Where no closure stands, the park's danger alert; never both.
+        #expect(CalendarDraft(night:real,closure:nil,danger:"Extreme heat").notes.contains(String(localized:"The last park update listed a safety alert: \("Extreme heat")")))
+        #expect(CalendarDraft(night:real,closure:"Wheeler Peak Scenic Drive closed",danger:"Extreme heat")==draft)
     }
 
     // MARK: Your constellation

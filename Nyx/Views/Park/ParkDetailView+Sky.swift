@@ -17,7 +17,7 @@ extension ParkDetailView {
         Panel { VStack(alignment:.leading,spacing:16) {
             // What's up, just below, leads with the core's row: its window is written there, once.
             SkyArc(night:night,isTonight:isTonight,core:model.whatsUp(night).core,writesCore:false)
-            Divider().overlay(palette.line)
+            Divider().overlay(palette.rule)
             SoundAndTouchRow(night:night,isTonight:isTonight,expanded:DebugScenario.isEnabled("listen"))
         } }.id("sky")
         Panel {
@@ -26,7 +26,7 @@ extension ParkDetailView {
                 // Tonight's wake-ups (AlarmKit), beside the moments they are for.
                 if FieldAlarms.supported, isTonight {
                     let options=FieldNight.alarmOptions(park:park,sky:night.sky,at:model.present)
-                    if !options.isEmpty { Divider().overlay(palette.line); FieldAlarmRows(park:park,options:options,showsHeading:true) }
+                    if !options.isEmpty { Divider().overlay(palette.rule); FieldAlarmRows(park:park,options:options,showsHeading:true) }
                 }
             }
         }.id("whatsup")
@@ -62,7 +62,7 @@ extension ParkDetailView {
             // The credit Open-Meteo's licence asks for, as a link beside its data.
             if let updated=night.forecastUpdated { OpenMeteoCredit(updated:park.timestamp(updated)) }
             if !nightItself.isEmpty {
-                Divider().overlay(palette.line)
+                Divider().overlay(palette.rule)
                 VStack(alignment:.leading,spacing:10) {
                     Eyebrow(text:"The night itself")
                     ForEach(nightItself,id:\.text) { line in

@@ -93,6 +93,9 @@ import Testing
         // Not 10 better, or not Good: nothing.
         #expect(GoingCheck.alternative(to: shown, sameplace: [night(jotr, saturday, score: 58)], nearby: []) == nil)
         #expect(GoingCheck.alternative(to: night(jotr, friday, score: 70), sameplace: [night(jotr, saturday, score: 75)], nearby: []) == nil)
+        // A place elsewhere names its distance as straight-line, never as if it were a drive.
+        let elsewhere = try #require(GoingCheck.alternative(to: shown, sameplace: same, nearby: better))
+        #expect(GoingCheck.sentence(elsewhere).hasSuffix(" away in a straight line."))
     }
     /// A night that counts no clouds is never the clearly better choice for a night whose clouds are
     /// counted, however high it reads; against one that counts none too, it can be.
@@ -158,7 +161,7 @@ import Testing
         let defaults = isolatedDefaults()
         defaults.set(true, forKey: "notificationsEnabled")
         let model = PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                              detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: isolatedDefaults())
+                              detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         let store = GoingNights(defaults: isolatedDefaults()), jotr = try park("jotr")
         let sky = try sky(jotr, "2026-10-24")
         // The morning of that day, well before the time to leave.
@@ -193,6 +196,34 @@ import Testing
         #expect(await !center.pendingIDs().contains { $0.hasPrefix(GoingWatch.prefix + "leave-") })
     }
 
+    /// Both reminders about a kept night, that it has changed and that it is time to leave, open with the
+    /// park's danger alert where no closure stands; a closure always takes its place.
+    @MainActor @Test(arguments: [false, true]) func bothRemindersSayADangerAlertWhereNoClosureStands(closed: Bool) async throws {
+        let defaults = isolatedDefaults()
+        defaults.set(true, forKey: "notificationsEnabled")
+        let model = PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
+                              detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
+        let store = GoingNights(defaults: isolatedDefaults()), jotr = try park("jotr"), sky = try sky(jotr, "2026-10-24")
+        let now = sky.evening.addingTimeInterval(-9*3600)
+        model.presentOverride = now
+        // Overcast since it was chosen at 82: the night has changed.
+        let hours = (0..<96).map { floor(now.timeIntervalSince1970/3600)*3600-86400+Double($0)*3600 }
+        model.forecasts["jotr"] = Forecast(updated: now, times: hours, clouds: hours.map { _ in 100 })
+        var alerts = [ParkAlert(id: "d", title: "Extreme heat", description: "", category: "Danger")]
+        if closed { alerts.append(ParkAlert(id: "c", title: "Keys View Road closed", description: "", category: "Park Closure")) }
+        model.enrichments["jotr"] = ParkEnrichment(updated: now, alerts: alerts, programs: [], description: nil, programsUpdated: nil)
+        store.go(night(jotr, sky, score: 82), now: now)
+        store.setDrive(120, for: try #require(store.nights.first))
+        let center = StubNotifications()
+        await GoingWatch.check(model, now: now, center: center, store: store, defaults: defaults)
+        let bodies = await center.requests.map(\.body)
+        #expect(bodies.count == 2)
+        for body in bodies {
+            #expect(body.hasPrefix(closed ? "Closure alert: " : "Safety alert: Extreme heat. "), "\(body)")
+            #expect(body.contains("Safety alert") != closed, "\(body)")
+        }
+    }
+
     // MARK: Telling someone
 
     @Test func planNamesThePlaceTimesAndHelp() throws {
@@ -204,6 +235,10 @@ import Testing
         #expect(message.contains("I expect to be back by sunrise"))
         #expect(message.contains("Closure alert: Geology tour road temporarily closed."))
         #expect(message.contains("call 911"))
+        // Where no closure stands, the danger alert; never both.
+        let danger = TellSomeone.message(night: night(jotr, sky, score: 80), spot: spot, closure: nil, danger: "Extreme heat")
+        #expect(danger.contains("Safety alert: Extreme heat."))
+        #expect(TellSomeone.message(night: night(jotr, sky, score: 80), spot: spot, closure: "Geology tour road temporarily closed", danger: "Extreme heat") == message)
         let catalog = try TestData.catalog()
         let abroad = try #require(catalog.first { $0.countryCode != "US" })
         let away = TellSomeone.message(night: night(abroad, try self.sky(abroad, "2026-10-24"), score: 80), spot: nil, closure: nil)

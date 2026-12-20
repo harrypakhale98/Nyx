@@ -201,7 +201,9 @@ private struct GaugeArc: View, Animatable {
                 var line = Path()
                 line.move(to: CGPoint(x: center.x+cos(a)*(radius-5), y: center.y+sin(a)*(radius-5)))
                 line.addLine(to: CGPoint(x: center.x+cos(a)*(radius-(tick%5==0 ? 10 : 8)), y: center.y+sin(a)*(radius-(tick%5==0 ? 10 : 8))))
-                context.stroke(line, with: .color(tick%5==0 ? palette.ink.opacity(0.35) : palette.line), lineWidth: palette.stroke)
+                // 0, 50 and 100 stand out from the other ticks: brighter than `line` in every look (secondary
+                // text's level), where 35% fell to 1.65:1 through night vision's red.
+                context.stroke(line, with: .color(tick%5==0 ? palette.muted : palette.line), lineWidth: palette.stroke)
             }
             if let models {
                 // The models' range just outside the track: a hairline with a tick at each end, so it

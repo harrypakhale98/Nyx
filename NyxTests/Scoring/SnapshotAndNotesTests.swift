@@ -10,7 +10,7 @@ import Testing
 @MainActor @Suite struct SnapshotAndNotesTests {
     func model() -> PlanModel {
         PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                  detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: isolatedDefaults())
+                  detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
     }
     /// A snapshot file of the test's own, never the App Group's.
     func file() -> SnapshotFile {

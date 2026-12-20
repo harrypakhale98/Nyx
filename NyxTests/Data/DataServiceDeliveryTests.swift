@@ -254,7 +254,7 @@ struct DataServiceDeliveryTests {
         let http=PathHTTP([:])
         let service=ForecastDetailService(transport: http, persist: false)
         let model=PlanModel(weather: WeatherService(transport: http, persist: false), parkStore: ParkStore(transport: http, persist: false),
-                            detail: service, defaults: isolatedDefaults())
+                            detail: service, aurora: Offline.aurora, defaults: isolatedDefaults())
         await model.cachesReady()
         // Asked by someone else (a refresh that was then cancelled): the model was never handed the answer.
         _=await service.details(for: parks, weather: false, smoke: true, force: true)
@@ -648,7 +648,7 @@ struct DataServiceDeliveryTests {
         let jotr=try park("jotr")
         let store=KeySwapParks()
         let model=PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: store,
-                            detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: isolatedDefaults())
+                            detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         var own: String?="old"
         model.ownNPSKey={ own }
         let page=Task { await model.refreshParkUpdates([jotr], programs: true) }
@@ -710,7 +710,7 @@ struct DataServiceDeliveryTests {
                            "/api/v1/events": .body("{\"total\":\"1\",\"data\":[{\"id\":\"a\",\"title\":\"Astronomy night\",\"datestart\":\"2099-10-16\",\"description\":\"\"}]}")])
         let store=ParkStore(transport: http, persist: false, clock: { now })
         let model=PlanModel(weather: WeatherService(transport: http, persist: false), parkStore: store,
-                            detail: ForecastDetailService(transport: http, persist: false), defaults: isolatedDefaults())
+                            detail: ForecastDetailService(transport: http, persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         await model.cachesReady()
         #expect(await store.alerts(for: model.parks, key: "k", network: true, force: true).cache == nil)
         _=await store.programs(for: jotr, key: "k", network: true, force: true)
@@ -723,7 +723,7 @@ struct DataServiceDeliveryTests {
     /// A whole refresh's forecasts are one change, not one per park.
     @MainActor @Test func aRefreshIsOneChange() throws {
         let model=PlanModel(weather: WeatherService(transport: PathHTTP([:]), persist: false), parkStore: ParkStore(transport: PathHTTP([:]), persist: false),
-                            detail: ForecastDetailService(transport: PathHTTP([:]), persist: false), defaults: isolatedDefaults())
+                            detail: ForecastDetailService(transport: PathHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         let before=model.dataRevision
         let forecast=Forecast(updated: .now, times: [1790000000], clouds: [10])
         model.takeForecasts(Dictionary(uniqueKeysWithValues: model.parks.map { ($0.id, forecast) }))
@@ -735,7 +735,7 @@ struct DataServiceDeliveryTests {
     /// Detail handed on chunk by chunk, as a refresh's requests land, is one change.
     @MainActor @Test func chunksThatLandTogetherAreOneChange() async throws {
         let model=PlanModel(weather: WeatherService(transport: PathHTTP([:]), persist: false), parkStore: ParkStore(transport: PathHTTP([:]), persist: false),
-                            detail: ForecastDetailService(transport: PathHTTP([:]), persist: false), defaults: isolatedDefaults())
+                            detail: ForecastDetailService(transport: PathHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         await model.cachesReady()
         let before=model.dataRevision
         let series=HourlySeries(updated: .now, times: [1790000000], values: ["aerosol_optical_depth": [0.1]])

@@ -747,8 +747,11 @@ nonisolated enum ForecastPoints {
     static let prefixes=["weather-", "detail-", "summit-"]
     /// Parks whose point moved before points were kept: their forecasts from earlier versions are
     /// dropped once. Great Basin's first spot was corrected on 2026-10-15 (it sat on Wheeler Peak's flank);
-    /// Denali and Kenai Fjords moved from their centres to visitor centres (`Park.forecastSite`) on 2026-10-31.
-    static let movedBeforeLedger: Set<String>=["dena", "grba", "kefj"]
+    /// Denali and Kenai Fjords moved from their centres to visitor centres (`Park.forecastSite`) on 2026-10-31;
+    /// the other sixteen when every viewing spot was re-sourced from federal records on 2026-12-15 (100 m to 3.9 km).
+    static let movedBeforeLedger: Set<String>=["dena", "grba", "kefj",
+                                               "acad", "arch", "badl", "brca", "cany", "care", "cave", "crla",
+                                               "deva", "jotr", "meve", "neri", "shen", "wica", "yose", "zion"]
     /// A move smaller than this keeps the forecast (Open-Meteo answers on a grid of about 1 to 11 km).
     static let tolerance=100.0
     private static let once: Void = {
@@ -781,6 +784,13 @@ nonisolated enum ForecastPoints {
         return removed
     }
     static func reconcileOnce() { once }
+    /// Whether what another copy of a park kept (the widgets' snapshot, written before an update) was asked
+    /// for at this park's own point. A park the copy does not name is taken as it is.
+    static func sharesPoint(_ park: Park, with copy: Park?) -> Bool {
+        guard let copy else { return true }
+        let a=park.forecastPoint, b=copy.forecastPoint
+        return Park.distance(a.latitude, a.longitude, b.latitude, b.longitude) <= tolerance
+    }
     /// Compares each park's forecast point with the one kept, drops the moved parks' forecasts and
     /// keeps the new points. Without kept points (the first run of this version) only the parks in
     /// `movedBeforeLedger` count as moved. The points live in the first folder; forecasts are dropped
@@ -814,7 +824,8 @@ nonisolated enum ForecastPoints {
 extension Park {
     /// Where the forecast is asked for: the park's first named viewing spot (where people actually
     /// stand under the sky, often far higher or lower than the park's centre point), else its
-    /// forecast-only point (`forecastSite`, a visitor centre where the centre is wilderness), else the
+    /// forecast-only point (`forecastSite`, a visitor centre: the park's centre is wilderness, or high
+    /// above where people stand, as at Great Sand Dunes), else the
     /// park's own coordinates. Open-Meteo corrects for the terrain height at the point it is given.
     /// Moving a point drops the forecasts kept for the old one (`ForecastPoints.reconcile`).
     nonisolated var forecastPoint: (latitude: Double, longitude: Double) {

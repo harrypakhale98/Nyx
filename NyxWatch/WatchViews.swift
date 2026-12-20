@@ -256,6 +256,9 @@ struct TonightFace: View {
     private var shown: Night { week.indices.contains(offset) ? week[offset] : night }
     /// The park's closure from the iPhone's last park update, worded as on the iPhone.
     private var closure: String? { context?.closures[night.park.id] }
+    /// Where no closure stands, the park's danger alert from that update, as the iPhone and Vision Pro
+    /// say it under the score (`AlertRanking.summary`).
+    private var danger: String? { context?.danger(night.park) }
     private var looking: Bool { engaged || offset != 0 }
     /// The forecast models' range for the night on the dial, as the iPhone shows it.
     private var models: ClosedRange<Int>? { context?.modelRange(for: shown) }
@@ -273,7 +276,8 @@ struct TonightFace: View {
     /// is shown, whose words are never cut, or a note says closures may not be known where it would
     /// cost the dial a line (`WatchTonightLayout.designed`).
     private var designed: Bool {
-        WatchTonightLayout.designed(standardSize: typeSize <= standardSizes, closure: closure != nil, note: alertsNote != nil, timeLineFree: timeLineFree)
+        // A danger alert's words are never cut either: it is laid out as a closure is.
+        WatchTonightLayout.designed(standardSize: typeSize <= standardSizes, closure: closure != nil || danger != nil, note: alertsNote != nil, timeLineFree: timeLineFree)
     }
     private var measured: WatchTonightLayout {
         WatchTonightLayout.choose(room: room, words: wordsHeight, standardSize: designed, accessibilitySize: typeSize.isAccessibilitySize)
@@ -327,6 +331,10 @@ struct TonightFace: View {
                 if let closure {
                     WristClosureLine(text: closure)
                     if let note = context?.alertsNote(night.park) { AlertsNote(text: note) }
+                } else if let danger {
+                    // Where no closure stands, a danger alert from the same update, as on iPhone and Vision Pro.
+                    WristDangerLine(text: danger)
+                    if let note = alertsNote { AlertsNote(text: note) }
                 } else if let note = alertsNote {
                     // Where a closure would stand, that closures may not be known: the short line, the
                     // whole sentence for VoiceOver (and on screen at the end).
@@ -334,13 +342,19 @@ struct TonightFace: View {
                 }
                 if looking { NightGlance(night: shown, isTonight: offset == 0, models: models) } else { NextMoment(night: night, now: now, models: models, wraps: true) }
                 if let smoke = shown.smokeCaveat { SmokeLine(text: smoke, spoken: smoke) }
+                // The cap that holds the score below its parts, as the iPhone and Vision Pro name it
+                // (`DarknessScore.limitSentence`): this layout has the room the designed face does not
+                // (there it is on the Milestones page, a turn of the Crown away).
+                if let limit = shown.score.limitSentence(tonight: offset == 0) {
+                    Text(limit).font(.caption2).foregroundStyle(palette.ink).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                }
                 // A later night's glance already names what its clouds rest on.
                 ForEach(cloudLines(shown, context: context, now: now, labelShown: looking && offset != 0), id: \.self) {
                     Text($0).font(.caption2).foregroundStyle(palette.faint).multilineTextAlignment(.center).nonEssential()
                 }
                 // Why no closure under the score may be known, in the iPhone's words (with a closure, under
                 // it); VoiceOver heard it with the short line under the score.
-                if closure == nil, let note = alertsNote { AlertsNote(text: note).accessibilityHidden(true) }
+                if closure == nil, danger == nil, let note = alertsNote { AlertsNote(text: note).accessibilityHidden(true) }
                 AskIPhoneRow(source: WatchSky.cloudSource(night.park, context: context, now: now))
             }.frame(maxWidth: .infinity)
         }
@@ -385,6 +399,10 @@ struct TonightFace: View {
             WristClosureLine(text: closure).layoutPriority(1)
             // A closure kept from an earlier update while the Park Service refuses requests says so under it.
             if let note = context?.alertsNote(night.park) { AlertsNote(text: note).layoutPriority(1) }
+        } else if let danger {
+            // Where no closure stands, a danger alert from the same update, whole, as a closure is.
+            WristDangerLine(text: danger).layoutPriority(1)
+            if let note = alertsNote { AlertsNote(text: note).layoutPriority(1) }
         }
         if looking {
             NightGlance(night: shown, isTonight: isTonight, models: context?.modelRange(for: shown), wraps: wraps).layoutPriority(1)
@@ -392,7 +410,7 @@ struct TonightFace: View {
             // "No cloud forecast" or the models' range rides on the clock-time line where it fits whole,
             // else takes the time's place, so neither costs the gauge a line (the track has no rim mark for either).
             NextMoment(night: night, now: now, cloudsUnknown: night.basis == .usual, models: context?.modelRange(for: shown),
-                       alertsNote: wraps || closure != nil ? nil : alertsNote, wraps: wraps).layoutPriority(1)
+                       alertsNote: wraps || closure != nil || danger != nil ? nil : alertsNote, wraps: wraps).layoutPriority(1)
             if NightMilestone.next(after: now, in: night.sky) == nil, let note = WatchSky.forecastNote(night, context: context, short: true) {
                 Text(note).font(.caption2).foregroundStyle(palette.faint).lineLimit(lines).minimumScaleFactor(0.8)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: wraps).layoutPriority(1).nonEssential()
@@ -408,7 +426,7 @@ struct TonightFace: View {
         // The designed face has no line to spare: there the note takes the clock time's place under tonight's
         // countdown (`NextMoment`), and a night turned to with the Crown, which has no such line, leaves it to
         // tonight and the week.
-        if wraps, closure == nil, let note = alertsNote {
+        if wraps, closure == nil, danger == nil, let note = alertsNote {
             AlertsNote(text: String(localized: "Check park alerts before you go."), spoken: note).layoutPriority(1)
         }
     }
@@ -472,6 +490,25 @@ struct WristClosureLine: View {
     }
 }
 
+/// A park's danger alert where no closure stands (`WatchContext.danger`), as the iPhone shows it beside
+/// the score (`DangerLabel`): the outline warning mark and the words in ink (a closure keeps the filled
+/// mark in `caution`), whole, wrapped, never shrunk or cut, a clock time never broken inside
+/// (`DangerLine.shown`), and "Safety alert: …" for VoiceOver. Safety, so it stays as bright as the
+/// score wrist down, where a note about the alerts fades with the other hints.
+struct WristDangerLine: View {
+    @Environment(\.nyx) private var palette
+    let text: String
+    /// Centred under the dial; leading on a page set flush left (the week).
+    var alignment: TextAlignment = .center
+    var body: some View {
+        Label { Text(DangerLine.shown(text)) } icon: { Image(systemName: DangerLine.symbol) }
+            .font(.caption2).foregroundStyle(palette.ink)
+            .multilineTextAlignment(alignment).fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(DangerLine.spoken(text))
+    }
+}
+
 /// Why a national park's closures are not known on the wrist (`WatchContext.alertsNote`): without it
 /// an empty closure line would read as "nothing closed", and a closure kept from an earlier update as current.
 struct AlertsNote: View {
@@ -482,8 +519,9 @@ struct AlertsNote: View {
     var spoken: String? = nil
     var body: some View {
         Text(text).font(.caption2).foregroundStyle(palette.muted)
-            .multilineTextAlignment(alignment).fixedSize(horizontal: false, vertical: true).nonEssential()
+            .multilineTextAlignment(alignment).fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel(spoken ?? text)
+            .nonEssential()
     }
 }
 
@@ -717,13 +755,13 @@ struct NextMoment: View {
                             // time's place: the night's track has no rim mark for them, a line of their own
                             // left a 40 mm dial too small to read, and the countdown above already says
                             // when (the Milestones page gives the clock time). VoiceOver hears it all.
-                            // The iPhone's two words for it (`Night.basisLabel`): not yet beyond the forecast's
-                            // reach, unavailable within it; "Usual clouds" where neither fits. A night that counts
-                            // no clouds says so alone (`Night.standaloneBasisLabel`), wrapped rather than cut.
-                            let full = night.beyondForecast ? Text("at \(time) · no cloud forecast yet") : Text("at \(time) · cloud forecast unavailable")
+                            // The iPhone's words for it where it stands alone (`Night.standaloneBasisLabel`): not yet
+                            // beyond the forecast's reach, unavailable within it, or the Moon and darkness only for a
+                            // night that counts no clouds; "Usual clouds" where none fits, and the last wrapped rather than cut.
+                            let alone = night.standaloneBasisLabel ?? basis
+                            let full = Text("at \(time) · \(alone)", comment: "Watch: the clock time of the night's next moment, then what the score's clouds rest on, as a short label, e.g. \"at 4:52 AM · No cloud forecast yet\" or \"at 4:52 AM · Moon and darkness only\".")
                             if typeSize.isAccessibilitySize || wraps { full }
                             else {
-                                let alone = night.standaloneBasisLabel ?? basis
                                 ViewThatFits(in: .horizontal) {
                                     full
                                     Text(alone).accessibilityLabel(full)
@@ -751,7 +789,7 @@ struct NextMoment: View {
                             // The shorter words where the line would not hold it; VoiceOver hears the time and the whole note.
                             ViewThatFits(in: .horizontal) {
                                 Text("Check park alerts before you go.")
-                                Text("Closures not checked.").minimumScaleFactor(0.8)
+                                Text(FaceNote.unchecked.short).minimumScaleFactor(0.8)
                             }
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(Phrase.sentences([String(localized: "at \(time)"), alertsNote]))
@@ -820,7 +858,7 @@ struct MilestonesPage: View {
                 // With no true darkness the line below says so in the iPhone's words ("No true darkness tonight
                 // at this latitude"): an empty list is not said a second time.
                 if list.isEmpty, night.sky.darkHours > 0 { Text("No sunset, darkness or moonrise tonight.").font(.footnote) }
-                Rectangle().fill(palette.line).frame(height: 0.5*palette.stroke).padding(.vertical, 2).accessibilityHidden(true)
+                Rectangle().fill(palette.rule).frame(height: 0.5*palette.stroke).padding(.vertical, 2).accessibilityHidden(true)
                 Text("\(night.sky.moon.name), \(Percent.text(night.sky.moon.percentLit)) lit").font(.footnote)
                 ForEach(cloudLines(night, context: context, now: now), id: \.self) {
                     Text($0).font(.caption2).foregroundStyle(palette.muted).nonEssential()
@@ -841,6 +879,11 @@ struct MilestonesPage: View {
                 } else {
                     Text(SkyConditions.noDarknessMessage(tonight: true)).font(.footnote)
                 }
+                // The cap that holds tonight's score below its parts, as the iPhone and Vision Pro name it
+                // (`DarknessScore.limitSentence`), then the sky glow the score counts, in the iPhone's
+                // breakdown's words: the two score inputs the dial's face has no room for.
+                if let limit = night.score.limitSentence(tonight: true) { Text(limit).font(.footnote) }
+                Text(night.park.bortleLine).font(.caption2).foregroundStyle(palette.muted)
                 if night.park.keepsOtherTime(at: now) {
                     Text("Times in \(night.park.timeZoneName)").font(.caption2).foregroundStyle(palette.muted).nonEssential()
                 }
@@ -907,6 +950,8 @@ struct WeekPage: View {
                 }
                 // The park's closure from the iPhone's last park update, under the week's score, as on every surface.
                 if let closure = store.context?.closures[park.id] { WristClosureLine(text: closure, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading) }
+                // Where none stands, the park's danger alert from that update, as on iPhone and Vision Pro.
+                else if let danger = store.context?.danger(park) { WristDangerLine(text: danger, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading) }
                 // Then why none may be known (park alerts off on iPhone, or no park update covering the
                 // park), or that the closure is an earlier update's while the Park Service refuses requests.
                 if let note = store.context?.alertsNote(park) { AlertsNote(text: note, alignment: .leading) }
@@ -935,13 +980,7 @@ struct WeekPage: View {
     private var legend: String? {
         // The ring is named only where one is drawn.
         let ring = WeekBest.ringed(nights) != nil
-        // A night that counts no clouds is drawn hollow too, and named where the week has one.
-        let marks = switch (ring, nights.contains { $0.basis == .usual && $0.score.cloudPoints == nil }) {
-        case (true, false): String(localized: "Solid: forecast. Half-filled: an early look. Hollow: usual clouds. The ring marks the week's best night.")
-        case (false, false): String(localized: "Solid: forecast. Half-filled: an early look. Hollow: usual clouds.")
-        case (true, true): String(localized: "Solid: forecast. Half-filled: an early look. Hollow: usual clouds, or the Moon and darkness only. The ring marks the week's best night.")
-        case (false, true): String(localized: "Solid: forecast. Half-filled: an early look. Hollow: usual clouds, or the Moon and darkness only.")
-        }
+        let marks = NightMark.weekLegend(nights, ringed: ring)
         if nights.contains(where: { $0.basis.fill != .full }) { return differentiate ? Sentences.join([NightMark.legend, marks]) : marks }
         guard differentiate else { return nil }
         return ring ? String(localized: "\(NightMark.legend) The ring marks the week's best night.") : NightMark.legend
@@ -1004,7 +1043,9 @@ struct ParksList: View {
                 Section("US national parks") { ForEach(store.parks) { row($0, now: now, scored: false) } }
                 Section {
                     Picker("Night vision", selection: $store.palette) { ForEach(PaletteChoice.allCases) { Text($0.title).tag($0) } }
-                } footer: { Text("At dusk is red from dusk to dawn at your iPhone's starting point. Night vision keeps your eyes adapted to the dark.") }
+                // The option named in quotes, as the picker shows it, so "At dusk is red" never reads as a slip.
+                } footer: { Text("“\(PaletteChoice.automatic.title)” is red from dusk to dawn at your iPhone's starting point. Night vision keeps your eyes adapted to the dark.",
+                                 comment: "Watch Settings footer under the Night vision picker. The quoted word is that picker's option \"At dusk\"; use your language's quotation marks.") }
                 Section {
                     NavigationLink(value: WatchRoute.credits) { Label("Credits", systemImage: "text.book.closed") }
                 } footer: { Text("Nyx on Apple Watch makes no network requests. Clouds come from Nyx on your iPhone.") }
@@ -1132,6 +1173,37 @@ private struct NyxTitle: ViewModifier {
     WatchPreviewHost(nightVision: false) { park, store in TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: nil) }
         .dynamicTypeSize(.xxxLarge)
 }
+#Preview("Tonight • danger alert") {
+    // A danger alert where no closure stands (illustrative words), as the iPhone hands it over (`WatchContext.dangers`).
+    WatchPreviewHost(nightVision: false) { park, store in
+        TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: dangerContext(park))
+    }
+}
+#Preview("Tonight • danger alert • red • xxxLarge") {
+    WatchPreviewHost(nightVision: true) { park, store in
+        TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: dangerContext(park))
+    }.dynamicTypeSize(.xxxLarge)
+}
+#Preview("Tonight • Cloud forecasts off on iPhone") {
+    WatchPreviewHost(nightVision: false) { park, store in
+        TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now,
+                    context: WatchContext(sent: .now, savedParkIDs: [park.id], homeParkID: park.id, nightVision: false, forecasts: [:], forecastsOff: true))
+    }
+}
+#if DEBUG
+#Preview("Week • danger alert") {
+    // The week reads the store's context, set here as the iPhone would hand it over.
+    WatchPreviewHost(nightVision: false) { park, store in
+        WeekPage(park: park, nights: store.week(park, at: .now), now: .now, isHome: true)
+            .task { store.debugSet(context: dangerContext(park), pinned: park.id) }
+    }
+}
+#endif
+/// A context with one danger alert at the place (illustrative words), for the danger line's previews.
+private func dangerContext(_ park: Park) -> WatchContext {
+    WatchContext(sent: .now, savedParkIDs: [park.id], homeParkID: park.id, nightVision: false, forecasts: [:],
+                 dangers: [park.id: "Extreme heat. Carry water and avoid hiking after 10 a.m."])
+}
 #Preview("Night glance • Friday") {
     WatchPreviewHost(nightVision: true) { park, store in NightGlance(night: store.week(park, at: .now)[3], isTonight: false) }
 }
@@ -1181,6 +1253,17 @@ private struct ModelsPreview<Content: View>: View {
     }
 }
 #endif
+#Preview("Milestones • Denali in June: no true darkness, cap, Bortle") {
+    WatchPreviewHost(nightVision: false) { _, store in
+        if let dena = store.park("dena"), let june = dena.calendar.date(from: DateComponents(year: 2026, month: 6, day: 20, hour: 22)) {
+            MilestonesPage(night: store.tonight(dena, at: june), now: june, context: nil)
+        }
+    }
+}
+#Preview("Milestones • AX5") {
+    WatchPreviewHost(nightVision: true) { park, store in MilestonesPage(night: store.tonight(park, at: .now), now: .now, context: nil) }
+        .dynamicTypeSize(.accessibility5)
+}
 #Preview("Milestones • Always-On") {
     WatchPreviewHost(nightVision: false) { park, store in MilestonesPage(night: store.tonight(park, at: .now), now: .now, context: nil) }
         .environment(\.isLuminanceReduced, true)

@@ -56,18 +56,34 @@ nonisolated struct NyxPalette: Equatable, Sendable {
     }
     var muted: Color { ink.opacity(Self.mutedOpacity(nightVision: nightVision, highContrast: highContrast)) }
     var panel: Color { nightVision ? Color(red:0.07,green:0.008,blue:0.005) : Self.indigo }
-    /// Hairlines, tracks and outlines reach 3:1 against black and the panel (WCAG 1.4.11 for
-    /// graphical objects): starlight at 40%, and at 70% through night vision's red, which dims it.
-    var line: Color { ink.opacity(nightVision ? 0.7 : highContrast ? 0.6 : 0.4) }
+    /// Graphics that carry meaning (tracks, marks, outlines of controls, a chart's lines) reach 3:1
+    /// against black and the panel (WCAG 1.4.11 for graphical objects): starlight at 40%, and at 80%
+    /// through night vision's red, which dims it (70% measured 2.88:1 for protan eyes in the standard
+    /// red, 2026-12-15). Decorative separators take `rule`.
+    var line: Color { ink.opacity(Self.lineOpacity(nightVision:nightVision,highContrast:highContrast)) }
+    /// `line`'s opacity over its ink.
+    static func lineOpacity(nightVision:Bool,highContrast:Bool)->Double { nightVision ? 0.8 : highContrast ? 0.6 : 0.4 }
+    /// Separators that only part one thing from the next (a list's dividers, a section's or the
+    /// inspector's hairline): decoration, which WCAG 1.4.11 does not cover, so through night vision's
+    /// red they stay a step under `line` (70%), more light kept from night-adapted eyes and the words
+    /// still brighter than the rules between them. Starlight and Increase Contrast as `line`.
+    var rule: Color { ink.opacity(nightVision ? 0.7 : Self.lineOpacity(nightVision:false,highContrast:highContrast)) }
+    /// A meaningful mark that sets its own strength to rank it among others (the sky arc's Sun, core
+    /// and darkness bar, the river's hover ring, field mode's horizon and reticle): its own opacity,
+    /// raised through night vision's red to `line`'s at least, so no mark that means something falls
+    /// under 3:1 for any eye there.
+    func legible(_ opacity:Double)->Double {
+        nightVision ? max(opacity,Self.lineOpacity(nightVision:true,highContrast:highContrast)) : opacity
+    }
     /// Siri's cards: black at the top to the panel, under every snippet Nyx draws.
     var snippetGradient: Gradient { Gradient(colors:[.black,panel]) }
     var snippetBackground: LinearGradient { LinearGradient(gradient:snippetGradient,startPoint:.top,endPoint:.bottom) }
     /// A night's filled mark grows fuller with its score (45% at 0 to 95% at 100); its size says the score too.
     static func markRamp(score:Int)->Double { 0.45+Double(min(100,max(0,score)))/200 }
     /// The ramp held at 3:1 against black and the panel (WCAG 1.4.11), as `line` is: amber from 50%, and
-    /// from 70% through night vision's red, which dims it. A poor night's mark stays smaller, never fainter
+    /// from 80% through night vision's red, which dims it. A poor night's mark stays smaller, never fainter
     /// than a graphic may be.
-    func markOpacity(score:Int)->Double { max(nightVision ? 0.7 : 0.5,Self.markRamp(score:score)) }
+    func markOpacity(score:Int)->Double { max(nightVision ? 0.8 : 0.5,Self.markRamp(score:score)) }
 }
 /// Night vision's red: everything drawn in grey, then multiplied by one red. Protan eyes barely see
 /// long-wavelength red, so the red carries enough green for them to read it, and blue in step so it

@@ -39,7 +39,7 @@ struct TonightMapCanvas: View {
                 var cross=Path()
                 cross.move(to:CGPoint(x:o.x-arm,y:o.y)); cross.addLine(to:CGPoint(x:o.x+arm,y:o.y))
                 cross.move(to:CGPoint(x:o.x,y:o.y-arm)); cross.addLine(to:CGPoint(x:o.x,y:o.y+arm))
-                context.stroke(cross,with:.color(palette.ink.opacity(0.75)),lineWidth:1.1*palette.stroke)
+                context.stroke(cross,with:.color(palette.ink.opacity(palette.legible(0.75))),lineWidth:1.1*palette.stroke)
             }
             // West to east, each mark fading in over a fifth of the reveal.
             func shown(_ mark:TonightMap.Mark)->Double { min(1,max(0,(progress-(map.reveal[mark.id] ?? 0)*0.8)/0.2)) }
@@ -351,7 +351,7 @@ struct ParksMapView: View {
                             // A real button around real text, so its words wrap and are measured as they read; it speaks the map's label.
                             Button { open(park) } label:{ row(mark,park:park) }.buttonStyle(.plain).hoverEffect(.highlight).draggable(park)
                                 .accessibilityLabel(mark.label)
-                            Divider().overlay(palette.line)
+                            Divider().overlay(palette.rule)
                         }
                     }
                 }
@@ -508,7 +508,7 @@ private struct LegendGlyph: View {
                 var cross=Path()
                 cross.move(to:CGPoint(x:4,y:y+4)); cross.addLine(to:CGPoint(x:12,y:y+4))
                 cross.move(to:CGPoint(x:8,y:y)); cross.addLine(to:CGPoint(x:8,y:y+8))
-                context.stroke(cross,with:.color(palette.ink.opacity(0.75)),lineWidth:1.1*palette.stroke)
+                context.stroke(cross,with:.color(palette.ink.opacity(palette.legible(0.75))),lineWidth:1.1*palette.stroke)
             }
         }.accessibilityHidden(true)
     }

@@ -42,9 +42,9 @@ struct DarknessIntent:AppIntent {
         var voiceOnly=false
         if #available(iOS 27.0,*) { voiceOnly=systemContext.isVoiceOnly }
         // The park's closure from the app's last park update, said before the score.
-        let answer=DarknessAnswer(park:selected,forecast:sky.planner.forecasts[selected.id],detail:sky.planner.details[selected.id],closure:sky.closures[selected.id],
+        let answer=DarknessAnswer(park:selected,forecast:sky.planner.forecasts[selected.id],detail:sky.planner.details[selected.id],closure:sky.closures[selected.id],danger:sky.danger(selected),
                                   inputs:sky.inputs(selected),forecastsOn:NetworkService.forecasts.isOn(),now:.now,voiceOnly:voiceOnly)
-        return .result(value:answer.night.score.value,dialog:IntentDialog(stringLiteral:answer.dialog),view:DarknessSnippetView(night:answer.night,closure:answer.closure))
+        return .result(value:answer.night.score.value,dialog:IntentDialog(stringLiteral:answer.dialog),view:DarknessSnippetView(night:answer.night,closure:answer.closure,danger:answer.danger))
     }
 }
 /// What Siri's answers about places read, once, and never a request: the copy shared with the
@@ -75,6 +75,8 @@ nonisolated struct IntentSky {
         self.alerts=alerts
         closures=IntentClosure.closures(parks,shared:shared,enabled:enabled,cached:{ _ in alerts })
     }
+    /// A place's danger alert where no closure stands (`IntentClosure.danger`).
+    func danger(_ park: Park) -> String? { IntentClosure.danger(park,shared:shared,cached:{ _ in alerts }) }
     /// What a score here counts and leaves out, as the app's switches and caches say (`ScoreInputs`).
     func inputs(_ park: Park) -> ScoreInputs {
         ScoreInputs(smokeOn:NetworkService.smoke.isOn(),smokeKnown:planner.details[park.id]?.air == nil ? [] : [park.id],alertsOn:NetworkService.alerts.isOn(),alerts:alerts)
@@ -93,6 +95,17 @@ nonisolated enum IntentClosure {
         guard cache.alerts[code] != nil else { return saved }
         return cache.closure(for:park)
     }
+    /// The park's danger alert where no closure stands, from the same copy the closure is read from
+    /// (`closure(_:shared:)`), so one the newer alerts cleared is never said.
+    static func danger(_ park:Park,shared:SavedSkySnapshot?,enabled:Bool=NetworkService.alerts.isOn(),cached:(Park)->ParkAlertsCache?={ ParkStore.stored([$0]) })->String? {
+        guard closure(park,shared:shared,enabled:enabled,cached:cached) == nil else { return nil }
+        let saved=shared?.danger(park)
+        guard enabled, let code=park.nps, let cache=cached(park) else { return saved }
+        // A copy from before Nyx shared danger alerts (`dangers` nil) says nothing about them: the alerts on disk do.
+        if shared?.dangers != nil, let stamp=shared?.closuresUpdated, stamp>=cache.updated { return saved }
+        guard cache.alerts[code] != nil else { return saved }
+        return cache.danger(for:park)
+    }
     /// Every closure among these places, by park id. `cached`: the alerts on disk, read once by the caller.
     static func closures(_ parks:[Park],shared:SavedSkySnapshot?,enabled:Bool,cached:(Park)->ParkAlertsCache?)->[String:String] {
         Dictionary(parks.compactMap { park in closure(park,shared:shared,enabled:enabled,cached:cached).map { (park.id,$0) } },uniquingKeysWith:{ first,_ in first })
@@ -105,20 +118,22 @@ nonisolated struct DarknessAnswer:Sendable {
     let dialog:String
     /// The closure the dialog leads with, for the card beside it.
     let closure:String?
+    /// The danger alert it leads with where no closure stands.
+    let danger:String?
     /// `closure` is the park's closure as Nyx words it beside the score; `inputs`, what the score counts
     /// and leaves out (smoke, whether closures were checked; the detail's smoke is counted in); `voiceOnly`
     /// (iOS 27, no screen in view) keeps the closure, the score and the one caveat that matters.
-    init(park:Park,forecast:Forecast?,detail:ForecastDetail?,closure:String?=nil,inputs:ScoreInputs?=nil,forecastsOn:Bool=true,now:Date,voiceOnly:Bool=false) {
+    init(park:Park,forecast:Forecast?,detail:ForecastDetail?,closure:String?=nil,danger:String?=nil,inputs:ScoreInputs?=nil,forecastsOn:Bool=true,now:Date,voiceOnly:Bool=false) {
         let sky=AstronomyEngine().conditions(for:park,on:park.currentNight(at:now))
         night=NightPlanner.night(park:park,sky:sky,forecast:forecast,detail:detail,now:now)
-        self.closure=closure
+        self.closure=closure; self.danger=closure == nil ? danger : nil
         var inputs=inputs
         if detail?.air != nil { inputs?.smokeKnown.insert(park.id) }
-        dialog=Self.dialog(night,closure:closure,inputs:inputs,forecastsOn:forecastsOn,voiceOnly:voiceOnly)
+        dialog=Self.dialog(night,closure:closure,danger:danger,inputs:inputs,forecastsOn:forecastsOn,voiceOnly:voiceOnly)
     }
     /// Without `inputs`, the answer says nothing of smoke left out or closures unchecked.
-    static func dialog(_ night:Night,closure:String?,inputs:ScoreInputs?=nil,forecastsOn:Bool=true,voiceOnly:Bool)->String {
-        (inputs?.answer(night,closure:closure,forecastsOn:forecastsOn) ?? TonightAnswer(night:night,closure:closure,forecastsOn:forecastsOn)).dialog(voiceOnly:voiceOnly)
+    static func dialog(_ night:Night,closure:String?,danger:String?=nil,inputs:ScoreInputs?=nil,forecastsOn:Bool=true,voiceOnly:Bool)->String {
+        (inputs?.answer(night,closure:closure,danger:danger,forecastsOn:forecastsOn) ?? TonightAnswer(night:night,closure:closure,danger:danger,forecastsOn:forecastsOn)).dialog(voiceOnly:voiceOnly)
     }
 }
 /// Siri's card for tonight's score: the score on a still dial (Siri shows a snapshot, so nothing
@@ -127,6 +142,8 @@ struct DarknessSnippetView:View {
     let night:Night
     /// The park's closure, as the spoken answer says it first and the best-night card shows it.
     var closure:String?=nil
+    /// The park's danger alert, where no closure stands.
+    var danger:String?=nil
     @Environment(\.colorSchemeContrast) private var contrast
     /// The app's night look, so a night-vision evening is not lit up by a white card.
     private var palette:NyxPalette { NightLook(contrast:contrast).palette }
@@ -138,7 +155,8 @@ struct DarknessSnippetView:View {
                 Text(night.park.shortName).font(.system(.title3,design:.serif)).fixedSize(horizontal:false,vertical:true)
                 Text(night.score.band.label).bandWord(.headline,ink:palette.ink)
                 // The one line that must never be lost: beside the score, as on the park's page.
-                if let closure { Label(closure,systemImage:"exclamationmark.triangle").font(.caption).labelStyle(.caution).fixedSize(horizontal:false,vertical:true) }
+                if let closure { Label(closure,systemImage:ClosureLine.symbol).font(.caption).labelStyle(.caution).fixedSize(horizontal:false,vertical:true) }
+                else if let danger { Label(DangerLine.shown(danger),systemImage:DangerLine.symbol).font(.caption).fixedSize(horizontal:false,vertical:true) }
                 HStack(spacing:8) {
                     MoonDisc(illumination:night.sky.moon.illumination,waxing:night.sky.moon.waxing,southern:night.park.latitude<0)
                         .frame(width:22,height:22).accessibilityIgnoresInvertColors()
@@ -157,11 +175,11 @@ struct DarknessSnippetView:View {
         .modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red))
         .environment(\.colorScheme,.dark)
         .accessibilityElement(children:.ignore)
-        .accessibilityLabel(Self.spoken(night,closure:closure))
+        .accessibilityLabel(Self.spoken(night,closure:closure,danger:danger))
     }
     /// What VoiceOver reads for the card: the closure first, as the dialog says it.
-    static func spoken(_ night:Night,closure:String?)->String {
-        ClosureLine.around(night.spokenSummary(.snippet),park:night.park,closure:closure)
+    static func spoken(_ night:Night,closure:String?,danger:String?=nil)->String {
+        ClosureLine.around(night.spokenSummary(.snippet),park:night.park,closure:closure,danger:danger)
     }
 }
 /// The celestial gauge's arc and numeral, drawn once: for snapshots (Siri) where nothing animates.

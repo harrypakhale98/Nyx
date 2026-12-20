@@ -68,8 +68,10 @@ import WidgetKit
         // The chooser's pick stood in until the iPhone named Tonight's places; a place kept on purpose stays.
         let released = context.releasesPin(pinned, provisional: WatchSky.pinIsProvisional)
         if released { keep(nil) }
-        // The faces read the context too, so they reload when what it says changed, not only when it was sent again.
-        publish(force: released || previous?.sent(at: .distantPast) != context.sent(at: .distantPast))
+        // The faces read the context too, so they reload when something they read changed (`readsSameOnFaces`),
+        // not when it was only sent again or changed what the app alone reads (ranges, aurora, alerts notes).
+        // A change to the snapshot they read reloads them whatever this says (`publish`).
+        publish(force: released || !(previous.map { context.readsSameOnFaces(as: $0) } ?? false))
     }
     /// A newer set of Moon pictures replaces the stored one whole, less any night already over, so
     /// the watch keeps one small file that never grows.

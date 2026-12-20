@@ -432,16 +432,28 @@ struct HorizonTests {
         #expect(NightAccess.shared.rules("grba", spot: "Mather Overlook").count==1)
         #expect(grba.viewingSpots[2].localizedNote.hasPrefix("Outside the park"))
     }
+    /// Zion's Checkerboard Mesa Pullout sits below sandstone walls; Canyonlands' Grand View Point is
+    /// the end of a mesa above the canyons, open all round. Since the spots were re-sourced
+    /// (2026-12-15) the pullout is where the Park Service maps its parking lot (NPS GIS), 768 m from
+    /// the old rounded point, which stood closer under the mesa's face (walls to 35° then); the walls
+    /// there reach about 19°, highest to the south, and every profile here passed the Copernicus
+    /// cross-check (Research/notes/horizons.md). Mather Point's federal point (84 m from the old)
+    /// is back from the tip of its promontory, so the rim beside it rises to about 3.4°: still a low
+    /// rim horizon, no longer under `Horizon.open`, which is why the open rim here is Grand View Point.
     @Test func canyonAgainstRim() throws {
         let table=try #require(Horizon.Table.load())
         let canyon=try #require(table.spot("Checkerboard Mesa Pullout", park: "zion"))
-        let rim=try #require(table.spot("Mather Point", park: "grca"))
-        #expect(canyon.highest.altitude>30 && rim.highest.altitude<Horizon.open)
-        #expect((1500...2400).contains(rim.elevation))
-        #expect(canyon.altitude(toward: 135)>30 && canyon.altitude(toward: 495)==canyon.altitude(toward: 135))
+        let rim=try #require(table.spot("Grand View Point", park: "cany"))
+        #expect(canyon.highest.altitude>15 && rim.highest.altitude<Horizon.open)
+        #expect((1500...2400).contains(rim.elevation) && (1500...2400).contains(canyon.elevation))
+        #expect((135...225).contains(canyon.highest.azimuth))
+        #expect(canyon.altitude(toward: 135)>10 && canyon.altitude(toward: 495)==canyon.altitude(toward: 135))
+        let mather=try #require(table.spot("Mather Point", park: "grca"))
+        #expect(mather.highest.altitude<5 && canyon.highest.altitude>3*mather.highest.altitude)
         let us=Locale(identifier: "en_US"), metric=Locale(identifier: "en_GB")
         #expect(SpotTerrain.line(rim, locale: metric).contains("Open horizon"))
-        #expect(SpotTerrain.line(canyon, locale: us).contains("ft") && SpotTerrain.line(canyon, locale: us).contains("southeast"))
+        #expect(SpotTerrain.line(canyon, locale: us).contains("ft") && SpotTerrain.line(canyon, locale: us).contains("south"))
+        #expect(!SpotTerrain.line(canyon, locale: us).contains("Open horizon"))
     }
     /// From the canyon floor the walls hide the core for part or all of a summer night; from the
     /// rim nothing changes.

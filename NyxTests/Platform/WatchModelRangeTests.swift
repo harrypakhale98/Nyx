@@ -13,7 +13,7 @@ struct WatchModelRangeTests {
         let jotr = try park("jotr"), now = Date(timeIntervalSince1970: 1_794_182_400 + 20*3600)
         // The disagreeing-models fixture: a different spread each night, so some nights have a range.
         let fixture = try #require(DebugForecasts(state: "disagree", parks: [jotr], now: now))
-        let model = PlanModel(defaults: try #require(UserDefaults(suiteName: "WatchModelRangeTests")))
+        let model = PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: try #require(UserDefaults(suiteName: "WatchModelRangeTests")))
         model.pinClock(now); model.presentOverride = now
         model.forecasts = fixture.forecasts; model.details = fixture.details
         let ranges = SavedSkySync.modelRanges(model, ids: ["jotr", "jotr"])

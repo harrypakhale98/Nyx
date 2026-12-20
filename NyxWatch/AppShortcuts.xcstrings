@@ -115,8 +115,7 @@
             "values": [
               "Schalte die Nachtsicht in ${applicationName} ein",
               "${applicationName} Nachtsicht einschalten",
-              "Schalte die ${applicationName}-Nachtsicht ein",
-              "Rotlicht an in ${applicationName}"
+              "Schalte die ${applicationName}-Nachtsicht ein"
             ]
           }
         },
@@ -125,8 +124,7 @@
             "state": "translated",
             "values": [
               "Turn on night vision in ${applicationName}",
-              "Turn on ${applicationName} night vision",
-              "Red light on in ${applicationName}"
+              "Turn on ${applicationName} night vision"
             ]
           }
         },
@@ -135,8 +133,7 @@
             "state": "translated",
             "values": [
               "Activa la visión nocturna en ${applicationName}",
-              "Activa la visión nocturna de ${applicationName}",
-              "Enciende la luz roja en ${applicationName}"
+              "Activa la visión nocturna de ${applicationName}"
             ]
           }
         },
@@ -145,8 +142,7 @@
             "state": "translated",
             "values": [
               "Active la vision nocturne dans ${applicationName}",
-              "Active la vision nocturne de ${applicationName}",
-              "Lumière rouge dans ${applicationName}"
+              "Active la vision nocturne de ${applicationName}"
             ]
           }
         },
@@ -157,9 +153,7 @@
               "${applicationName}でナイトビジョンをオン",
               "${applicationName}でナイトビジョンをオンにして",
               "${applicationName}のナイトビジョンをオン",
-              "${applicationName}のナイトビジョンをオンにして",
-              "${applicationName}で赤色ライトをオン",
-              "${applicationName}で赤い光にして"
+              "${applicationName}のナイトビジョンをオンにして"
             ]
           }
         }

@@ -48,9 +48,9 @@ struct AfterDarkPanel: View {
     private func row(_ rule: NightAccess.Rule) -> some View {
         Label {
             VStack(alignment: .leading, spacing: 4) {
-                Text(rule.title).font(.subheadline.weight(.medium)).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
+                Text(rule.shownTitle).font(.subheadline.weight(.medium)).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
                 if let line = rule.monthLine(month) { Text(line).font(.caption.weight(.medium)).foregroundStyle(palette.ink) }
-                Text(rule.note).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
+                Text(rule.shownNote).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
                 if let url = rule.source {
                     Button { openURL(url) } label: { Text("Park Service page").font(.caption).frame(minHeight: 44, alignment: .leading).contentShape(Rectangle()) }
                         .foregroundStyle(palette.ink)

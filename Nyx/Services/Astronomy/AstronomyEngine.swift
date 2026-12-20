@@ -8,7 +8,10 @@ nonisolated protocol AstronomyProviding: Sendable {
 /// Solar coordinates: NOAA / Meeus equations (geometric altitude; -0.833° rise/set).
 /// Lunar position: truncated Meeus periodic series plus topocentric parallax.
 /// Roots bracketed every 5 minutes, bisected to <1 second. Terrain/refraction are
-/// not modeled. Target: Sun ±2 min, Moon ±15 min.
+/// not modeled. Target: Sun ±2 min, Moon ±15 min. Measured against USNO on 2026-12-15: Sun rise,
+/// set and civil dusk within 0.5 min, Moon rise and set within 1 min at all 34 events checked
+/// (mid-latitude, Alaska, Hawaiʻi, American Samoa, the Virgin Islands; Research/notes/accuracy.md),
+/// gated at 60 s by `NyxTests.publishedRiseSet` and `ScienceTests.polarAndTropicalReferences`.
 /// The Moon as seen from one place and moment. Angles are radians; screen angles are measured
 /// counterclockwise from "up", where up is the observer's zenith.
 nonisolated struct MoonGeometry: Sendable, Equatable {

@@ -300,7 +300,7 @@ import UIKit
         // VoiceOver's swipe up and down move the clock half an hour, as a drag across the sky does.
         domeAccess.systemActions = [.increment, .decrement]
         domeAccess.label = LocalizedStringResource(stringLiteral: String(localized: "Sky over \(park.shortName) at \(park.time(moment.date))"))
-        domeAccess.value = LocalizedStringResource(stringLiteral: Self.summary(moment, moon: plan.sky.moon, cloud: cloud))
+        domeAccess.value = LocalizedStringResource(stringLiteral: Self.summary(moment, moon: plan.sky.moon, clouds: Self.spokenClouds(plan, at: moment.date)))
         dome.components.set(domeAccess)
 
         placeMoon(plan: plan, moment: moment, facing: facing, palette: palette, light: light)
@@ -340,7 +340,7 @@ import UIKit
         placeCompass(facing: facing, palette: palette, typeSize: typeSize)
         placeCard(selected: selected, moment: moment, plan: plan, facing: facing, palette: palette, typeSize: typeSize, coreWashed: coreWashed, moving: moving)
         let night = park.dayLabel(plan.sky.evening)
-        let plaqueText = Sentences.join([VisionModel.honesty(plan, inSky: true), String(localized: "Ahead is \(Compass.name(facing)), not your room's real north.")])
+        let plaqueText = Sentences.join([VisionModel.honesty(plan, inSky: true), String(localized: "Ahead of you is \(Compass.name(facing)) at the park, whichever way your room faces.", comment: "The sky is drawn as seen at the park, facing this compass direction (south, or north in the southern hemisphere), and is not turned to match the room around the person.")])
         // Scaled by its distance from the eye, so it reads at the size it would at one metre.
         let plaquePosition: SIMD3<Float> = [0, -0.95, -1.9]
         label(plaque, SkyLabel(title: park.shortName, detail: plaqueText, style: .plaque, palette: palette, typeSize: typeSize),
@@ -836,14 +836,21 @@ import UIKit
     }
     /// The sky at the clock's moment in words. The Moon's figure is the night's (`moon`), the one the
     /// window, the Moon volume and the iPhone give, so one night never reads two percentages.
-    static func summary(_ moment: SkyMoment, moon: MoonPhase, cloud: Double? = nil) -> String {
-        var parts = [moment.twilight]
-        if let cloud { parts.append(String(localized: "Forecast clouds about \(Percent.text(Int((cloud*100).rounded()))) of the sky")) }
+    /// `clouds`: what the window's written sky says of the hour's clouds (`spokenClouds`).
+    static func summary(_ moment: SkyMoment, moon: MoonPhase, clouds: [String] = []) -> String {
+        var parts = [moment.twilight] + clouds
         parts.append(moment.moon.up ? String(localized: "Moon \(moment.moon.place), \(Percent.text(moon.percentLit)) lit") : String(localized: "Moon below the horizon"))
         // "Jupiter 32° up in the southeast": one localized phrase, so a language can order it its own way.
         parts += moment.visiblePlanets.map { String(localized: "\($0.name) \($0.place)", comment: "A body in the sky and where it is: Jupiter 32° up in the southeast") }
         if moment.coreShown { parts.append(String(localized: "\(moment.core.name) \(moment.core.place)", comment: "A body in the sky and where it is: Jupiter 32° up in the southeast")) }
         return Phrase.sentences(parts)
+    }
+    /// The hour's clouds as the window's written sky gives them (`NightPlan.cloudLine`), every hour: the
+    /// cover drawn, an early look said as one, or "No cloud forecast yet." where none reaches the night.
+    static func spokenClouds(_ plan: NightPlan, at moment: Date) -> [String] {
+        let line = plan.cloudLine(at: moment)
+        // A night on the usual clouds has no forecast hour to name: its sentence stands alone.
+        return plan.night.basis == .usual ? [line] : [String(localized: "Forecast clouds"), line]
     }
     /// The Milky Way, drawn once by `nyxMilkyWay` (SkyShaders.metal): about 50 ms on the GPU.
     static func milkyWayImage() -> CGImage? {

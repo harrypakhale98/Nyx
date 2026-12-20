@@ -8,6 +8,12 @@ struct LongViewPage: View {
     @Environment(\.nyx) private var palette
     @Environment(\.dynamicTypeSize) private var typeSize
     let park: Park
+    /// A closure for previews, where no park alerts are loaded; the park's own (`PlanModel.closure`) otherwise.
+    var previewClosure: String?=nil
+    private var closure: String? { previewClosure ?? model.closure(park) }
+    /// A danger alert for previews, in the same way; said only where no closure stands.
+    var previewDanger: String?=nil
+    private var danger: String? { previewDanger ?? model.danger(park) }
     @State private var weekends: [DarkWeekends.Weekend]?
     @State private var season: CoreSeason??
     @State private var explaining=false
@@ -19,6 +25,10 @@ struct LongViewPage: View {
                 VStack(alignment:.leading,spacing:6) {
                     Eyebrow(text:"The next six months")
                     Text(park.shortName).font(.system(.largeTitle,design:.serif)).foregroundStyle(palette.ink).accessibilityAddTraits(.isHeader)
+                    // A closure first, under the place's name, before any weekend is planned around it: these
+                    // nights go into a calendar in one tap (`ClosureLabel`, as under every score).
+                    if let closure { ClosureLabel(closure,prominence:.hero,centered:false).hangingScrim().padding(.vertical,4) }
+                    else if let danger { DangerLabel(danger).padding(.vertical,4) }
                     Text(DarkWeekends.header(weekends ?? []))
                         .font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
                 }
@@ -27,7 +37,7 @@ struct LongViewPage: View {
                     if let weekends {
                         if weekends.isEmpty { Text("No weekends near a new moon in the next six months.").foregroundStyle(palette.muted) }
                         ForEach(Array(weekends.enumerated()),id:\.element.id) { index,weekend in
-                            if index>0 { Divider().overlay(palette.line) }
+                            if index>0 { Divider().overlay(palette.rule) }
                             row(weekend)
                         }
                     } else {
@@ -44,7 +54,7 @@ struct LongViewPage: View {
                     .sensoryFeedback(.selection,trigger:outcome) { _,new in if case .added = new { return true }; return false }
                     if let outcome { Text(outcomeText(outcome)).font(.subheadline).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) }
                     // For another calendar app, or to send to someone: the same nights as a file.
-                    ShareLink(item:DarkNightsCalendar(park:park,nights:nights,closure:model.closure(park)),
+                    ShareLink(item:DarkNightsCalendar(park:park,nights:nights,closure:model.closure(park),danger:model.danger(park)),
                               preview:SharePreview(String(localized:"Dark weekends at \(park.shortName)"),image:Image(systemName:"calendar"))) {
                         Text("Share as a calendar file").font(.footnote).frame(minHeight:44,alignment:.leading)
                     }
@@ -92,7 +102,7 @@ struct LongViewPage: View {
     }
     private func addAll(_ nights: [Night]) {
         adding=true
-        Task { outcome=await CalendarWriter.add(nights,closure:model.closure(park)); adding=false }
+        Task { outcome=await CalendarWriter.add(nights,closure:model.closure(park),danger:model.danger(park)); adding=false }
     }
     private func outcomeText(_ outcome: CalendarWriter.Outcome) -> String {
         switch outcome {
@@ -105,7 +115,7 @@ struct LongViewPage: View {
     private func row(_ weekend: DarkWeekends.Weekend) -> some View {
         let best=weekend.best
         // The usual clouds go unsaid on a row: the page says it once above. A row the forecast reaches,
-        // or one that counts no clouds, says so (`DarkWeekends.rowLabels`).
+        // one that counts no clouds, or one whose better night has no true darkness says so (`DarkWeekends.rowLabels`).
         let words=VStack(alignment:.leading,spacing:4) {
             Text("\(park.dayLabel(weekend.firstNight.id)) – \(park.dayLabel(weekend.secondNight.id))").font(.system(.title3,design:.serif)).foregroundStyle(palette.ink)
             Text(verbatim:([DarkWeekends.newMoonLine(weekend)]+DarkWeekends.rowLabels(weekend)).joined(separator:" · ")).font(.subheadline).foregroundStyle(palette.muted)
@@ -124,6 +134,9 @@ struct LongViewPage: View {
         .accessibilityLabel(DarkWeekends.spoken(weekend))
         .accessibilityHint("Opens the darker night at the park.")
         .accessibilityAddTraits(.isButton)
+        // Voice Control: the first night alone ("October 9"), or the dates as the row shows them.
+        .accessibilityInputLabels([Text(verbatim:weekend.firstNight.id.formatted(Date.FormatStyle(calendar:park.calendar,timeZone:park.timeZone).month(.wide).day())),
+                                   Text("\(park.dayLabel(weekend.firstNight.id)) – \(park.dayLabel(weekend.secondNight.id))")])
     }
 }
 
@@ -156,6 +169,14 @@ struct LongViewLink: View {
 #Preview("The next six months • AX5") {
     let m=PlanModel()
     if let p=m.home { NavigationStack { LongViewPage(park:p) }.environment(m).dynamicTypeSize(.accessibility5).preferredColorScheme(.dark) }
+}
+#Preview("The next six months • closure") {
+    let m=PlanModel()
+    if let p=m.home { NavigationStack { LongViewPage(park:p,previewClosure:"Keys View Road closed at night for repairs through the end of the month") }.environment(m).preferredColorScheme(.dark) }
+}
+#Preview("The next six months • danger") {
+    let m=PlanModel()
+    if let p=m.home { NavigationStack { LongViewPage(park:p,previewDanger:"Extreme heat. Carry water and avoid hiking after 10 a.m.") }.environment(m).preferredColorScheme(.dark) }
 }
 #Preview("Alaska (no core season)") {
     let m=PlanModel()

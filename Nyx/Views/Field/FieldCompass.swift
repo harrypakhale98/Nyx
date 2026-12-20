@@ -210,7 +210,7 @@ struct FieldCompassView: View {
         if band.visibility>0.02 { drawBand(&context,band:band,pose:pose,size:size,fieldOfView:fov,ink:ink) }
         // Altitude rings at 30° and 60°, and the horizon, each a run of short segments in view;
         // heavier and stronger under Increase Contrast and Bold Text, as every hairline is.
-        let ring=palette.highContrast ? 0.45 : 0.2, horizonLine=palette.highContrast ? 0.9 : 0.7
+        let ring=palette.highContrast ? 0.45 : 0.2, horizonLine=CompassInk.horizon(palette)
         for (altitude,opacity,width) in [(0.0,horizonLine,1.2*palette.stroke),(30.0,ring,0.6*palette.stroke),(60.0,ring,0.6*palette.stroke)] {
             var path=Path(), drawing=false
             for step in 0...180 {
@@ -289,7 +289,7 @@ struct FieldCompassView: View {
         for (dx,dy) in [(1.0,0.0),(-1,0),(0,1),(0,-1)] {
             reticle.move(to:CGPoint(x:w/2+dx*6,y:h/2+dy*6)); reticle.addLine(to:CGPoint(x:w/2+dx*16,y:h/2+dy*16))
         }
-        context.stroke(reticle,with:.color(ink.opacity(0.6)),style:StrokeStyle(lineWidth:1,lineCap:.round))
+        context.stroke(reticle,with:.color(ink.opacity(CompassInk.reticle(palette))),style:StrokeStyle(lineWidth:1,lineCap:.round))
     }
     /// The Milky Way: soft discs along the galactic plane, added together, each as wide as the band is
     /// there and as bright as RealSky's model, dimmed toward the horizon (more air to look through),
@@ -328,12 +328,20 @@ struct FieldCompassView: View {
         arrow.move(to:CGPoint(x:back.x-dy*6,y:back.y+dx*6)); arrow.addLine(to:tip); arrow.addLine(to:CGPoint(x:back.x+dy*6,y:back.y-dx*6))
         context.stroke(arrow,with:.color(ink.opacity(0.85)),style:StrokeStyle(lineWidth:1.4,lineCap:.round,lineJoin:.round))
         // The name sits just inside the arrow; when another name is already there, the arrow alone points.
-        let resolved=context.resolve(Text(name).font(.caption).foregroundStyle(ink.opacity(0.9))), s=resolved.measure(in:size)
+        let resolved=context.resolve(Text(name).font(.caption).foregroundStyle(ink.opacity(0.96))), s=resolved.measure(in:size)
         let at=CGPoint(x:min(max(p.x-dx*(14+s.width/2),s.width/2+4),size.width-s.width/2-4),y:p.y-dy*16)
         let rect=CGRect(x:at.x-s.width/2,y:at.y-s.height/2,width:s.width,height:s.height)
         guard !taken.contains(where:{ $0.intersects(rect) }) else { return }
         taken.append(rect); context.drawLayer { layer in layer.addFilter(.shadow(color:.black,radius:3)); layer.draw(resolved,at:at) }
     }
+}
+
+/// Field mode's marks that carry meaning: the horizon and the reticle where the phone points. Through
+/// night vision's red neither falls under `line`'s 80% (`NyxPalette.legible`). The 30° and 60° rings
+/// stay faint: a reference grid behind the sky, not a mark.
+nonisolated enum CompassInk {
+    static func horizon(_ palette:NyxPalette)->Double { palette.legible(palette.highContrast ? 0.9 : 0.7) }
+    static func reticle(_ palette:NyxPalette)->Double { palette.legible(0.6) }
 }
 
 /// The Milky Way over the park at one moment: its centre line in altitude and azimuth, and how much

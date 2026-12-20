@@ -24,7 +24,8 @@ nonisolated struct GoingNight: Codable, Equatable, Sendable, Identifiable {
 @MainActor @Observable final class GoingNights {
     static let shared=GoingNights()
     static let key="goingNights"
-    static let limit=4
+    /// Read off the main actor too (`NotificationScheduler.nightLimit`).
+    nonisolated static let limit=4
     private(set) var nights: [GoingNight]
     @ObservationIgnored private let defaults: UserDefaults
     init(defaults: UserDefaults = .standard) {
@@ -116,13 +117,13 @@ nonisolated enum GoingCheck {
             return a.night.id<b.night.id
         }
     }
-    /// "Saturday is 86 there." or "Mojave Trails is 81 that night, 70 mi away."
+    /// "Saturday is 86 there." or "Mojave Trails is 81 that night, about 70 mi away in a straight line."
     static func sentence(_ alternative: Alternative) -> String {
         let night=alternative.night
         guard let meters=alternative.meters else {
             return String(localized:"\(night.park.dayLabel(night.id)) is \(NightVerdict.scored(night)) there.")
         }
-        return String(localized:"\(night.park.shortName) is \(NightVerdict.scored(night)) that night, \(DarkerSky.distance(meters)) away.")
+        return String(localized:"\(night.park.shortName) is \(NightVerdict.scored(night)) that night, \(DarkerSky.distance(meters)) away in a straight line.")
     }
     /// The card's line and the alert's body: the score now against the score when chosen, what
     /// holds it down, and the better choice when there is one.
@@ -184,7 +185,7 @@ nonisolated enum TellSomeone {
         components.queryItems=[URLQueryItem(name:"ll",value:String(format:"%.5f,%.5f",latitude,longitude)),URLQueryItem(name:"q",value:label)]
         return components.url
     }
-    static func message(night: Night, spot: ViewingSpot?, closure: String?) -> String {
+    static func message(night: Night, spot: ViewingSpot?, closure: String?, danger: String? = nil) -> String {
         let park=night.park, sky=night.sky
         let place=spot?.name ?? park.shortName
         let latitude=spot?.latitude ?? park.latitude, longitude=spot?.longitude ?? park.longitude
@@ -196,7 +197,7 @@ nonisolated enum TellSomeone {
             lines.append(Sentences.end(String(localized:"Sunset \(park.time(sunset)); true darkness from \(park.time(start)) to \(park.time(end))")))
         }
         if let sunrise=sky.sunrise { lines.append(Sentences.end(String(localized:"I expect to be back by sunrise, \(park.time(sunrise))"))) }
-        if let closure { lines.append(Sentences.end(ClosureLine.spoken(closure))) }
+        if let access=ClosureLine.sentence(closure:closure,danger:danger) { lines.append(access) }
         lines.append(park.countryCode=="US" ? String(localized:"In an emergency there, call 911.") : String(localized:"In an emergency there, call the local emergency number."))
         lines.append(Sentences.end(String(localized:"Times in \(park.timeZoneName)")))
         return lines.joined(separator:"\n")

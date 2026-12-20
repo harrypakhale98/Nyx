@@ -33,7 +33,7 @@
 - [Gateway Arch National Park](https://get-nyx.com/parks/gateway-arch): Bortle 8 (estimate), clearest in September, Milky Way core from March to September
 - [Glacier National Park](https://get-nyx.com/parks/glacier): Bortle 2 (estimate), International Dark Sky Park, clearest in July, Milky Way core from May to June
 - [Glacier Bay National Park & Preserve](https://get-nyx.com/parks/glacier-bay): Bortle 2 (estimate), clearest in February, Milky Way core too low
-- [Grand Canyon National Park](https://get-nyx.com/parks/grand-canyon): Bortle 2 (estimate), International Dark Sky Park, clearest in June, Milky Way core from February to October
+- [Grand Canyon National Park](https://get-nyx.com/parks/grand-canyon): Bortle 2 (estimate), International Dark Sky Park, clearest in June, Milky Way core from March to October
 - [Grand Teton National Park](https://get-nyx.com/parks/grand-teton): Bortle 2 (estimate), clearest in July, Milky Way core from March to September
 - [Great Basin National Park](https://get-nyx.com/parks/great-basin): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to September
 - [Great Sand Dunes National Park & Preserve](https://get-nyx.com/parks/great-sand-dunes): Bortle 2 (estimate), International Dark Sky Park, clearest in September, Milky Way core from March to October
@@ -63,14 +63,14 @@
 - [Rocky Mountain National Park](https://get-nyx.com/parks/rocky-mountain): Bortle 3 (estimate), clearest in September, Milky Way core from March to September
 - [Saguaro National Park](https://get-nyx.com/parks/saguaro): Bortle 5 (estimate), clearest in May, Milky Way core from February to October
 - [Sequoia National Park](https://get-nyx.com/parks/sequoia): Bortle 3 (estimate), clearest in September, Milky Way core from March to October
-- [Shenandoah National Park](https://get-nyx.com/parks/shenandoah): Bortle 4 (estimate), clearest in November, Milky Way core from March to October
+- [Shenandoah National Park](https://get-nyx.com/parks/shenandoah): Bortle 4 (estimate), clearest in November, Milky Way core from March to September
 - [Theodore Roosevelt National Park](https://get-nyx.com/parks/theodore-roosevelt): Bortle 2 (estimate), clearest in July, Milky Way core from April to August
 - [Virgin Islands National Park](https://get-nyx.com/parks/virgin-islands): Bortle 3 (estimate), clearest in February, Milky Way core from February to October
 - [Voyageurs National Park](https://get-nyx.com/parks/voyageurs): Bortle 2 (estimate), International Dark Sky Park, clearest in July, Milky Way core from May to July
 - [White Sands National Park](https://get-nyx.com/parks/white-sands): Bortle 3 (estimate), clearest in May, Milky Way core from February to October
 - [Wind Cave National Park](https://get-nyx.com/parks/wind-cave): Bortle 2 (estimate), clearest in July, Milky Way core from March to September
 - [Wrangell–St. Elias National Park & Preserve](https://get-nyx.com/parks/wrangell-st-elias): Bortle 2 (estimate), clearest in February, Milky Way core too low
-- [Yellowstone National Park](https://get-nyx.com/parks/yellowstone): Bortle 2 (estimate), clearest in July, Milky Way core from April to September
+- [Yellowstone National Park](https://get-nyx.com/parks/yellowstone): Bortle 2 (estimate), clearest in July, Milky Way core from April to August
 - [Yosemite National Park](https://get-nyx.com/parks/yosemite): Bortle 3 (estimate), clearest in August, Milky Way core from March to October
 - [Zion National Park](https://get-nyx.com/parks/zion): Bortle 3 (estimate), International Dark Sky Park, clearest in June, Milky Way core from March to October
 
@@ -100,4 +100,4 @@
 
 ## Data
 
-Clouds: ERA5 reanalysis 2015-2024 (Copernicus Climate Change Service). Sky measurements and park data: National Park Service. Bortle classes are conservative planning estimates, not measurements. Meteor showers: International Meteor Organization. Moon phases computed (Meeus). The app's live forecast comes from Open-Meteo.com (CC BY 4.0).
+Clouds and dawn temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, Hersbach et al. 2020, CC BY 4.0. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains. Sky measurements and park data: National Park Service. Bortle classes are conservative planning estimates, not measurements. Meteor showers: International Meteor Organization. Moon phases computed (Meeus). The app's live forecast comes from Open-Meteo.com (CC BY 4.0).

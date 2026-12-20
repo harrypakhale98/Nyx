@@ -8,11 +8,15 @@ struct NightInspector<Actions: View>: View {
     @Environment(\.nyx) private var palette
     let night: Night
     var isTonight=true
+    /// The park's closure, under the score (`ScoreBreakdownView.closure`).
+    var closure:String?=nil
+    /// The park's danger alert, in its place where no closure stands.
+    var danger:String?=nil
     @ViewBuilder var actions: Actions
     var body: some View {
         ScrollView {
             VStack(alignment:.leading,spacing:22) {
-                ScoreBreakdownView(night:night,isTonight:isTonight,inline:true)
+                ScoreBreakdownView(night:night,isTonight:isTonight,inline:true,closure:closure,danger:danger)
                 actions
             }.padding(.horizontal,22).padding(.vertical,20)
         }
@@ -20,12 +24,12 @@ struct NightInspector<Actions: View>: View {
         // Open to the night like the page beside it: void black, not an indigo box, parted from the
         // month or the park by one starlight hairline that thickens with Increase Contrast and Bold Text.
         .background(Color.black.ignoresSafeArea())
-        .overlay(alignment:.leading) { Rectangle().fill(palette.line).frame(width:0.5*palette.stroke).ignoresSafeArea().accessibilityHidden(true) }
+        .overlay(alignment:.leading) { Rectangle().fill(palette.rule).frame(width:0.5*palette.stroke).ignoresSafeArea().accessibilityHidden(true) }
         .inspectorColumnWidth(min:320,ideal:380,max:440)
     }
 }
 extension NightInspector where Actions == EmptyView {
-    init(night:Night,isTonight:Bool=true) { self.init(night:night,isTonight:isTonight,actions:{ EmptyView() }) }
+    init(night:Night,isTonight:Bool=true,closure:String?=nil) { self.init(night:night,isTonight:isTonight,closure:closure,actions:{ EmptyView() }) }
 }
 #Preview("Inspector") {
     let model=PlanModel()
@@ -39,5 +43,12 @@ extension NightInspector where Actions == EmptyView {
     if let park=model.home {
         NightInspector(night:model.night(park)) { Button("Open this night") {}.secondaryAction() }
             .environment(model).dynamicTypeSize(.accessibility3).preferredColorScheme(.dark)
+    }
+}
+#Preview("Inspector • closure, night vision") {
+    let model=PlanModel()
+    if let park=model.home {
+        NightInspector(night:model.night(park),closure:"Keys View Road closed at night") { Button("Open this night") {}.secondaryAction() }
+            .environment(model).environment(\.nyx,NyxPalette(nightVision:true,highContrast:false)).modifier(NightVisionFilter(enabled:true)).preferredColorScheme(.dark)
     }
 }

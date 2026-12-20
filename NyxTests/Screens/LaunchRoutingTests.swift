@@ -13,7 +13,7 @@ struct LaunchRoutingTests {
     /// Settings kept in a suite of the model's own, so choosing a starting point never touches the app's.
     private static func model() -> PlanModel {
         PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                  detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: isolatedDefaults())
+                  detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
     }
     private static func catalogPlace(_ id: String) throws -> Park { try #require(try TestData.catalog().first { $0.id == id }) }
     private static let spot=Place(spotID: "pin:00000000-0000-4000-8000-0000000000ab", name: "Pullout off Pinto Basin Road", latitude: 33.92, longitude: -115.93,

@@ -193,7 +193,17 @@ import Observation
     var startChosen: Bool { didSet { defaults.set(startChosen,forKey:"startChosen") } }
     /// Tonight's reach, as the crow flies, in metres; shown in miles or kilometres by locale (`SearchRadius`).
     var radiusMeters: Double { didSet { SearchRadius.store(radiusMeters,defaults) } }
-    var weatherEnabled: Bool { didSet { defaults.set(weatherEnabled,forKey:NetworkService.forecasts.key) } }
+    /// Apple Watch says its clouds stopped because of this switch (`CloudSource.forecastsOff`), so it hears the switch at once;
+    /// the widgets' snapshot is written again from the cache too (no request), so a widget says "Cloud forecasts
+    /// off" when it goes off and stops saying it when it comes back on (`SavedSkySnapshot.forecastsOff`).
+    var weatherEnabled: Bool {
+        didSet {
+            defaults.set(weatherEnabled,forKey:NetworkService.forecasts.key)
+            guard weatherEnabled != oldValue, DebugScenario.screen == nil else { return }
+            savedSync.pushWatch(self)
+            Task { [weak self] in if let self { await savedSync.republish(self) } }
+        }
+    }
     /// Apple Watch says when closures were not checked (`WatchContext.alertsOff`), so it hears the switch at once.
     var npsEnabled: Bool {
         didSet {

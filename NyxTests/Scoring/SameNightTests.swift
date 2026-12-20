@@ -151,17 +151,17 @@ import Testing
         let suite = "nyx-pick-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let model = PlanModel(defaults: defaults)
+        let model = PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: defaults)
         model.tonightPickID = "jotr"
         let jotr = try park("jotr")
         #expect(model.tonightPick == "jotr" && model.tonightPickNight == jotr.isoDay(jotr.currentNight(at: model.present)))
         #expect(defaults.string(forKey: "tonightPickNight") == model.tonightPickNight)
         // Days later: the same pick, kept on disk, is no longer tonight's.
         defaults.set("2020-01-01", forKey: "tonightPickNight")
-        let later = PlanModel(defaults: defaults)
+        let later = PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: defaults)
         #expect(later.tonightPickID == "jotr" && later.tonightPick == nil)
         // A pick saved before its night was kept: not handed on until Tonight answers again.
         defaults.removeObject(forKey: "tonightPickNight")
-        #expect(PlanModel(defaults: defaults).tonightPick == nil)
+        #expect(PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: defaults).tonightPick == nil)
     }
 }

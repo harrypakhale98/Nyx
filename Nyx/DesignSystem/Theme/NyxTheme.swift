@@ -54,6 +54,10 @@ extension EnvironmentValues {
 enum NyxMetrics {
     /// A chip, a small field, or the scrim behind one line (a closure under a score).
     static let chipRadius=12.0
+    /// The scrim's inner margin either side of a closure under a score (`ClosureLabel`'s hero). Where the
+    /// closure stands in a leading column, under a numeral and eyebrow that start on the column's edge,
+    /// the scrim hangs out by this much so its glyph starts on that edge too (`hangingScrim`).
+    static let chipInset=12.0
     /// A card that stands as a row or a note: a journal field, a working note, a tile.
     static let rowRadius=18.0
     /// A hero's card: the sky window, the map's place card.
@@ -76,13 +80,20 @@ enum NyxMetrics {
 /// from sitting behind a word.
 struct Panel<Content: View>: View {
     @Environment(\.nyx) private var palette
+    @Environment(\.nyxAccess) private var access
     /// Off for a page's first section (the navigation bar is its edge) and after a list with its own separators.
     var rule=true
     @ViewBuilder var content: Content
     var body: some View {
         VStack(alignment:.leading,spacing:0) { content }.padding(.top,rule ? NyxMetrics.cardPadding : 4).padding(.bottom,NyxMetrics.cardPadding*0.6).frame(maxWidth:.infinity,alignment:.leading)
-            .background { SectionVeil(opacity:palette.nightVision ? 0.85 : 0.6,fadesTop:rule) }
-            .overlay(alignment:.top) { if rule { Rectangle().fill(palette.line).frame(height:0.5*palette.stroke).accessibilityHidden(true) } }
+            .background { SectionVeil(opacity:Self.veil(palette,reduceTransparency:access.reduceTransparency),fadesTop:rule) }
+            .overlay(alignment:.top) { if rule { Rectangle().fill(palette.rule).frame(height:0.5*palette.stroke).accessibilityHidden(true) } }
+    }
+    /// The veil's darkness: 0.85 wherever glass gives way to solid (Reduce Transparency, Increase
+    /// Contrast, night vision: the same three as `NyxGlass.solid`, which the widgets and Vision Pro that
+    /// compile this file do not), as Settings veils its sky; else 0.6.
+    nonisolated static func veil(_ palette:NyxPalette,reduceTransparency:Bool)->Double {
+        reduceTransparency || palette.nightVision || palette.highContrast ? 0.85 : 0.6
     }
 }
 /// The veil behind a section: dark across its whole height, so no star sits behind a word, and
@@ -141,6 +152,10 @@ struct EyebrowLettering: ViewModifier {
     }
 }
 extension View {
+    /// A line on a scrim (a closure under a score) in a leading column: hung out into the margin by the
+    /// scrim's inner margin (`NyxMetrics.chipInset`), so its glyph starts on the column's edge, with the
+    /// numeral and eyebrow above it, and the scrim alone reaches past.
+    func hangingScrim() -> some View { padding(.leading, -NyxMetrics.chipInset) }
     /// An eyebrow's lettering (`EyebrowLettering`), at the caption size unless another is named.
     func eyebrow(_ style: Font.TextStyle = .caption) -> some View { modifier(EyebrowLettering(style:style)) }
     /// A card's surface, one rule everywhere: continuous corners at one of `NyxMetrics`' radii, an

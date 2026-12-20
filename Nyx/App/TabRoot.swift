@@ -29,6 +29,9 @@ struct TabRootToolbar: ViewModifier {
             // ⌘N from any tab: the editor the Journal's "Record a night" opens.
             .sheet(isPresented:$recording) { NavigationStack { JournalEditorView() }.nyxPresentation() }
             .onChange(of:commands?.closeSettings) { settings=false }
+            .onChange(of:settings) { _,open in commands?.settingsOpen=open }
+            // This root can go with its Settings still open (Parks, as an iPad window crosses its split).
+            .onDisappear { if settings { commands?.settingsOpen=false } }
             .onChange(of:commands?.sheetRequest) { _,request in
                 // Only over this window's own screen: never a second sheet above one already open
                 // (Settings, a draft, a park from a reminder), where it would land on top of work.

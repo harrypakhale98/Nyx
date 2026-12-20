@@ -69,6 +69,23 @@ struct VisionReachTests {
         let arches = try park("arch")
         #expect(!NightsAhead(park: arches, planner: NightPlanner(forecasts: [:]), now: june).noDarkness)
     }
+    /// Vision Pro's planner and Siri's best night say it in one sentence, built once
+    /// (`Park.noDarknessAhead`): Vision Pro once said "No true darkness in the next 30 nights at this
+    /// latitude." while Siri named the park. Siri adds the best night after the same first sentence.
+    @Test func noTrueDarknessAheadIsOneSentenceEverywhere() throws {
+        let denali = try park("dena"), june = try Self.date("2026-06-21T21:00:00Z")
+        let ahead = NightsAhead(park: denali, planner: NightPlanner(forecasts: [:]), now: june)
+        try #require(ahead.noDarkness)
+        let said = denali.noDarknessAhead(NightPlanner.horizon)
+        #expect(said == "No true darkness at Denali in the next 30 nights.")
+        let answer = try #require(BestNightSearch.answer(parks: [denali], planner: NightPlanner(forecasts: [:]), from: june, nights: NightPlanner.horizon, now: june))
+        try #require(answer.noDarkness)
+        for voiceOnly in [false, true] {
+            let siri = answer.best.spokenSummary(.siriBest(count: answer.count, voiceOnly: voiceOnly, noDarkness: true))
+            #expect(siri.hasPrefix(said + " The best is "), "\(siri)")
+            #expect(siri.contains("\(answer.best.score.value) out of 100."), "\(siri)")
+        }
+    }
     /// Offsets count park-local nights, across the change from daylight time and never below zero.
     @Test func offsetsCountParkNights() throws {
         let park = try park("grsm")

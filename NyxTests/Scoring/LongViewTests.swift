@@ -116,6 +116,24 @@ import Testing
         #expect(text.contains("UID:nyx-jotr-"))
         // No physical line longer than 75 bytes.
         #expect(text.components(separatedBy: "\r\n").allSatisfy { $0.utf8.count <= 75 })
+        // A danger alert is in every night's notes where no closure stands (unfolded: lines break at 75 bytes).
+        func unfolded(_ closure: String?, _ danger: String?) -> String { DarkNightsCalendar(park: jotr, nights: nights, closure: closure, danger: danger).text(now: start).replacingOccurrences(of: "\r\n ", with: "") }
+        #expect(unfolded(nil, "Extreme heat").components(separatedBy: "The last park update listed a safety alert: Extreme heat").count == 3)
+        #expect(unfolded("Keys View Road closed", "Extreme heat") == unfolded("Keys View Road closed", nil))
         #expect(DarkNightsCalendar.escape("a, b; c\nd\\") == "a\\, b\\; c\\nd\\\\")
+    }
+    /// A row whose better night has no true darkness says so first (its score is capped below 40 for
+    /// it), on screen and to VoiceOver; a row with true darkness never does.
+    @Test func aWeekendWithoutTrueDarknessSaysSo() throws {
+        let gaar = try park("gaar"), jotr = try park("jotr")
+        let june = TripDay(year: 2027, month: 6, day: 4).evening(in: gaar)
+        let summer = DarkWeekends.Weekend(newMoon: june, firstNight: night(gaar, june, score: 30), secondNight: night(gaar, gaar.date(june, addingDays: 1), score: 31))
+        try #require(summer.best.sky.darkHours == 0)
+        #expect(DarkWeekends.rowLabels(summer).first == "No true darkness")
+        #expect(DarkWeekends.spoken(summer).contains("No true darkness."))
+        let october = jotr.evening(start)
+        let dark = DarkWeekends.Weekend(newMoon: october, firstNight: night(jotr, october, score: 80), secondNight: night(jotr, jotr.date(october, addingDays: 1), score: 82))
+        try #require(dark.best.sky.darkHours > 0)
+        #expect(!DarkWeekends.rowLabels(dark).contains("No true darkness") && !DarkWeekends.spoken(dark).contains("No true darkness"))
     }
 }

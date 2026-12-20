@@ -71,7 +71,7 @@ nonisolated struct HomeSky: Sendable {
         let whatsUp=WhatsUp(park: place, sky: sky, isTonight: true, table: table, highlights: false)
         planets=whatsUp.planets
         eclipse=whatsUp.events.eclipse?.visible == nil ? nil : whatsUp.eclipse
-        let showerNight=whatsUp.events.shower.flatMap { night in night.hourlyRate>=5 || (night.isPeakNight && WhatsUp.Events.isMajor(night.shower)) ? night : nil }
+        let showerNight=whatsUp.events.shower.flatMap { night in night.hourlyRate>=5 || (night.isPeakNight && WhatsUp.Events.isMajor(night)) ? night : nil }
         // A park keeps the park's own words; anywhere else the rate is for the grid's sky or, without
         // one, a suburban sky, and says which.
         let skyLight=self.light

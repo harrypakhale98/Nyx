@@ -430,7 +430,7 @@ struct PanoramaCanvas: View {
                 rays.move(to:CGPoint(x:p.x+inner*cos(angle),y:p.y+inner*sin(angle)))
                 rays.addLine(to:CGPoint(x:p.x+outer*cos(angle),y:p.y+outer*sin(angle)))
             }
-            context.stroke(rays,with:.color(ink.opacity(0.55)),style:StrokeStyle(lineWidth:0.8,lineCap:.round))
+            context.stroke(rays,with:.color(ink.opacity(options.nightVision ? 0.8 : 0.55)),style:StrokeStyle(lineWidth:0.8,lineCap:.round))
         }
         if options.showsMoon, let moon=sky.moon, let p=frame.point(moon.altitude,moon.azimuth), frame.visible(p,margin:30) {
             let r=7.0, lit=sky.moonIllumination
@@ -454,14 +454,14 @@ struct PanoramaCanvas: View {
         let points=[(0.0,String(localized:"N")),(45,String(localized:"NE")),(90,String(localized:"E")),(135,String(localized:"SE")),(180,String(localized:"S")),(225,String(localized:"SW")),(270,String(localized:"W")),(315,String(localized:"NW"))]
         for (azimuth,name) in points {
             guard let p=frame.point(0,azimuth), p.x>16, p.x<size.width-16 else { continue }
-            let text=context.resolve(Text(name).font(.system(azimuth.truncatingRemainder(dividingBy:90)==0 ? .callout : .caption,design:.serif).weight(.semibold)).foregroundStyle(ink.opacity(azimuth.truncatingRemainder(dividingBy:90)==0 ? 0.9 : 0.6)))
+            let text=context.resolve(Text(name).font(.system(azimuth.truncatingRemainder(dividingBy:90)==0 ? .callout : .caption,design:.serif).weight(.semibold)).foregroundStyle(ink.opacity(options.nightVision ? 0.96 : azimuth.truncatingRemainder(dividingBy:90)==0 ? 0.9 : 0.6)))
             let s=text.measure(in:size)
             // A fixed step under the horizon, so larger letters grow downward, never over the line.
             context.draw(text,at:CGPoint(x:p.x,y:min(size.height-s.height/2-4,p.y+6+s.height/2)))
         }
         // Names, brightest first, never over one another.
         var taken:[CGRect]=[]
-        func label(_ name:String,at p:CGPoint,gap:Double,opacity:Double=0.92) {
+        func label(_ name:String,at p:CGPoint,gap:Double,opacity:Double=options.nightVision ? 0.96 : 0.92) {
             let text=context.resolve(Text(name).font(.system(.footnote,design:.serif)).foregroundStyle(ink.opacity(opacity)))
             let s=text.measure(in:size)
             // `gap` places the name's centre at the default size; larger names keep the same edge clear of the mark.
@@ -493,11 +493,11 @@ struct PanoramaCanvas: View {
         let moonWash=options.showsMoon ? (sky.moon.map { max(0,min(1,$0.altitude/25)) } ?? 0)*sky.moonIllumination : 0
         return (options.bortle.map(BortleScale.limitingMagnitude) ?? 6.6)-2.2*moonWash-4*twilight
     }
-    /// A fully arrived star name's opacity: 0.7 so planets read first, but 0.92 (the planets' own)
-    /// in night vision, where the red filter would take 0.7 below 4.5:1 on black, and full ink under
+    /// A fully arrived star name's opacity: 0.7 so planets read first, but 0.96 (the planets' own)
+    /// in night vision, where the red filter would take 0.7 below 4.5:1 on black (0.92 for protan eyes), and full ink under
     /// Increase Contrast, whose brighter red passes for protan eyes only at full strength.
     nonisolated static func starNameOpacity(nightVision:Bool,highContrast:Bool)->Double {
-        highContrast ? 1 : nightVision ? 0.92 : 0.7
+        highContrast ? 1 : nightVision ? 0.96 : 0.7
     }
     /// At most this many star names on the sky at once.
     nonisolated static let starLabels=6

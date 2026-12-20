@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Nyx
 
-/// Haleakalā past its cloud layers' days, the forecast-only points at Denali and Kenai Fjords, and
+/// Haleakalā past its cloud layers' days, the forecast-only points at Denali, Kenai Fjords and Great Sand Dunes, and
 /// the Moonlight line on nights with no true darkness.
 @MainActor struct SummitAndSitesTests {
     let engine=AstronomyEngine()
@@ -157,16 +157,36 @@ import Testing
         #expect(dena.viewingSpots.isEmpty && kefj.viewingSpots.isEmpty)
         #expect(dena.forecastSite?.sourceURL.hasPrefix("https://www.nps.gov/dena/") == true && kefj.forecastSite?.sourceURL.hasPrefix("https://www.nps.gov/kefj/") == true)
         #expect((dena.latitude, dena.longitude) == (63.29777484, -151.0526568))
-        // Only these two have one; a park with spots keeps its first spot.
+        // Only these and Great Sand Dunes have one (below); a park with spots keeps its first spot.
         let parks=try ParkData.load()
-        #expect(parks.filter { $0.forecastSite != nil }.map(\.id).sorted() == ["dena", "kefj"])
+        #expect(parks.filter { $0.forecastSite != nil }.map(\.id).sorted() == ["dena", "grsa", "kefj"])
+        #expect(parks.allSatisfy { $0.forecastSite == nil || $0.viewingSpots.isEmpty })
         let hale=try park("hale"), first=try #require(hale.viewingSpots.first)
         #expect(hale.forecastPoint == (first.latitude, first.longitude))
         // The terrain horizon stays at the first viewing spot, or the park's own point, never the forecast point.
-        #expect(Horizon.Table.shared.main(dena).map { $0.spot == nil } ?? true)
-        if let main=Horizon.Table.shared.main(hale) { #expect(main.spot == first.name) }
+        // Both parks have a bundled horizon: a missing one is a failure, not a pass.
+        #expect(try #require(Horizon.Table.shared.main(dena)).spot == nil)
+        #expect(try #require(Horizon.Table.shared.main(hale)).spot == first.name)
         // The point round-trips with the park.
         #expect(try JSONDecoder().decode(Park.self, from: JSONEncoder().encode(dena)) == dena)
+    }
+    /// Great Sand Dunes lost its only viewing spot (the Dunes Parking Area, which no federal record
+    /// places), and with it its forecast point fell back to the park's own point in the dune field,
+    /// 9.7 km away. Its clouds are asked for at the visitor centre instead (NPS API record
+    /// C97F05B9-…), 26 m from where 2.16 asked, so a kept forecast still describes its point
+    /// (`ForecastPoints.tolerance`) and the night's sky is still worked out at the park's own point.
+    @Test func greatSandDunesForecastsAtItsVisitorCentre() throws {
+        let grsa=try park("grsa")
+        #expect(grsa.viewingSpots.isEmpty)
+        #expect(grsa.forecastSite?.name == "Great Sand Dunes Visitor Center")
+        #expect(grsa.forecastSite?.sourceURL == "https://www.nps.gov/grsa/planyourvisit/visitor-center.htm")
+        #expect(grsa.forecastPoint == (37.73321, -105.51213))
+        // The point 2.16 asked for (its dropped spot) and the park's own point.
+        let released=Park.distance(grsa.forecastPoint.latitude, grsa.forecastPoint.longitude, 37.733, -105.512)
+        #expect(released < ForecastPoints.tolerance)
+        #expect(Park.distance(grsa.forecastPoint.latitude, grsa.forecastPoint.longitude, grsa.latitude, grsa.longitude) > 9_000)
+        // The horizon stays at the park's own point: a forecast site is never a horizon.
+        #expect(try #require(Horizon.Table.shared.main(grsa)).spot == nil)
     }
 
     // MARK: Moonlight without true darkness

@@ -68,6 +68,9 @@ struct TimeRiver: View {
     /// The three best nights, at least Good, receive the amber glow: by score, which beyond the
     /// forecast already counts the park's usual clouds, never a clear sky.
     private var peaks:Set<Int> { Set(peakOrder) }
+    /// The pointer's night's ring: a step under the chosen night's full ink, and through night vision's
+    /// red never under `line`'s 80% (`NyxPalette.legible`), as it marks a night.
+    nonisolated static func hoverRing(_ palette:NyxPalette)->Double { palette.legible(0.7) }
     /// The night on the river that `date` falls in: its evening (`Park.evening`, noon of the same
     /// park-local day) matched against each night's own, so one calendar is made, not one per night.
     nonisolated static func index(of date:Date,in nights:[Night])->Int? {
@@ -488,7 +491,7 @@ struct TimeRiver: View {
             let p=point(hovered)
             var hairline=Path(); hairline.move(to:CGPoint(x:p.x,y:moonSize+8)); hairline.addLine(to:CGPoint(x:p.x,y:bottom+4))
             context.stroke(hairline,with:.color(palette.line),style:StrokeStyle(lineWidth:0.6*palette.stroke,dash:[2,3]))
-            context.stroke(Path(ellipseIn:CGRect(x:p.x-6,y:p.y-6,width:12,height:12)),with:.color(palette.ink.opacity(0.7)),lineWidth:0.9*palette.stroke)
+            context.stroke(Path(ellipseIn:CGRect(x:p.x-6,y:p.y-6,width:12,height:12)),with:.color(palette.ink.opacity(TimeRiver.hoverRing(palette))),lineWidth:0.9*palette.stroke)
         }
         // A smooth river through every night; the forecast-free stretch is dashed.
         func river(_ range:ClosedRange<Int>)->Path {
@@ -505,7 +508,7 @@ struct TimeRiver: View {
         if let lastForecast, lastForecast>0 { context.stroke(river(0...lastForecast),with:.color(palette.accent),style:StrokeStyle(lineWidth:1.6*palette.stroke,lineCap:.round)) }
         let dashedStart=(lastForecast ?? -1)+1
         if dashedStart<nights.count {
-            context.stroke(river(max(0,dashedStart-1)...(nights.count-1)),with:.color(palette.accent.opacity(0.55)),style:StrokeStyle(lineWidth:1.1*palette.stroke,lineCap:.round,dash:[3,4]))
+            context.stroke(river(max(0,dashedStart-1)...(nights.count-1)),with:.color(palette.accent.opacity(palette.legible(0.55))),style:StrokeStyle(lineWidth:1.1*palette.stroke,lineCap:.round,dash:[3,4]))
         }
 
         // Model spread: a soft vertical glow from the cloudiest model's score to the clearest's,
@@ -526,7 +529,7 @@ struct TimeRiver: View {
         if let lastForecast, lastForecast<nights.count-1 {
             let fx=(x(lastForecast,width:size.width)+x(lastForecast+1,width:size.width))/2
             var tick=Path(); tick.move(to:CGPoint(x:fx,y:top+4)); tick.addLine(to:CGPoint(x:fx,y:bottom))
-            context.stroke(tick,with:.color(palette.ink.opacity(palette.highContrast ? 0.6 : 0.3)),style:StrokeStyle(lineWidth:0.7*palette.stroke,dash:[1,3]))
+            context.stroke(tick,with:.color(palette.ink.opacity(palette.legible(palette.highContrast ? 0.6 : 0.3))),style:StrokeStyle(lineWidth:0.7*palette.stroke,dash:[1,3]))
             let label=context.resolve(Text("forecast ends").font(.caption2).foregroundStyle(palette.muted))
             let measured=label.measure(in:size)
             // Beside the tick, not touching it: the dashes are a hairline, the gap is what reads.
@@ -540,7 +543,10 @@ struct TimeRiver: View {
                 func crosses(_ center:Double)->Bool { abs(stem-center)<half+3 }
                 if crosses(lx) { lx=fx-7-2*half>=0 && !crosses(fx-7-half) ? fx-7-half : clamped(max(stem,fx)+7+half) }
             }
-            context.draw(label,at:CGPoint(x:lx,y:bottom-measured.height/2-2))
+            // How far each night's mark reaches: the chosen one is under its lens, a shower's streak stands over its own.
+            let marks=nights.indices.map { i in (point:point(i),rise:i==index ? lensSize/2 : markers[nights[i].id] != nil ? 21 : 5,fall:i==index ? lensSize/2 : 5) }
+            let atHead=TimeRiver.forecastEndsAtHead(marks,x:lx,half:half,height:measured.height,top:top,bottom:bottom)
+            context.draw(label,at:CGPoint(x:lx,y:atHead ? top+4+measured.height/2 : bottom-measured.height/2-2))
         }
 
         // Thirty nights stand about 11 pt apart on a phone: the floor that keeps an unfilled mark's
@@ -704,4 +710,14 @@ struct RiverTip: Tip {
         Sentences.join([hollow ?? "",String(localized:"Half-filled nights are an early look: a forecast several days ahead, mixed with the usual clouds. The soft glow shows the range of scores from three forecast models.")])
     }
     var image: Image? { Image(systemName:"hand.draw") }
+}
+extension TimeRiver {
+    /// Where "forecast ends" stands beside its tick: at the foot, or at the head where low nights run through
+    /// the words at the foot and the head is clear. Where neither is, the foot, as before. `rise` and `fall`:
+    /// how far a night's mark reaches above and below its point.
+    nonisolated static func forecastEndsAtHead(_ marks:[(point:CGPoint,rise:Double,fall:Double)],x:Double,half:Double,height:Double,top:Double,bottom:Double)->Bool {
+        let near=marks.filter { abs($0.point.x-x)<half+max(8,$0.fall) }
+        func meets(_ upper:Double,_ lower:Double)->Bool { near.contains { $0.point.y+$0.fall>upper && $0.point.y-$0.rise<lower } }
+        return meets(bottom-height-2,bottom-2) && !meets(top+4,top+4+height)
+    }
 }

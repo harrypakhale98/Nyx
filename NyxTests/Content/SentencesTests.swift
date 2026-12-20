@@ -22,6 +22,20 @@ struct SentencesTests {
         #expect(Sentences.join(["Road closed.", "月は沈んでいます。"], language: "ja") == "Road closed. 月は沈んでいます。")
     }
 
+    /// The one choice beside a score in words: the closure, else the danger alert, never both; a blank
+    /// headline is neither.
+    @Test func aClosureIsSaidElseADangerAlert() {
+        let closed="Closure alert: Keys View Road closed", danger="Safety alert: Extreme heat"
+        #expect(ClosureLine.sentence(closure: "Keys View Road closed", danger: "Extreme heat") == ClosureLine.sentence(closure: "Keys View Road closed", danger: nil))
+        #expect(ClosureLine.sentence(closure: "Keys View Road closed", danger: nil)?.hasPrefix(closed) == true)
+        #expect(ClosureLine.sentence(closure: nil, danger: "Extreme heat")?.hasPrefix(danger) == true)
+        #expect(ClosureLine.sentence(closure: " ", danger: "Extreme heat")?.hasPrefix(danger) == true)
+        #expect(ClosureLine.sentence(closure: nil, danger: " ") == nil && ClosureLine.sentence(closure: nil, danger: nil) == nil)
+        #expect(ClosureLine.first("Body.", closure: nil, danger: "Extreme heat") == "\(danger). Body.")
+        #expect(ClosureLine.first("Body.", closure: "Keys View Road closed", danger: "Extreme heat") == "\(closed). Body.")
+        #expect(ClosureLine.first("Body.", closure: nil, danger: nil) == "Body.")
+    }
+
     @Test func emptyPartsAreDropped() {
         #expect(Sentences.join(["", "One.", "", "Two.", ""], language: "en") == "One. Two.")
         #expect(Sentences.join(["", "一。", "", "二。"], language: "ja") == "一。二。")

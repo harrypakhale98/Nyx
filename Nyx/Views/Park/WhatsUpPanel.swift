@@ -37,24 +37,24 @@ struct WhatsUpPanel: View {
             Eyebrow(text:isTonight ? "What's up tonight" : "What's up this night")
             let layout=Self.layout(whatsUp), blocks=Self.blocks(whatsUp)
             ForEach(Array(blocks.shown.enumerated()),id:\.element.id) { index,block in
-                if index>0 { Divider().overlay(palette.line) }
+                if index>0 { Divider().overlay(palette.rule) }
                 self.block(block)
             }
             let hidden=blocks.more.count+layout.mentions.count+notes.count
             if hidden>0 {
-                Divider().overlay(palette.line)
+                Divider().overlay(palette.rule)
                 DisclosureGroup(isExpanded:$showsMore) {
                     VStack(alignment:.leading,spacing:18) {
                         ForEach(Array(blocks.more.enumerated()),id:\.element.id) { index,block in
-                            if index>0 { Divider().overlay(palette.line) }
+                            if index>0 { Divider().overlay(palette.rule) }
                             self.block(block)
                         }
-                        if !blocks.more.isEmpty, !layout.mentions.isEmpty || !notes.isEmpty { Divider().overlay(palette.line) }
+                        if !blocks.more.isEmpty, !layout.mentions.isEmpty || !notes.isEmpty { Divider().overlay(palette.rule) }
                         if !layout.mentions.isEmpty {
                             VStack(alignment:.leading,spacing:10) { ForEach(layout.mentions) { item in mention(item) } }
                         }
                         if !notes.isEmpty {
-                            if !layout.mentions.isEmpty { Divider().overlay(palette.line) }
+                            if !layout.mentions.isEmpty { Divider().overlay(palette.rule) }
                             VStack(alignment:.leading,spacing:10) {
                                 ForEach(notes) { note in
                                     Label { Text(note.text).fixedSize(horizontal:false,vertical:true) } icon:{

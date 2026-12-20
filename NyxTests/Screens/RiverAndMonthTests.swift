@@ -272,4 +272,21 @@ import SwiftUI
         #expect(abs(late-200)<0.5)
         #expect(SkyTurn.Motion(from:100,to:200,velocity:0,start:start).position(at:start.addingTimeInterval(0.1))<early)
     }
+    /// "forecast ends" stands at its tick's foot, goes to the head where low nights run through it there, and
+    /// stays at the foot where the head is no clearer (Glacier in November 2027: an 85 stood inside the words).
+    @Test func forecastEndsStandsWhereNoNightDoes() {
+        func atHead(_ ys:[Double],rise:Double=5,fall:Double=5)->Bool {
+            let marks=ys.enumerated().map { i,y in (point:CGPoint(x:100+Double(i)*11,y:y),rise:rise,fall:fall) }
+            return TimeRiver.forecastEndsAtHead(marks,x:130,half:35,height:14,top:40,bottom:160)
+        }
+        #expect(!atHead([50,50,50,50]))
+        #expect(atHead([150,152,155,150]))
+        #expect(!atHead([50,80,120,150]))
+        // A shower's mark stands over its night and reaches into the words its point alone would clear.
+        #expect(atHead([72,150,150,150]) && !atHead([72,150,150,150],rise:21))
+        // The chosen night's lens reaches down into them too.
+        #expect(atHead([30,150,150,150]) && !atHead([30,150,150,150],rise:15,fall:15))
+        // Nights away from the words do not count.
+        #expect(!TimeRiver.forecastEndsAtHead([(point:CGPoint(x:300,y:155),rise:5,fall:5)],x:130,half:35,height:14,top:40,bottom:160))
+    }
 }

@@ -241,6 +241,16 @@ nonisolated enum JournalYear {
         return calendar
     }
     static func year(_ date: Date, zone: TimeZone) -> Int { calendar(zone).component(.year, from: date) }
+    /// The year whose recap leads the journal on `today`: in December that year's, in the first seven
+    /// days of January the year just ended, and only when the journal holds a night from it; nil
+    /// otherwise. The recap opens on this year, so a night already logged in the new year never
+    /// sends the first week of January to an almost empty page.
+    static func recapSeason(_ today: Date, zone: TimeZone, nights: [LoggedNight]) -> Int? {
+        let calendar=calendar(zone)
+        let month=calendar.component(.month, from: today), year=calendar.component(.year, from: today)
+        let recapYear=month==12 ? year : month==1 && calendar.component(.day, from: today)<=7 ? year-1 : nil
+        return recapYear.flatMap { y in nights.contains { $0.year==y } ? y : nil }
+    }
     static func label(_ year: Int, locale: Locale = .current) -> String {
         let gregorian=calendar(.gmt)
         guard let midyear=gregorian.date(from: DateComponents(year: year, month: 7, day: 1, hour: 12)) else { return year.formatted(.number.grouping(.never)) }
@@ -420,8 +430,8 @@ nonisolated struct YearRecap: Sendable {
                 default: String(localized:"You were out for the penumbral lunar eclipse at \(park.shortName).")
                 }
                 if (best?.rank ?? -1)<1000 { best=(1000,text) }
-            } else if let shower=events.shower, shower.isPeakNight, WhatsUp.Events.isNotable(shower.shower), shower.shower.zhr>(best?.rank ?? -1) {
-                best=(shower.shower.zhr,String(localized:"You were out for the \(shower.shower.localizedName) peak at \(park.shortName)."))
+            } else if let shower=events.shower, shower.isPeakNight, WhatsUp.Events.isNotable(shower), shower.zhr>(best?.rank ?? -1) {
+                best=(shower.zhr,String(localized:"You were out for the \(shower.shower.localizedName) peak at \(park.shortName)."))
             }
         }
         self.phases=phases

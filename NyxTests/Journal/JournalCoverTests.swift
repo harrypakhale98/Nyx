@@ -279,7 +279,7 @@ struct JournalCoverTests {
             let container=try Self.open(place)
             let context=ModelContext(container)
             let orange=try Self.jpeg(.orange), blue=try Self.jpeg(.blue)
-            let editor=JournalEditorModel(restoring: false)
+            let editor=JournalEditorModel(restoring: false, defaults: isolatedDefaults())
             editor.date=Self.night; editor.photos=[orange]
             #expect(await editor.save(context: context, existing: nil))
             let entry=try #require(try context.fetch(FetchDescriptor<JournalEntry>()).first)
@@ -287,7 +287,7 @@ struct JournalCoverTests {
             #expect(try Self.tally(container) == [1, 0, 1, 0])
             let first=try #require(entry.cover?.persistentModelID)
 
-            let changed=JournalEditorModel(entry: entry, restoring: false)
+            let changed=JournalEditorModel(entry: entry, restoring: false, defaults: isolatedDefaults())
             changed.photos=[blue, orange]
             #expect(await changed.save(context: context, existing: entry))
             #expect(entry.cover?.data == PhotoScaling.jpeg(blue, maxPixels: 900) && entry.cover?.persistentModelID != first)
@@ -295,13 +295,13 @@ struct JournalCoverTests {
             // The card that asked for the old cover gets nothing, not the old picture.
             #expect(JournalCovers.data(first, in: container) == nil)
 
-            let emptied=JournalEditorModel(entry: entry, restoring: false)
+            let emptied=JournalEditorModel(entry: entry, restoring: false, defaults: isolatedDefaults())
             emptied.photos=[]
             #expect(await emptied.save(context: context, existing: entry))
             #expect(entry.cover == nil && JournalCovers.picture(of: entry) == nil)
             #expect(try Self.tally(container) == [0, 0, 0, 0])
 
-            let again=JournalEditorModel(entry: entry, restoring: false)
+            let again=JournalEditorModel(entry: entry, restoring: false, defaults: isolatedDefaults())
             again.photos=[orange]
             #expect(await again.save(context: context, existing: entry))
             #expect(try Self.tally(container) == [1, 0, 1, 0])
@@ -326,12 +326,12 @@ struct JournalCoverTests {
                     drawing.fill(CGRect(x: column*100, y: row*100, width: 100, height: 100))
                 } }
             }.jpegData(compressionQuality: 0.9))
-            let editor=JournalEditorModel(restoring: false)
+            let editor=JournalEditorModel(restoring: false, defaults: isolatedDefaults())
             editor.date=Self.night; editor.photos=[photo]
             #expect(await editor.save(context: context, existing: nil))
             let entry=try #require(try context.fetch(FetchDescriptor<JournalEntry>()).first)
             let first=try #require(entry.cover?.persistentModelID)
-            let edited=JournalEditorModel(entry: entry, restoring: false)
+            let edited=JournalEditorModel(entry: entry, restoring: false, defaults: isolatedDefaults())
             edited.notes="The wind dropped after midnight."
             #expect(await edited.save(context: context, existing: entry))
             #expect(entry.notes == "The wind dropped after midnight." && entry.cover?.persistentModelID == first)
@@ -342,16 +342,17 @@ struct JournalCoverTests {
     /// An entry added from Shortcuts with a photo has one cover.
     @Test func anIntentEntryHasOneCover() async throws {
         try await Self.inPlace { place in
-            let container=try Self.open(place)
-            let before=(JournalAccess.container, JournalAccess.unavailable)
-            defer { JournalAccess.configure(container: before.0, unavailable: before.1) }
-            JournalAccess.configure(container: container, unavailable: false)
-            let photo=try Self.jpeg(.orange)
-            _=try await JournalAccess.add(title: nil, message: "Clear and still.", date: Self.night, location: nil,
-                                          files: [IntentFile(data: photo, filename: "night.jpg", type: .jpeg)])
-            let entry=try #require(try ModelContext(container).fetch(FetchDescriptor<JournalEntry>()).first)
-            #expect(entry.cover != nil && entry.legacyThumbnail == nil)
-            #expect(try Self.tally(container) == [1, 0, 1, 0])
+            // JournalAccess is shared: the tests that set it take turns (`JournalAccessTurn`), which puts it back.
+            try await JournalAccessTurn.run {
+                let container=try Self.open(place)
+                JournalAccess.configure(container: container, unavailable: false)
+                let photo=try Self.jpeg(.orange)
+                _=try await JournalAccess.add(title: nil, message: "Clear and still.", date: Self.night, location: nil,
+                                              files: [IntentFile(data: photo, filename: "night.jpg", type: .jpeg)])
+                let entry=try #require(try ModelContext(container).fetch(FetchDescriptor<JournalEntry>()).first)
+                #expect(entry.cover != nil && entry.legacyThumbnail == nil)
+                #expect(try Self.tally(container) == [1, 0, 1, 0])
+            }
         }
     }
     /// Exported, then imported into a new journal: one cover for each night with photos; importing again adds nothing.
@@ -417,7 +418,9 @@ struct JournalCoverTests {
     }
     /// Two hundred nights with 150 KB thumbnails: reading them all as the journal list does takes
     /// under 10 MB, and every card's picture read through the cards' own reads under 15 MB more in
-    /// all. The least of three runs counts, since other tests share the process.
+    /// all. The least of three runs counts. The footprint is the whole process's, which tests running
+    /// beside this one grow at random, so the byte limits are checked with the benchmarks
+    /// (`TEST_RUNNER_NYX_BENCH=1`, run alone); every run checks that all 200 nights and covers read back exactly.
     @Test func listingTheJournalLoadsNoThumbnails() throws {
         try Self.inPlace { place in
             do {
@@ -456,8 +459,11 @@ struct JournalCoverTests {
                 #expect(matches == 200)
                 withExtendedLifetime(entries) {}
             }
-            #expect(try #require(listed.min()) < 10_000_000, "listing: \(listed)")
-            #expect(try #require(read.min()) < 15_000_000, "reading: \(read)")
+            #expect(listed.count == 3 && read.count == 3)
+            if Bench.enabled {
+                #expect(try #require(listed.min()) < 10_000_000, "listing: \(listed)")
+                #expect(try #require(read.min()) < 15_000_000, "reading: \(read)")
+            }
         }
     }
 }

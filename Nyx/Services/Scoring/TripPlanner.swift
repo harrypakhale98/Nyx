@@ -249,18 +249,22 @@ nonisolated enum TripPlanner {
     /// whenever it is up for some of it ("Dark, Moon up, 98% lit"). An early look is not named here:
     /// every place the reason stands beside the band says it there ("Excellent, early look", the word
     /// under a stay's score, `spokenSummary`'s trip line and stay note, the event's basis caption).
-    static func reason(_ night: Night) -> String {
+    /// `clouds` false leaves the clouds out, for a text that has already said what the score rests on.
+    static func reason(_ night: Night, clouds: Bool = true) -> String {
         var parts=[night.sky.moonShort(park:night.park)]
         switch night.sky.moonInDarkness {
         case .allUp, .setsAt, .risesAt, .partial: parts.append(night.sky.moon.litText)
         case .noDarkness, .allFree, .negligible: break
         }
-        if let cloud=night.cloudCover { parts.append(String(localized:"\(Int(cloud.rounded()))% cloud forecast")) }
-        // "Not yet" beyond the forecast's reach, "unavailable" within it, as every surface says it.
-        else if let usual=night.usualCloud { parts.append(night.beyondForecast ? String(localized:"no cloud forecast yet, usually \(Int(usual.rounded()))% cloud") : String(localized:"cloud forecast unavailable, usually \(Int(usual.rounded()))% cloud")) }
-        else { parts.append(night.beyondForecast ? String(localized:"no cloud forecast yet") : String(localized:"cloud forecast unavailable")) }
+        if clouds { parts.append(cloudReason(night)) }
         parts.append(String(localized:"Bortle \(night.park.bortleEstimate)"))
         return Phrase.clauses(parts)
+    }
+    /// "Not yet" beyond the forecast's reach, "unavailable" within it, as every surface says it.
+    private static func cloudReason(_ night: Night) -> String {
+        if let cloud=night.cloudCover { return String(localized:"\(Int(cloud.rounded()))% cloud forecast") }
+        if let usual=night.usualCloud { return night.beyondForecast ? String(localized:"no cloud forecast yet, usually \(Int(usual.rounded()))% cloud") : String(localized:"cloud forecast unavailable, usually \(Int(usual.rounded()))% cloud") }
+        return night.beyondForecast ? String(localized:"no cloud forecast yet") : String(localized:"cloud forecast unavailable")
     }
     /// The plan as plain text for Messages or Notes: one line a night, the best night, and the caveats.
     static func shareText(_ plan: TripPlan, distance: (Double) -> String) -> String {
@@ -289,23 +293,30 @@ nonisolated struct CalendarDraft: Sendable, Equatable {
     let location: String
     let notes: String
     let url: URL?
-    init(stop: TripStop) { self.init(night:stop.night,closure:stop.closure) }
+    init(stop: TripStop, danger: String? = nil) { self.init(night:stop.night,closure:stop.closure,danger:danger) }
     /// A stay of several nights at one park as one event: from the first night's darkness to the
     /// last night's dawn, each night's score in the notes. A single night is `init(stop:)`; nil for none.
-    init?(stay: [TripStop]) {
+    /// `danger`: the park's danger alert, said where no night carries a closure.
+    init?(stay: [TripStop], danger: String? = nil) {
         guard let first=stay.first, let last=stay.last else { return nil }
-        guard stay.count>1 else { self.init(stop:first); return }
+        guard stay.count>1 else { self.init(stop:first,danger:danger); return }
         let park=first.night.park
         let opening=CalendarDraft(night:first.night,closure:first.closure), closing=CalendarDraft(night:last.night,closure:last.closure)
         var lines=stay.map { stop in stop.night.spokenSummary(.stayNote(reason:stop.reason)) }
-        if let closure=stay.compactMap(\.closure).first { lines.append(String(localized:"The last park update listed a closure: \(closure)")) }
+        if let access=Self.access(closure:stay.compactMap(\.closure).first,danger:danger) { lines.append(access) }
         lines.append(String(localized:"Scores are estimates. Check closures and the forecast before you go."))
         self.init(title:opening.title,start:opening.start,end:max(opening.start.addingTimeInterval(3600),closing.end),timeZone:park.timeZone,location:park.name,notes:lines.joined(separator:"\n"),url:opening.url)
     }
     private init(title:String,start:Date,end:Date,timeZone:TimeZone,location:String,notes:String,url:URL?) {
         self.title=title; self.start=start; self.end=end; self.timeZone=timeZone; self.location=location; self.notes=notes; self.url=url
     }
-    init(night: Night, closure: String?) {
+    /// The notes' line on getting in: the closure, else the danger alert, never both. Nyx never
+    /// rewrites a saved event, and its night can be months off, so each is told as what the last update listed.
+    private static func access(closure: String?, danger: String?) -> String? {
+        closure.map { String(localized:"The last park update listed a closure: \($0)") }
+            ?? danger.map { String(localized:"The last park update listed a safety alert: \($0)") }
+    }
+    init(night: Night, closure: String?, danger: String? = nil) {
         let park=night.park, sky=night.sky
         title=String(localized:"Stargazing at \(park.shortName)")
         // True darkness when there is any; otherwise the hours between sunset and sunrise.
@@ -313,9 +324,10 @@ nonisolated struct CalendarDraft: Sendable, Equatable {
         end=max(start.addingTimeInterval(3600),sky.darkEnd ?? sky.sunrise ?? sky.cloudWindow.end)
         timeZone=park.timeZone
         location=park.name
-        var lines=[night.spokenSummary(.eventNote),Sentences.end(TripPlanner.reason(night))]
+        // On the usual clouds the first line has already said there is no forecast and what counts instead.
+        var lines=[night.spokenSummary(.eventNote),Sentences.end(TripPlanner.reason(night,clouds:night.basis != .usual))]
         if sky.darkHours==0 { lines.append(SkyConditions.noDarknessMessage(tonight:false)) }
-        if let closure { lines.append(String(localized:"The last park update listed a closure: \(closure)")) }
+        if let access=Self.access(closure:closure,danger:danger) { lines.append(access) }
         lines.append(String(localized:"Scores are estimates. Check closures and the forecast before you go."))
         notes=lines.joined(separator:"\n")
         url=DeepLink.whatsUp(park:park.id,day:TripDay(night.id,calendar:park.calendar)).url

@@ -24,8 +24,7 @@ final class NyxUITests:XCTestCase {
             XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout:10),"Missing screen: \(title)")
         }
     }
-    /// A hardware keyboard: ⌘2 opens Parks, ⌘F its search. On iPad, where Parks shows the park
-    /// beside the list, ⌘→ moves its river to the next night.
+    /// A hardware keyboard: ⌘2 opens Parks, on every device.
     func testKeyboardCommands() throws {
         continueAfterFailure=false
         let app=offlineApp()
@@ -33,7 +32,17 @@ final class NyxUITests:XCTestCase {
         XCTAssertTrue(app.navigationBars["Tonight"].waitForExistence(timeout:15))
         app.typeKey("2",modifierFlags:.command)
         XCTAssertTrue(app.navigationBars["Parks"].waitForExistence(timeout:10),"⌘2 did not open Parks")
-        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+    }
+    /// On iPad, where Parks shows the park beside the list: ⌘→ moves its river to the next night, ⌘F
+    /// focuses search, ⌘N records a night and ⌘, opens Settings. Reported as skipped on iPhone, never passed.
+    func testKeyboardCommandsOnIPad() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("The park beside the list is iPad's") }
+        continueAfterFailure=false
+        let app=offlineApp()
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Tonight"].waitForExistence(timeout:15))
+        app.typeKey("2",modifierFlags:.command)
+        XCTAssertTrue(app.navigationBars["Parks"].waitForExistence(timeout:10),"⌘2 did not open Parks")
         let river=app.descendants(matching:.any)["Thirty-night darkness timeline"].firstMatch
         XCTAssertTrue(river.waitForExistence(timeout:15),"No park beside the list")
         let before=river.value as? String
@@ -236,7 +245,7 @@ final class NyxUITests:XCTestCase {
         try XCTSkipIf(app.windows.firstMatch.frame.width<860,"The list is not beside the park in a window this narrow")
         let river=app.descendants(matching:.any)["Thirty-night darkness timeline"].firstMatch
         XCTAssertTrue(river.waitForExistence(timeout:20),"No park beside the list")
-        let save=app.buttons.matching(NSPredicate(format:"label IN %@",["Save park","Remove from saved parks"])).firstMatch
+        let save=app.buttons.matching(NSPredicate(format:"label IN %@",["Save park","Remove from saved places"])).firstMatch
         XCTAssertTrue(save.waitForExistence(timeout:5),"No Save in the park's bar")
         XCTAssertGreaterThan(save.frame.minX,app.searchFields.firstMatch.frame.maxX,"Save is not over the park")
         XCTAssertTrue(save.isHittable,"Save is not reachable")

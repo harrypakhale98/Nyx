@@ -41,6 +41,25 @@ nonisolated struct NightPlan: Sendable {
         return SkyDome.cloud(at: moment, forecast: forecast, basis: night.basis, usual: night.usualCloud,
                              reference: window.start.addingTimeInterval(window.end.timeIntervalSince(window.start)/2))
     }
+    /// The clouds at `moment` in words, one line for the window's written sky (`SkyNow`) and the
+    /// immersive sky's spoken summary, so both say the same: the cover drawn (an early look says how
+    /// it was counted), or why none is: the iPhone's "No cloud forecast yet." or "Cloud forecast
+    /// unavailable." (`Night.noForecastSentence`), or a forecast with no value for that hour.
+    func cloudLine(at moment: Date) -> String {
+        cloudValue(at: moment, sentence: true)
+    }
+    /// `cloudLine` as a value beside "Forecast clouds" in the window's written sky: the same words,
+    /// with no full stop where none is drawn ("Cloud forecast unavailable", `Night.basisLabel`), as
+    /// every other value in that list.
+    func cloudValue(at moment: Date, sentence: Bool = false) -> String {
+        if let cloud = cloud(at: moment) {
+            let percent = Percent.text(Int((cloud*100).rounded()))
+            if !night.basis.isEarlyLook { return String(localized: "About \(percent) of the sky this hour") }
+            return night.usualCloud == nil ? String(localized: "About \(percent) of the sky, an early look counted as it stands")
+                : String(localized: "About \(percent) of the sky, an early look eased toward usual clouds")
+        }
+        return (sentence ? night.noForecastSentence : night.basisLabel) ?? String(localized: "None drawn: the forecast has no value for this hour")
+    }
 }
 
 /// Where everything is at one moment of a night, for the immersive sky and for the window's
@@ -137,6 +156,11 @@ nonisolated struct SkyMoment: Sendable {
     var plannerOpen: Bool { plannerWindows > 0 }
     /// Every park's night for the list, scored as `plan` is.
     private(set) var listNights: [String: Night] = [:]
+    /// The list's order: darkest first by the iPhone's ranking (`NightPlanner.ranked`, the sky alone,
+    /// the closure beside the score), as Tonight lists places on the iPhone. Alphabetical only until
+    /// the first nights are scored; while a new night or forecast is being scored, the last ranking
+    /// stays, with its scores, and the new one replaces both at once.
+    private(set) var listedParks: [Park] = []
     /// The darkest of the chosen park's next 14 nights, scored as `plan` is (`NightsAhead`). It
     /// may still be the previous park's for a moment after a change: check its `park`.
     private(set) var ahead: NightsAhead?
@@ -240,6 +264,7 @@ nonisolated struct SkyMoment: Sendable {
         self.now = start
         pinned = now != nil || VisionDebug.date != nil
         self.parks = (parks ?? (try? ParkData.load()) ?? []).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        listedParks = self.parks
         self.weather = weather ?? WeatherService()
         self.summits = summits ?? SummitLayerService()
         self.detailService = detailService ?? ForecastDetailService(extras: false)
@@ -428,12 +453,13 @@ nonisolated struct SkyMoment: Sendable {
                 result[park.id] = NightPlanner.night(park: park, sky: engine.conditions(for: park, on: night), forecast: forecasts[park.id],
                                                      detail: ForecastDetail.vision(layers: layers[park.id], air: smoke[park.id]), now: now)
             }
-            return result
+            return (result, NightPlanner.ranked(Array(result.values)).map(\.park))
         }
         listTask = Task {
-            let nights = await work.value
+            let (nights, ranked) = await work.value
             guard !Task.isCancelled else { return }
             listNights = nights
+            listedParks = ranked
         }
     }
     /// The chosen park's darkest nights from tonight on, off the main thread. Stepping between

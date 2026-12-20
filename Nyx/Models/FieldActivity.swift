@@ -33,12 +33,15 @@ nonisolated struct FieldActivityAttributes: ActivityAttributes {
         var score: Int?=nil
         var band: String?=nil
         var closure: String?=nil
+        /// The park's danger alert where no closure stands, under the closure's rules: once `score` is
+        /// set, nil means none stands. Optional, so a state written before it still decodes.
+        var danger: String?=nil
         /// When that score was worked out: the time of the cloud forecast it rests on.
         var scoredAt: Date?=nil
-        /// The four together, read and written as one.
+        /// The five together, read and written as one.
         var scored: Scored? {
-            get { score.map { Scored(score: $0, band: band ?? "", closure: closure, at: scoredAt ?? updated ?? .distantPast) } }
-            set { score=newValue?.score; band=newValue?.band; closure=newValue?.closure; scoredAt=newValue?.at }
+            get { score.map { Scored(score: $0, band: band ?? "", closure: closure, danger: danger, at: scoredAt ?? updated ?? .distantPast) } }
+            set { score=newValue?.score; band=newValue?.band; closure=newValue?.closure; danger=newValue?.danger; scoredAt=newValue?.at }
         }
     }
     /// A followed night's score as Nyx last worked it out (`ContentState.scored`).
@@ -46,6 +49,8 @@ nonisolated struct FieldActivityAttributes: ActivityAttributes {
         let score: Int
         let band: String
         let closure: String?
+        /// The park's danger alert, where no closure stands.
+        var danger: String?=nil
         /// When the score was worked out: the time of the cloud forecast it rests on.
         let at: Date
     }
@@ -68,11 +73,16 @@ nonisolated struct FieldActivityAttributes: ActivityAttributes {
     var nightID: Date?=nil
     /// The park's closure, as Nyx words it beside the score, when the night was followed.
     var closure: String?=nil
-    /// The score, band and closure the faces show: the state's, once it carries them, else the
+    /// The park's danger alert when the night was followed, where no closure stood. Optional, so an
+    /// activity started by an earlier build still decodes.
+    var danger: String?=nil
+    /// The score, band, closure and danger alert the faces show: the state's, once it carries them, else the
     /// copies made when the night was followed (a state written by build 8).
     func score(_ state: ContentState) -> Int { state.score ?? score }
     func band(_ state: ContentState) -> String { state.band ?? band }
     func closure(_ state: ContentState) -> String? { state.score != nil ? state.closure : closure }
+    /// Never beside a closure: the closure takes its place, as everywhere.
+    func danger(_ state: ContentState) -> String? { closure(state) == nil ? (state.score != nil ? state.danger : danger) : nil }
     /// How long a score may be old before the faces name its day: "94 · Pristine as of Wed".
     static let scoreAgeLimit: TimeInterval=18*3600
     /// The day the shown score was worked out, when that was more than 18 hours before dusk; nil
@@ -98,8 +108,14 @@ nonisolated struct FieldActivityAttributes: ActivityAttributes {
         return String(localized: "\(score(state)) · \(band) as of \(day.formatted(weekday(.abbreviated,locale)))")
     }
     /// What a state's face shows of its night, for deciding whether a refresh changes anything:
-    /// the score line (score, band and the "as of" day in park time) and the closure.
-    func shows(_ state: ContentState) -> [String?] { [scoreLine(state), closure(state)] }
+    /// the score line (score, band and the "as of" day in park time), the closure and the danger alert.
+    func shows(_ state: ContentState) -> [String?] { [scoreLine(state), closure(state), danger(state)] }
+    /// The score as VoiceOver hears it on the Lock Screen, and before arrival (`heading`) the closure,
+    /// else the danger alert, first, as everywhere ("Closure alert: Keys View Road closed at night.
+    /// Darkness score 78, Excellent."): the warning glyph is silent.
+    func spokenScore(_ state: ContentState, heading: Bool, locale: Locale = .current) -> String {
+        ClosureLine.first(spokenScore(state, locale: locale), closure: heading ? closure(state) : nil, danger: heading ? danger(state) : nil)
+    }
     /// What VoiceOver hears for the score: "Darkness score 94, Pristine, as of Wednesday.", or
     /// "…, as of 1:10 AM." on the night's own day.
     func spokenScore(_ state: ContentState, locale: Locale = .current) -> String {
@@ -177,7 +193,7 @@ nonisolated struct FieldActivityAttributes: ActivityAttributes {
     }
     /// Stale when the countdown reaches its milestone (the view then shows the night's remaining
     /// times, not a timer); at dawn when nothing is left.
-    /// `scored` carries the night's latest score, band and closure (`ContentState.scored`).
+    /// `scored` carries the night's latest score, band, closure and danger alert (`ContentState.scored`).
     func content(at now: Date, nightVision: Bool, heading: Bool=false, updated: Date?=nil, scored: Scored?=nil) -> ActivityContent<ContentState> {
         var state=state(at: now, nightVision: nightVision, heading: heading)
         if let updated { state.updated=updated }

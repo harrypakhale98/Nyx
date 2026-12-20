@@ -63,7 +63,7 @@ extension View {
     /// (each section sets `listRowBackground(palette.panel)`), the sky veiled so text stays calm.
     func nightForm()->some View { scrollContentBackground(.hidden).background(NightBackground(veil:0.65)) }
     /// Rows open to the night: clear where the indigo card was, a starlight hairline between them.
-    func openRows(_ palette:NyxPalette)->some View { listRowBackground(Color.clear).listRowSeparatorTint(palette.line) }
+    func openRows(_ palette:NyxPalette)->some View { listRowBackground(Color.clear).listRowSeparatorTint(palette.rule) }
 }
 #Preview("Credits") { NavigationStack { CreditsView() }.environment(PlanModel()).preferredColorScheme(.dark) }
 #Preview("Credits AX5") { NavigationStack { CreditsView() }.environment(PlanModel()).dynamicTypeSize(.accessibility5).preferredColorScheme(.dark) }

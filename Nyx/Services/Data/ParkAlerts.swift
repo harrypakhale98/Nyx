@@ -73,17 +73,25 @@ nonisolated enum AlertRanking {
     }
     /// The one alert that stands beside the score: a true closure, never an amenity notice.
     static func closure(_ alerts: [ParkAlert]) -> ParkAlert? { alerts.first { $0.kind == .closure } }
+    /// The danger alert said beside the score when no closure stands there (`summary`); Apple Watch
+    /// is handed it as a line of its own (`WatchContext.dangers`).
+    static func danger(_ alerts: [ParkAlert]) -> ParkAlert? { closure(alerts) == nil ? alerts.first { $0.kind == .danger } : nil }
     /// What the last park update says beside a park's score, in one line: its closure, else a
     /// danger alert, else that nothing is listed. The iPhone's park page and Tonight, and Vision Pro.
     static func summary(_ alerts: [ParkAlert], park: Park) -> String {
         if let closure=closure(alerts) { return closure.displayTitle(park: park) }
-        if let danger=alerts.first(where: { $0.kind == .danger }) { return danger.displayTitle(park: park) }
+        if let danger=danger(alerts) { return danger.displayTitle(park: park) }
         if alerts.isEmpty { return String(localized: "No alerts in the last park update. Confirm access before travel.") }
         return String(localized: "No closures in the last park update. Check all park alerts before you go.")
     }
 }
 // The closure's own line (`ClosureLine`) is in Sentences.swift, which Apple Watch compiles too.
 extension ParkAlertsCache {
+    /// The park's danger alert where no closure stands (`AlertRanking.danger`), worded as beside the score.
+    nonisolated func danger(for park: Park) -> String? {
+        guard let code=park.nps, let listed=alerts[code] else { return nil }
+        return AlertRanking.danger(listed)?.displayTitle(park: park)
+    }
     /// The park's closure as Nyx words it beside the score; nil without one, or when this update
     /// does not cover the park.
     nonisolated func closure(for park: Park) -> String? {

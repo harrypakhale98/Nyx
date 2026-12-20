@@ -45,19 +45,37 @@ struct MoonHero: View {
                 .contentShape(Circle())
                 // Simultaneous, and only for drags that start sideways, so the page still scrolls through the Moon.
                 .simultaneousGesture(scrub)
-                .accessibilityHidden(true)
+                // The Moon is the one element for VoiceOver: its phase, light, times and (with names on) the
+                // features it shows are its value, so the words beside it are not said twice.
+                .accessibilityElement(children:.ignore)
+                // A fixed name and the night as its value, so adjusting it says which night it now shows.
+                .accessibilityLabel("Moon")
+                .accessibilityValue(Sentences.join([Sentences.end(night.park.dayLabel(night.id)),Self.spoken(night:night,geometry:target.geometry),
+                                                    names ? MoonFeatures.shared.spoken(geometry:target.geometry,side:beside ? 200 : 280) ?? "" : ""]))
+                .accessibilityAdjustableAction { direction in
+                    guard let step else { return }
+                    switch direction {
+                    case .increment: _=step(1)
+                    case .decrement: _=step(-1)
+                    @unknown default: break
+                    }
+                }
+                .accessibilityHint(step == nil ? "" : String(localized:"Swipe up or down to move one night at a time."))
             // Its own stack, so the words keep their spacing whether under the Moon or beside it.
             VStack(spacing:18) {
                 VStack(spacing:6) {
                     Text(night.sky.moon.name).font(.system(.title2,design:.serif)).foregroundStyle(palette.ink).contentTransition(.opacity)
                     Text(night.sky.moon.litText).font(.subheadline).foregroundStyle(palette.muted).contentTransition(.counting(reduced:reduceMotion))
-                }.multilineTextAlignment(.center)
+                }.multilineTextAlignment(.center).accessibilityHidden(true)
                 ViewThatFits(in:.horizontal) {
                     HStack(spacing:28) { times }
                     VStack(spacing:10) { times }
-                }
+                }.accessibilityHidden(true)
                 Text(Self.tiltLine(night:night,moment:target.moment)).font(.caption).foregroundStyle(palette.muted).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true)
+                    // The words are for the eye; VoiceOver hears the Moon's value, as before.
+                    .accessibilityHidden(true)
                 if !MoonFeatures.shared.features.isEmpty {
+                    // Its own element, outside the Moon's, so Voice Control can say "Show names" as VoiceOver reaches it.
                     Button { names.toggle() } label: {
                         Label(names ? "Hide names" : "Show names",systemImage:names ? "tag.slash" : "tag")
                             .font(.subheadline).frame(minHeight:44).contentShape(Rectangle())
@@ -69,22 +87,6 @@ struct MoonHero: View {
             .frame(maxWidth:beside ? .infinity : nil)
         }
         .frame(maxWidth:.infinity)
-        .accessibilityElement(children:.ignore)
-        // A fixed name and the night as its value, so adjusting it says which night it now shows.
-        .accessibilityLabel("Moon")
-        .accessibilityValue(Sentences.join([Sentences.end(night.park.dayLabel(night.id)),Self.spoken(night:night,geometry:target.geometry),
-                                            names ? MoonFeatures.shared.spoken(geometry:target.geometry,side:beside ? 200 : 280) ?? "" : ""]))
-        .accessibilityAdjustableAction { direction in
-            guard let step else { return }
-            switch direction {
-            case .increment: _=step(1)
-            case .decrement: _=step(-1)
-            @unknown default: break
-            }
-        }
-        .accessibilityHint(step == nil ? "" : String(localized:"Swipe up or down to move one night at a time."))
-        // The names button sits inside this one element; VoiceOver reaches it as an action.
-        .accessibilityAction(named:names ? Text("Hide names") : Text("Show names")) { names.toggle() }
         .sensoryFeedback(.selection,trigger:detents)
         // The page holds still during a sideways scrub, as it does for the river's.
         .preference(key:RiverScrubbingKey.self,value:scrubbing==true)

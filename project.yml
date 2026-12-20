@@ -695,6 +695,19 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.harrypakhale.nyx.uitests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Nyx
+  # The watch's own logic (when the faces reload, complication timelines across midnight and DST),
+  # run on a watch simulator inside the watch app (DECISIONS.md "Watch unit tests").
+  NyxWatchTests:
+    type: bundle.unit-test
+    platform: watchOS
+    sources:
+      - path: NyxWatchTests
+    dependencies:
+      - target: NyxWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.harrypakhale.nyx.watchkitapp.tests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Nyx:
     build:
@@ -715,6 +728,10 @@ schemes:
     build:
       targets:
         NyxWatch: all
+        NyxWatchTests: [test]
+    test:
+      targets:
+        - NyxWatchTests
   NyxVision:
     build:
       targets:

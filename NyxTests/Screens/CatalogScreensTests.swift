@@ -161,8 +161,8 @@ struct CatalogScreensTests {
     // MARK: Siri, Shortcuts and Spotlight
 
     @Test func catalogueIdsResolveAndSearchReachesTheWorld() async throws {
-        // In the app, which bundles the catalogue.
-        guard !ParkLibrary.catalog().isEmpty else { return }
+        // The tests run inside the app, which bundles the catalogue: an empty one is a failure, not a skip.
+        try #require(!ParkLibrary.catalog().isEmpty)
         #expect(ParkLibrary.place("wd:Q10973", snapshot: nil)?.name == "Albanyà")
         #expect(ParkLibrary.place("jotr", snapshot: nil)?.id == "jotr")
         #expect(ParkLibrary.place("wd:Q0", snapshot: nil) == nil)
@@ -201,7 +201,7 @@ struct CatalogScreensTests {
     /// When the launch marker changes (a new language), the places abroad are indexed again with the
     /// parks, so none keeps its old-language entry.
     @Test func spotlightIndexesRememberedPlacesWithTheParks() async throws {
-        guard !ParkLibrary.catalog().isEmpty else { return }
+        try #require(!ParkLibrary.catalog().isEmpty)
         let suite = "nyx-spotlight-remembered"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }

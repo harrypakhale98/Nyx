@@ -39,18 +39,206 @@ import Accessibility
         #expect(NyxPalette(nightVision:true,highContrast:true).red == .brighter)
         #expect(NyxPalette(nightVision:true,highContrast:false,brighterRed:true).red == .brighter)
     }
-    /// Hairlines and tracks reach 3:1 (WCAG 1.4.11) by default, in both palettes.
+    /// Hairlines and tracks reach 3:1 (WCAG 1.4.11) on black and on the panel, in all four palettes
+    /// (starlight and night vision, each with and without Increase Contrast), for every eye in red. The
+    /// colours are the palette's own (`NyxPalette.line` and `panel`, resolved as SwiftUI draws them,
+    /// then through night vision's filter), so changing `line` changes what is measured.
     @Test func linesReachThreeToOne() {
-        let starlight=SIMD3(0.961,0.945,0.902), black=SIMD3<Double>(0,0,0)
-        #expect(ColorVision.typical.contrast(starlight*0.4,black)>=3)
-        #expect(ColorVision.typical.contrast(NightTint.standard.rgb*0.7,black)>=3)
+        let environment=EnvironmentValues()
+        /// A colour as it reaches the eye over a backdrop: composited by its opacity, then through
+        /// night vision's grey-and-red filter (`NightVisionFilter`) when that is on.
+        func seen(_ color: Color, over backdrop: SIMD3<Double>, red: NightTint?) -> SIMD3<Double> {
+            let resolved=color.resolve(in: environment)
+            let rgb=SIMD3(Double(resolved.red), Double(resolved.green), Double(resolved.blue)), alpha=Double(resolved.opacity)
+            let composited=rgb*alpha+backdrop*(1-alpha)
+            return red.map { $0.filtered(composited) } ?? composited
+        }
+        func opaque(_ color: Color) -> SIMD3<Double> {
+            let resolved=color.resolve(in: environment)
+            return SIMD3(Double(resolved.red), Double(resolved.green), Double(resolved.blue))
+        }
+        var measured=0
+        for nightVision in [false, true] {
+            for highContrast in [false, true] {
+                let palette=NyxPalette(nightVision: nightVision, highContrast: highContrast)
+                let red=nightVision ? palette.red : nil
+                let visions: [ColorVision]=nightVision ? ColorVision.allCases : [.typical]
+                for (name, backdrop) in [("black", SIMD3<Double>(0, 0, 0)), ("panel", opaque(palette.panel))] {
+                    let ground=red.map { $0.filtered(backdrop) } ?? backdrop
+                    let line=seen(palette.line, over: backdrop, red: red)
+                    for vision in visions {
+                        let ratio=vision.contrast(line, ground), what="line on \(name), night vision \(nightVision), high contrast \(highContrast), \(vision): \(ratio)"
+                        // The standard red's line was 70% until 2026-12-15, 2.88:1 for protan eyes; 80% passes for every eye.
+                        #expect(ratio >= 3, "\(what)")
+                        measured+=1
+                    }
+                    // The control: the same measurement sees a line too faint to pass.
+                    #expect(ColorVision.typical.contrast(seen(palette.ink.opacity(0.2), over: backdrop, red: red), ground) < 3)
+                }
+            }
+        }
+        #expect(measured == 16)
+    }
+    /// Marks that carry meaning and set their own strength (the sky arc's Sun, core, "Now" and darkness
+    /// bar, the river's hover ring, field mode's horizon and reticle) reach 3:1 through night vision's
+    /// red for every eye, on black and on the panel, in both reds, as `line` does: each is read from the
+    /// function its drawing calls, so a mark put back at 70% (2.88:1 for protan eyes) fails here. The marks
+    /// whose opacity is written where they are drawn go through `NyxPalette.legible`, measured at its floor;
+    /// `drawnMarksNeverDimUnderTheLineInRed` holds each of them to it.
+    @Test func meaningfulMarksReachThreeToOneInRed() {
+        let marks: [(String, (NyxPalette) -> Double)] = [
+            ("sky arc Sun", SkyArcInk.sun), ("sky arc core", SkyArcInk.core), ("sky arc Now", SkyArcInk.now),
+            ("sky arc true darkness", SkyArcInk.darkness), ("river hover ring", TimeRiver.hoverRing),
+            ("field horizon", CompassInk.horizon), ("field reticle", CompassInk.reticle),
+            ("the faintest mark `legible` draws", { $0.legible(0) })]
+        let grey=SIMD3<Double>(repeating:1)
+        var measured=0
+        for highContrast in [false, true] {
+            for brighter in [false, true] {
+                let palette=NyxPalette(nightVision:true,highContrast:highContrast,brighterRed:brighter)
+                // The night panel as the filter leaves it (its grey through the red), and black.
+                let panelGrey=0.2126*0.07+0.7152*0.008+0.0722*0.005
+                for (ground, backdrop) in [("black", SIMD3<Double>(0,0,0)), ("panel", palette.red.rgb*panelGrey)] {
+                    for (name, opacity) in marks {
+                        let alpha=opacity(palette)
+                        // Ink is white before the filter: composited over the backdrop's grey, then multiplied by the red.
+                        let seen=palette.red.filtered(grey*alpha)+backdrop*(1-alpha)
+                        for vision in ColorVision.allCases {
+                            let ratio=vision.contrast(seen, backdrop)
+                            #expect(ratio >= 3, "\(name) on \(ground), high contrast \(highContrast), brighter \(brighter), \(vision): \(ratio)")
+                            measured+=1
+                        }
+                    }
+                }
+            }
+        }
+        #expect(measured == 2*2*2*8*ColorVision.allCases.count)
+        // The control: the same measurement sees the old 70% fail for protan eyes in the standard red.
+        let standard=NyxPalette(nightVision:true,highContrast:false)
+        #expect(ColorVision.protan.contrast(standard.red.filtered(grey*0.7), .zero) < 3)
+        // In starlight each mark keeps its own step: night vision alone lifts it.
+        let starlight=NyxPalette(nightVision:false,highContrast:false)
+        #expect(SkyArcInk.sun(starlight) == 0.55 && SkyArcInk.core(starlight) == 0.7 && CompassInk.reticle(starlight) == 0.6)
+    }
+    /// In the files that draw marks with a meaning, every ink or amber whose opacity is written in place
+    /// either goes through `NyxPalette.legible`, stands at `line`'s 80% or more in red, or is one of the
+    /// quiet layers below, each with why it may stay faint. A ring, tick or star put back at a raw 0.55
+    /// reads well in starlight and vanishes in red, where nobody looks while building it.
+    /// A quiet layer that is retuned, added or removed fails here too: its line below is checked again by eye.
+    @Test func drawnMarksNeverDimUnderTheLineInRed() throws {
+        let quiet: [String: [(opacity: String, why: String)]] = [
+            "DesignSystem/Dial/CelestialGauge.swift": [
+                ("(big ? 0.75 : 0.4)*twinkle*clear", "stars orbiting the dial"),
+                ("0.6*glow", "glow of the models' range"),
+                ("0.35*glow", "starlight only: in red the range is a hairline in full ink (`ModelRangeBand.hairline`)"),
+                ("0.4+0.4*glow", "starlight only, as above")],
+            "DesignSystem/Dial/NightRing.swift": [
+                ("Self.twilightInk(contrast: palette.highContrast)", "laid over the track's `line`, which is 3:1 alone"),
+                ("Self.darkInk(best: ring.best != nil, wash: ring.wash, contrast: palette.highContrast)", "laid over the same `line`"),
+                ("0.28*glow", "glow of the best window"),
+                ("(0.12+0.28*ring.moonlight)*glow", "glow of the Moon's hours, whose hairline goes through `legible`")],
+            "DesignSystem/Dial/WeekStrip.swift": [],
+            "DesignSystem/Map/SkyMapView.swift": [
+                ("0.28", "background stars: the places around"),
+                ("palette.highContrast ? 0.8 : 0.5", "constellation figures"),
+                ("0.35+0.4*star.brightness", "halo of a star whose core goes through `legible`")],
+            "DesignSystem/Map/WorldLand.swift": [
+                ("coast*0.6", "map coasts"), ("fill*boost", "the land's fill"), ("min(0.6,coast*boost)", "map coasts")],
+            "DesignSystem/Moon/MoonDisc.swift": [
+                ("0.10+0.16*lit", "glow of the lit side"),
+                ("0.22", "the tab icon's unlit disc: a template image, tinted by the system"),
+                ("0.6", "the tab icon's limb, as above")],
+            "DesignSystem/Sky/SkyArc.swift": [
+                ("0.03", "moonlight's wash"), ("0.05+0.13*night.sky.moon.illumination", "moonlight's wash"),
+                ("0.22", "moonlight's hatch"), ("0.55*fade", "background stars"),
+                ("0.16*access.glow", "glow of the Milky Way's core"), ("0.22*glow", "the same glow in the legend")],
+            "DesignSystem/Timeline/TimeRiver.swift": [
+                ("0.18", "the river's fill, under its line"),
+                ("strength", "the models' spread"), ("strength", "the models' spread"),
+                ("0.45*access.glow", "glow of a peak"),
+                ("0.55", "starlight only: in red the lens is solid with a rim in full ink (`NyxGlass.solid`)")],
+            "Views/Field/FieldCompass.swift": [],
+            "Views/Park/TonightSkyView.swift": [],
+            "Views/Plan/CalendarView.swift": [
+                ("palette.nightVision ? 0.05 : 0.1", "fill of the chosen night, whose outline goes through `legible`"),
+                ("0.22*access.glow", "glow of a new moon window")],
+            "Views/Tonight/TonightMapView.swift": [("0.35*access.glow*lit", "glow of a place")],
+            "Views/Tonight/WeekAcrossParks.swift": [("palette.nightVision ? 0.05 : 0.08", "fill behind the best night, which is ringed")]]
+        let app=URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appending(path:"Nyx")
+        for (file, layers) in quiet {
+            let source=try String(contentsOf:app.appending(path:file),encoding:.utf8)
+            #expect(Self.faintInks(in:source) == layers.map(\.opacity).sorted(), "\(file): an ink that may fall under 3:1 in red. Draw it through `palette.legible`, or list it above with why it may stay faint.")
+        }
+        // A file that starts drawing such marks joins the list.
+        let files=try #require(FileManager.default.enumerator(at:app,includingPropertiesForKeys:nil)).compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+        #expect(files.count > 100)
+        for file in files where try String(contentsOf:file,encoding:.utf8).contains("palette.legible(") {
+            #expect(quiet.keys.contains { file.path.hasSuffix("/Nyx/"+$0) }, "\(file.lastPathComponent) draws marks through `legible` and is not in the list")
+        }
+        // The reader itself: what it passes, and the ways a mark has been drawn too faint.
+        #expect(Self.faintInks(in:"""
+            palette.ink.opacity(palette.legible(0.55)); palette.ink.opacity(0.85); palette.accent.opacity(0)
+            palette.accent.opacity(palette.highContrast ? 1 : 0.8); palette.ink.opacity(palette.nightVision ? 1 : 0.86)
+            palette.ink.opacity(SkyArcInk.sun(palette)) // palette.ink.opacity(0.1)
+            """) == [])
+        #expect(Self.faintInks(in:"palette.ink.opacity(0.55); palette.accent.opacity(0.75*(a+b)); palette.ink.opacity(palette.highContrast ? 0.85 : 0.7); palette.ink.opacity(palette.nightVision ? 0.7 : 1)")
+                == ["0.55", "0.75*(a+b)", "palette.highContrast ? 0.85 : 0.7", "palette.nightVision ? 0.7 : 1"])
+    }
+    /// The opacities given to `palette.ink` and `palette.accent` in `source` that may be under `line`'s in
+    /// red, sorted: all but a gradient's clear end (0), `legible`, the functions `meaningfulMarksReachThreeToOneInRed`
+    /// and `ticksLitForTrueDarknessAreBrighterThanUnlitOnes` measure, and plain numbers high enough.
+    static func faintInks(in source:String)->[String] {
+        let measured=["palette.legible(","SkyArcInk.","TimeRiver.hoverRing(","Self.litTick("]
+        let floor=NyxPalette.lineOpacity(nightVision:true,highContrast:false)
+        let code=NoNetworkInTestsTests.blankingCommentsAndStrings(source)
+        return code.matches(of:#/palette\.(?:ink|accent)\.opacity\(/#).compactMap { match -> String? in
+            var depth=1
+            let opacity=String(code[match.range.upperBound...].prefix { character in
+                if character == "(" { depth+=1 } else if character == ")" { depth-=1 }
+                return depth>0
+            })
+            if opacity == "0" || measured.contains(where:{ opacity.contains($0) }) { return nil }
+            // Only what is drawn in red counts: "palette.nightVision ? 1 : 0.86" is 1 there.
+            var red=opacity
+            if let choice=opacity.wholeMatch(of:#/palette\.nightVision \? (.+?) : .+/#) { red=String(choice.1) }
+            let values=red.replacing("palette.highContrast ?",with:"").split(separator:":").map { Double($0.trimmingCharacters(in:.whitespaces)) }
+            return values.allSatisfy { ($0 ?? 0)>=floor } ? nil : opacity
+        }.sorted()
+    }
+    /// The night ring's hour ticks lit for true darkness are brighter than the unlit ones (`line`) in every
+    /// look, or the ring would say the opposite of the sky; a lit midnight is never dimmer than its neighbours.
+    @Test func ticksLitForTrueDarknessAreBrighterThanUnlitOnes() {
+        for nightVision in [false, true] {
+            for highContrast in [false, true] {
+                let palette=NyxPalette(nightVision:nightVision,highContrast:highContrast)
+                let unlit=NyxPalette.lineOpacity(nightVision:nightVision,highContrast:highContrast)
+                let hour=NightTrack.litTick(palette,midnight:false), midnight=NightTrack.litTick(palette,midnight:true)
+                #expect(hour > unlit && midnight >= hour, "night vision \(nightVision), high contrast \(highContrast)")
+            }
+        }
+    }
+    /// Separators (`rule`) are decoration: through night vision's red a step under `line` (meaning) and
+    /// under secondary text, so the words stay brighter than the rules between them; in starlight and
+    /// under Increase Contrast the same as `line`.
+    @Test func rulesStayUnderLinesInRed() {
+        let environment=EnvironmentValues()
+        func alpha(_ color: Color) -> Double { Double(color.resolve(in: environment).opacity) }
+        for highContrast in [false, true] {
+            let night=NyxPalette(nightVision:true,highContrast:highContrast)
+            #expect(alpha(night.rule) < alpha(night.line), "high contrast \(highContrast)")
+            #expect(alpha(night.rule) < NyxPalette.mutedOpacity(nightVision:true,highContrast:highContrast))
+            let day=NyxPalette(nightVision:false,highContrast:highContrast)
+            #expect(abs(alpha(day.rule)-alpha(day.line)) < 1e-6, "starlight, high contrast \(highContrast)")
+        }
     }
     /// Tonight's sky's star names are footnote text: 4.5:1 on black in every palette, through the
-    /// night-vision red at the planets' 0.92, and through the brighter red for every eye.
+    /// night-vision red for every eye at the planets' 0.96, and through the brighter red for every eye.
     @Test func skyStarNamesReachFourAndAHalf() {
         let starlight=SIMD3(0.961,0.945,0.902), black=SIMD3<Double>(0,0,0)
         #expect(ColorVision.typical.contrast(starlight*PanoramaCanvas.starNameOpacity(nightVision:false,highContrast:false),black)>=4.5)
-        #expect(ColorVision.typical.contrast(NightTint.standard.rgb*PanoramaCanvas.starNameOpacity(nightVision:true,highContrast:false),black)>=4.5)
+        for vision in ColorVision.allCases {
+            #expect(vision.contrast(NightTint.standard.rgb*PanoramaCanvas.starNameOpacity(nightVision:true,highContrast:false),black)>=4.5, "\(vision)")
+        }
         // The 0.7 that reads well in starlight would not in red.
         #expect(ColorVision.typical.contrast(NightTint.standard.rgb*0.7,black)<4.5)
         for vision in ColorVision.allCases {
@@ -159,7 +347,7 @@ import Accessibility
         let opened=JournalStore.open(inMemory:true)
         let container=try #require(opened.container)
         let context=ModelContext(container)
-        let editor=JournalEditorModel()
+        let editor=JournalEditorModel(defaults: isolatedDefaults())
         editor.photos=[Data([1]),Data([2]),Data([3])]
         #expect(editor.descriptions==["","",""])
         editor.descriptions=["A ridge at dusk","","Two people beside a telescope"]
@@ -173,7 +361,7 @@ import Accessibility
         editor.useSuggestion(1)
         #expect(editor.descriptions[1]=="Suggested text" && editor.suggestions[1] == nil)
         // Reopened, the descriptions come back beside their photos.
-        let reopened=JournalEditorModel(entry:entry)
+        let reopened=JournalEditorModel(entry:entry, defaults: isolatedDefaults())
         #expect(reopened.descriptions==["A ridge at dusk","Two people beside a telescope"])
         #expect(JournalPhotoLabel.text("  ",index:0)=="Journal photo 1" && JournalPhotoLabel.text("A ridge",index:1)=="Photo: A ridge")
     }

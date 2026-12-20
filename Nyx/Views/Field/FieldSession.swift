@@ -19,8 +19,10 @@ import UIKit
     var scoredAt: Date
     /// The park's closure when field mode opened, for the Live Activity it starts (later park alerts update it there).
     let closure: String?
-    /// Whether the night's month has usual clouds at the park, as the park page reads it (`Night.usualCloud`).
-    let usualClouds: Bool
+    /// The park's danger alert then, where no closure stood, for the same activity.
+    let danger: String?
+    /// Tonight as the park page scores it, for what its clouds rest on (`FieldView.basisNote`); kept with `score`.
+    var tonight: Night
     var adaptation: DarkAdaptation
     /// Set when the eye's clock started over on return, until acknowledged.
     var reset: DarkAdaptation.Reset?
@@ -66,7 +68,7 @@ import UIKit
     init(park: Park, model: PlanModel, changesPhone: Bool=true, offset: TimeInterval=0, adaptedFor: TimeInterval=0) {
         let tonight=model.night(park)
         self.park=park; self.score=tonight.score; scoredAt=FieldActivities.scoredAt(tonight)
-        self.night=FieldNight(park: park, sky: tonight.sky); closure=model.closure(park); usualClouds=tonight.usualCloud != nil
+        self.night=FieldNight(park: park, sky: tonight.sky); closure=model.closure(park); danger=model.danger(park); self.tonight=tonight
         self.changesPhone=changesPhone; self.offset=offset
         adaptation=DarkAdaptation(start: Date.now.addingTimeInterval(offset-adaptedFor))
         following=FieldActivities.isFollowing(park)
@@ -153,7 +155,7 @@ import UIKit
         following=on && FieldActivities.enabled
         guard changesPhone else { return }
         Task {
-            if on { await FieldActivities.start(night: night, score: score, scoredAt: scoredAt, nightVision: true, closure: closure, now: now) } else { await FieldActivities.stop() }
+            if on { await FieldActivities.start(night: night, score: score, scoredAt: scoredAt, nightVision: true, closure: closure, danger: danger, now: now) } else { await FieldActivities.stop() }
             following=FieldActivities.isFollowing(park)
         }
     }

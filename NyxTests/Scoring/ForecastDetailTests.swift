@@ -290,7 +290,7 @@ struct ForecastDetailTests {
     /// range of scores the clearest and cloudiest model would give.
     @MainActor @Test func outlookKeepsTheScore() async throws {
         let park=try #require(try ParkData.load().first { $0.id=="jotr" })
-        let model=PlanModel(weather:WeatherService(transport:RoutedHTTP(),persist:false),parkStore:ParkStore(transport:RoutedHTTP(),persist:false),detail:ForecastDetailService(transport:RoutedHTTP(),persist:false))
+        let model=PlanModel(weather:WeatherService(transport:RoutedHTTP(),persist:false), parkStore:ParkStore(transport:RoutedHTTP(),persist:false), detail:ForecastDetailService(transport:RoutedHTTP(),persist:false), aurora: Offline.aurora, defaults: isolatedDefaults())
         let night=model.night(park,on:park.date(model.tonight(park),addingDays:2))
         let window=night.sky.cloudWindow
         let first=(floor(window.start.timeIntervalSince1970/3600)-1)*3600
@@ -312,7 +312,7 @@ struct ForecastDetailTests {
     /// is widened to hold it, once, so the dial, the river and the chart give the same range.
     @MainActor @Test func theOutlooksRangeAlwaysHoldsTheScore() async throws {
         let park=try #require(try ParkData.load().first { $0.id=="jotr" })
-        let model=PlanModel(weather:WeatherService(transport:RoutedHTTP(),persist:false),parkStore:ParkStore(transport:RoutedHTTP(),persist:false),detail:ForecastDetailService(transport:RoutedHTTP(),persist:false))
+        let model=PlanModel(weather:WeatherService(transport:RoutedHTTP(),persist:false), parkStore:ParkStore(transport:RoutedHTTP(),persist:false), detail:ForecastDetailService(transport:RoutedHTTP(),persist:false), aurora: Offline.aurora, defaults: isolatedDefaults())
         let night=model.night(park,on:park.date(model.tonight(park),addingDays:2))
         let window=night.sky.cloudWindow
         let first=(floor(window.start.timeIntervalSince1970/3600)-1)*3600

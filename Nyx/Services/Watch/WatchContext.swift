@@ -2,7 +2,7 @@ import Foundation
 
 /// What the iPhone tells Apple Watch, and nothing more: the saved parks, the starting park, the
 /// night-vision switch, the last cloud forecasts, the smoke and summit cloud-layer forecasts the
-/// score uses, the parks' closures, and the forecast models' range where the iPhone's dial shows one. The watch never touches the network; it computes the Sun,
+/// score uses, the parks' closures and danger alerts, and the forecast models' range where the iPhone's dial shows one. The watch never touches the network; it computes the Sun,
 /// the Moon and the score itself from these and the bundled parks.
 /// Sent as one property-list value (JSON data) through WatchConnectivity, device to device.
 nonisolated struct WatchContext: Codable, Sendable, Equatable {
@@ -36,6 +36,10 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
     let details: [String: CompactDetail]
     /// Each park's closure as Nyx words it beside the score, from the last park update.
     let closures: [String: String]
+    /// Each national park's danger alert from the last park update, for a park with no closure,
+    /// as the iPhone and Vision Pro say it under the score (`AlertRanking.summary`): a safety alert
+    /// never goes unsaid on the wrist. Empty from an older iPhone; an older watch ignores it.
+    let dangers: [String: String]
     /// The forecast models' range of scores the iPhone's dial shows for a park's night
     /// (`NightOutlook.dialRange`): park id → park-local day ("2026-10-10", `day(_:in:)`) →
     /// [lowest, highest]. Two small numbers a night, and only for the nights that have one: the
@@ -68,6 +72,9 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
     /// `smokeNote`), rather than let silence read as "nothing closed". False from an older iPhone.
     let alertsOff: Bool
     let smokeOff: Bool
+    /// "Cloud forecasts" is off on the iPhone: it fetches no clouds at all, so the wrist says so where
+    /// it would ask to refresh (`CloudSource.forecastsOff`). False from an older iPhone.
+    let forecastsOff: Bool
     /// The national parks the iPhone's last park update covers, so the wrist says "Access not
     /// checked" for the others as the iPhone does (`ScoreInputs.uncheckedNote`). A park whose closure
     /// did not fit is left out, so the wrist asks to confirm rather than show no closure. Nil from an
@@ -114,7 +121,7 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
     /// Only what travels; the expanded forecasts above are rebuilt on arrival.
     enum CodingKeys: String, CodingKey {
         case version, sent, sequence, savedParkIDs, homeParkID, nightVision, brighterRed, forecasts, details, closures, ranges, places, usualClouds, tonightParkID, watchParkIDs, droppedParkIDs, dataVersion, aurora
-        case tonightNight, spotForecastsOff, dusk, alertsOff, smokeOff, checkedParkIDs, alertsRefusal, alertsBusy
+        case tonightNight, spotForecastsOff, dusk, alertsOff, smokeOff, checkedParkIDs, alertsRefusal, alertsBusy, dangers, forecastsOff
     }
     /// What was sent; the expanded forecasts follow from it.
     static func == (a: WatchContext, b: WatchContext) -> Bool {
@@ -124,7 +131,26 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
             && a.tonightParkID == b.tonightParkID && a.watchParkIDs == b.watchParkIDs && a.droppedParkIDs == b.droppedParkIDs && a.dataVersion == b.dataVersion
             && a.aurora == b.aurora && a.tonightNight == b.tonightNight && a.spotForecastsOff == b.spotForecastsOff && a.dusk == b.dusk
             && a.alertsOff == b.alertsOff && a.smokeOff == b.smokeOff && a.checkedParkIDs == b.checkedParkIDs && a.alertsRefusal == b.alertsRefusal
-            && a.alertsBusy == b.alertsBusy
+            && a.alertsBusy == b.alertsBusy && a.dangers == b.dangers && a.forecastsOff == b.forecastsOff
+    }
+    /// Whether the watch's faces (complications, the Smart Stack card) would read the same from this
+    /// context as from `other`, so a new context that changes only what the app reads reloads none of
+    /// them (`WatchStore.apply`). The faces read the places followed and Tonight's pick (with the
+    /// moment sent, which stands in for an older iPhone's missing night, `stillPicks`), the night-vision
+    /// switch, its red and At dusk's place, the data version, the places sent whole with their usual
+    /// clouds, every place's clouds, smoke and summit layers, closure and danger alert (a face can be
+    /// set to any place), the park alerts switch and which parks the alerts covered ("Closures not
+    /// checked", `closuresUnchecked`), and the cloud forecasts switch (an old forecast's spoken note).
+    /// Only the app reads the rest: the models' ranges, aurora, the places asked for or left out, the
+    /// saved spots' cloud and smoke switches, why the alerts were refused or late, and the sequence.
+    func readsSameOnFaces(as other: WatchContext) -> Bool {
+        let stands = tonightParkID != nil && tonightNight == nil, otherStands = other.tonightParkID != nil && other.tonightNight == nil
+        return savedParkIDs == other.savedParkIDs && homeParkID == other.homeParkID && tonightParkID == other.tonightParkID && tonightNight == other.tonightNight
+            && (stands ? sent : nil) == (otherStands ? other.sent : nil)
+            && nightVision == other.nightVision && brighterRed == other.brighterRed && dusk == other.dusk && dataVersion == other.dataVersion
+            && places == other.places && usualClouds == other.usualClouds && forecasts == other.forecasts && details == other.details
+            && closures == other.closures && dangers == other.dangers && alertsOff == other.alertsOff && checkedParkIDs == other.checkedParkIDs
+            && forecastsOff == other.forecastsOff
     }
 
     init(sent: Date, savedParkIDs: [String], homeParkID: String, nightVision: Bool, brighterRed: Bool = false, forecasts: [String: CompactForecast],
@@ -132,8 +158,9 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
          usualClouds: [String: CloudClimate.Months] = [:], tonightParkID: String? = nil, watchParkIDs: [String] = [], droppedParkIDs: [String] = [],
          dataVersion: String? = WatchContext.bundledData, sequence: Int64? = nil, aurora: AuroraOutlook? = nil, tonightNight: String? = nil, spotForecastsOff: Bool = false,
          dusk: [Double]? = nil, alertsOff: Bool = false, smokeOff: Bool = false, checkedParkIDs: [String]? = nil, alertsRefusal: MissingInput.KeyRefusal? = nil,
-         alertsBusy: Bool = false) {
+         alertsBusy: Bool = false, dangers: [String: String] = [:], forecastsOff: Bool = false) {
         self.version = Self.currentVersion
+        self.dangers = dangers; self.forecastsOff = forecastsOff
         self.alertsOff = alertsOff; self.smokeOff = smokeOff; self.checkedParkIDs = checkedParkIDs; self.alertsRefusal = alertsRefusal; self.alertsBusy = alertsBusy
         self.dusk = dusk.flatMap(Self.duskPoint)
         self.tonightNight = tonightParkID == nil ? nil : tonightNight; self.spotForecastsOff = spotForecastsOff
@@ -168,8 +195,12 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
                      ranges: [String: [String: ClosedRange<Int>]] = [:], places: [Place] = [], climate: CloudClimate = .shared,
                      tonightParkID: String? = nil, tonightNight: String? = nil, watchParkIDs: [String] = [], aurora: AuroraOutlook? = nil,
                      spotForecastsOff: Bool = false, dusk: [Double]? = nil, alertsOff: Bool = false, smokeOff: Bool = false,
-                     checkedParkIDs: Set<String>? = nil, alertsRefusal: MissingInput.KeyRefusal? = nil, alertsBusy: Bool = false, now: Date = .now) -> WatchContext {
+                     checkedParkIDs: Set<String>? = nil, alertsRefusal: MissingInput.KeyRefusal? = nil, alertsBusy: Bool = false,
+                     dangers: [String: String] = [:], forecastsOff: Bool = false, now: Date = .now) -> WatchContext {
         var compact: [String: CompactForecast] = [:], compactDetails: [String: CompactDetail] = [:], sentClosures: [String: String] = [:]
+        var sentDangers: [String: String] = [:]
+        // A danger alert stands only where no closure does, as on the iPhone (`AlertRanking.summary`).
+        let dangers = dangers.filter { closures[$0.key] == nil }
         var sentRanges: [String: [String: [Int]]] = [:]
         let ids = followed(saved: savedParkIDs, home: homeParkID, tonight: tonightParkID, watch: watchParkIDs)
         let from = now.addingTimeInterval(-24*3600)
@@ -197,10 +228,15 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
         }
         let followed = Set(ids)
         // Each closure the room allows; a long one left out never keeps a shorter one off the wrist.
-        func pack(_ closures: [(key: String, value: String)]) {
-            for (id, closure) in closures where fits(closure, id) { sentClosures[id] = closure }
+        func pack(_ closures: [(key: String, value: String)], into sent: inout [String: String]) {
+            for (id, closure) in closures where fits(closure, id) { sent[id] = closure }
         }
-        pack(closures.filter { followed.contains($0.key) }.sorted { (ids.firstIndex(of: $0.key) ?? 0) < (ids.firstIndex(of: $1.key) ?? 0) })
+        func inOrder(_ alerts: [String: String]) -> [(key: String, value: String)] {
+            alerts.filter { followed.contains($0.key) }.sorted { (ids.firstIndex(of: $0.key) ?? 0) < (ids.firstIndex(of: $1.key) ?? 0) }
+        }
+        // The followed places' closures, then their danger alerts: both are safety, before any forecast.
+        pack(inOrder(closures), into: &sentClosures)
+        pack(inOrder(dangers), into: &sentDangers)
         // Kept to the hours that still count: a forecast weighs nothing ten days after it was made
         // (`CloudBasis.forecastWeight`), plus a day so a night that begins before then has all its
         // hours, as on the iPhone. Measured from the forecast, not the clock, so both score alike.
@@ -232,13 +268,15 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
             let kept = AuroraOutlook(updated: outlook.updated, periods: outlook.periods.filter { $0.end > now.addingTimeInterval(-AuroraOutlook.maximumAge) })
             return kept.periods.isEmpty || !fits(kept, "aurora") ? nil : kept
         }
-        pack(closures.filter { !followed.contains($0.key) }.sorted { $0.key < $1.key })
+        pack(closures.filter { !followed.contains($0.key) }.sorted { $0.key < $1.key }, into: &sentClosures)
+        pack(dangers.filter { !followed.contains($0.key) }.sorted { $0.key < $1.key }, into: &sentDangers)
         return WatchContext(sent: now, savedParkIDs: savedParkIDs, homeParkID: homeParkID, nightVision: nightVision, brighterRed: brighterRed, forecasts: compact,
                             details: compactDetails, closures: sentClosures, ranges: sentRanges, places: sentPlaces, usualClouds: sentUsual,
                             tonightParkID: tonightParkID, watchParkIDs: watchParkIDs, droppedParkIDs: ids.filter(dropped.contains), aurora: sentAurora,
                             tonightNight: tonightNight, spotForecastsOff: spotForecastsOff, dusk: dusk, alertsOff: alertsOff, smokeOff: smokeOff,
-                            checkedParkIDs: checkedParkIDs.map { $0.filter { closures[$0] == nil || sentClosures[$0] != nil }.sorted() }, alertsRefusal: alertsRefusal,
-                            alertsBusy: alertsBusy)
+                            // A park whose closure or danger alert did not fit is not "checked": the wrist asks to confirm rather than show nothing.
+                            checkedParkIDs: checkedParkIDs.map { $0.filter { (closures[$0] == nil || sentClosures[$0] != nil) && (dangers[$0] == nil || sentDangers[$0] != nil) }.sorted() },
+                            alertsRefusal: alertsRefusal, alertsBusy: alertsBusy, dangers: sentDangers, forecastsOff: forecastsOff)
     }
     /// The places the watch is handed, in the order their clouds are packed, once each: the saved
     /// places, the starting park, the iPhone's Tonight answer, then the places the watch asked for.
@@ -311,6 +349,17 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
         guard checkedParkIDs != nil else { return nil }
         return MissingInput.unchecked(busy: busy, refused: alertsRefusal)
     }
+    /// The park's danger alert from the last park update, where no closure stands beside its score.
+    func danger(_ park: Park) -> String? { closures[park.id] == nil ? dangers[park.id] : nil }
+    /// Whether the faces say "Closures not checked" for a national park (`FaceNote.unchecked`), from
+    /// `alertsNote`: no closure stands beside its score, and no park update covered the park. Alerts an
+    /// earlier update left, while park alerts are off on iPhone or the Park Service refuses requests,
+    /// were checked: the app's own line says why they are not newer, the faces do not. As the iPhone's widgets read it
+    /// (`SavedSkySnapshot.closuresUnchecked`).
+    func closuresUnchecked(_ park: Park) -> Bool {
+        guard closures[park.id] == nil, alertsNote(park) != nil else { return false }
+        return checkedParkIDs?.contains(park.id) != true
+    }
     /// Why smoke is not in the wrist's score for the night, in the iPhone's words (`ScoreInputs.smokeNote`):
     /// the iPhone's switch off, or no smoke forecast handed over for the place or reaching the night.
     func smokeNote(_ park: Park, night: Night?) -> String? {
@@ -324,7 +373,8 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
         WatchContext(sent: date, savedParkIDs: savedParkIDs, homeParkID: homeParkID, nightVision: nightVision, brighterRed: brighterRed, forecasts: forecasts, details: details,
                      closures: closures, ranges: ranges, places: places, usualClouds: usualClouds, tonightParkID: tonightParkID, watchParkIDs: watchParkIDs,
                      droppedParkIDs: droppedParkIDs, dataVersion: dataVersion, sequence: sequence, aurora: aurora, tonightNight: tonightNight, spotForecastsOff: spotForecastsOff,
-                     dusk: dusk, alertsOff: alertsOff, smokeOff: smokeOff, checkedParkIDs: checkedParkIDs, alertsRefusal: alertsRefusal, alertsBusy: alertsBusy)
+                     dusk: dusk, alertsOff: alertsOff, smokeOff: smokeOff, checkedParkIDs: checkedParkIDs, alertsRefusal: alertsRefusal, alertsBusy: alertsBusy,
+                     dangers: dangers, forecastsOff: forecastsOff)
     }
     /// The number for the next hand-over: one past the last, or the clock in milliseconds when that
     /// is higher. A clock set back never lowers it, and a reinstall that forgot the last number still
@@ -431,6 +481,9 @@ nonisolated extension WatchContext {
         alertsRefusal = (try? container.decodeIfPresent(MissingInput.KeyRefusal.self, forKey: .alertsRefusal)) ?? nil
         // Absent from an older iPhone: "Access not checked", as before.
         alertsBusy = (try? container.decodeIfPresent(Bool.self, forKey: .alertsBusy)) ?? false
+        // Absent from an older iPhone: no danger alert on the wrist, and the forecasts switch read as on, as before.
+        dangers = (try? container.decodeIfPresent([String: String].self, forKey: .dangers)) ?? [:]
+        forecastsOff = (try? container.decodeIfPresent(Bool.self, forKey: .forecastsOff)) ?? false
         watchParkIDs = (try? container.decodeIfPresent([String].self, forKey: .watchParkIDs)) ?? []
         // Absent before 2.4 or with the forecast off; a malformed one costs only the aurora item.
         aurora = (try? container.decodeIfPresent(AuroraOutlook.self, forKey: .aurora)) ?? nil

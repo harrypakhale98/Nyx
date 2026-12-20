@@ -213,7 +213,12 @@ nonisolated struct SkyAlmanac: Sendable {
         let radiantDec: Double
         var driftRA: Double?
         var driftDec: Double?
+        /// The newest calendar's published peak rate (zenithal hourly rate). For a given return read
+        /// `zhr(in:)`, which prefers that year's own figure.
         let zhr: Double
+        /// Each IMO calendar's published peak rate, by the year of the peak ("2026": 100). A year the
+        /// table does not list falls back to `zhr`.
+        var zhrByYear: [String: Double]?
         var variable: Bool?
         /// Published peak instants by year, ISO 8601, preferred over the computed one when present.
         var peaks: [String: String]?
@@ -225,8 +230,11 @@ nonisolated struct SkyAlmanac: Sendable {
         /// for every shower on every calendar night, and parsing ISO dates each time dominated them.
         var publishedPeaks: [Int: Date]?
         private enum CodingKeys: String, CodingKey {
-            case code, name, start, end, peakSolarLongitude, radiantRA, radiantDec, driftRA, driftDec, zhr, variable, peaks, profileB, populationIndex
+            case code, name, start, end, peakSolarLongitude, radiantRA, radiantDec, driftRA, driftDec, zhr, zhrByYear, variable, peaks, profileB, populationIndex
         }
+        /// The published peak rate for the return that peaks in `year` (UT): that year's calendar's
+        /// figure, else the newest (`zhr`). The Perseids read 100 for 2026 and 110 for 2027.
+        func zhr(in year: Int) -> Double { zhrByYear?[String(year)] ?? zhr }
     }
     struct ShowerNight: Sendable, Equatable, Identifiable {
         var id: String { shower.code }
@@ -243,6 +251,17 @@ nonisolated struct SkyAlmanac: Sendable {
         /// A rough guide to meteors per hour for one observer at `best`, under this park's estimated
         /// skyglow (IMO: HR = ZHR · sin h / r^(6.5 − LM)). Never more precise than "about".
         let hourlyRate: Int
+        /// The published peak rate of this return: the calendar of the year its peak falls in (UT),
+        /// so a late-December night of the Quadrantids reads the next year's figure, and a past
+        /// year's Perseids keep their own. The one rate every use reads (the hourly guide, the
+        /// sentence, `WhatsUp.Events.isNotable` and `isMajor`).
+        var zhr: Double { shower.zhr(in: SkyAlmanac.year(of: peak)) }
+    }
+    /// The year of `date` in UT, the calendar the IMO's tables are given in.
+    static func year(of date: Date) -> Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? calendar.timeZone
+        return calendar.component(.year, from: date)
     }
 
     func showers(_ table: [MeteorShower], for park: Park, sky: SkyConditions, bortle: Int) -> [ShowerNight] {
@@ -260,6 +279,7 @@ nonisolated struct SkyAlmanac: Sendable {
             // so the guide never promises more than the published rate.
             let limiting = min(6.5, Self.limitingMagnitude(bortle: bortle))
             let r = shower.populationIndex ?? 2.5
+            let zhr = shower.zhr(in: Self.year(of: peak))
             var best: Date?, bestRate = 0.0, bestAltitude = -90.0, bestMoonDown = false, bestActivity = activity(mid)
             if let start = sky.darkStart, let end = sky.darkEnd, end > start {
                 sample(DateInterval(start: start, end: end), step: 600) { date in
@@ -268,7 +288,7 @@ nonisolated struct SkyAlmanac: Sendable {
                     let moonDown = engine.moonHidden(at: date, park: park, phase: sky.moon)
                     // Moonlight costs up to about 1.5 magnitudes of faint meteors.
                     let magnitude = moonDown ? limiting : limiting - 1.5*sky.moon.illumination
-                    let rate = shower.zhr*activity(date)*sin(altitude*Self.rad)/pow(r, 6.5-magnitude)
+                    let rate = zhr*activity(date)*sin(altitude*Self.rad)/pow(r, 6.5-magnitude)
                     if best == nil || rate > bestRate { best = date; bestRate = rate; bestAltitude = altitude; bestMoonDown = moonDown; bestActivity = activity(date) }
                 }
             }

@@ -45,6 +45,13 @@ struct ParksView: View {
     @State private var settled=true
     /// A pull-to-refresh is under way: its spinner holds the list past its top edge after the finger lifts.
     @State private var refreshing=false
+    /// The park row at the list's top when its scroll last came to rest, put back when the window's width
+    /// changes (`keepRow`). On iPad a turn moves the tabs between the top of the window and the sidebar,
+    /// which changes the list's top inset; left to itself the list kept its offset, and the row being read
+    /// slid under the search field. Width only: a programmatic scroll can collapse the bar's search field
+    /// and change the list's height and inset, so answering those too fed back into itself and kept the main
+    /// thread busy (the iPad audit hung); a scroll never changes the width.
+    @State private var restingTop:String?
     private var search:String { state.wrappedValue.search }
     private var darkOnly:Bool { state.wrappedValue.darkOnly }
     private var stepFreeOnly:Bool { state.wrappedValue.stepFreeOnly }
@@ -99,7 +106,7 @@ struct ParksView: View {
         guard homeCountry != "US", search.isEmpty, !savedOnly, !stepFreeOnly else { return false }
         return !model.catalogIsReady || (!model.catalog.isEmpty && groups.isEmpty)
     }
-    /// Followed catalogue places, for "Saved for later" and "Saved parks only", narrowed like the parks.
+    /// Followed catalogue places, for "Saved for later" and "Saved places only", narrowed like the parks.
     private var savedWorld:[Park] {
         guard !model.catalog.isEmpty, !stepFreeOnly else { return [] }
         let filter=ParkFilter(darkOnly:darkOnly), query=Park.folded(search)
@@ -118,7 +125,7 @@ struct ParksView: View {
         let abroad:Bool=self.abroad, waiting:Bool=awaitingWorld || model.cachesPending
         let shown:[Park]=abroad || waiting ? [] : filtered, spots=shownSpots
         let savedWorld:[Park]=self.savedWorld, groups:[CountryGroup]=shownGroups
-        // Under "Saved parks only" the saved places that match are listed with the parks (`savedWorld`); the
+        // Under "Saved places only" the saved places that match are listed with the parks (`savedWorld`); the
         // search's other matches abroad are not saved, so they stay out.
         let found:[Park]=worldShown && !search.isEmpty && !savedOnly ? self.found.filter { ParkFilter(darkOnly:darkOnly).includes($0) } : []
         let home:String=homeCountry
@@ -137,20 +144,24 @@ struct ParksView: View {
                 // Waiting for the world, no count yet: "63 places" would describe only the US parks.
                 if !waiting { Eyebrow(text:eyebrow) }
                 if typeSize.isAccessibilitySize { InlineSearchField(text:state.search,prompt:searchPrompt,focus:$searchFocused) }
-                // Only worth saying when a row actually reads "Estimate", in the rows' own words.
-                if !waiting, let note=estimateNote(shown:shown,own:own) { Text(note.estimate).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+                // Only worth saying when a row actually reads "Estimate", in the rows' own words, and only once
+                // rows are drawn: over skeleton rows it said "unavailable" before anything was known. At
+                // accessibility sizes it follows the rows (`estimateLine`), as on Tonight, so the first screen holds places.
+                let note:UsualCloudsNote?=waiting || DebugScenario.state=="loading" || nothing ? nil : estimateNote(shown:shown,own:own)
+                if !typeSize.isAccessibilitySize, let note { estimateLine(note) }
                 // Under Differentiate Without Color the rows' week strips draw the best nights as stars: said once,
                 // above the rows, where a listed row draws a strip. At accessibility sizes the strips give way to their sentence alone.
                 if access.differentiate, !typeSize.isAccessibilitySize, !waiting, !nothing, WorldBrowse.drawsWeeks(listed) { Text(NightMark.legend).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
                 if stepFreeOnly { Text("Parks with at least one viewing spot that nps.gov describes as step-free or partly step-free. Check with the park before you go.").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
-                if DebugScenario.state=="loading" || waiting { VStack(spacing:0) { ForEach(0..<5,id:\.self) { _ in SkeletonRow(); Divider().overlay(palette.line) } } } // the real rows' rhythm, so nothing jumps when they arrive
+                if DebugScenario.state=="loading" || waiting { VStack(spacing:0) { ForEach(0..<5,id:\.self) { _ in SkeletonRow(); Divider().overlay(palette.rule) } } } // the real rows' rhythm, so nothing jumps when they arrive
                 else if nothing || DebugScenario.state=="empty" {
-                    // "Saved parks only" with nothing saved: no name or filter would find a park, so say how to save one.
+                    // "Saved places only" with nothing saved: no name or filter would find a park, so say how to save one.
                     if Self.empty(savedOnly:savedOnly,nothingSaved:saved.isEmpty) == .noneSaved {
-                        CalmState(symbol:"bookmark",title:"No saved parks yet",message:"Open a park and tap the bookmark at the top of its page. Saved parks appear here.")
+                        CalmState(symbol:"bookmark",title:"No saved places yet",message:"Open a park and tap the bookmark at the top of its page. Saved places appear here.")
                     } else { CalmState(symbol:"sparkle.magnifyingglass",title:"No parks in this sky",message:"Try another name or widen your filters.") }
                 }
                 else { sections(shown:shown,spots:spots,found:found,savedWorld:savedWorld,savedListed:savedListed,groups:groups,own:own,others:others,abroad:abroad) }
+                if typeSize.isAccessibilitySize, let note { estimateLine(note) }
             }
             // A filter or the sort settles the rows on the shared spring (at once under Reduce Motion: rows would travel); typing in search stays instant.
             .animation(reduceMotion ? nil : NyxMotion.spring,value:[darkOnly,stepFreeOnly,savedOnly,byScore])
@@ -170,7 +181,11 @@ struct ParksView: View {
         // is above it). Only the person's scroll: a list just built, still at zero, keeps the park it was handed.
         // Once the scroll settles there, so a drag under way is never interrupted.
         .onScrollGeometryChange(for:Bool.self) { $0.contentOffset.y+$0.contentInsets.top<=1 } action:{ _,top in atTop=top; keepTop(top:top,settled:settled) }
-        .onScrollPhaseChange { _,phase in settled = phase == .idle; keepTop(top:atTop,settled:phase == .idle) }
+        .onScrollPhaseChange { _,phase in
+            settled = phase == .idle; keepTop(top:atTop,settled:phase == .idle)
+            if phase == .idle { restingTop=atTop ? nil : scroll.wrappedValue.viewID(type:String.self) }
+        }
+        .onGeometryChange(for:Double.self) { ($0.size.width*2).rounded()/2 } action:{ old,new in keepRow(from:old,to:new) }
         .restsDecorationWhileScrolling()
         .background(NightBackground(veil:0.45)).navigationTitle("Parks").navigationBarTitleDisplayMode(.inline)
             .modifier(SystemSearch(text:state.search,focused:$searchFocused,prompt:searchPrompt,enabled:!typeSize.isAccessibilitySize))
@@ -181,6 +196,18 @@ struct ParksView: View {
     /// refresh ends, the list is kept at its top as any settled scroll there is (`refreshable` below).
     private func keepTop(top:Bool,settled:Bool) {
         if top, settled, !refreshing, scroll.wrappedValue.isPositionedByUser, scroll.wrappedValue.viewID != nil { scroll.wrappedValue.scrollTo(edge:.top) }
+    }
+    /// After a change of width (a turn, a Stage Manager resize, the sidebar), the row that was at the top
+    /// is put back at the top, once per change. Not mid-scroll or mid-refresh, and not at the list's top edge,
+    /// which `keepTop` holds.
+    private func keepRow(from old:Double,to new:Double) {
+        guard Self.keepsRow(oldWidth:old,newWidth:new,settled:settled,refreshing:refreshing), let restingTop else { return }
+        scroll.wrappedValue.scrollTo(id:restingTop,anchor:.top)
+    }
+    /// Whether a width change puts the resting row back: a real change (half a point or more), with the
+    /// scroll at rest and no refresh under way.
+    nonisolated static func keepsRow(oldWidth:Double,newWidth:Double,settled:Bool,refreshing:Bool)->Bool {
+        oldWidth>0 && abs(newWidth-oldWidth)>=0.5 && settled && !refreshing
     }
     var body: some View {
         withWorld(list)
@@ -218,7 +245,7 @@ struct ParksView: View {
     @ViewBuilder private var listOptions: some View {
         // Abroad the list is by country and name; the darkest place within reach tonight is Tonight's answer.
         if !abroad { Picker("Sort",selection:$byScore) { Label("Name",systemImage:"textformat").tag(false); Label("Darkest tonight",systemImage:"moon.stars").tag(true) } }
-        Section { Toggle("Dark Sky designated only",isOn:state.darkOnly); Toggle("Step-free viewing",isOn:state.stepFreeOnly); Toggle("Saved parks only",isOn:state.savedOnly) }
+        Section { Toggle("Dark Sky designated only",isOn:state.darkOnly); Toggle("Step-free viewing",isOn:state.stepFreeOnly); Toggle("Saved places only",isOn:state.savedOnly) }
         Section {
             Button { addingSpot=true } label:{ Label("Save a spot",systemImage:"plus") }
                 .accessibilityInputLabels([Text("Save a spot"),Text("Add a spot"),Text("New spot")])
@@ -231,13 +258,13 @@ struct ParksView: View {
         if !spots.isEmpty {
             Eyebrow(text:"Your spots")
             VStack(spacing:0) {
-                ForEach(spots) { spot in link(spot); Divider().overlay(palette.line) }
+                ForEach(spots) { spot in link(spot); Divider().overlay(palette.rule) }
                 if search.isEmpty { addSpotRow }
             }
         }
         if showsSavedSection {
             Eyebrow(text:"Saved for later")
-            VStack(spacing:0) { ForEach(savedListed) { p in savedRow(p); Divider().overlay(palette.line) } }
+            VStack(spacing:0) { ForEach(savedListed) { p in savedRow(p); Divider().overlay(palette.rule) } }
         }
         if abroad { abroadSections(own:own,others:others) }
         else { homeSections(shown:shown,spots:spots,found:found,savedWorld:savedWorld,groups:groups) }
@@ -267,7 +294,7 @@ struct ParksView: View {
         if !shown.isEmpty || (savedOnly && !savedWorld.isEmpty) {
             if !spots.isEmpty || showsSavedSection || (!fromUS && !found.isEmpty) { Eyebrow(text:"US national parks") }
             LazyVStack(spacing:0) {
-                ForEach(shown.filter { p in !(showsSavedSection && saved.contains { $0.parkID==p.id }) }) { p in link(p); Divider().overlay(palette.line) }
+                ForEach(shown.filter { p in !(showsSavedSection && saved.contains { $0.parkID==p.id }) }) { p in link(p); Divider().overlay(palette.rule) }
                 if savedOnly { ForEach(savedWorld) { p in worldRow(p) } }
             }
             // The rows the list's position is kept by (`position`).
@@ -306,7 +333,7 @@ struct ParksView: View {
     }
     /// With the world catalogue the search reaches every country, so the prompt says so.
     private var searchPrompt:LocalizedStringKey { model.catalog.isEmpty ? "Park or state" : "Park, region or country" }
-    /// Why the list is empty: nothing saved under "Saved parks only", else a search or filters that match nothing.
+    /// Why the list is empty: nothing saved under "Saved places only", else a search or filters that match nothing.
     enum Empty { case search, noneSaved }
     static func empty(savedOnly:Bool,nothingSaved:Bool)->Empty { savedOnly && nothingSaved ? .noneSaved : .search }
     /// Nothing to list: the calm empty state instead.
@@ -326,6 +353,9 @@ struct ParksView: View {
     private func countLine(listed:Int)->String {
         let world=worldShown && homeCountry != "US"
         return Self.countLine(shown:listed,of:world ? model.parks.count+model.catalog.count : model.parks.count,narrowed:narrowed)
+    }
+    private func estimateLine(_ note:UsualCloudsNote)->some View {
+        Text(note.estimate).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
     }
     /// "Estimate" is explained when a row on screen reads it: the parks as before, or abroad the first
     /// rows of the person's own country (already scored, being the first on screen; never the whole country).
@@ -385,7 +415,7 @@ struct ParksView: View {
         LazyVStack(spacing:0) {
             ForEach(WorldBrowse.rows(groups,open:openCountries)) { row in
                 switch row {
-                case .country(let group,let open): countryRow(group,open:open); Divider().overlay(palette.line)
+                case .country(let group,let open): countryRow(group,open:open); Divider().overlay(palette.rule)
                 case .place(let place): worldRow(place)
                 }
             }
@@ -424,7 +454,7 @@ struct ParksView: View {
         link(place,week:!place.isCatalogPlace)
             .onAppear { onScreen.appeared(place,model:model) }
             .onDisappear { onScreen.disappeared(place.id) }
-        if divided { Divider().overlay(palette.line) }
+        if divided { Divider().overlay(palette.rule) }
     }
     /// "Save another spot", under the spots already saved.
     private var addSpotRow: some View {
@@ -450,7 +480,11 @@ struct ParksView: View {
         if let selection {
             let chosen=selection.wrappedValue==park.id
             Button { selection.wrappedValue=park.id } label:{
-                row.padding(.horizontal,12).background(RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(chosen ? (palette.nightVision ? 0.22 : 0.1) : 0))).padding(.horizontal,-12)
+                row.padding(.horizontal,12).background { if chosen {
+                    // Through night vision's red a brighter fill would take the row's quieter words under 4.5:1: an outline says it instead.
+                    RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(palette.nightVision ? 0.05 : 0.1))
+                        .overlay { if palette.nightVision || palette.highContrast { RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).strokeBorder(palette.line,lineWidth:0.8*palette.stroke) } }
+                } }.padding(.horizontal,-12)
                     .contentShape(.hoverEffect,RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).inset(by:-2))
             }.buttonStyle(.plain)
                 .accessibilityAddTraits(chosen ? .isSelected : [])
@@ -468,11 +502,12 @@ struct ParksView: View {
 
 /// The bookmark's words, one place for the list's menu and a place's page: saving a park, adding a
 /// spot to widgets and reminders ("follow" is kept for a night on the Lock Screen), saving a place abroad (a town or a reserve is not a park).
+/// A park is saved as a park, and taken out of the saved places, the list every kind of place shares.
 enum SaveWords {
     static func title(saved:Bool,spot:Bool,place:Bool)->LocalizedStringKey {
         if spot { return saved ? "Remove from widgets and reminders" : "Add to widgets and reminders" }
         if place { return saved ? "Remove from saved places" : "Save place" }
-        return saved ? "Remove from saved parks" : "Save park"
+        return saved ? "Remove from saved places" : "Save park"
     }
 }
 

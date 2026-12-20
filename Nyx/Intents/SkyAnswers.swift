@@ -11,7 +11,7 @@ nonisolated enum DarkWindowAnswer {
     /// they are not this device's, the answer names the park's time zone. A sentence that ends in a time
     /// is closed here, not in the catalog: "5:10 a.m." takes no second period, "05:10" takes one.
     /// `words` and `clock` are for tests: another language's catalog, another region's times.
-    static func dialog(park: Park, sky: SkyConditions, closure: String?, voiceOnly: Bool, device: TimeZone = .current,
+    static func dialog(park: Park, sky: SkyConditions, closure: String?, danger: String?=nil, voiceOnly: Bool, device: TimeZone = .current,
                        words: Bundle = .main, clock: ((Date) -> String)? = nil) -> String {
         let time=clock ?? { park.time($0) }
         var sentences: [String]=[]
@@ -34,7 +34,7 @@ nonisolated enum DarkWindowAnswer {
                 }
             }
         }
-        return ClosureLine.around(Sentences.join(sentences),park:park,closure:closure)
+        return ClosureLine.around(Sentences.join(sentences),park:park,closure:closure,danger:danger)
     }
     /// "Times in Pacific Time." only when the park's clock differs from this device's: the note every
     /// surface sets under park-local times, as a sentence.
@@ -48,12 +48,12 @@ nonisolated enum DarkWindowAnswer {
 /// What's up in a few spoken sentences, apart from the intent so it can be tested.
 nonisolated enum WhatsUpAnswer {
     static let limit=3
-    static func dialog(_ whatsUp: WhatsUp, park: Park, closure: String?, voiceOnly: Bool, device: TimeZone = .current) -> String {
+    static func dialog(_ whatsUp: WhatsUp, park: Park, closure: String?, danger: String?=nil, voiceOnly: Bool, device: TimeZone = .current) -> String {
         let lines=whatsUp.items.prefix(limit).map { line($0,core:whatsUp.coreNight,park:park,voiceOnly:voiceOnly) }
         // Its own sentence, closed as the language closes one ("今夜の…。").
         let lead=String(localized:"Tonight at \(park.shortName).")
         let zone=DarkWindowAnswer.zoneNote(park:park,at:whatsUp.coreNight.highest,device:device)
-        return ClosureLine.around(Sentences.join([lead]+lines+[zone]),park:park,closure:closure)
+        return ClosureLine.around(Sentences.join([lead]+lines+[zone]),park:park,closure:closure,danger:danger)
     }
     /// One item, briefly: the core's dark hours, a shower's rate, a planet's times. The panel's
     /// longer notes (the published rate, the Moon's share of the core's hours) stay in the app.
@@ -79,8 +79,9 @@ nonisolated enum WhatsUpAnswer {
 extension ClosureLine {
     /// Every other spoken answer about a place, as to closures: a park's closure first; at a place
     /// the Park Service does not run, a last sentence that says Nyx cannot know its closures
-    /// (`ClosureLine.unknown`), so silence never reads as "nothing is closed".
-    nonisolated static func around(_ body:String,park:Park,closure:String?)->String {
-        first(Sentences.join([body,unknown(park) ?? ""]),closure:closure)
+    /// (`ClosureLine.unknown`), so silence never reads as "nothing is closed". Where no closure stands,
+    /// the park's danger alert takes its place ("Safety alert: …", `DangerLine`), as in `TonightAnswer`.
+    nonisolated static func around(_ body:String,park:Park,closure:String?,danger:String?=nil)->String {
+        first(Sentences.join([body,unknown(park) ?? ""]),closure:closure,danger:danger)
     }
 }

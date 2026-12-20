@@ -140,7 +140,7 @@ struct YourSkyPanel: View {
                 if let record { Button("Record a night",action:record).secondaryAction().padding(.top,4) }
             } else {
                 Text("Brighter stars mark darker skies. Each season's nights join into a figure. Tap a star to open its night.").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
-                Divider().overlay(palette.line)
+                Divider().overlay(palette.rule)
                 // The US national parks as a collection: shown once one is logged, or from a US starting point.
                 let seen=SkiesSeen(nights:nights,parks:model.parks)
                 if !seen.parks.isEmpty || (model.mapOriginCountry ?? "US") == "US" { SkiesSeenSection(seen:seen) }

@@ -60,8 +60,25 @@ nonisolated enum AppTab: Int, CaseIterable, Hashable, Sendable {
     /// A park's month asked of this window's Plan tab (a `nyx://calendar` link, "Show in Plan",
     /// a park dropped on Plan). Per window, so a request in one iPad window never moves another's Plan.
     var calendarRequest:CalendarRequest?
+    /// What a held request (`CalendarRequest.waits`) was kept for has closed: Plan turns to the month now.
+    func followHeldCalendarRequest() {
+        guard var request=calendarRequest, request.waits else { return }
+        request.waits=false
+        calendarRequest=request
+    }
     /// Bumped to close this window's Settings sheet, so a link from Learn shows where it leads.
     var closeSettings=0
+    /// A link that asked this window for Tonight itself (`nyx://tonight`), each one new: Tonight returns its
+    /// dial to tonight and its page to the top, whether or not a page was pushed over it. `closesNight`:
+    /// Plan closes its night sheet, where an essay's link was followed; false when that sheet is not open,
+    /// or when something that must stay (a journal draft) stands above it.
+    private(set) var tonightRequest:TonightRequest?
+    nonisolated struct TonightRequest: Equatable { let id:Int; let closesNight:Bool }
+    func askTonight(closesNight:Bool) { tonightRequest=TonightRequest(id:(tonightRequest?.id ?? 0)+1,closesNight:closesNight) }
+    /// Plan's night sheet is open in this window (`CalendarView.chosen`), so a link to Tonight knows it from a draft.
+    @ObservationIgnored var nightSheet=false
+    /// The tab on screen has its Settings open (`TabRootToolbar`), which a link to Tonight or to a month closes.
+    @ObservationIgnored var settingsOpen=false
     /// This window's scene, so a park or field mode opened from a link, a reminder or a menu is
     /// presented in the window that asked, never in whichever window happens to be key.
     @ObservationIgnored weak var windowScene:UIWindowScene?

@@ -32,9 +32,9 @@ nonisolated enum LightsOut {
         guard let ranked, ranked.0.bortleEstimate<=homeClass-difference else { return nil }
         return (ranked.0,ranked.1)
     }
-    /// "That's the sky at Great Basin, 160 mi away."
+    /// "That's the sky at Great Basin, about 160 mi away in a straight line."
     static func sentence(_ target: Target) -> String {
-        String(localized:"That's the sky at \(target.place.shortName), \(DarkerSky.distance(target.meters)) away.")
+        String(localized:"That's the sky at \(target.place.shortName), \(DarkerSky.distance(target.meters)) away in a straight line.")
     }
     /// "Best night at Great Basin in the next 30 nights: Sat, Oct 31, 88." Names the place, so it
     /// reads on its own before the sky has cleared.

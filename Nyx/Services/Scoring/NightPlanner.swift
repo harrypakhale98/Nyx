@@ -28,7 +28,9 @@ nonisolated struct NightPlanner: Sendable {
     ///
     /// **Clouds.** cloud = w·forecast + (1 − w)·usual, with `usual` the park's ERA5 cloud read at the
     /// new Moon nearest the night (`usual(_:on:climate:)`) and w = `CloudBasis.forecastWeight` of the
-    /// lead from the forecast's issue to the middle of the night's cloud window. No forecast covering
+    /// lead from the forecast's issue to the middle of the night's cloud window: 1 up to 3.35 days, so
+    /// a night called a forecast counts the forecast whole, then (10 − lead)/7 down to 0 at ten days
+    /// (an early look, then the usual clouds alone; rules version 5). No forecast covering
     /// the window: the usual clouds alone. A park flagged `aboveInversion` (Haleakalā's summit) counts
     /// mid and high cloud only, from the layer forecast, and never its total cloud: the low cloud of
     /// the trade-wind inversion, which dominates the total there, lies below the observer, so the total

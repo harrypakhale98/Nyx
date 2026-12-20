@@ -99,7 +99,7 @@ struct MoonDisc: View, Animatable {
                 }
             }
             // The disc's edge is drawn faintly; the lit part, not the outline, is what reads.
-            context.stroke(Path(ellipseIn:disc.insetBy(dx:0.3,dy:0.3)),with:.color(palette.ink.opacity(palette.highContrast ? 0.6 : 0.22)),lineWidth:0.6)
+            context.stroke(Path(ellipseIn:disc.insetBy(dx:0.3,dy:0.3)),with:.color(palette.ink.opacity(palette.legible(palette.highContrast ? 0.6 : 0.22))),lineWidth:0.6)
         }
         .aspectRatio(1,contentMode:.fit)
         .background { if !iconMode { halo } }

@@ -52,11 +52,12 @@ nonisolated final class WatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
     /// watch with Nyx is paired, nothing is worked out, and `complete` hands over again when one is.
     /// `ranges` is nil when they were not worked out (`hasWatchApp` was false); `complete` then hands
     /// over again, with them, once a watch with Nyx turns out to be there. `tonightNight`: the
-    /// place-local night Tonight's answer was picked for (`PlanModel.tonightPickNight`).
+    /// place-local night Tonight's answer was picked for (`PlanModel.tonightPickNight`). `dangers`: each
+    /// park's danger alert where it has no closure (`AlertRanking.danger`).
     func push(savedParkIDs: [String], homeParkID: String, tonightParkID: String? = nil, tonightNight: String? = nil, watchParkIDs: [String] = [], forecasts: [String: Forecast],
               details: [String: ForecastDetail], closures: [String: String], aboveInversion: Set<String>, ranges: [String: [String: ClosedRange<Int>]]?, places: [Place] = [],
               aurora: AuroraOutlook? = nil, dusk: [Double]? = nil, checkedParkIDs: Set<String>? = nil, alertsRefusal: MissingInput.KeyRefusal? = nil,
-              alertsBusy: Bool = false, complete: (@MainActor @Sendable () -> Void)? = nil) {
+              alertsBusy: Bool = false, dangers: [String: String] = [:], complete: (@MainActor @Sendable () -> Void)? = nil) {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
         // No watch with Nyx paired: nothing is worked out for one, and `complete` hands over once there
@@ -73,7 +74,7 @@ nonisolated final class WatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
                                         tonightParkID: tonightParkID, tonightNight: tonightNight, watchParkIDs: watchParkIDs, aurora: aurora,
                                         spotForecastsOff: !SpotForecast.isOn(), dusk: dusk,
                                         alertsOff: !NetworkService.alerts.isOn(), smokeOff: !NetworkService.smoke.isOn(), checkedParkIDs: checkedParkIDs,
-                                        alertsRefusal: alertsRefusal, alertsBusy: alertsBusy)
+                                        alertsRefusal: alertsRefusal, alertsBusy: alertsBusy, dangers: dangers, forecastsOff: !NetworkService.forecasts.isOn())
         lock.withLock { latest = context; self.complete = ranges == nil ? complete : nil }
         if session.activationState == .activated { send(session) } else { activate() }
     }

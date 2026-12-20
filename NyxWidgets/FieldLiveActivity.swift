@@ -100,6 +100,9 @@ struct FieldAlarmLiveActivity: Widget {
     FieldActivityAttributes.ContentState(next:FieldActivityAttributes.preview.milestones[1],nightVision:false)
     FieldActivityAttributes.rescored(FieldActivityAttributes.ContentState(next:FieldActivityAttributes.preview.milestones[1],nightVision:false),
                                      score:71,band:"Good",closure:nil,at:FieldActivityAttributes.preview.dusk.addingTimeInterval(-3*24*3600))
+    // On the way there, with a danger alert where no closure stands.
+    FieldActivityAttributes.rescored(FieldActivityAttributes.preview.state(at:FieldActivityAttributes.preview.dusk.addingTimeInterval(-1200),nightVision:false,heading:true),
+                                     score:94,band:"Pristine",closure:nil,danger:"Extreme heat. Carry water and avoid hiking after 10 a.m.",at:FieldActivityAttributes.preview.dusk.addingTimeInterval(-3600))
 }
 #Preview("Island compact",as:.dynamicIsland(.compact),using:FieldActivityAttributes.preview) { FieldLiveActivity() } contentStates:{
     FieldActivityAttributes.ContentState(next:FieldActivityAttributes.preview.milestones[1],nightVision:false)

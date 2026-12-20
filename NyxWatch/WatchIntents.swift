@@ -14,8 +14,8 @@ struct NyxWatchShortcuts: AppShortcutsProvider {
         AppShortcut(intent: WristWhatsUpIntent(), phrases: ["What's up tonight in \(.applicationName)"], shortTitle: "What's up", systemImageName: "sparkles")
         AppShortcut(intent: StartAdaptationIntent(), phrases: ["Start dark adaptation in \(.applicationName)", "Adapt my eyes to the dark with \(.applicationName)"],
                     shortTitle: "Dark adaptation", systemImageName: "eye")
-        // The iPhone's phrases and name; "Red light on" stays as one more way to ask for it.
-        AppShortcut(intent: RedLightOnIntent(), phrases: ["Turn on night vision in \(.applicationName)", "Turn on \(.applicationName) night vision", "Red light on in \(.applicationName)"],
+        // The iPhone's phrases and name: "night vision" is the feature's only name, spoken too.
+        AppShortcut(intent: RedLightOnIntent(), phrases: ["Turn on night vision in \(.applicationName)", "Turn on \(.applicationName) night vision"],
                     shortTitle: "Night vision", systemImageName: "flashlight.on.circle.fill")
     }
 }
@@ -43,7 +43,7 @@ struct WristDarkTonightIntent: AppIntent {
         let now = Date.now
         guard let featured = WristTonightAnswer.featured(now: now) else { return .result(dialog: IntentDialog(stringLiteral: WristTonightAnswer.noPlace)) }
         let park = featured.night.park
-        let dialog = DarkWindowAnswer.dialog(park: park, sky: featured.night.sky, closure: featured.context?.closures[park.id], voiceOnly: voiceOnly)
+        let dialog = DarkWindowAnswer.dialog(park: park, sky: featured.night.sky, closure: featured.context?.closures[park.id], danger: featured.context?.danger(park), voiceOnly: voiceOnly)
         return .result(dialog: IntentDialog(stringLiteral: dialog))
     }
 }
@@ -59,7 +59,7 @@ struct WristWhatsUpIntent: AppIntent {
         guard let featured = WristTonightAnswer.featured(now: now) else { return .result(dialog: IntentDialog(stringLiteral: WristTonightAnswer.noPlace)) }
         let park = featured.night.park, sky = featured.night.sky, context = featured.context
         let whatsUp = WhatsUp(park: park, sky: sky, isTonight: true, aurora: AuroraForecast.item(context?.aurora, park: park, sky: sky, now: now))
-        let dialog = WhatsUpAnswer.dialog(whatsUp, park: park, closure: context?.closures[park.id], voiceOnly: voiceOnly)
+        let dialog = WhatsUpAnswer.dialog(whatsUp, park: park, closure: context?.closures[park.id], danger: context?.danger(park), voiceOnly: voiceOnly)
         return .result(dialog: IntentDialog(stringLiteral: dialog))
     }
 }
@@ -90,10 +90,11 @@ nonisolated enum WristTonightAnswer {
         return NightPlanner.best(nights).map { ($0, context) }
     }
     static var noPlace: String { String(localized: "No place chosen yet. Save one in Nyx on iPhone, or choose one in Nyx on this watch.") }
-    /// The iPhone's answer (`TonightAnswer`): a closure first, smoke that holds the score down, and
-    /// where Nyx cannot know the closures, or the iPhone's switches leave closures or smoke out. Only the clouds are the wrist's own: when the iPhone sent them.
+    /// The iPhone's answer (`TonightAnswer`): a closure first, else a danger alert, smoke that holds the
+    /// score down, and where Nyx cannot know the closures, or the iPhone's switches leave closures or smoke
+    /// out. Only the clouds are the wrist's own: when the iPhone sent them.
     static func dialog(_ night: Night, context: WatchContext?, now: Date, voiceOnly: Bool = false) -> String {
-        TonightAnswer(night: night, closure: context?.closures[night.park.id], clouds: clouds(night, context: context, now: now),
+        TonightAnswer(night: night, closure: context?.closures[night.park.id], danger: context?.danger(night.park), clouds: clouds(night, context: context, now: now),
                       smokeNote: context?.smokeNote(night.park, night: night), unchecked: context?.alertsNote(night.park)).dialog(voiceOnly: voiceOnly)
     }
     /// What the clouds rest on, honestly: the forecast and when the iPhone sent it, or why there is none.

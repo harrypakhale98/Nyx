@@ -38,7 +38,7 @@ struct JournalView: View {
             VStack(alignment:.leading,spacing:24) {
                 if model.journalUnavailable { JournalUnavailableBanner(needsSpace:model.journalNeedsSpace) }
                 // One way into the year: at the top in recap season (December, early January), else under the constellation.
-                let season=recapSeason(nights)
+                let season=recapSeasonYear(nights) != nil
                 if season { recapCard() }
                 if wide && !entries.isEmpty {
                     // The two columns meet at iPhone Duo's fold on its inner display, half open or flat.
@@ -78,7 +78,8 @@ struct JournalView: View {
                 }
             }
             .navigationDestination(item:$opened) { entry in JournalDetailView(entry:entry) }
-            .navigationDestination(isPresented:$recap) { YearRecapView(nights:nights) }
+            // In recap season the page opens on the season's year (the year just ended, in early January), not on the newest night's.
+            .navigationDestination(isPresented:$recap) { YearRecapView(nights:nights,year:recapSeasonYear(nights)) }
             .sheet(isPresented:$editing) { NavigationStack { JournalEditorView() }.nyxPresentation() }
             .sheet(item:$dropped) { prefill in NavigationStack { JournalEditorView(prefill:prefill) }.nyxPresentation() }
             // iPad: drop a park, or a night from Plan's month (held over the Journal's tab, it opens),
@@ -213,13 +214,10 @@ struct JournalView: View {
             .disabled(model.journalUnavailable)
     }
     private var recordAction: (()->Void)? { entries.isEmpty && !model.journalUnavailable ? { editing=true } : nil }
-    /// December (and the first days of January): the year's recap waits at the top of the journal.
-    private func recapSeason(_ nights:[LoggedNight])->Bool {
-        // Gregorian months and years, whatever calendar the device uses; each night's year where it was spent.
-        let now=model.today, calendar=JournalYear.calendar(.current)
-        let month=calendar.component(.month,from:now), year=calendar.component(.year,from:now)
-        let recapYear=month==12 ? year : month==1 && calendar.component(.day,from:now)<=7 ? year-1 : nil
-        return recapYear.map { y in nights.contains { $0.year==y } } ?? false
+    /// December (and the first days of January): the year's recap waits at the top of the journal,
+    /// and opens on that year (`JournalYear.recapSeason`). Nil out of season.
+    private func recapSeasonYear(_ nights:[LoggedNight])->Int? {
+        JournalYear.recapSeason(model.today,zone:.current,nights:nights)
     }
     /// `rule` off where it opens a column, level with the other column's first section.
     private func recapCard(rule:Bool=true)->some View {
@@ -276,7 +274,7 @@ struct JournalCard:View {
                 Spacer(minLength:0)
                 if let moon { MoonDisc(illumination:moon.illumination,waxing:moon.waxing,southern:(park?.latitude ?? 0)<0).frame(width:30,height:30).accessibilityHidden(true) }
             }
-            if !face.notes.isEmpty { Text(face.notes).font(.subheadline).lineLimit(3).foregroundStyle(palette.ink.opacity(0.86)) }
+            if !face.notes.isEmpty { Text(face.notes).font(.subheadline).lineLimit(3).foregroundStyle(palette.ink.opacity(palette.nightVision ? 1 : 0.86)) }
             Text(moon.map { String(localized:"Bortle \(face.observedBortle) observed · \($0.name), \($0.litText)") } ?? String(localized:"Observed Bortle class \(face.observedBortle)"))
                 .font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
         } }
@@ -878,7 +876,7 @@ struct JournalDetailView:View {
                 // A wide iPad: the words on the left at a reading measure, and beside them what the night
                 // looked like, the Moon, the sky's arc and the photos, instead of one column with half the page empty.
                 HStack(alignment:.top,spacing:NyxMetrics.columnGap) {
-                    VStack(alignment:.leading,spacing:24) { heading;Divider().overlay(palette.line);notes;Divider().overlay(palette.line);GlobeAtNightLink() }.frame(maxWidth:.infinity,alignment:.leading)
+                    VStack(alignment:.leading,spacing:24) { heading;Divider().overlay(palette.rule);notes;Divider().overlay(palette.rule);GlobeAtNightLink() }.frame(maxWidth:.infinity,alignment:.leading)
                     VStack(alignment:.leading,spacing:24) {
                         moonThatNight
                         if let park=model.park(entry.parkID) { SkyArc(night:model.night(park,on:entry.date),isTonight:false) }
@@ -886,7 +884,7 @@ struct JournalDetailView:View {
                     }.frame(width:WideLayout.leadingWidth(width)).padding(.top,8)
                 }.padding(24).readableColumn(WideLayout.twoColumnMaximum)
             } else {
-                VStack(alignment:.leading,spacing:24) { heading;moonThatNight;Divider().overlay(palette.line);notes;photos;Divider().overlay(palette.line);GlobeAtNightLink() }.padding(24).readableColumn(WideLayout.proseWidth)
+                VStack(alignment:.leading,spacing:24) { heading;moonThatNight;Divider().overlay(palette.rule);notes;photos;Divider().overlay(palette.rule);GlobeAtNightLink() }.padding(24).readableColumn(WideLayout.proseWidth)
             }
         } }.measuringWidth($width).scrollDisabled(holdingArc).onPreferenceChange(ArcHoldingKey.self) { holdingArc=$0 }
             .background(entrySky).navigationTitle("Journal entry").navigationBarTitleDisplayMode(.inline)

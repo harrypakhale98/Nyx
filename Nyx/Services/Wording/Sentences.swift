@@ -74,11 +74,22 @@ nonisolated enum ClosureLine {
     static let symbol = "exclamationmark.triangle.fill"
     /// "Closure alert: Kolob Canyons Road closed"
     static func spoken(_ closure: String) -> String { String(localized: "Closure alert: \(closure)") }
-    /// "Closure alert: …." before an answer about a park, when it has one. An NPS headline usually
-    /// ends without a full stop; one is added so the score reads as its own sentence.
-    static func first(_ body: String, closure: String?) -> String {
-        guard let closure=closure?.trimmingCharacters(in: .whitespacesAndNewlines), !closure.isEmpty else { return body }
-        return Sentences.join([Sentences.end(spoken(closure)), body])
+    /// "Closure alert: …." before an answer about one place, when it has one, else its danger alert
+    /// ("Safety alert: …."), never both (`sentence`).
+    static func first(_ body: String, closure: String?, danger: String? = nil) -> String {
+        guard let access=sentence(closure: closure, danger: danger) else { return body }
+        return Sentences.join([access, body])
+    }
+    /// What stands beside one place's answer, as a sentence of its own: its closure, else its danger
+    /// alert, never both. The one place that choice is made in words: reminders, the Live Activity, a
+    /// message to someone, calendar events, widgets and Siri all read it. An NPS headline usually ends
+    /// without a full stop; one is added so the score reads as its own sentence. Nil with neither.
+    static func sentence(closure: String?, danger: String?) -> String? {
+        func text(_ line: String?) -> String? {
+            line.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
+        }
+        if let closure=text(closure) { return Sentences.end(spoken(closure)) }
+        return text(danger).map { Sentences.end(DangerLine.spoken($0)) }
     }
     /// "94 · Keys View Road closed at night", for one short line: the park's own words, cut by the line
     /// if they must be, never a bare "Closure alert", which reads as the whole park closed when a road is.
@@ -90,6 +101,25 @@ nonisolated enum ClosureLine {
         guard park.nps == nil else { return nil }
         return park.isCatalogPlace ? String(localized: "Nyx can't check closures here. Check the park's own site before you go.")
             : String(localized: "Nyx has no alerts for this place. Check access, local rules and closures before you go.")
+    }
+}
+
+/// A Park Service danger alert beside a score where no closure stands (`AlertRanking.danger`), said one
+/// way on every device: the outline caution glyph in ink (a closure keeps the filled one, in the caution
+/// colour), the Park Service's own words, and "Safety alert:" before them for VoiceOver and Siri
+/// (`TonightAnswer`). Driving into extreme heat is the same kind of harm as a closed road, so it is never
+/// a footnote and never dropped for room.
+nonisolated enum DangerLine {
+    /// The outline glyph beside a danger alert, wherever one is drawn.
+    static let symbol = "exclamationmark.triangle"
+    /// "Safety alert: Extreme heat. Carry water."
+    static func spoken(_ danger: String) -> String {
+        String(localized: "Safety alert: \(danger)", comment: "Said before a Park Service danger alert's own headline (English, from the Park Service) by VoiceOver and Siri. Keep the colon form of your language.")
+    }
+    /// The headline as it is set on screen: a clock time held whole ("10 a.m.", "7:30 PM"), so a narrow
+    /// column (the watch) never leaves the number at the end of one line and "a.m." at the start of the next.
+    static func shown(_ danger: String) -> String {
+        danger.replacingOccurrences(of: "(?<=[0-9]) (?=(?:[aApP]\\.?[mM]\\.?)(?![A-Za-z]))", with: "\u{00A0}", options: .regularExpression)
     }
 }
 
@@ -194,7 +224,7 @@ nonisolated enum Credits {
                 Line(text: String(localized: "Meteor showers: the International Meteor Organization (IMO) calendar."), devices: .all),
                 Line(text: String(localized: "Aurora latitude: computed from the International Geomagnetic Reference Field (IGRF-14, IAGA; coefficients from NOAA NCEI, U.S. Government work)."), devices: .all),
                 Line(text: String(localized: "Aurora forecast: the planetary K-index forecast of NOAA's Space Weather Prediction Center, U.S. Government work."), devices: .all),
-                Line(text: String(localized: "Deep-sky positions and magnitudes: Wikidata (CC0), the SIMBAD database (CDS, Strasbourg) and the Harris globular cluster catalog."), devices: .all),
+                Line(text: String(localized: "Deep-sky positions, magnitudes and sizes: Wikidata (CC0), the SIMBAD database (CDS, Strasbourg), the Harris globular cluster catalog and the SEDS Messier Database."), devices: .all),
                 Line(text: String(localized: "Moon names and positions: the IAU Gazetteer of Planetary Nomenclature, USGS (public domain)."), devices: [.phone, .vision]),
             ]
             case .places: [

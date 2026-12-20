@@ -4,7 +4,7 @@ A quiet place under the stars is often a shared place. Some visitors have brough
 
 Begin by checking access. A park may be open at night while a particular road, overlook or visitor facility is closed. Seasonal conditions can change what is safe to reach. Read current alerts or the park's own notices, and ask a ranger or the site's staff before your trip. Nyx may have cached information, so a score never confirms that a road is open. If conditions are uncertain, choose a familiar, permitted viewing area rather than improvising a route in the dark.
 
-Bring a small red light and use the lowest useful brightness. Even red light can be disruptive if it is aimed directly into someone's eyes. Point it at the ground when you need to move. Let your eyes adjust gradually. Avoid checking a bright phone screen; if you use Nyx's night-vision mode, also lower the device brightness to a comfortable level before you start observing.
+Bring a small red light and use the lowest useful brightness. Even red light can be disruptive if it is aimed directly into someone's eyes. Point it at the ground when you need to move. Let your eyes adjust gradually. Avoid checking a bright phone screen; if you use Nyx's night vision, also lower the device brightness to a comfortable level before you start observing.
 
 Arrive before darkness when you can. It is easier to understand a parking area, find the path and notice changes in the ground while you can still see them clearly. Once safely parked, switch off lights you do not need. If you must leave during a star party, let people nearby know before turning on your headlights. Safety comes first, and a little notice protects everyone's patience.
 

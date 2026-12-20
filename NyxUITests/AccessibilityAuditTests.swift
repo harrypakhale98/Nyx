@@ -28,7 +28,8 @@ final class AccessibilityAuditTests:XCTestCase {
         // Learn since 2026-10-13: its cards broke titles mid-word at AX5 on a wide iPad, which only this pass would see.
         // "going" (Tonight led by a kept night, `GoingPanel`) since 2026-10-22.
         // Your privacy → Advanced (the key field, then a refused key of one's own) since 2026-10-31.
-        return ["tonight","going","parks","parks-map","detail","plan","best","journal","settings","field","river","editor","learn","nps-key","nps-key+nps-key-refused"]
+        // The six-month page (`LongViewPage`) since 2026-12-15: its rows stack words over scores at AX5.
+        return ["tonight","going","parks","parks-map","detail","plan","best","journal","settings","field","river","editor","learn","long-view","nps-key","nps-key+nps-key-refused"]
     }
 
     func testEveryScreenPassesTheAudit() throws { try audit(state:"offline",screens:screens) }
@@ -43,12 +44,18 @@ final class AccessibilityAuditTests:XCTestCase {
     }
 
     /// Tonight scrolled down, with the tab bar minimised (`RootView`'s `.onScrollDown`) and a followed
-    /// night's strip beside it when one is under way: the small bar and the accessory pass too.
+    /// night's strip beside it when one is under way: the page and the strip pass too, and the small bar where
+    /// the system reports it (iOS 27.3 leaves its one tab out of the tree; check that by hand with VoiceOver).
     func testMinimisedTabBarPassesTheAudit() throws {
         var failures:[String]=[]
         for state in ["offline","night-vision"] {
             let app=XCUIApplication()
-            app.launchArguments=["-nyx-screen","tonight","-nyx-state",state,"-nyx-reduce-motion","-nyx-following"]
+            // iOS 26.0 keeps the full bar on a page little longer than the screen, which this fixture's Tonight is at
+            // the default size (checked by hand, 2026-12-19: Parks' bar shrinks there, and so does Tonight's at the
+            // largest size short of the accessibility ones). Later systems shrink it on either.
+            let longer=Self.hasStrip ? [] : ["-UIPreferredContentSizeCategoryName","UICTContentSizeCategoryXXXL"]
+            // The same offline page in both palettes: the night-vision fixture's own is shorter still.
+            app.launchArguments=["-nyx-screen","tonight","-nyx-state","offline","-nyx-reduce-motion","-nyx-following"]+(state=="night-vision" ? ["-nyx-night-vision"] : [])+longer
             app.launch()
             _=app.wait(for:.runningForeground,timeout:30)
             // Regular width (iPad full screen, 2026-10-13): `.sidebarAdaptable` floats the tab bar at the top of the
@@ -77,19 +84,44 @@ final class AccessibilityAuditTests:XCTestCase {
         }
         XCTAssertTrue(failures.isEmpty,"Accessibility audit issues:\n"+failures.joined(separator:"\n"))
     }
-    /// Scrolls Tonight up until the tab bar minimises. A slow simulator may miss the first swipe's scroll:
-    /// each swipe gets about five seconds to minimise the bar, and up to three swipes are tried before the
-    /// bar counts as unchanged. The bar's own frame keeps the window's width when it minimises; its tabs do
-    /// not. A bar that no longer shrinks fails here rather than being audited at full size.
+    /// The followed night's strip needs iOS 26.1 (`NightInProgressAccessory`).
+    private nonisolated static var hasStrip:Bool { if #available(iOS 26.1,*) { true } else { false } }
+    /// What counts as minimised, on tabs written out: the followed night's strip down in the bar's row with
+    /// Tonight alone beside it, or no tab reported (iOS 27.3). The bar at rest, a bar on its way out, and
+    /// Tonight's button measured beside its own full bar's three others do not.
+    func testOnlyTonightAloneCountsAsMinimised() {
+        let full=CGRect(x:25,y:877,width:390,height:54), one=CGRect(x:28,y:880,width:48,height:48)
+        let above=CGRect(x:21,y:817,width:398,height:48), beside=CGRect(x:90,y:880,width:322,height:48)
+        XCTAssertTrue(TabState(names:["Tonight"],span:one,strip:beside).minimised(from:full,strip:true))
+        XCTAssertTrue(TabState(names:[],span:.null,strip:beside).minimised(from:full,strip:true))
+        XCTAssertFalse(TabState(names:Set(Self.tabNames),span:full,strip:above).minimised(from:full,strip:true))
+        XCTAssertFalse(TabState(names:["Tonight"],span:one,strip:above).minimised(from:full,strip:true))
+        XCTAssertFalse(TabState(names:["Tonight","Parks"],span:one.union(CGRect(x:120,y:880,width:48,height:48)),strip:beside).minimised(from:full,strip:true))
+        XCTAssertFalse(TabState.none.minimised(from:full,strip:true))
+        XCTAssertFalse(TabState(names:["Tonight"],span:one,strip:beside).minimised(from:.null,strip:true))
+        // iOS 26.0, with no strip: Tonight's button alone, small, in the bar's row.
+        XCTAssertTrue(TabState(names:["Tonight"],span:one,strip:.null).minimised(from:full,strip:false))
+        XCTAssertFalse(TabState(names:Set(Self.tabNames),span:full,strip:.null).minimised(from:full,strip:false))
+        XCTAssertFalse(TabState(names:["Tonight"],span:full,strip:.null).minimised(from:full,strip:false))
+        XCTAssertFalse(TabState.none.minimised(from:full,strip:false))
+    }
+    /// Scrolls Tonight down by one short drag until the tab bar minimises. The drag is fixed (200 pt) and
+    /// held at its end, so the page cannot fling on to rest at its foot: iOS brings the full bar back there
+    /// (iOS 26.0, 2026-12-15: three slow swipes let the page settle at its end and the bar came back).
+    /// A slow simulator may miss a drag's scroll: up to three drags are tried, each given about five
+    /// seconds to minimise the bar, and none once it has. A bar that never minimises fails here rather
+    /// than being audited at full size.
     private static func minimiseTabBar(_ app:XCUIApplication,state:String) {
-        let before=span(app,timeout:10) { !$0.isNull }
-        var after=before
-        for _ in 0..<3 where after.isNull || after.width>=before.width {
-            app.swipeUp(velocity:.slow)
-            after=span(app,timeout:5) { !$0.isNull && $0.width<before.width }
+        let before=fullBarSpan(app,timeout:10)
+        var after=TabState.none
+        for drag in 0..<3 {
+            let start=app.coordinate(withNormalizedOffset:CGVector(dx:0.9,dy:0.6))
+            start.press(forDuration:0.05,thenDragTo:start.withOffset(CGVector(dx:0,dy:-200)),withVelocity:XCUIGestureVelocity(400),thenHoldForDuration:0.4)
+            after=tabState(app,timeout:5) { $0.minimised(from:before) }
+            print("MINIMISED|\(state)|drag \(drag+1)|before \(before)|after \(after)")
+            if after.minimised(from:before) { break }
         }
-        print("MINIMISED|\(state)|before \(before)|after \(after)")
-        XCTAssertLessThan(after.isNull ? .infinity : after.width,before.width,"The tab bar did not minimise on scrolling Tonight (\(state))")
+        XCTAssertTrue(after.minimised(from:before),"The tab bar did not minimise on scrolling Tonight (\(state)): before \(before), after \(after)")
     }
 
     /// `NYX_AUDIT_LANGUAGE` ("de", "ja"…) runs a pass in that language and its region's formats, as the
@@ -132,24 +164,56 @@ final class AccessibilityAuditTests:XCTestCase {
         }
         XCTAssertTrue(failures.isEmpty,"Accessibility audit issues:\n"+failures.joined(separator:"\n"))
     }
-    /// The span of the tab bar's buttons that can be tapped now: the whole bar at rest, one tab (and a
-    /// followed night's strip) when minimised.
-    private static func tabButtonsSpan(_ app:XCUIApplication)->CGRect {
-        app.tabBars.firstMatch.buttons.allElementsBoundByIndex.filter { $0.exists && $0.isHittable && !$0.frame.isEmpty }
-            .reduce(CGRect.null) { $0.union($1.frame) }
+    /// The tabs as they can be tapped now, wherever they are in the window. At rest they sit in
+    /// `app.tabBars`; once minimised, iOS 27.3 (2026-12-19) reports the one tab left nowhere in the window,
+    /// so what shows the bar minimised on every system is the followed night's strip: above the bar at rest,
+    /// down in the bar's own row once it has shrunk. Both are looked for by name among every button in the
+    /// window's lowest fifth.
+    struct TabState:CustomStringConvertible {
+        /// The tab names that can be tapped, and the span of their buttons.
+        let names:Set<String>
+        let span:CGRect
+        /// The followed night's strip.
+        let strip:CGRect
+        static let none=TabState(names:[],span:.null,strip:.null)
+        /// The strip is in the row the full bar held, with Tonight alone beside it (or not reported): not the
+        /// full bar (the strip above it), not a bar caught on its way out (the strip not yet down). Before iOS 26.1
+        /// there is no strip: Tonight's button alone in that row, less than half the bar's width.
+        func minimised(from full:CGRect,strip hasStrip:Bool=AccessibilityAuditTests.hasStrip)->Bool {
+            guard hasStrip else { return !full.isNull && names == ["Tonight"] && span.width<full.width/2 && span.midY>full.minY && span.midY<full.maxY }
+            return !full.isNull && !strip.isNull && strip.midY>full.minY && strip.midY<full.maxY && names.isSubset(of:["Tonight"])
+        }
+        var description:String { "\(names.sorted()) \(span) strip \(strip)" }
     }
-    /// The tab buttons' span once it meets `done` and holds still for one more look (so a bar caught
-    /// mid-animation is not measured), or the last span seen when `timeout` runs out.
-    private static func span(_ app:XCUIApplication,timeout:TimeInterval,until done:(CGRect)->Bool)->CGRect {
+    private static let tabNames=["Tonight","Parks","Plan","Journal"]
+    private static func tabState(_ app:XCUIApplication)->TabState {
+        let window=app.frame
+        func low(_ match:NSPredicate)->[XCUIElement] {
+            app.buttons.matching(match).allElementsBoundByIndex
+                .filter { $0.exists && !$0.frame.isEmpty && $0.frame.midY>window.maxY-window.height*0.2 && $0.isHittable }
+        }
+        let found=low(NSPredicate(format:"label IN %@",tabNames))
+        let strip=low(NSPredicate(format:"label BEGINSWITH %@","Joshua Tree tonight")).first?.frame ?? .null
+        return TabState(names:Set(found.map(\.label)),span:found.reduce(CGRect.null) { $0.union($1.frame) },strip:strip)
+    }
+    /// The tabs once they meet `done` and hold still for one more look (so a bar caught mid-animation is
+    /// not measured), or the last seen when `timeout` runs out.
+    private static func tabState(_ app:XCUIApplication,timeout:TimeInterval,until done:(TabState)->Bool)->TabState {
         let deadline=Date.now.addingTimeInterval(timeout)
-        var last=tabButtonsSpan(app)
+        var last=tabState(app)
         while Date.now<deadline {
             Thread.sleep(forTimeInterval:0.3)
-            let now=tabButtonsSpan(app)
-            if done(now), now == last { return now }
+            let now=tabState(app)
+            if done(now), now.names == last.names, now.span == last.span, now.strip == last.strip { return now }
             last=now
         }
         return last
+    }
+    /// The full bar at rest: the span of all four tabs, once they all show and hold still.
+    private static func fullBarSpan(_ app:XCUIApplication,timeout:TimeInterval)->CGRect {
+        let rest=tabState(app,timeout:timeout) { $0.names == Set(tabNames) }
+        XCTAssertEqual(rest.names,Set(tabNames),"Tonight did not open with the full tab bar: \(rest)")
+        return rest.span
     }
     /// Waits until the screen holds still: two captures half a second apart are the same, so no
     /// count-up, loader, scroll or bar animation is running when the audit walks the screen (an audit of
@@ -282,7 +346,7 @@ final class AccessibilityAuditTests:XCTestCase {
     ]
     /// Rows whose "Text clipped" finding was checked on screen and found drawn in full (`isKnownFalsePositive`).
     private static let symbolRows:[(screen:String,label:String)]=[
-        ("assistive","Tonight"),("assistive","Saved places"),("assistive","Red light"),
+        ("assistive","Tonight"),("assistive","Saved places"),("assistive","Night vision"),
         ("save-spot","Coordinates"),("save-spot","Use where I am now"),
         ("diagnostics","Copy diagnostic report"),
         // Its neighbour, the same icon-and-title row, reported in both palettes on iOS 27.2 from 2026-12-12 and drawn

@@ -128,6 +128,11 @@ nonisolated struct NotificationScheduler {
         let night=Date(timeIntervalSince1970:stamp)
         return night.addingTimeInterval(id.contains("-meteors-") ? 3*3600 : -19*3600)
     }
+    /// The most of Nyx's own night reminders (score and shower) pending at once: iOS keeps 64 per app and
+    /// drops the latest-firing beyond that, so this leaves room for a full trip, the four nights kept as
+    /// going (`GoingNights.limit`), each with its leave reminder and the fall alert `GoingWatch` may add
+    /// (DECISIONS 2026-12-15, "Reminder budget leaves room for the trip"): 64 − 2 × 4 = 56.
+    static let nightLimit=64-2*GoingNights.limit
     /// A score reminder is planned only for a night at most this far ahead...
     static let horizon:TimeInterval=5*86400
     /// ...and only when its forecast will be at most this old when it fires: the age after which
@@ -143,15 +148,18 @@ nonisolated struct NotificationScheduler {
     /// `details` are the saved parks' forecast details (the widget snapshot's), so a reminder can say
     /// when all three forecast models agree the night is clear. `closures` are the snapshot's (park id →
     /// closure as Nyx words it): a reminder for a closed park still fires, since the sky is as dark, but
-    /// says the closure first, as the park page, the widget and Siri do.
+    /// says the closure first, as the park page, the widget and Siri do. `dangers`, the snapshot's too,
+    /// are said there where no closure stands; a danger never moves a park's place in the ranking.
     /// `pending`: reminders already scheduled; one keeps its night against a tie (`scorePlans`).
-    func plans(nights:[Night],now:Date = .now,limit:Int=60,delivered:Set<String>=[],pending:Set<String>=[],showers:Bool=false,details:[String:ForecastDetail]=[:],
-               closures:[String:String]=[:],table:SkyEvents = .shared)->[NightReminder] {
-        let scored=scorePlans(nights:nights,now:now,delivered:delivered,pending:pending,details:details,closures:closures)
-        let meteors=showers ? showerPlans(nights:nights,now:now,delivered:delivered,closures:closures,table:table) : []
-        return (scored+meteors).sorted { ($0.fireDate,$0.id)<($1.fireDate,$1.id) }.prefix(max(0,min(60,limit))).map{$0}
+    /// `limit`: how many may be pending at once, the earliest firing kept (`reschedule` passes the room
+    /// left under `nightLimit`).
+    func plans(nights:[Night],now:Date = .now,limit:Int=NotificationScheduler.nightLimit,delivered:Set<String>=[],pending:Set<String>=[],showers:Bool=false,details:[String:ForecastDetail]=[:],
+               closures:[String:String]=[:],dangers:[String:String]=[:],table:SkyEvents = .shared)->[NightReminder] {
+        let scored=scorePlans(nights:nights,now:now,delivered:delivered,pending:pending,details:details,closures:closures,dangers:dangers)
+        let meteors=showers ? showerPlans(nights:nights,now:now,delivered:delivered,closures:closures,dangers:dangers,table:table) : []
+        return (scored+meteors).sorted { ($0.fireDate,$0.id)<($1.fireDate,$1.id) }.prefix(max(0,limit)).map{$0}
     }
-    private func scorePlans(nights:[Night],now:Date,delivered:Set<String>,pending:Set<String>,details:[String:ForecastDetail],closures:[String:String])->[NightReminder] {
+    private func scorePlans(nights:[Night],now:Date,delivered:Set<String>,pending:Set<String>,details:[String:ForecastDetail],closures:[String:String],dangers:[String:String])->[NightReminder] {
         let candidates:[(night:Night,fire:Date)]=nights.compactMap { night in
             guard Self.worthAReminder(night), let updated=night.forecastUpdated,
                   night.id.timeIntervalSince(now)<=Self.horizon else { return nil }
@@ -193,7 +201,7 @@ nonisolated struct NotificationScheduler {
             guard !delivered.contains(identifier), !(taken[park.id] ?? []).contains(where:{ abs($0.timeIntervalSince(night.id))<window }) else { continue }
             taken[park.id,default:[]].append(night.id)
             let models=Self.agreement(night,detail:details[park.id],now:now)
-            plans.append(NightReminder(id:identifier,parkID:park.id,title:Self.title(night),body:Self.body(night,models:models,closure:closures[park.id]),fireDate:fire,timeZone:park.timeZone,night:park.isoDay(night.id)))
+            plans.append(NightReminder(id:identifier,parkID:park.id,title:Self.title(night),body:Self.body(night,models:models,closure:closures[park.id],danger:dangers[park.id]),fireDate:fire,timeZone:park.timeZone,night:park.isoDay(night.id)))
         }
         return plans
     }
@@ -218,17 +226,16 @@ nonisolated struct NotificationScheduler {
     /// "94 out of 100. Moon down. Check park alerts before you go." Never "94/100",
     /// which VoiceOver reads as "slash". A place the Park Service does not run has no park alerts to
     /// check: it says "closures and access" instead. With a closure in the last park update, the
-    /// closure comes first in the app's words (`ClosureLine`) and stands in for the advice.
-    static func body(_ night:Night,models:ModelAgreement?=nil,closure:String?=nil,device:TimeZone = .current)->String {
-        body(score:night.score.value,why:reason(night,models:models,device:device),closure:closure,parkService:night.park.nps != nil)
+    /// closure comes first in the app's words (`ClosureLine`) and stands in for the advice; where none
+    /// stands, the park's danger alert does (`DangerLine`).
+    static func body(_ night:Night,models:ModelAgreement?=nil,closure:String?=nil,danger:String?=nil,device:TimeZone = .current)->String {
+        body(score:night.score.value,why:reason(night,models:models,device:device),closure:closure,danger:danger,parkService:night.park.nps != nil)
     }
     /// The body from its parts, each its own sentence. The reason may end in a time ("Moon down at
     /// 11:40 p.m."), so it is closed here, never with a second period.
-    static func body(score:Int,why:String,closure:String?,parkService:Bool)->String {
+    static func body(score:Int,why:String,closure:String?,danger:String?=nil,parkService:Bool)->String {
         let lead=[String(localized:"\(score) out of 100."),Sentences.end(why)]
-        if let closure=closure?.trimmingCharacters(in:.whitespacesAndNewlines), !closure.isEmpty {
-            return ClosureLine.first(Sentences.join(lead),closure:closure)
-        }
+        if ClosureLine.sentence(closure:closure,danger:danger) != nil { return ClosureLine.first(Sentences.join(lead),closure:closure,danger:danger) }
         return Sentences.join(lead+[parkService ? String(localized:"Check park alerts before you go.") : String(localized:"Check closures and access before you go.")])
     }
     /// One thing that is true of this night and makes it dark, the most telling first; with it,
@@ -261,9 +268,9 @@ nonisolated struct NotificationScheduler {
     /// night across all saved parks: an open park before a closed one (a closed road beats a higher
     /// rate, as on every best surface), then the highest rate. Skipped when the forecast for that night
     /// is mostly cloud. Fires at 16:00 park time that day, or in a minute when that has passed, as long
-    /// as true darkness has not begun. A closed park's says the closure first. A night whose shower
+    /// as true darkness has not begun. A closed park's says the closure first, one with a danger alert says that. A night whose shower
     /// reminder was delivered gets no other, whichever park would now be picked (a closure since).
-    func showerPlans(nights:[Night],now:Date,delivered:Set<String>,closures:[String:String]=[:],table:SkyEvents = .shared,device:TimeZone = .current)->[NightReminder] {
+    func showerPlans(nights:[Night],now:Date,delivered:Set<String>,closures:[String:String]=[:],dangers:[String:String]=[:],table:SkyEvents = .shared,device:TimeZone = .current)->[NightReminder] {
         var best:[String:(night:Night,shower:SkyAlmanac.ShowerNight)]=[:]
         let told=Self.showerDays(delivered,nights:nights)
         for night in nights where night.sky.darkHours>0 && (night.cloudCover ?? 0)<70 {
@@ -283,12 +290,13 @@ nonisolated struct NotificationScheduler {
             let identifier=Self.showerIdentifier(park:park,night:night.id)
             guard fire<darkStart, !delivered.contains(identifier) else { return nil }
             return NightReminder(id:identifier,parkID:park.id,title:String(localized:"\(shower.shower.localizedName) at \(park.shortName) tonight"),
-                body:ClosureLine.first(Self.showerLine(rate:WhatsUp.rateText(shower.hourlyRate).sentenceStart,when:WhatsUp.whenPhrase(moment,sky:night.sky,park:park) { park.zonedTime($0,device:device) },closed:closures[park.id] != nil),closure:closures[park.id]),
+                body:ClosureLine.first(Self.showerLine(rate:WhatsUp.rateText(shower.hourlyRate).sentenceStart,when:WhatsUp.whenPhrase(moment,sky:night.sky,park:park) { park.zonedTime($0,device:device) },closed:closures[park.id] != nil),closure:closures[park.id],danger:dangers[park.id]),
                 fireDate:fire,timeZone:park.timeZone,night:park.isoDay(night.id),whatsUp:true)
         }
     }
     /// A shower reminder's own words. With a closure, `ClosureLine.first` leads with it, so the advice
-    /// asks only after the clouds, as the score reminder's does, rather than about closures again.
+    /// asks only after the clouds, as the score reminder's does, rather than about closures again. A
+    /// danger alert before it is no closure, so the advice still names closures.
     static func showerLine(rate:String,when:String,closed:Bool)->String {
         closed ? String(localized:"\(rate) \(when), Moon down. A rough guide. Check clouds before you go.")
             : String(localized:"\(rate) \(when), Moon down. A rough guide. Check clouds and closures before you go.")
@@ -321,7 +329,7 @@ nonisolated struct NotificationScheduler {
     }
     /// Whether a pending reminder no longer says what the plan says: its title or words changed
     /// (the score moved from 94 to 91, the Moon reason or the models' agreement changed, a closure
-    /// appeared or cleared), or, for one
+    /// or a danger alert appeared or cleared), or, for one
     /// set for a fixed evening, its moment did. A reminder due "in a minute" keeps its moment, since
     /// working that out again later would only push it back.
     static func needsRewrite(_ pending:ScheduledReminder,to plan:NightReminder,now:Date)->Bool {
@@ -355,8 +363,8 @@ nonisolated struct NotificationScheduler {
     /// A reminder's words are in the app's language when it was planned (`language`, the app's own
     /// localization): after the language changes, every pending reminder is taken back and planned
     /// again in the new one, at the same moment. None of them was seen, so each stays plannable.
-    /// `closures`: the widget snapshot's, so a reminder names the closure the park page shows.
-    @concurrent func reschedule(nights:[Night],now:Date = .now,showers:Bool=false,details:[String:ForecastDetail]=[:],closures:[String:String]=[:],
+    /// `closures`, `dangers`: the widget snapshot's, so a reminder names the closure or the danger alert the park page shows.
+    @concurrent func reschedule(nights:[Night],now:Date = .now,showers:Bool=false,details:[String:ForecastDetail]=[:],closures:[String:String]=[:],dangers:[String:String]=[:],
                                 language:String=PlaceNames.appLanguage) async {
         let allowed=await center.authorized()
         let scheduled=await center.pendingReminders()
@@ -375,8 +383,9 @@ nonisolated struct NotificationScheduler {
         // before the ledger's last write: set back, it would make a reminder already seen look unfired.
         let rewound=ledger.writtenAt.map { now<$0.addingTimeInterval(-3600) } ?? false
         let finished=Set(issued.subtracting(ours).filter { id in rewound || Self.earliestFire(id).map { $0<=now } ?? true }).union(await center.deliveredIDs())
-        let available=max(0,64-pending.filter{!$0.hasPrefix("nyx-night-")}.count)
-        let planned=plans(nights:nights,now:now,limit:available,delivered:finished,pending:ours,showers:showers,details:details,closures:closures)
+        // Under the night reminders' own cap, and under 64 with every other pending reminder counted.
+        let available=max(0,min(Self.nightLimit,64-pending.filter{!$0.hasPrefix("nyx-night-")}.count))
+        let planned=plans(nights:nights,now:now,limit:available,delivered:finished,pending:ours,showers:showers,details:details,closures:closures,dangers:dangers)
         let plannedIDs=Set(planned.map(\.id))
         let cancelled=ours.subtracting(plannedIDs)
         await center.remove(cancelled.sorted())

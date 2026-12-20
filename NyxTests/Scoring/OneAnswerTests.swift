@@ -9,7 +9,7 @@ import Testing
 @MainActor @Suite struct OneAnswerTests {
     func model() -> PlanModel {
         PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                  detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: isolatedDefaults())
+                  detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
     }
 
     /// Under Near me the device is the starting point everywhere, Assistive Access included: it once

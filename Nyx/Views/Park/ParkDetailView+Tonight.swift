@@ -17,20 +17,24 @@ extension ParkDetailView {
     /// Tonight, and the rest follows in Tonight's order (`NightNotes`), so a closed road is read with
     /// the number. At accessibility sizes the words run long, so the whole header reads from the
     /// leading edge (the gauge stays centred): the score comes straight after the date, the closure
-    /// right under it and the designation last, so the answer is on the first screen.
+    /// right under it and the designation last, so the answer is on the first screen. Where the window
+    /// is regular both ways (an iPad), the first screen holds the answer either way, so the designation
+    /// stays with the name it describes, under the date (`designationUnderName`).
     private func hero(_ proxy:ScrollViewProxy)->some View {
         let large=typeSize.isAccessibilitySize, align:TextAlignment=large ? .leading : .center
+        let underName=Self.designationUnderName(large:large,regularWidth:sizeClass == .regular,regularHeight:verticalSize == .regular)
         let range=CelestialGauge.modelRange(outlook,basis:night.basis)
         return VStack(alignment:large ? .leading : .center,spacing:12) {
             VStack(alignment:large ? .leading : .center,spacing:4) {
                 if !large { Eyebrow(text:"\(eyebrow)",meta:true).multilineTextAlignment(align).padding(.bottom,2) }
                 title(align:align)
                 Text(park.dayLabel(night.id)).font(.subheadline).foregroundStyle(palette.muted)
+                if large && underName { Eyebrow(text:"\(eyebrow)",meta:true).multilineTextAlignment(align).padding(.top,2) }
             }
             gauge(range:range)
             if let closure=model.closure(park) { closureLine(closure,proxy) }
             NightNotes(night:night,isTonight:isTonight,range:range,align:align,typicalClouds:true,partialWindowsOnly:false) { alertsLine(proxy) }
-            if large { Eyebrow(text:"\(eyebrow)",meta:true).multilineTextAlignment(align) }
+            if large && !underName { Eyebrow(text:"\(eyebrow)",meta:true).multilineTextAlignment(align) }
             darkerCapsule
             commit.padding(.top,4)
             ScoreReadout(score:night.score,agreement:outlook?.agreement,isTonight:isTonight,basisSaid:true) { showBreakdown() }.padding(.top,typeSize.isAccessibilitySize ? 8 : 18)
@@ -44,6 +48,9 @@ extension ParkDetailView {
             KeepThisNightOffer(park:park).padding(.top,4)
         }
     }
+    /// Where the state and designation go at accessibility sizes: with the name in a window regular both
+    /// ways, after the night's notes otherwise (an iPhone, iPhone Duo's inner display, a narrow iPad window).
+    nonisolated static func designationUnderName(large:Bool,regularWidth:Bool,regularHeight:Bool)->Bool { !large || (regularWidth && regularHeight) }
     private func title(align:TextAlignment)->some View {
         Text(park.shortName).font(.system(.largeTitle,design:.serif)).multilineTextAlignment(align).accessibilityAddTraits(.isHeader)
             .onGeometryChange(for:Bool.self) { $0.frame(in:.scrollView).maxY<0 } action:{ titleGone=$0 }
@@ -82,14 +89,23 @@ extension ParkDetailView {
     private func closureLine(_ closure:String,_ proxy:ScrollViewProxy)->some View {
         Button { toAlerts(proxy) } label:{ ClosureLabel(closure,prominence:.hero,opens:true).contentShape(Rectangle()) }
             .buttonStyle(.plain)
+            .accessibilityInputLabels([Text("Closure alert")])
             .accessibilityHint(otherAlerts>0 ? "Shows the park's other alerts." : "Shows the park's alerts.")
     }
-    /// The alerts' place among the night's lines (`NightNotes`): without a closure, a quiet "Before you
-    /// go" leads to them when anything is listed. A place abroad says here that Nyx cannot see its
-    /// closures, with its site.
+    /// The alerts' place among the night's lines (`NightNotes`): without a closure, a danger alert in its
+    /// own words, else a quiet "Before you go" leads to them when anything is listed. A place abroad says
+    /// here that Nyx cannot see its closures, with its site.
     @ViewBuilder private func alertsLine(_ proxy:ScrollViewProxy)->some View {
         let large=typeSize.isAccessibilitySize
         if park.isCatalogPlace { UnknownClosuresNote(park:park,alignment:large ? .leading : .center).frame(maxWidth:420).padding(.horizontal,large ? 0 : 12).id("alerts") }
+        // A danger alert where no closure stands, as safety beside the score (`DangerLabel`), and the way to
+        // the rest of the alerts, as the closure is.
+        else if model.closure(park) == nil, let danger=model.danger(park) {
+            Button { toAlerts(proxy) } label:{ DangerLabel(danger,centered:!large,opens:true).contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .accessibilityInputLabels([Text("Safety alert")])
+                .accessibilityHint(otherAlerts>0 ? "Shows the park's other alerts." : "Shows the park's alerts.")
+        }
         else if model.closure(park) == nil, otherAlerts>0 {
             Button { toAlerts(proxy) } label:{
                 Label("Before you go (\(otherAlerts))",systemImage:"exclamationmark.shield").font(.footnote.weight(.medium)).frame(minHeight:44).contentShape(Rectangle())
@@ -114,10 +130,10 @@ extension ParkDetailView {
             .accessibilityHint("Opens that night at the park.")
         }
     }
-    /// Alerts other than the closure shown beside the score.
+    /// Alerts other than the closure (or, where none stands, the danger alert) shown beside the score.
     private var otherAlerts:Int {
         let alerts=model.enrichments[park.id]?.alerts ?? []
-        return alerts.count-(model.closure(park) == nil ? 0 : 1)
+        return alerts.count-(model.closure(park) == nil && model.danger(park) == nil ? 0 : 1)
     }
     private var river: some View {
         Panel {
@@ -128,7 +144,7 @@ extension ParkDetailView {
             // already said under the dial (`NightNotes`), so nothing follows the river for it here.
             // Committing to the night ("I'm going") sits up with the score it commits to (`commit`).
             if NightDirections.offer(for:park) != .accessNote {
-                Divider().overlay(palette.line).padding(.top,10)
+                Divider().overlay(palette.rule).padding(.top,10)
                 NightDirections(park:park)
             }
         }.id("river")
@@ -150,8 +166,9 @@ extension ParkDetailView {
             Label("Before you go",systemImage:"exclamationmark.shield").font(.subheadline.weight(.medium)).accessibilityAddTraits(.isHeader)
             // A closure's headline is said under the score, and that line leads here: what it says
             // next is the closure's own details, not the headline again (`AlertRanking.summary`).
-            if let data=model.enrichments[park.id], let closure=AlertRanking.closure(data.alerts) {
-                if !closure.description.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty { Text(closure.description).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+            // A danger alert's headline is said under the score the same way (`DangerLabel`): here, its details.
+            if let data=model.enrichments[park.id], let lead=AlertRanking.closure(data.alerts) ?? AlertRanking.danger(data.alerts) {
+                if !lead.description.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty { Text(lead.description).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             } else {
                 Text(model.alertSummary(park)).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
             }

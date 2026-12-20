@@ -291,7 +291,9 @@ private struct RingArc: View, Animatable {
                 var line = Path()
                 line.move(to: CGPoint(x: center.x+cos(a)*(radius-5*k), y: center.y+sin(a)*(radius-5*k)))
                 line.addLine(to: CGPoint(x: center.x+cos(a)*(radius-10*k), y: center.y+sin(a)*(radius-10*k)))
-                context.stroke(line, with: .color(Double(tick)/6 <= value ? palette.ink.opacity(0.7) : palette.line), lineWidth: palette.stroke)
+                // A passed tick in full ink, brighter than one still to come (`line`): meaning, so never dimmer
+                // than a graphic may be through night vision's red (70% measured 2.88:1 for protan eyes).
+                context.stroke(line, with: .color(Double(tick)/6 <= value ? palette.ink : palette.line), lineWidth: palette.stroke)
             }
             guard value > 0.002 else { return }
             let tip = start + sweep*min(1, value)

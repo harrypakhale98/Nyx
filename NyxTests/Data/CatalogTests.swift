@@ -15,9 +15,9 @@ struct CatalogTests {
         let one="{\"hourly\":{\"time\":[1790000000,1790003600,1790007200],\"cloud_cover\":[10,20,null]}}"
         return count == 1 ? one : "["+Array(repeating: one, count: count).joined(separator: ",")+"]"
     }
-    @MainActor private static func model(_ http: StubHTTP = StubHTTP([:])) -> PlanModel {
+    @MainActor private static func model(_ http: StubHTTP = StubHTTP([:]), defaults: UserDefaults = isolatedDefaults()) -> PlanModel {
         PlanModel(weather: WeatherService(transport: http, persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                  detail: ForecastDetailService(transport: StubHTTP([:]), persist: false))
+                  detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: defaults)
     }
     private static func values(_ url: URL, _ name: String) -> [String] {
         (URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == name }?.value ?? "").split(separator: ",").map(String.init)
@@ -240,14 +240,22 @@ struct CatalogTests {
         await model.refreshForecasts(for: [kruger], force: true)
         let urls=await http.urls
         let tiled=urls.filter { Self.values($0, "latitude").count == request.count }
-        #expect(tiled.count == (model.weatherEnabled ? 1 : 0))
-        if let url=tiled.first {
-            #expect(url == CatalogForecast.url(for: request))
-            #expect(model.forecasts[Self.kruger] != nil)
-            // No curated park's point is in it.
-            let curated=Set(model.parks.map { String($0.forecastPoint.latitude) })
-            #expect(curated.isDisjoint(with: Self.values(url, "latitude")))
-        }
+        // Its own defaults, so the simulator's Forecasts switch can never turn this into a check of nothing.
+        #expect(model.weatherEnabled && tiled.count == 1)
+        let url=try #require(tiled.first)
+        #expect(url == CatalogForecast.url(for: request))
+        #expect(model.forecasts[Self.kruger] != nil)
+        // No curated park's point is in it.
+        let curated=Set(model.parks.map { String($0.forecastPoint.latitude) })
+        #expect(curated.isDisjoint(with: Self.values(url, "latitude")))
+        // With Forecasts switched off, nothing is asked for.
+        let off=isolatedDefaults(); off.set(false, forKey: NetworkService.forecasts.key)
+        let quiet=StubHTTP(["/v1/forecast": Self.response(request.count)])
+        let switchedOff=Self.model(quiet, defaults: off)
+        await switchedOff.catalogReady()
+        await switchedOff.refreshForecasts(for: [kruger], force: true)
+        let quietURLs=await quiet.urls
+        #expect(!switchedOff.weatherEnabled && quietURLs.isEmpty)
         // The parks' request names no catalogue place.
         let krugerLatitude=String(kruger.latitude)
         for url in urls where url != tiled.first { #expect(!Self.values(url, "latitude").contains(krugerLatitude)) }

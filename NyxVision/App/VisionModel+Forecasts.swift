@@ -121,14 +121,14 @@ extension VisionModel {
         }
         let park = plan.park, night = park.dayLabel(plan.sky.evening)
         // Without forecast clouds, why: beyond the forecast's reach, or a forecast this night should
-        // have but does not (switched off in Your privacy, never fetched): never "no forecast reaches" for that.
+        // have but does not (switched off in Your privacy, never fetched): never "No cloud forecast yet" for that.
         if plan.night.basis == .usual, !plan.beyondForecast {
             return inSky ? String(localized: "Computed for \(park.shortName), \(night). Not a live view. Cloud forecast unavailable, so no clouds are shown, and the skyline is illustrative.")
                 : String(localized: "Computed for \(park.shortName), \(night). Not a live view. Cloud forecast unavailable, so no clouds are shown.")
         }
         switch (plan.night.basis == .usual, inSky) {
-        case (true, false): return String(localized: "Computed for \(park.shortName), \(night). Not a live view. No cloud forecast reaches this night, so no clouds are shown.")
-        case (true, true): return String(localized: "Computed for \(park.shortName), \(night). Not a live view. No cloud forecast reaches this night, so no clouds are shown, and the skyline is illustrative.")
+        case (true, false): return String(localized: "Computed for \(park.shortName), \(night). Not a live view. No cloud forecast yet, so no clouds are shown.")
+        case (true, true): return String(localized: "Computed for \(park.shortName), \(night). Not a live view. No cloud forecast yet, so no clouds are shown, and the skyline is illustrative.")
         case (false, false): return String(localized: "Computed for \(park.shortName), \(night). Not a live view. Clouds follow the hourly forecast; their shapes are illustrative.")
         case (false, true): return String(localized: "Computed for \(park.shortName), \(night). Not a live view. Clouds follow the hourly forecast; their shapes and the skyline are illustrative.")
         }

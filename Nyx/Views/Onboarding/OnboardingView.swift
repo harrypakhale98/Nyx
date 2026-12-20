@@ -28,8 +28,8 @@ struct OnboardingView:View {
     /// The first page names what Nyx scores everywhere: the US parks are part of the world it covers.
     private var messages:[LocalizedStringKey] {[
         "Nyx compares national parks and dark-sky places around the world, night by night, so you know where to go, and on which night.",
-        "The Moon, clouds, light from towns and the hours of full darkness become one score. Higher is darker. Where Nyx is not sure, it says so.",
-        "Red light keeps your eyes used to the dark. Turn it on here or from Control Center. Nyx has no account, no ads, no tracking. Your journal never leaves this phone.",
+        "The Moon, clouds, sky glow and the hours of true darkness become one score. Higher is darker. Where Nyx is not sure, it says so.",
+        "Night vision turns Nyx red to keep your eyes used to the dark. Turn it on here or from Control Center. Nyx has no account, no ads, no tracking. Your journal never leaves this phone.",
     ]}
     var body:some View {
         // The size offered, read from a reader that takes it whatever the page holds: measured from the

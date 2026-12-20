@@ -84,9 +84,15 @@ struct CityLightTests {
     @MainActor @Test func cityLightKeepsAFewSkies() throws {
         let darker=parks.filter(CityLightFigure.compares).prefix(CityLightFigure.keptSkies+6)
         for park in darker { _=CityLightFigure.sky(park) }
-        #expect(CityLightFigure.keptSkyCount <= CityLightFigure.keptSkies)
+        // Exactly the room: more than it would keep every sky scrolled past; fewer would mean skies
+        // are not kept at all (each drawn again on every body pass).
+        #expect(CityLightFigure.keptSkyCount == CityLightFigure.keptSkies)
+        // Drawing the latest again keeps the count: it is among those kept. Whether that very sky is
+        // reused rather than worked out again is not observable without a seam (`CityLightFigure.keeps(_:)`,
+        // proposed for interface-engineer).
         let last=try #require(darker.last)
-        #expect(CityLightFigure.sky(last).id == CityLightFigure.sky(last).id)
+        _=CityLightFigure.sky(last)
+        #expect(CityLightFigure.keptSkyCount == CityLightFigure.keptSkies)
     }
     /// The figure draws a night with true darkness: the summer new moon, or the winter one where
     /// July has none (Alaska), so the Milky Way is there to be taken away.

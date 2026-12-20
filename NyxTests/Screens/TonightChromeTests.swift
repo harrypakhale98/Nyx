@@ -60,7 +60,7 @@ import Testing
     }
 
     @Test func listedAlertsKeepTheSafetyCue() {
-        let model=PlanModel()
+        let model=PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
         guard let park=model.home else { Issue.record("No starting park"); return }
         model.enrichments[park.id]=ParkEnrichment(updated:.now,alerts:[],programs:[],description:nil,programsUpdated:nil)
         #expect(model.alertFacts(park)==["No alerts listed","confirm access before you go"])

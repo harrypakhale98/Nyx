@@ -96,9 +96,11 @@ struct VisionEyebrow: View {
 struct VisionCaution: View {
     @Environment(\.visionPalette) private var palette
     let text: Text
+    /// A danger alert where no closure stands (`DangerLine`): the outline glyph in ink, as on the iPhone (`DangerLabel`).
+    var danger = false
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: "exclamationmark.triangle").symbolVariant(.fill).foregroundStyle(palette.nightVision ? palette.ink : NyxPalette.cautionColor).accessibilityHidden(true)
+            Image(systemName: DangerLine.symbol).symbolVariant(danger ? .none : .fill).foregroundStyle(danger || palette.nightVision ? palette.ink : NyxPalette.cautionColor).accessibilityHidden(true)
             text.foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)

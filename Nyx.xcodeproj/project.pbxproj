@@ -203,6 +203,13 @@
 			remoteGlobalIDString = DAB1C17E6D972FDE5831B51D;
 			remoteInfo = NyxWatch;
 		};
+		800AD1B163159816F49ECBB2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3B2DE3D8B000D0D9ED3C53AC /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DAB1C17E6D972FDE5831B51D;
+			remoteInfo = NyxWatch;
+		};
 		8730A991A64E8054DB1164EC /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 3B2DE3D8B000D0D9ED3C53AC /* Project object */;
@@ -320,6 +327,7 @@
 		804E5BD1D8D8159594420977 /* ConstellationTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ConstellationTrace.swift; path = Nyx/DesignSystem/Sky/ConstellationTrace.swift; sourceTree = "<group>"; };
 		828535E0682831644E0634EA /* constellations.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = constellations.json; path = Nyx/Resources/constellations.json; sourceTree = "<group>"; };
 		8417DA2D50522530C270A095 /* RealSky.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RealSky.swift; path = Nyx/DesignSystem/Sky/RealSky.swift; sourceTree = "<group>"; };
+		8AC8BCEA8F09919CD5E955A9 /* NyxWatchTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NyxWatchTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8CB2BDEA245D7723B6687D4C /* PlaceIDText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlaceIDText.swift; path = Nyx/Models/PlaceIDText.swift; sourceTree = "<group>"; };
 		904C5045244EA1AE821655A1 /* ParkAlerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ParkAlerts.swift; path = Nyx/Services/Data/ParkAlerts.swift; sourceTree = "<group>"; };
 		918906CAA3945EF60756098A /* Aurora.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Aurora.swift; path = Nyx/Services/Data/Aurora.swift; sourceTree = "<group>"; };
@@ -406,6 +414,15 @@
 			path = Nyx;
 			sourceTree = "<group>";
 		};
+		7B10AEF791DCBD8E049E6B36 /* NyxWatchTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = NyxWatchTests;
+			sourceTree = "<group>";
+		};
 		7FBCE4E226E945E14F5B033B /* NyxWidgets */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			explicitFileTypes = {
@@ -476,6 +493,7 @@
 				1F193FB7B920E78B15671A7D /* NyxVisionWidgets */,
 				70AD1413C163EC0ADFA3A121 /* NyxWatch */,
 				7424D0904A06D62EF30443BC /* NyxWatchShared */,
+				7B10AEF791DCBD8E049E6B36 /* NyxWatchTests */,
 				8CF9EF626E715091D6C2E2C4 /* NyxWatchWidgets */,
 				7FBCE4E226E945E14F5B033B /* NyxWidgets */,
 				F5A47E3E49A5066343A6CADC /* Shared */,
@@ -509,6 +527,7 @@
 				2DDB844BA3C38BF029401D53 /* NyxVision.app */,
 				7A0D0467BE8E13E5C6686DB1 /* NyxVisionWidgets.appex */,
 				D52EE9A1B53CBDD17FE1A6EF /* NyxWatch.app */,
+				8AC8BCEA8F09919CD5E955A9 /* NyxWatchTests.xctest */,
 				EA5A568EF73F9A672CDDF3C3 /* NyxWatchWidgets.appex */,
 				FA5B722D8576099210CEB8CA /* NyxWidgets.appex */,
 			);
@@ -655,6 +674,28 @@
 			productName = NyxWatchWidgets;
 			productReference = EA5A568EF73F9A672CDDF3C3 /* NyxWatchWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
+		};
+		194BC65561F5466536F51DA8 /* NyxWatchTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E220D593D842CB7B2D3DF3A0 /* Build configuration list for PBXNativeTarget "NyxWatchTests" */;
+			buildPhases = (
+				635C5579643D2FA7EB273D63 /* Sources */,
+				5AAFDD4BEA84B1DE4F4C2DD2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2CE559664D8CC8065DF46813 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7B10AEF791DCBD8E049E6B36 /* NyxWatchTests */,
+			);
+			name = NyxWatchTests;
+			packageProductDependencies = (
+			);
+			productName = NyxWatchTests;
+			productReference = 8AC8BCEA8F09919CD5E955A9 /* NyxWatchTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		1C08AA3770ABC4BE10D980C7 /* NyxWidgets */ = {
 			isa = PBXNativeTarget;
@@ -807,6 +848,10 @@
 						DevelopmentTeam = DUHVN68KBA;
 						ProvisioningStyle = Automatic;
 					};
+					194BC65561F5466536F51DA8 = {
+						DevelopmentTeam = DUHVN68KBA;
+						ProvisioningStyle = Automatic;
+					};
 					1C08AA3770ABC4BE10D980C7 = {
 						DevelopmentTeam = DUHVN68KBA;
 						ProvisioningStyle = Automatic;
@@ -856,11 +901,19 @@
 				FCB8C04F36729B0984AE9CCD /* NyxVisionWidgets */,
 				854F1CAF019EEA9E852C4585 /* NyxTests */,
 				35EEA7F15A5144F18CBA3158 /* NyxUITests */,
+				194BC65561F5466536F51DA8 /* NyxWatchTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		5AAFDD4BEA84B1DE4F4C2DD2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6D98CEA6E9B261416440E889 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1041,6 +1094,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		635C5579643D2FA7EB273D63 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6A9B704D1082D7C0A158B7FF /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1158,6 +1218,11 @@
 			target = FCB8C04F36729B0984AE9CCD /* NyxVisionWidgets */;
 			targetProxy = 8730A991A64E8054DB1164EC /* PBXContainerItemProxy */;
 		};
+		2CE559664D8CC8065DF46813 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DAB1C17E6D972FDE5831B51D /* NyxWatch */;
+			targetProxy = 800AD1B163159816F49ECBB2 /* PBXContainerItemProxy */;
+		};
 		48A027002D5D29C049984CE7 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 1C08AA3770ABC4BE10D980C7 /* NyxWidgets */;
@@ -1217,6 +1282,24 @@
 				SDKROOT = iphoneos;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		2B80E29B0D07773355EC21BB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.harrypakhale.nyx.watchkitapp.tests;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NyxWatch.app/NyxWatch";
 			};
 			name = Release;
 		};
@@ -1289,6 +1372,24 @@
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Nyx.app/Nyx";
+			};
+			name = Debug;
+		};
+		603C4520E5859247FE80EE5B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.harrypakhale.nyx.watchkitapp.tests;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NyxWatch.app/NyxWatch";
 			};
 			name = Debug;
 		};
@@ -1728,6 +1829,15 @@
 			buildConfigurations = (
 				311460C3516466BB9AB49E67 /* Debug */,
 				1DF95B234AD110CC5265BE3E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E220D593D842CB7B2D3DF3A0 /* Build configuration list for PBXNativeTarget "NyxWatchTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				603C4520E5859247FE80EE5B /* Debug */,
+				2B80E29B0D07773355EC21BB /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

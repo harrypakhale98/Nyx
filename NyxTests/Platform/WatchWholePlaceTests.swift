@@ -131,7 +131,7 @@ struct WatchWholePlaceTests {
         #expect(WatchContext.bundledData != nil && other.dataDiffers && !same.dataDiffers)
         let notes = FaceNote.notes(cloudsOld: true, dataDiffers: other.dataDiffers)
         #expect(notes == [.versionsDiffer, .oldForecast])
-        #expect(notes.map(\.spoken) == [try #require(other.dataNote), String(localized: "No recent forecast. Open Nyx on iPhone to refresh.")])
+        #expect(notes.map { $0.spoken(wrist: true) } == [try #require(other.dataNote), String(localized: "No recent forecast. Open Nyx on iPhone to refresh.")])
         #expect(notes.map(\.short) == ["Nyx versions differ", "No recent forecast"])
         #expect(FaceNote.notes(cloudsOld: false, dataDiffers: same.dataDiffers).isEmpty)
     }

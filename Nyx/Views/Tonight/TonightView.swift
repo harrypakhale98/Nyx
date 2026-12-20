@@ -91,6 +91,8 @@ struct TonightView: View {
     /// Bumped once per night the dial steps to: the light tick of a scrub detent.
     @State private var dialDetents=0
     @State private var dialTipDone=false
+    /// Where the page is scrolled: back to the top when a link asks for Tonight itself (`SceneCommands.tonightRequest`).
+    @State private var pageScroll=ScrollPosition()
     @Environment(\.layoutDirection) private var layoutDirection
     private let dialTip=DialNightsTip()
     /// `-nyx-tonight-night 6` (DEBUG captures): the dial opens on that night.
@@ -168,7 +170,7 @@ struct TonightView: View {
                 // Less sky above the answer in landscape, where the first screen's height is the dial's.
                 .padding(.horizontal,NyxMetrics.pagePadding).padding(.bottom,NyxMetrics.pagePadding).padding(.top,verticalSizeClass == .compact ? 8 : NyxMetrics.pagePadding).readableColumn().coordinateSpace(.named(Self.pageSpace))
             }
-        }.scrollDisabled(scrubbing).onPreferenceChange(RiverScrubbingKey.self) { scrubbing=$0 }
+        }.scrollPosition($pageScroll).scrollDisabled(scrubbing).onPreferenceChange(RiverScrubbingKey.self) { scrubbing=$0 }
         // The height between the bars: `containerSize` already leaves their insets out (iOS 26 and 27); taking
         // them from it again left a 402 pt landscape iPhone a 118 pt page and the dial always at its floor.
         .onScrollGeometryChange(for:Double.self) { $0.containerSize.height } action:{ _,new in pageHeight=new }
@@ -203,6 +205,13 @@ struct TonightView: View {
         }
         // A new night (sunrise turned it over): "three nights on" means another night now, so the dial starts at tonight.
         .onChange(of:model.today) { dialNight=0; skyNight=0 }
+        // A link asked for Tonight itself (a widget, an essay's "Tonight's darkest place"): tonight on the dial and
+        // the page from its top, every time, whether or not a page was pushed over it.
+        .onChange(of:commands?.tonightRequest) { _,request in
+            guard request != nil else { return }
+            dialNight=0; skyNight=0; riverNight=nil
+            withAnimation(reduceMotion ? nil : NyxMotion.spring) { pageScroll.scrollTo(edge:.top) }
+        }
         // Wide: the river beside the dial follows the night the dial steps to, so a choice made on the river before gives way.
         .onChange(of:dialNight) { riverNight=nil }
         // The nights the dial steps to: what's up each night (the verdict under the dial) worked out off the main thread.
@@ -771,14 +780,19 @@ struct TonightView: View {
     }
     /// The park's alerts under the answer, with the forecast's age when it is old. A place the Park
     /// Service does not run: Nyx cannot see its closures, and says so. Nothing listed beyond a closure
-    /// already said under the dial: the age alone. Alerts listed: they and the age share one quiet
-    /// caption, the safety cue kept. Otherwise the alerts' summary.
+    /// already said under the dial: the age alone. A danger alert: its own line (`DangerLabel`). Alerts
+    /// listed: they and the age share one quiet caption, the safety cue kept. Otherwise the alerts' summary.
     @ViewBuilder private func alerts(_ park:Park,closure:String?,stale:Date?)->some View {
         if park.nps == nil {
             if let stale { forecastAsOf(park,stale) }
             UnknownClosuresNote(park:park,compact:true).padding(.horizontal,12)
         }
         else if closure != nil { if let stale { forecastAsOf(park,stale) } }
+        // A danger alert where no closure stands: safety, in ink with its own mark, never the quiet caption.
+        else if let danger=model.danger(park) {
+            if let stale { forecastAsOf(park,stale) }
+            DangerLabel(danger,centered:true).padding(.horizontal,12)
+        }
         else if let listed=model.alertFacts(park) { CaveatLine(facts:listed+(stale.map { [String(localized:"forecast from \(park.timestamp($0))")] } ?? [])).padding(.horizontal,12) }
         else {
             if let stale { forecastAsOf(park,stale) }
@@ -818,7 +832,7 @@ struct TonightView: View {
             VStack(spacing:0) {
                 ForEach(Array(shown.dropFirst()),id:\.park.id) { night in
                     let park=night.park
-                    NavigationLink(value:ZoomRoute.row(park,offset:offset)) { ParkRow(night:night,closure:model.closure(park),week:model.nights(park,from:TonightScrub.evening(park,tonight:model.tonight(park),offset:offset),count:7)) }.buttonStyle(.plain).matchedTransitionSource(id:ZoomRoute.row(park).source,in:zoom).parkRowActions(park) { saveFailed=true };Divider().overlay(palette.line)
+                    NavigationLink(value:ZoomRoute.row(park,offset:offset)) { ParkRow(night:night,closure:model.closure(park),week:model.nights(park,from:TonightScrub.evening(park,tonight:model.tonight(park),offset:offset),count:7)) }.buttonStyle(.plain).matchedTransitionSource(id:ZoomRoute.row(park).source,in:zoom).parkRowActions(park) { saveFailed=true };Divider().overlay(palette.rule)
                 }
             }
             // Only worth saying when a row actually reads "Estimate", in the rows' own words, as on Parks.
@@ -955,9 +969,11 @@ struct TonightView: View {
         } icon:{ Image(systemName:"moon.stars").imageScale(.small) }
         // A darker night somewhere the car cannot go says so before the tap, not after.
         if !ahead.park.drivable, saysPlace { AccessNoteLabel(park:ahead.park,alignment:.center).padding(.horizontal,12) }
-        // Darker is the sky alone: a closure there is said beside it, never weighed into it.
+        // Darker is the sky alone: a closure there, else its danger alert, is said beside it, never weighed into it.
         if saysPlace, let closure=model.closure(ahead.park) {
             ClosureLabel(closure,centered:true).padding(.horizontal,12)
+        } else if saysPlace, let danger=model.danger(ahead.park) {
+            DangerLabel(danger,centered:true).padding(.horizontal,12)
         }
     }
     private func capsule<Destination:View,Icon:View>(text:String,hint:LocalizedStringKey,@ViewBuilder destination:@escaping ()->Destination,@ViewBuilder icon:()->Icon)->some View {

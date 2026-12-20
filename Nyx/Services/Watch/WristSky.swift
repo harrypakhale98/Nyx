@@ -315,6 +315,9 @@ nonisolated enum CloudSource: Equatable, Sendable {
     /// A saved spot with no recent forecast while "Clouds at your saved spots" is off on the iPhone
     /// (`WatchContext.spotForecastsOff`): asking would not help.
     case spotsOff
+    /// No recent forecast while "Cloud forecasts" is off on the iPhone (`WatchContext.forecastsOff`):
+    /// it fetches no clouds at all, so asking would not help.
+    case forecastsOff
 
     /// After this the watch asks for a fresh forecast; the score itself fades an old one by lead time.
     static let lifetime = Forecast.recentFor
@@ -324,6 +327,8 @@ nonisolated enum CloudSource: Equatable, Sendable {
         guard let context else { return .unsynced }
         let spotsOff = context.spotForecastsOff && park.id.hasPrefix(Park.spotPrefix)
         guard let updated = issued(park, forecast: context.forecasts[park.id]?.updated, layers: context.details[park.id]?.layers?.updated) else {
+            // The iPhone fetches no clouds at all: said first, since nothing else would bring them.
+            if context.forecastsOff { return .forecastsOff }
             // Left out for room: nothing of the place's forecast came, and asking again would not help.
             if context.droppedParkIDs.contains(park.id) { return .dropped }
             if spotsOff { return .spotsOff }
@@ -331,6 +336,7 @@ nonisolated enum CloudSource: Equatable, Sendable {
             return !followed && wanted.contains(park.id) ? .wanted : .missing(followed: followed)
         }
         if now.timeIntervalSince(updated) < lifetime { return .fresh(updated) }
+        if context.forecastsOff { return .forecastsOff }
         return spotsOff ? .spotsOff : .expired(updated)
     }
     /// When the clouds a park's score counts were issued. A summit above the inversion counts its mid
@@ -348,7 +354,7 @@ nonisolated enum CloudSource: Equatable, Sendable {
     var explainsItself: Bool {
         switch self {
         case .fresh, .unsynced: false
-        case .expired, .missing, .dropped, .wanted, .spotsOff: true
+        case .expired, .missing, .dropped, .wanted, .spotsOff, .forecastsOff: true
         }
     }
     /// The forecast can no longer be used and the iPhone could fix that (`AskIPhoneRow` offers to ask).
@@ -375,33 +381,74 @@ nonisolated enum CloudSource: Equatable, Sendable {
         case .dropped: return String(localized: "Too many places to send all their forecasts.")
         case .wanted: return String(localized: "Open Nyx on iPhone for clouds.")
         case .spotsOff: return String(localized: "Clouds at your saved spots is off in Nyx on iPhone.")
+        case .forecastsOff: return FaceNote.forecastsOff.spoken(wrist: true)
         }
     }
 }
 
-/// What a score complication says about the data beneath the score, in the order shown: the iPhone
-/// running a Nyx whose data differs from this watch's (`WatchContext.dataDiffers`: the same night may
-/// score differently on each), then an old forecast. A few words where a face has room (the
-/// rectangular one), whole sentences in every face's VoiceOver label.
-nonisolated enum FaceNote: Sendable, Equatable {
-    case versionsDiffer, oldForecast
-    static func notes(cloudsOld: Bool, dataDiffers: Bool) -> [FaceNote] { (dataDiffers ? [.versionsDiffer] : []) + (cloudsOld ? [.oldForecast] : []) }
+/// What a face says beneath the score, one list in one order for the iPhone's widgets and the
+/// watch's complications: a danger alert where no closure stands (`AlertRanking.danger`: a closure has
+/// its own line, first), since it is about safety; no true darkness, since it is why the score is low;
+/// that a national park's closures are not known (park alerts off, or no park update covering it), so
+/// no closure never reads as "nothing closed" (never beside a danger alert, which came from such an
+/// update); the iPhone running a Nyx whose data differs from this watch's (`WatchContext.dataDiffers`:
+/// the same night may score differently on each; never on the iPhone's own widgets); then an old forecast, or, while "Cloud forecasts" is off, the switch named
+/// instead of a request to refresh (`forecastsOff`), as the watch app's line does (`CloudSource.forecastsOff`).
+/// A few words where a face has room (`short`, with no full stop, as every short line on a face),
+/// whole sentences in every face's VoiceOver label (`spoken`). A danger alert and no true darkness
+/// are said in the night's own words (`Night.widgetSummary`), so `spoken` is not said again for them.
+nonisolated enum FaceNote: Sendable, Hashable {
+    case danger(String), noDarkness, unchecked, versionsDiffer, oldForecast, forecastsOff
+    static func notes(cloudsOld: Bool, dataDiffers: Bool, forecastsOff: Bool = false, noDarkness: Bool = false, danger: String? = nil, unchecked: Bool = false) -> [FaceNote] {
+        var notes: [FaceNote] = []
+        if let danger { notes.append(.danger(danger)) }
+        if noDarkness { notes.append(.noDarkness) }
+        // A danger alert came from a park update, so the park's alerts were read.
+        if unchecked && danger == nil { notes.append(.unchecked) }
+        if dataDiffers { notes.append(.versionsDiffer) }
+        if cloudsOld { notes.append(forecastsOff ? .forecastsOff : .oldForecast) }
+        return notes
+    }
+    /// The danger alert's headline, where a face draws it (`DangerLine`).
+    var danger: String? { if case .danger(let text) = self { text } else { nil } }
     var short: String {
         switch self {
+        case .danger(let text): DangerLine.shown(text)
+        case .noDarkness: String(localized: "No true darkness")
+        case .unchecked: String(localized: "Closures not checked")
         case .versionsDiffer: String(localized: "Nyx versions differ")
         case .oldForecast: String(localized: "No recent forecast")
+        case .forecastsOff: String(localized: "Cloud forecasts off")
         }
     }
-    var spoken: String {
+    /// The note as a sentence. `wrist`: on Apple Watch, whose forecast and switches are the iPhone's,
+    /// so it names the iPhone; on the iPhone's own widgets, the app and Your privacy.
+    func spoken(wrist: Bool) -> String {
         switch self {
+        case .danger(let text): DangerLine.spoken(text)
+        case .noDarkness: SkyConditions.noDarknessMessage(tonight: true)
+        case .unchecked: String(localized: "Closures not checked.")
         case .versionsDiffer: WatchContext.versionsNote
-        case .oldForecast: String(localized: "No recent forecast. Open Nyx on iPhone to refresh.")
+        case .oldForecast: wrist ? String(localized: "No recent forecast. Open Nyx on iPhone to refresh.")
+            : Sentences.join([Sentences.end(short), String(localized: "Open Nyx to refresh.")])
+        case .forecastsOff: wrist ? String(localized: "Cloud forecasts are off in Nyx on iPhone.") : String(localized: "Cloud forecasts are off in Your privacy.")
+        }
+    }
+    /// Said in a face's VoiceOver summary after the night's own words; a danger alert and no true darkness are already in them.
+    var spokenAfterSummary: Bool {
+        switch self {
+        case .danger, .noDarkness: false
+        default: true
         }
     }
     var symbol: String {
         switch self {
+        case .danger: DangerLine.symbol
+        case .noDarkness: "sun.horizon"
+        case .unchecked: "questionmark.circle"
         case .versionsDiffer: "exclamationmark.arrow.triangle.2.circlepath"
         case .oldForecast: "clock.arrow.circlepath"
+        case .forecastsOff: "icloud.slash"
         }
     }
 }

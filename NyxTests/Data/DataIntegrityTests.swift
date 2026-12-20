@@ -51,7 +51,7 @@ struct DataIntegrityTests {
         // Checked and clear: present with no alerts.
         #expect(cache.alerts["grba"] == [])
         // Sequoia and Kings Canyon share one NPS code and so share its alerts.
-        let model=PlanModel(weather: WeatherService(transport: http, persist: false), parkStore: store, detail: ForecastDetailService(transport: http, persist: false), defaults: isolatedDefaults())
+        let model=PlanModel(weather: WeatherService(transport: http, persist: false), parkStore: store, detail: ForecastDetailService(transport: http, persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         model.npsEnabled=true
         let revision=model.dataRevision
         await model.refreshParkUpdates([])
@@ -339,7 +339,7 @@ struct DataIntegrityTests {
         let opened=JournalStore.open(inMemory: false, url: url)
         #expect(opened.failed && opened.container != nil)
         #expect(try Data(contentsOf: url) == junk)
-        let model=PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false), detail: ForecastDetailService(transport: StubHTTP([:]), persist: false))
+        let model=PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false), detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         model.journalUnavailable=opened.failed
         let home=try #require(model.home)
         #expect(model.night(home).score.value>0)
@@ -455,20 +455,22 @@ struct DataIntegrityTests {
     @MainActor @Test func failedStoreRefusesJournalIntents() async throws {
         let schema=Schema(versionedSchema: NyxSchemaV3.self)
         let standIn=try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true))
-        let before=(JournalAccess.container, JournalAccess.unavailable)
-        defer { JournalAccess.configure(container: before.0, unavailable: before.1) }
-        JournalAccess.configure(container: standIn, unavailable: true)
-        await #expect(throws: NyxIntentError.journalUnavailable) {
-            _=try await JournalAccess.add(title: nil, message: "Clear and still.", date: .now, location: nil, files: [])
+        // JournalAccess is shared: the tests that set it take turns (`JournalAccessTurn`), which puts it back.
+        try await JournalAccessTurn.run {
+            JournalAccess.configure(container: standIn, unavailable: true)
+            JournalAccess.unlocked={ true }
+            await #expect(throws: NyxIntentError.journalUnavailable) {
+                _=try await JournalAccess.add(title: nil, message: "Clear and still.", date: .now, location: nil, files: [])
+            }
+            await #expect(throws: NyxIntentError.journalUnavailable) { _=try await JournalAccess.entities(FetchDescriptor<JournalEntry>()) }
+            #expect(try standIn.mainContext.fetch(FetchDescriptor<JournalEntry>()).isEmpty)
+            // The same store, opened: the entry is saved and found again by its words.
+            JournalAccess.configure(container: standIn, unavailable: false)
+            let added=try await JournalAccess.add(title: nil, message: "Clear and still.", date: .now, location: nil,
+                                                  files: [IntentFile(data: Data("text".utf8), filename: "note.txt", type: .plainText)])
+            #expect(added.mediaItems.isEmpty)
+            #expect(try await JournalAccess.entities(matching: "clear").map(\.id) == [added.id])
         }
-        await #expect(throws: NyxIntentError.journalUnavailable) { _=try await JournalAccess.entities(FetchDescriptor<JournalEntry>()) }
-        #expect(try standIn.mainContext.fetch(FetchDescriptor<JournalEntry>()).isEmpty)
-        // The same store, opened: the entry is saved and found again by its words.
-        JournalAccess.configure(container: standIn, unavailable: false)
-        let added=try await JournalAccess.add(title: nil, message: "Clear and still.", date: .now, location: nil,
-                                              files: [IntentFile(data: Data("text".utf8), filename: "note.txt", type: .plainText)])
-        #expect(added.mediaItems.isEmpty)
-        #expect(try await JournalAccess.entities(matching: "clear").map(\.id) == [added.id])
     }
     /// The size of a store on disk counts its external photo records, and a device with room is told so.
     @Test func migrationChecksForRoomFirst() throws {

@@ -39,6 +39,17 @@ import Testing
         #expect(later.spoken.hasSuffix("No true darkness on this night at this latitude."))
     }
 
+    /// The arc's key names the Milky Way core only on a night whose picture draws it: up all July night at
+    /// Joshua Tree, gone with the Sun in late December, and never up in Denali's winter.
+    @Test func theKeyNamesTheCoreOnlyWhereItIsDrawn() throws {
+        let jotr = try park("jotr")
+        #expect(SkyArc.drawsCore(try night(jotr, "2026-07-14")))
+        #expect(!SkyArc.drawsCore(try night(jotr, "2026-12-20")))
+        // It clears the horizon just before sunrise, for less than two of the picture's steps: no line, no key.
+        for day in ["2026-12-25", "2026-12-26", "2026-12-27"] { #expect(!SkyArc.drawsCore(try night(jotr, day))) }
+        #expect(!SkyArc.drawsCore(try night(try park("dena"), "2026-12-20")))
+    }
+
     /// A Moon rising inside true darkness ticks in the column the arc draws it in, and the sky's
     /// words change from "Moon down" to "Moon up" across it, in park time.
     @Test func moonriseInsideTheWindowCrossesAtItsColumn() throws {

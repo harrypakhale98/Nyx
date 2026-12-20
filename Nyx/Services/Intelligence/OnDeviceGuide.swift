@@ -48,6 +48,8 @@ import UIKit
     /// A closure, as the records say it: a fixed flag in Nyx's own words. The Park Service's title
     /// and text never reach the model (`PlanModel.guideAccess`).
     nonisolated static var closureRecord:String { String(localized:"closure: yes. The last park update lists a closure here. Read it in Nyx before you go.") }
+    /// A danger alert, where no closure stands, the same way: Nyx's own fixed words, never the Park Service's.
+    nonisolated static var dangerRecord:String { String(localized:"A safety alert is listed in the last park update. Read it in Nyx before you go.") }
     /// The person's language by its English name ("Spanish"), for instructions to the model.
     nonisolated static var yourLanguage:String {
         let code=Locale.current.language.languageCode?.identifier ?? "en"
@@ -347,9 +349,54 @@ import UIKit
         grounded(text,facts:facts+notes)
     }
     /// A reflection may repeat the facts' numbers but never introduce one, and never exclaims.
+    /// Numbers are runs of ASCII digits once both sides are folded to NFKC, so full-width "４０" is
+    /// still 40 and "！" still an exclamation mark, while words that merely contain a numeral
+    /// character (Japanese 一番 "best", 十分 "enough", 三日月 "crescent") are words, not numbers.
+    /// Kanji numerals that state a score or a share (`kanjiQuantities`: "九十七点", "四十パーセント")
+    /// are numbers, so a score misquoted in kanji fails as one in digits does.
     nonisolated static func grounded(_ text:String,facts:[String])->Bool {
-        guard !text.isEmpty, !text.contains("!") else { return false }
-        func numbers(_ s:String)->Set<String> { Set(s.split(whereSeparator:{ !$0.isNumber }).map(String.init)) }
-        return numbers(text).isSubset(of:numbers(facts.joined(separator:" ")))
+        let folded=text.precomposedStringWithCompatibilityMapping
+        guard !folded.isEmpty, !folded.contains("!") else { return false }
+        func numbers(_ s:String)->Set<String> {
+            let s=s.precomposedStringWithCompatibilityMapping
+            return Set(s.split(whereSeparator:{ !($0.isASCII && $0.isNumber) }).map(String.init)).union(kanjiQuantities(s))
+        }
+        return numbers(folded).isSubset(of:numbers(facts.joined(separator:" ")))
+    }
+    /// Kanji numerals read as a number where they state a score or a share: a run of them before
+    /// 点 ("points") or a percent sign or パーセント, in its value in ASCII digits ("九十七点" is
+    /// "97", "百点" "100", positional "九七点" "97"). Elsewhere they are words, as `grounded` says. A
+    /// lone 一 before 点 is a word too: 一点 is also "a single spot" ("一点の雲もない", not a speck of
+    /// cloud). Expects text already folded to NFKC (full-width ％ is then %). A run too long to be a
+    /// score is kept as it stands, which no fact's digits can match.
+    nonisolated static func kanjiQuantities(_ text:String)->[String] {
+        let digits:[Character:Int]=["〇":0,"零":0,"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9]
+        let powers:[Character:Int]=["十":10,"百":100,"千":1000]
+        let characters=Array(text)
+        var found:[String]=[], index=0
+        while index<characters.count {
+            guard digits[characters[index]] != nil || powers[characters[index]] != nil else { index+=1; continue }
+            var end=index
+            while end<characters.count, digits[characters[end]] != nil || powers[characters[end]] != nil { end+=1 }
+            let run=Array(characters[index..<end]), rest=String(characters[end...].prefix(5))
+            defer { index=end }
+            guard rest.hasPrefix("点") || rest.hasPrefix("%") || rest.hasPrefix("パーセント"), !(run == ["一"] && rest.hasPrefix("点")) else { continue }
+            guard run.count<=6 else { found.append(String(run)); continue }
+            var value=0
+            if run.allSatisfy({ digits[$0] != nil }) {
+                // Positional, as digits are written one by one: 九七 is 97, 二〇 is 20.
+                for character in run { value=value*10+(digits[character] ?? 0) }
+            } else {
+                // 九十七 is 9×10+7, 百二十 is 100+2×10; a power with no digit before it counts once.
+                var pending:Int?=nil
+                for character in run {
+                    if let digit=digits[character] { pending=(pending ?? 0)*10+digit }
+                    else if let power=powers[character] { value+=(pending ?? 1)*power; pending=nil }
+                }
+                value+=pending ?? 0
+            }
+            found.append(String(value))
+        }
+        return found
     }
 }

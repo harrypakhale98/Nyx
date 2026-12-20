@@ -1,6 +1,6 @@
 {
  "source": "ERA5 hourly total cloud cover, and for forecast sites ERA5 monthly averaged reanalysis by hour of day, 2015-2024, Copernicus Climate Change Service (CC BY 4.0)",
- "method": "Per calendar month: mean cloud over each night's true-dark hours (the app's cloud window), percent; and the share of nights under 30 percent (mostly clear). Parks with a forecast site (Denali, Kenai Fjords) are given for that site, from ERA5 monthly averages by hour of day over the same years and window at its nearest 0.25-degree point, with the clear share estimated from the mean.",
+ "method": "Per calendar month: mean cloud over each night's true-dark hours (the app's cloud window), percent; and the share of nights under 30 percent (mostly clear). Parks with a forecast site (Denali, Kenai Fjords) are given for that site, from ERA5 monthly averages by hour of day over the same years and window at its nearest 0.25-degree point, with the clear share estimated from the mean. Great Sand Dunes' forecast site shares its park's ERA5 point, so it keeps the park's hourly values.",
  "clearBelow": 30.0,
  "parks": {
   "acad": {

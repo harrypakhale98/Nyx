@@ -13,6 +13,13 @@ struct ScoreBreakdownView: View {
     /// What the screen that opened it offers next for the night (Plan: I'm going, its page), above
     /// Share, so the breakdown leads somewhere rather than ending at the score.
     var actions:AnyView?=nil
+    /// The park's closure (`PlanModel.closure`), said directly under the numeral and band, as every score
+    /// with a closure says it (`BestNightHero`): Plan's breakdown is long, and a closure only at its foot,
+    /// before "I'm going", sat two screens below the number. Nil where the screen that opened the
+    /// breakdown already shows the closure beside the same score (a park's page).
+    var closure:String?=nil
+    /// The park's danger alert (`PlanModel.danger`), in the closure's place where none stands; nil, as the closure is, where the page under this one already says it.
+    var danger:String?=nil
     @ScaledMetric(relativeTo:.largeTitle) private var numeralSize=72.0
     /// The context lines' symbol column, as wide as the widest symbol at the reader's text size.
     @ScaledMetric(relativeTo:.callout) private var contextIcon=24.0
@@ -45,6 +52,9 @@ struct ScoreBreakdownView: View {
                 VStack(alignment:.leading,spacing:4) { scoreNumeral; scoreBand }
             }
             .accessibilityElement(children:.combine)
+            // The closure right under the score it stands beside, read from the leading edge like the page,
+            // its glyph on the column the eyebrow and numeral start on (the scrim hangs into the margin).
+            if let closure { ClosureLabel(closure,prominence:.hero,centered:false).hangingScrim() } else if let danger { DangerLabel(danger,font:.subheadline.weight(.medium)) }
             // The weakest link, said beside the number it sets, before the parts that add up to more.
             // In the readout's words (`ScoreReadout.limitLine`), by one rule on every surface.
             if let limit=ScoreReadout.limitLine(night.score,tonight:isTonight) { figures(limit) }
@@ -53,8 +63,8 @@ struct ScoreBreakdownView: View {
                 : String(localized:"With no true darkness, the Moon counts by how much of it is lit."))
             row("Clouds",points:shown.cloud.map(Double.init),of:25,fact:Self.cloudFact(night),
                 context:cloudContext,detail:Self.cloudDetail(usualClouds:night.usualCloud != nil,context:!cloudContext.isEmpty,hours:night.sky.cloudHours,noForecast:night.basis == .usual))
-            row("Sky glow",points:Double(shown.glow),of:20,fact:String(localized:"Bortle class \(night.park.bortleEstimate) of 9 (1 is the darkest), estimated."),context:lightContext,dipper:LittleDipper.reading(night),detail:String(localized:"Artificial light in the sky, as a conservative Bortle estimate. It is not a measurement."))
-            row("True darkness",points:Double(shown.length),of:15,fact:Self.darknessFact(night,tonight:isTonight),detail:String(localized:"True darkness: the Sun more than 18° below the horizon. Ten hours earn full credit."))
+            row("Sky glow",points:Double(shown.glow),of:20,fact:night.park.bortleLine,context:lightContext,dipper:LittleDipper.reading(night),detail:Park.bortleNote)
+            row("True darkness",points:Double(shown.length),of:15,fact:Self.darknessFact(night,tonight:isTonight),detail:String(localized:"True darkness: the Sun 18° or more below the horizon. Ten hours earn full credit."))
             if let note=Self.basisNote(night) { Text(note).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             // What the score leaves out, said once and quietly: smoke switched off, or no smoke forecast reaching the night.
             if let smoke=model.smokeNote(night) { Text(smoke).font(.footnote).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
@@ -257,5 +267,24 @@ struct ScoreBreakdownView: View {
     @ViewBuilder private func amount(_ points:Double?,of maximum:Double)->some View {
         if let points { Text("\(Int(points.rounded())) of \(Int(maximum.rounded()))").font(.system(.title3,design:.serif)).foregroundStyle(palette.accent) }
         else { Text("Unknown").font(.system(.title3,design:.serif)).foregroundStyle(palette.muted) }
+    }
+}
+#Preview("Breakdown") {
+    let m=PlanModel()
+    if let p=m.home { NavigationStack { ScoreBreakdownView(night:m.night(p)) }.environment(m).preferredColorScheme(.dark) }
+}
+#Preview("Breakdown • closure under the score") {
+    let m=PlanModel()
+    if let p=m.home { NavigationStack { ScoreBreakdownView(night:m.night(p),closure:"Keys View Road closed at night for repairs through the end of the month") }.environment(m).preferredColorScheme(.dark) }
+}
+#Preview("Breakdown • closure, AX5") {
+    let m=PlanModel()
+    if let p=m.home { NavigationStack { ScoreBreakdownView(night:m.night(p),closure:"Keys View Road closed at night for repairs through the end of the month") }.environment(m).dynamicTypeSize(.accessibility5).preferredColorScheme(.dark) }
+}
+#Preview("Breakdown • closure, night vision") {
+    let m=PlanModel()
+    if let p=m.home {
+        NavigationStack { ScoreBreakdownView(night:m.night(p),closure:"Keys View Road closed at night") }.environment(m)
+            .environment(\.nyx,NyxPalette(nightVision:true,highContrast:false)).modifier(NightVisionFilter(enabled:true)).preferredColorScheme(.dark)
     }
 }

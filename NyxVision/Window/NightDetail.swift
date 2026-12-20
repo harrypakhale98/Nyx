@@ -23,19 +23,24 @@ struct NightDetail: View {
                         facts(plan)
                         // The darkest nights from tonight on: a tap brings one here.
                         DarkestAhead(park: plan.park).id("ahead")
+                        // The sky, then where to stand under it: what's up and the sky at the clock's moment
+                        // read as one, before the park's viewing spots.
                         whatsUp(plan)
-                        SkyNow(plan: plan)
+                        SkyNow(plan: plan).id("now")
+                        ViewingSpots(park: plan.park).id("spots")
                         honesty(plan)
                     }
                     .padding(.horizontal, 48).padding(.top, 8).padding(.bottom, 120)
                     .frame(maxWidth: 860, alignment: .leading)
                     .frame(maxWidth: .infinity)
                 }
-                // DEBUG captures (`-nyx-vision-ahead`): the darkest nights ahead in view at the window's foot.
+                // DEBUG captures: `-nyx-vision-ahead`, the darkest nights ahead in view at the window's foot;
+                // `-nyx-vision-scroll spots` (or `now`), that part of the night at the window's top.
                 .task(id: plan.park.id) {
-                    guard VisionDebug.isEnabled("vision-ahead") else { return }
+                    let target = VisionDebug.isEnabled("vision-ahead") ? "ahead" : VisionDebug.scroll
+                    guard let target else { return }
                     try? await Task.sleep(for: .seconds(2))
-                    proxy.scrollTo("ahead", anchor: .bottom)
+                    proxy.scrollTo(target, anchor: target == "ahead" ? .bottom : .top)
                 }
             }
             .navigationTitle(Text(plan.park.shortName))
@@ -79,8 +84,9 @@ struct NightDetail: View {
                 .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(plan.score.value)))
                 .accessibilityLabel(Text("Darkness score"))
                 .accessibilityValue(Text(plan.night.scoreWithBasis))
-            // The band alone: the caption below always opens with the basis ("Early look: …").
-            Text(plan.score.band.label).bandWord(.title, ink: palette.ink)
+            // The band alone: the caption below always opens with the basis ("Early look: …"). Heard
+            // once, in the score's value above ("94 out of 100, Pristine"), so hidden from VoiceOver here.
+            Text(plan.score.band.label).bandWord(.title, ink: palette.ink).accessibilityHidden(true)
             // The scale, as under the iPhone's dial; left out at accessibility sizes, where it grew
             // larger than the band (the score's spoken value says "out of 100").
             if !typeSize.isAccessibilitySize {
@@ -91,6 +97,10 @@ struct NightDetail: View {
             if let closure = inputs.closure(park) {
                 VisionCaution(text: Text(closure)).font(.headline)
                     .accessibilityLabel(Text(ClosureLine.spoken(closure)))
+            } else if let danger = inputs.danger(park) {
+                // Where none stands, a danger alert, as on every device (`DangerLabel` on the iPhone).
+                VisionCaution(text: Text(DangerLine.shown(danger)), danger: true).font(.headline)
+                    .accessibilityLabel(Text(DangerLine.spoken(danger)))
             }
             // Haze or smoke thick enough to wash out the Milky Way, in ink beside the score, by
             // the iPhone's rule and words (`Night.smokeCaveat`), whether or not it holds the score down.
@@ -152,11 +162,12 @@ struct NightDetail: View {
         let moonLine = sky.moonTimes(park: park)
         // Three columns side by side; stacked at accessibility sizes, where columns would clip.
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
-        // Without true darkness there is nothing for the Moon to stay out of, so say that instead.
-        // At a glance, as the iPhone's Moonlight caption says it (`SkyConditions.moonShort`): the rise and
-        // set are the value above, so the note says what they mean for true darkness ("Dark until 7:48 PM").
-        // Under "Sets 7:39 PM", "Moon-free from 7:39 PM", as "Moon-free until" goes under a rise.
-        let moonNote: String = if sky.darkHours <= 0 { String(localized: "The Moon counts only in true darkness, and this night has none.") }
+        // Without true darkness the score counts the Moon by its phase alone (`ScoreEngine.score`): said in
+        // the iPhone breakdown's words. Otherwise at a glance, as the iPhone's Moonlight caption says it
+        // (`SkyConditions.moonShort`): the rise and set are the value above, so the note says what they mean
+        // for true darkness ("Dark until 7:48 PM"). Under "Sets 7:39 PM", "Moon-free from 7:39 PM", as
+        // "Moon-free until" goes under a rise.
+        let moonNote: String = if sky.darkHours <= 0 { String(localized: "With no true darkness, the Moon counts by how much of it is lit.") }
             else if case .setsAt(let set) = sky.moonInDarkness { String(localized: "Moon-free from \(park.time(set))") }
             else { sky.moonShort(park: park) }
         // The month's usual night (ERA5), in the iPhone's words: there is no hourly forecast detail here.
@@ -180,8 +191,7 @@ struct NightDetail: View {
         // estimate (`ScoreBreakdownView`). The designation is the eyebrow's.
         // The Little Dipper count, as the iPhone's breakdown says it under Sky glow: the same reading of the
         // same Moon, clouds and air the score counted.
-        Fact(title: "Sky glow", value: String(localized: "Class \(park.bortleEstimate) of 9"),
-             note: Sentences.join([String(localized: "Artificial light in the sky, as a conservative Bortle estimate. It is not a measurement."), dipper?.sentence ?? ""]))
+        Fact(title: "Sky glow", value: park.bortleValue, note: Sentences.join([Park.bortleNote, dipper?.sentence ?? ""]))
     }
 
     private func whatsUp(_ plan: NightPlan) -> some View {
@@ -220,6 +230,36 @@ struct NightDetail: View {
     }
 }
 
+/// Where to stand: the park's viewing spots named for the night sky on nps.gov (`parks.json`), as
+/// the iPhone's park page lists them ("Places to settle in"), each with its own note (a spot outside
+/// the park, one on another time zone) and the shared caveat once at the foot. The headset gives no
+/// coordinates or directions: the iPhone carries those to the park.
+private struct ViewingSpots: View {
+    @Environment(\.visionPalette) private var palette
+    let park: Park
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VisionEyebrow(text: "Places to settle in")
+            if park.viewingSpots.isEmpty {
+                Text(Park.noViewingSpot)
+                    .foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
+            } else {
+                ForEach(park.viewingSpots, id: \.name) { spot in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(spot.name).font(.body.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                        if let lead = spot.lead {
+                            Text(lead).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                Text("From nps.gov. Check current access, hours and closures with the park.")
+                    .font(.footnote).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
 /// The sky at the clock's moment, written out: the one part of the night that reads the clock, so
 /// a sweep re-evaluates this list and nothing else.
 private struct SkyNow: View {
@@ -252,19 +292,10 @@ private struct SkyNow: View {
             clouds(plan, moment)
         }
     }
-    /// "Forecast clouds": the hour's cover the sky draws, or why none is drawn.
+    /// "Forecast clouds": the hour's cover the sky draws, or why none is drawn, in the words the
+    /// immersive sky speaks, as a value with no full stop like the others here (`NightPlan.cloudValue`).
     private func clouds(_ plan: NightPlan, _ moment: SkyMoment) -> some View {
-        let cloud = plan.cloud(at: moment.date)
-        // An early look where the place has no usual clouds draws the hour as forecast (`SkyDome.cloud`).
-        let value: String = if let cloud {
-            !plan.night.basis.isEarlyLook ? String(localized: "About \(Percent.text(Int((cloud*100).rounded()))) of the sky this hour")
-                : plan.night.usualCloud == nil ? String(localized: "About \(Percent.text(Int((cloud*100).rounded()))) of the sky, an early look counted as it stands")
-                : String(localized: "About \(Percent.text(Int((cloud*100).rounded()))) of the sky, an early look eased toward usual clouds")
-        } else if plan.night.basis == .usual {
-            plan.beyondForecast ? String(localized: "None drawn: no cloud forecast reaches this night") : String(localized: "None drawn: cloud forecast unavailable")
-        } else {
-            String(localized: "None drawn: the forecast has no value for this hour")
-        }
+        let cloud = plan.cloud(at: moment.date), value = plan.cloudValue(at: moment.date)
         return HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: cloud == nil ? "cloud" : "cloud.fill").foregroundStyle(palette.muted).accessibilityHidden(true)
             Text("Forecast clouds").font(.body.weight(.medium))
@@ -322,6 +353,18 @@ struct ParkDataUnavailable: View {
     return NavigationStack { NightDetail() }.environment(model)
 }
 
+#Preview("Night detail, a spot outside the park: Great Basin") {
+    let model = VisionModel(now: .now)
+    model.selectedID = "grba"
+    return NavigationStack { NightDetail() }.environment(model)
+}
+
+#Preview("Night detail, no viewing spot named") {
+    let model = VisionModel(now: .now)
+    model.selectedID = model.parks.first { $0.viewingSpots.isEmpty }?.id
+    return NavigationStack { NightDetail() }.environment(model)
+}
+
 #Preview("Night detail, accessibility size") {
     NavigationStack { NightDetail() }.environment(VisionModel(now: .now)).dynamicTypeSize(.accessibility3)
 }
@@ -340,6 +383,14 @@ struct ParkDataUnavailable: View {
 #Preview("Night detail, forecast 60% cloud") {
     let model = VisionModel(now: .now)
     model.forecasts = VisionModel.fixture(parks: model.parks, cover: 60, issued: .now)
+    return NavigationStack { NightDetail() }.environment(model)
+}
+
+#Preview("Night detail, past the forecast") {
+    // Twenty nights ahead: "No cloud forecast yet." in the caption, the written sky and the plaque.
+    let model = VisionModel(now: .now)
+    model.forecasts = VisionModel.fixture(parks: model.parks, cover: 40, issued: .now)
+    model.nightOffset = 20
     return NavigationStack { NightDetail() }.environment(model)
 }
 

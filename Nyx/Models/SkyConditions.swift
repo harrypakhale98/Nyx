@@ -182,23 +182,31 @@ nonisolated enum ScoreBand: String, Codable, CaseIterable, Sendable {
 /// clouds for the month (ERA5, `CloudClimate`) and is gone ten days out. A forecast is never
 /// dropped for its age; it fades instead, so going offline can never make a night look clearer.
 nonisolated enum CloudBasis: Sendable, Equatable {
-    /// A cloud forecast at (nearly) full weight.
+    /// A cloud forecast, counted whole.
     case forecast
     /// An early look: `weight` is the forecast's share of the clouds counted, `leadDays` how far
     /// ahead of the night the forecast was made.
     case blended(weight: Double, leadDays: Double)
     /// No forecast reaches this night: the park's usual clouds for the month.
     case usual
-    /// The forecast's share of the clouds counted for a night `leadDays` after it was made:
-    /// 1 up to three days ahead, falling to 0 at ten (cloud forecasts are little better than the
-    /// usual weather beyond about a week).
+    /// The fading weight from which a night is called a forecast: 0.95, reached 3.35 days ahead.
+    static let fullForecast = 0.95
+    /// The forecast's share of the clouds counted for a night `leadDays` after it was made: 1 up to
+    /// about three days ahead (3.35 days, where the fade (10 − lead)/7 reaches `fullForecast`), then
+    /// that fade, from 0.94 down to 0 at ten days (cloud forecasts are little better than the usual
+    /// weather beyond about a week). Never a value between 0.95 and 1: a night called a forecast
+    /// counts the forecast whole, so the clouds it shows are the clouds its score and its cap used
+    /// (rules version 5; before it, nights 3.0 to 3.35 days ahead mixed in up to 5% usual clouds).
+    /// `NightPlanner.night` and `SkyDome.cloud` both weigh by this alone.
     static func forecastWeight(leadDays: Double) -> Double {
         guard leadDays.isFinite else { return 0 }
-        return min(1, max(0, (10-leadDays)/7))
+        let fading = min(1, max(0, (10-leadDays)/7))
+        return fading >= fullForecast ? 1 : fading
     }
-    /// From a weight: a full forecast from 0.95, an early look above 0, the usual clouds at 0.
+    /// From a weight: a forecast from `fullForecast` (only 1, from `forecastWeight`), an early look
+    /// above 0, the usual clouds at 0.
     static func from(weight: Double, leadDays: Double) -> Self {
-        weight >= 0.95 ? .forecast : weight > 0 ? .blended(weight: weight, leadDays: leadDays) : .usual
+        weight >= fullForecast ? .forecast : weight > 0 ? .blended(weight: weight, leadDays: leadDays) : .usual
     }
     var isEarlyLook: Bool { if case .blended = self { true } else { false } }
     /// How a night's mark is drawn: filled with a forecast, half-filled for an early look, hollow without.

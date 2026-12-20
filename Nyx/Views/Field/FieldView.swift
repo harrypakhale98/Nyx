@@ -49,15 +49,12 @@ struct FieldView: View {
     private var nightPager: some View { FieldNightPager(session:session,focused:$focused,eyeClock:inline ? $aboutEyes : nil,note:inline ? basisNote : nil,showsReset:resetInPage) }
     /// What the score's clouds rest on, without a full cloud forecast (offline with nothing cached, or a stale one).
     /// Field mode is tonight, always within a forecast's reach: without one, it is unavailable, never "not yet".
-    private var basisNote: String? {
-        // With no usual clouds for the night's month, an early look counts the forecast as it stands.
-        return Self.basisNote(session.score,usualClouds:session.usualClouds)
-    }
-    /// What the score's clouds rest on, said as the park page says it (`CloudBasis.earlyLookCaption`); nil with a full forecast.
-    nonisolated static func basisNote(_ score:DarknessScore,usualClouds:Bool)->String? {
-        guard !score.hasForecast else { return nil }
-        if let early=score.basis.earlyLookCaption(usualClouds:usualClouds) { return early }
-        return Sentences.join([String(localized:"Cloud forecast unavailable."),score.cloudPoints == nil ? String(localized:"This score counts the Moon and darkness only.") : String(localized:"This score uses the park's usual clouds.")])
+    private var basisNote: String? { Self.basisNote(session.tonight) }
+    /// What the score's clouds rest on, said as the park page says it (`Night.basisCaption`), naming the
+    /// place and the new moon its usual clouds are read at, whatever the place is; nil with a full forecast.
+    nonisolated static func basisNote(_ night:Night)->String? {
+        guard !night.score.hasForecast else { return nil }
+        return night.basisCaption()
     }
     /// Red whatever the app's setting. Built here, not read from the environment: this view sets it for everything inside.
     /// Increase Contrast and Bold Text (and their DEBUG stand-ins) as the app's root reads them (`RootView`).
@@ -81,7 +78,7 @@ struct FieldView: View {
                     let split=foldSplit
                     HStack(spacing:0) {
                         nightPager.frame(width:split?.leading).frame(maxWidth:split == nil ? .infinity : nil)
-                        Rectangle().fill(palette.line).frame(width:split == nil ? 0.5 : 0).padding(.vertical,24).frame(width:split?.gap).accessibilityHidden(true)
+                        Rectangle().fill(palette.rule).frame(width:split == nil ? 0.5 : 0).padding(.vertical,24).frame(width:split?.gap).accessibilityHidden(true)
                         FieldCompassView(session:session,fixedPose:fixedPose).frame(maxWidth:.infinity)
                     }
                 } else {
@@ -243,7 +240,7 @@ struct FieldView: View {
             pageTitle(target).font(.subheadline.weight(selected ? .semibold : .regular)).lineLimit(1)
                 .padding(.horizontal,16).frame(maxWidth:.infinity,minHeight:60)
                 // The chosen half carries a lit inner capsule as well as heavier type, so it never rests on colour alone.
-                .background { if selected { Capsule().fill(palette.ink.opacity(0.16)).overlay(Capsule().strokeBorder(palette.line,lineWidth:palette.stroke)).padding(5) } }
+                .background { if selected { Capsule().fill(palette.ink.opacity(palette.nightVision ? 0.1 : 0.16)).overlay(Capsule().strokeBorder(palette.line,lineWidth:palette.stroke)).padding(5) } }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -633,7 +630,7 @@ struct FieldEntry: View {
             // Tonight, followed: scheduled for half an hour before sunset, or at once after that (`FollowNight`).
             if FollowNight.offered(night,now:model.present) {
                 let following=NightFollowing.shared.isFollowing(park:park,night:night.id)
-                Button { Task { await FollowNight.toggle(night,closure:model.closure(park),nightVision:nightVision) } } label:{
+                Button { Task { await FollowNight.toggle(night,closure:model.closure(park),danger:model.danger(park),nightVision:nightVision) } } label:{
                     // The whole 44-point row is the target, not just the line of text.
                     Text(following ? "On your Lock Screen tonight. Stop" : "Follow tonight on the Lock Screen")
                         .font(.footnote).multilineTextAlignment(.center).padding(.horizontal,12).frame(minHeight:44).contentShape(Rectangle())

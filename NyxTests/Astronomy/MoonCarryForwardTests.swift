@@ -12,8 +12,9 @@ struct MoonCarryForwardTests {
         #expect(MoonShading.usesAtlas(side: 120))
         // The Vision window's night panel Moon is 190 pt at the default size.
         #expect(MoonShading.usesAtlas(side: 190))
-        #expect(MoonView.atlasSide == MoonShading.atlasSide)
-        #expect(MoonView.reliefStrength == MoonShading.reliefStrength)
+        // The iPhone's MoonView takes these from MoonShading itself (one definition), so comparing the
+        // two can never fail; the shared values are pinned instead.
+        #expect(MoonShading.atlasSide == 120 && MoonShading.reliefStrength == 2.5)
     }
 
     @Test("The globe drops its relief near full Moon, as the shader's fade does")

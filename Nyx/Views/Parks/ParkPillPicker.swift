@@ -47,7 +47,7 @@ struct ParkPillPicker: View {
             if open {
                 VStack(spacing:0) {
                     ForEach(Array(others.enumerated()),id:\.element.id) { index,other in
-                        if index>0 { Divider().overlay(palette.line) }
+                        if index>0 { Divider().overlay(palette.rule) }
                         NavigationLink(value:ZoomRoute.pillList(other,offset:offset)) {
                             // At accessibility sizes the name takes the whole line and the score goes under it:
                             // beside a fixed score column, "Grand Canyon" broke inside a word on an iPhone SE.

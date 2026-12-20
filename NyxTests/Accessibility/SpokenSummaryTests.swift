@@ -43,7 +43,9 @@ import Testing
                 #expect(night.spokenSummary(.calendar(event: name)) == Sentences.join([String(localized:"\(night.park.dayLabel(night.id)), \(night.score.value) out of 100, \(night.score.band.label). \(clouds)"), name.map(Sentences.end) ?? ""]))
                 #expect(!night.spokenSummary(.calendar(event: name)).contains(".."))
             }
-            #expect(night.widgetSummary(closure: nil) == "\(night.park.shortName), \(night.score.value) out of 100, \(night.score.band.label). \(night.basisCaption() ?? "Includes cloud forecast.")")
+            // A night with no true darkness says so right after its score (round 1, I2), as the iPhone's screens do.
+            let noDarkness=night.sky.darkHours==0 ? " "+SkyConditions.noDarknessMessage(tonight: true) : ""
+            #expect(night.widgetSummary(closure: nil) == "\(night.park.shortName), \(night.score.value) out of 100, \(night.score.band.label).\(noDarkness) \(night.basisCaption() ?? "Includes cloud forecast.")")
             #expect(night.spokenSummary(.chartBest) == String(localized:"Best night: \(night.park.dayLabel(night.id)), \(night.score.value) out of 100, \(night.score.band.label)."))
             // Siri's card says what the clouds rest on with the band (2.0 design review): "Excellent, usual clouds".
             #expect(night.spokenSummary(.snippet) == String(localized:"\(night.park.shortName) tonight: \(night.score.value) out of 100, \(night.bandWithBasis). \(night.sky.moon.name), \(night.sky.moon.percentLit) percent lit."))
@@ -52,6 +54,32 @@ import Testing
         let first=try #require(try fixtures().first)
         #expect(first.spokenSummary(.calendar(event: nil)) == first.spokenSummary(.river))
         #expect(first.spokenSummary(.river) == "\(first.park.dayLabel(first.id)), 94 out of 100, Pristine. Includes cloud forecast.")
+    }
+    /// The widget's and complications' summary of a night with no true darkness says so, after the
+    /// score and any closure, for tonight and for a night ahead (round 1, I2); a night with true
+    /// darkness never does.
+    @Test func widgetSummarySaysNoTrueDarkness() throws {
+        let polar=try night("dena", "2026-06-21", 35, .forecast)
+        #expect(polar.sky.darkHours==0)
+        let name=polar.park.shortName
+        #expect(polar.widgetSummary(closure: nil) == "\(name), 35 out of 100, Poor. No true darkness tonight at this latitude. Includes cloud forecast.")
+        let ahead=polar.widgetSummary(closure: "Park Road closed", ahead: true)
+        #expect(ahead == "\(name), \(polar.park.dayLabel(polar.id)): 35 out of 100, Poor. Closure alert: Park Road closed. No true darkness on this night at this latitude. Includes cloud forecast.")
+        let dark=try night("arch", "2026-10-08", 94, .forecast)
+        #expect(dark.sky.darkHours>0 && !dark.widgetSummary(closure: nil).contains("true darkness"))
+    }
+    /// "Find the best night" by voice alone, where no night searched has true darkness: it opens with
+    /// that, as the answer on screen does, instead of naming a Poor night as if it were dark (round 1, B2).
+    @Test func voiceOnlyBestNightSaysNoTrueDarkness() throws {
+        let polar=try night("dena", "2026-06-22", 30, .usual, usual: 60)
+        let answer=BestNightSearch.Answer(nights: [polar], count: 14)
+        #expect(answer.noDarkness)
+        let spoken=BestNightSearch.dialog(answer, voiceOnly: true)
+        #expect(spoken.hasPrefix("No true darkness at \(polar.park.shortName) in the next 14 nights. The best is "))
+        #expect(spoken == BestNightSearch.dialog(answer, voiceOnly: false))
+        // A best night among nights that have true darkness is named as before.
+        let dark=try night("arch", "2026-10-08", 94, .forecast)
+        #expect(BestNightSearch.dialog(BestNightSearch.Answer(nights: [dark], count: 14), voiceOnly: true).hasPrefix("\(dark.park.programDate(dark.park.isoDay(dark.id))) at Arches: 94, Pristine."))
     }
     /// The trip planner's row, shared text and calendar notes.
     @Test func tripSentencesAreUnchanged() throws {
@@ -65,7 +93,10 @@ import Testing
                 ? String(localized:"Darkness score \(night.score.value) out of 100 (\(night.score.band.label)), with the cloud forecast as Nyx last saw it.")
                 : String(localized:"Darkness score \(night.score.value) out of 100 (\(night.score.band.label)).")+" "+(night.basisCaption(typical:true) ?? "")
             #expect(night.spokenSummary(.eventNote) == note)
-            #expect(CalendarDraft(night: night, closure: nil).notes.hasPrefix(note+"\n"+reason+"."))
+            // On the usual clouds the note's first line has said the clouds, so the reason leaves them out.
+            let notes=CalendarDraft(night: night, closure: nil).notes
+            #expect(notes.hasPrefix(note+"\n"+TripPlanner.reason(night, clouds: night.basis != .usual)+"."))
+            for missing in ["no cloud forecast yet", "cloud forecast unavailable"] { #expect(notes.lowercased().components(separatedBy: missing).count<=2, "\(notes)") }
         }
     }
     /// Siri's answers for tonight and for the best night, full and voice-only.
@@ -102,12 +133,14 @@ import Testing
     func bestOracle(_ answer: BestNightSearch.Answer, voiceOnly: Bool) -> String {
         let night=answer.best, park=night.park
         let day=park.programDate(park.isoDay(night.id))
+        // With no true darkness in any night searched, the answer opens by saying so, by voice as on
+        // screen (round 1, B2: the voice-only answer once skipped it).
+        if answer.noDarkness {
+            return String(localized:"No true darkness at \(park.shortName) in the next \(answer.count) nights. The best is \(day), \(night.score.value) out of 100.")
+        }
         if voiceOnly {
             let basis=night.score.hasForecast ? "" : " "+(night.basis.isEarlyLook ? String(localized:"An early look at the clouds.") : night.withTypicalClouds(String(localized:"No cloud forecast yet.")))
             return String(localized:"\(day) at \(park.shortName): \(night.score.value), \(night.score.band.label).")+basis
-        }
-        if answer.noDarkness {
-            return String(localized:"No true darkness at \(park.shortName) in the next \(answer.count) nights. The best is \(day), \(night.score.value) out of 100.")
         }
         let basis=night.basisCaption(typical:true) ?? String(localized:"Includes cloud forecast.")
         if ClosureLine.unknown(park) != nil { return String(localized:"The best of the next \(answer.count) nights: \(day) at \(park.shortName), \(night.score.value) out of 100, \(night.score.band.label). \(basis)") }

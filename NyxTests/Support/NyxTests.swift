@@ -224,7 +224,9 @@ struct NyxTests {
     @Test func polarWinterSunriseFollowsSunset() throws {
         let kobuk=try park("kova")
         let sky=AstronomyEngine().conditions(for:kobuk,on:try date("2026-12-03 12:00",park:kobuk))
-        if let sunset=sky.sunset, let sunrise=sky.sunrise { #expect(sunrise>sunset) }
+        // Kobuk Valley still has a short day on December 3 (the Sun rises about 11 AM and sets about 2 PM).
+        let sunset=try #require(sky.sunset), sunrise=try #require(sky.sunrise)
+        #expect(sunrise>sunset)
     }
     @Test func publishedMoonPhases() throws {
         let dates=[("2026-01-18T19:52:00Z",0.0),("2026-03-03T11:38:00Z",0.5),("2026-10-10T15:50:00Z",0.0)]
@@ -287,7 +289,7 @@ struct NyxTests {
         #expect(max(image.size.width,image.size.height)<=2400)
         #expect(abs(image.size.width/image.size.height-4.0/3.0)<0.01)
         let container=try ModelContainer(for:SavedPark.self,JournalEntry.self,configurations:ModelConfiguration(isStoredInMemoryOnly:true))
-        let editor=JournalEditorModel()
+        let editor=JournalEditorModel(defaults: isolatedDefaults())
         editor.photos=[stored]
         #expect(await editor.save(context:ModelContext(container),existing:nil))
         let entry=try #require(try ModelContext(container).fetch(FetchDescriptor<JournalEntry>()).first)
@@ -316,8 +318,9 @@ struct NyxTests {
             for event in ref.reference.properties.data.moondata where ["Rise","Set"].contains(event.phen) {
                 let actual=try date(ref.date+" "+event.time,park:p)
                 let predictions=(event.phen=="Rise" ? [previous.moonrise,sky.moonrise] : [previous.moonset,sky.moonset]).compactMap{$0}
-                // Measured at most 3.7 minutes at these mid-latitude parks; USNO rounds to the minute.
-                #expect(predictions.contains { abs($0.timeIntervalSince(actual))<240 },"Moon \(p.id) \(ref.date) \(event.phen)")
+                // Measured at most 43 seconds at these mid-latitude parks (2026-12-15, Research/notes/accuracy.md);
+                // USNO rounds to the minute, so up to 30 s of any difference is its rounding.
+                #expect(predictions.contains { abs($0.timeIntervalSince(actual))<60 },"Moon \(p.id) \(ref.date) \(event.phen)")
             }
         }
     }

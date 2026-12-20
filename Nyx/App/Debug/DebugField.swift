@@ -34,7 +34,7 @@ struct DebugField: View {
                 guard DebugScenario.state=="live" else { return }
                 await model.refreshForecasts(watching: [session.park])
                 let tonight=model.night(session.park)
-                session.score=tonight.score; session.scoredAt=FieldActivities.scoredAt(tonight)
+                session.score=tonight.score; session.tonight=tonight; session.scoredAt=FieldActivities.scoredAt(tonight)
             }
     }
 }
@@ -121,6 +121,9 @@ struct FieldActivityReview: View {
         face { FieldActivityLockView(attributes: early, state: FieldActivityAttributes.rescored(heading, score: lower, band: band, closure: early.closure, at: small), isStale: false) }
         label("The closure lifted since it was followed")
         face { FieldActivityLockView(attributes: early, state: FieldActivityAttributes.rescored(heading, score: night.score.value, band: night.score.band.label, closure: nil, at: Date.now), isStale: false) }
+        label("A danger alert, where no closure stands")
+        face { FieldActivityLockView(attributes: early, state: FieldActivityAttributes.rescored(heading, score: night.score.value, band: night.score.band.label, closure: nil, danger: "Extreme heat. Carry water and avoid hiking after 10 a.m.", at: Date.now), isStale: false) }
+        face { FieldActivityLockView(attributes: early, state: FieldActivityAttributes.rescored(red, score: night.score.value, band: night.score.band.label, closure: nil, danger: "Extreme heat. Carry water and avoid hiking after 10 a.m.", at: Date.now), isStale: false) }
     }
     /// The expanded island as the island draws it: its milestone and countdown over the night's line
     /// and the score; stale, sunrise's time (its zone under it on another clock) and when Nyx last updated it.

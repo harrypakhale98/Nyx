@@ -56,7 +56,7 @@ struct WeekStrip: View {
                 mark.draw(in:&context,center:center,radius:radius,fill:night.basis.fill,color:palette.accent,fillOpacity:palette.markOpacity(score:night.score.value),lineWidth:0.8*scale,stroke:palette.stroke)
                 if night.id==ringed?.id {
                     let ring=WeekStrip.ringRadius*scale
-                    context.stroke(Path(ellipseIn:CGRect(x:center.x-ring,y:center.y-ring,width:2*ring,height:2*ring)),with:.color(palette.accent.opacity(0.75)),lineWidth:0.7*scale*palette.stroke)
+                    context.stroke(Path(ellipseIn:CGRect(x:center.x-ring,y:center.y-ring,width:2*ring,height:2*ring)),with:.color(palette.accent.opacity(palette.legible(0.75))),lineWidth:0.7*scale*palette.stroke)
                 }
             }
         }.accessibilityHidden(true)

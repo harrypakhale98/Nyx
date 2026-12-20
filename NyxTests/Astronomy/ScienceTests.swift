@@ -185,7 +185,10 @@ struct ScienceTests {
 
     // MARK: Rise and set against the U.S. Naval Observatory
 
-    /// Polar, tropical and Caribbean parks: the Moon within 180 seconds and the Sun within 60.
+    /// Polar, tropical and Caribbean parks: the Moon and the Sun within 60 seconds of USNO, which
+    /// rounds to the minute. The Moon measured at most 58 s (2026-12-15), on Wrangell–St. Elias's
+    /// January moonrise (its moonset 47 s), where the Moon crosses the horizon at a shallow angle and a
+    /// small error in its height moves the time most; every other event within 29 s (Research/notes/accuracy.md).
     @Test func polarAndTropicalReferences() throws {
         struct File: Decodable { struct Case: Decodable { let park: String; let night: String; let event: String; let local: String? }; let cases: [Case] }
         let url = try #require(Bundle(for: BundleAnchor.self).url(forResource: "usno-polar-tropical", withExtension: "json"))
@@ -204,7 +207,7 @@ struct ScienceTests {
             default:
                 let actual = try local(try #require(item.local), park)
                 let predicted = item.event == "moonrise" ? sky.moonrise : sky.moonset
-                #expect(abs(try #require(predicted, "\(item.park) \(item.night) \(item.event)").timeIntervalSince(actual)) < 180, "\(item.park) \(item.night) \(item.event)")
+                #expect(abs(try #require(predicted, "\(item.park) \(item.night) \(item.event)").timeIntervalSince(actual)) < 60, "\(item.park) \(item.night) \(item.event)")
             }
         }
     }

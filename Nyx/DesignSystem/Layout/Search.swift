@@ -47,10 +47,17 @@ struct InlineSearchField: View {
     var body: some View {
         HStack(alignment:.center,spacing:10) {
             Image(systemName:"magnifyingglass").foregroundStyle(palette.muted).accessibilityHidden(true)
-            TextField(prompt,text:$text,axis:.vertical).lineLimit(1...3).submitLabel(.search).focused(focus)
-                .autocorrectionDisabled().textInputAutocapitalization(.words)
-                .strippingReturn($text) { focus.wrappedValue=false }
-                .accessibilityLabel(label)
+            // The prompt drawn here, wrapping with the text: the field's own placeholder keeps to one line and
+            // cut "Park, region or country" short at the largest sizes. VoiceOver hears it as the field's hint.
+            ZStack(alignment:.topLeading) {
+                // Under the field and as tall as it needs, so the capsule grows with it.
+                if text.isEmpty { Text(prompt).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true).allowsHitTesting(false).accessibilityHidden(true) }
+                TextField(text:$text,prompt:Text(verbatim:""),axis:.vertical) { Text(label) }.lineLimit(1...3).submitLabel(.search).focused(focus)
+                    .autocorrectionDisabled().textInputAutocapitalization(.words)
+                    .strippingReturn($text) { focus.wrappedValue=false }
+                    .accessibilityLabel(label)
+                    .accessibilityHint(Text(prompt))
+            }
             if !text.isEmpty {
                 Button { text="" } label:{ Image(systemName:"xmark.circle.fill").foregroundStyle(palette.muted).frame(minWidth:44,minHeight:44) }
                     .buttonStyle(.plain).accessibilityLabel("Clear search")

@@ -103,6 +103,7 @@ import SwiftUI
         #expect(spoken.hasPrefix(night.sky.moon.name))
         #expect(spoken.contains("percent lit, lit from the"))
         let events=MoonHero.events(night)
+        #expect(!events.isEmpty, "the fixture night has a moonrise or moonset to speak")
         #expect(events.map(\.date)==events.map(\.date).sorted())
         for event in events { #expect(spoken.contains(event.time)) }
     }
@@ -240,6 +241,7 @@ import SwiftUI
 
     @Test func weakShowersBecomeAMentionStrongOnesARow() throws {
         let jotr=try park("jotr")
+        var rows=0, mentions=0
         for day in ["2026-10-08","2026-12-13","2026-08-12","2026-11-17","2027-01-03"] {
             let sky=engine.conditions(for:jotr,on:jotr.evening(try date(day+"T20:00:00Z")))
             let up=WhatsUp(park:jotr,sky:sky,isTonight:false)
@@ -247,8 +249,11 @@ import SwiftUI
             #expect(layout.first.contains(up.core))
             if let shower=up.shower, let rate=up.events.shower?.hourlyRate {
                 #expect(rate>=WhatsUpPanel.showerRow ? layout.first.contains(shower) : layout.mentions.contains(shower))
+                if rate>=WhatsUpPanel.showerRow { rows+=1 } else { mentions+=1 }
             }
         }
+        // The dates hold strong showers and weak ones, so both branches were checked.
+        #expect(rows>=1 && mentions>=1, "rows \(rows), mentions \(mentions)")
     }
 
     // MARK: Chapters and sharing

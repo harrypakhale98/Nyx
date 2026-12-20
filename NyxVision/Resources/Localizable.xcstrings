@@ -2016,40 +2016,41 @@
         }
       }
     },
-    "Ahead is %@, not your room's real north.": {
+    "Ahead of you is %@ at the park, whichever way your room faces.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vor dir liegt %@, nicht der echte Norden deines Raums."
+            "value": "Vor dir liegt im Park %@, egal, wohin dein Raum zeigt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ahead is %@, not your room's real north."
+            "value": "Ahead of you is %@ at the park, whichever way your room faces."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Al frente está el %@, no el norte real de tu habitación."
+            "value": "Frente a ti queda el %@ del parque, sin importar hacia dónde mire tu habitación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Devant vous : %@, pas le vrai nord de votre pièce."
+            "value": "Devant vous, au parc : %@, quelle que soit l’orientation de votre pièce."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "正面は%@です。部屋の実際の北ではありません。"
+            "value": "正面は公園での%@です。部屋がどちらを向いていても変わりません。"
           }
         }
-      }
+      },
+      "comment": "The sky is drawn as seen at the park, facing this compass direction (south, or north in the southern hemisphere), and is not turned to match the room around the person."
     },
     "Alerts for all %lld U.S. national parks arrive in one request to developer.nps.gov, at most every six hours, so it never reveals which parks interest you. Your coordinates are never sent. The service receives network information such as your IP address.": {
       "extractionState": "manual",
@@ -2226,6 +2227,111 @@
         }
       }
     },
+    "An early look counts the forecast as it stands: there are no usual clouds for those places.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine erste Einschätzung zählt die Vorhersage unverändert: Für diese Orte gibt es keine übliche Bewölkung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An early look counts the forecast as it stands: there are no usual clouds for those places."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vista anticipada cuenta el pronóstico tal cual: esos lugares no tienen nubosidad habitual."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une tendance compte la prévision telle quelle : ces lieux n’ont pas de nébulosité habituelle."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "早めの見通しでは、予報をそのまま計算しています。これらの場所には平年の雲量がないためです。"
+          }
+        }
+      }
+    },
+    "An early look eases the forecast toward each place's usual clouds, or counts it as it stands where those are not known.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine erste Einschätzung nähert die Vorhersage an die übliche Bewölkung jedes Ortes an oder zählt sie, wo diese unbekannt ist, unverändert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An early look eases the forecast toward each place's usual clouds, or counts it as it stands where those are not known."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vista anticipada ajusta el pronóstico hacia la nubosidad habitual de cada lugar, o lo cuenta tal cual donde no se conoce."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une tendance rapproche la prévision de la nébulosité habituelle de chaque lieu, ou la compte telle quelle là où elle n’est pas connue."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "早めの見通しでは、予報を各場所の平年の雲量に寄せています。平年の雲量がわからない場所では、予報をそのまま計算しています。"
+          }
+        }
+      }
+    },
+    "An early look eases the forecast toward each place's usual clouds.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine erste Einschätzung nähert die Vorhersage an die übliche Bewölkung jedes Ortes an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An early look eases the forecast toward each place's usual clouds."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vista anticipada ajusta el pronóstico hacia la nubosidad habitual de cada lugar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une tendance rapproche la prévision de la nébulosité habituelle de chaque lieu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "早めの見通しでは、予報を各場所の平年の雲量に寄せています。"
+          }
+        }
+      }
+    },
     "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide.": {
       "extractionState": "manual",
       "localizations": {
@@ -2362,6 +2468,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@から%2$@に見た姿。その夜に最も高くなるときです。ドラッグすると回せます。手を離すと、いつも見えている面に戻ります。"
+          }
+        }
+      }
+    },
+    "Ask a ranger for a permitted viewing area with an open horizon. Nyx has no verified viewing spot for this park yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frag einen Ranger nach einem erlaubten Beobachtungsbereich mit freiem Horizont. Nyx hat für diesen Park noch keinen geprüften Beobachtungsplatz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask a ranger for a permitted viewing area with an open horizon. Nyx has no verified viewing spot for this park yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta a un guardaparques por una zona de observación permitida con el horizonte despejado. Nyx aún no tiene un punto de observación verificado para este parque."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandez à un ranger une zone d’observation autorisée avec un horizon dégagé. Nyx n’a pas encore de point d’observation vérifié pour ce parc."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視界が開けていて立ち入りが許可されている観察場所を、レンジャーに尋ねてください。Nyxにはこの公園の確認済みの観察スポットがまだありません。"
           }
         }
       }
@@ -2891,6 +3032,41 @@
         }
       }
     },
+    "Bortle class %lld of 9 (1 is the darkest), estimated.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bortle-Klasse %lld von 9 (1 ist die dunkelste), geschätzt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bortle class %lld of 9 (1 is the darkest), estimated."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clase Bortle %lld de 9 (1 es la más oscura), estimada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classe de Bortle %lld sur 9 (1 est la plus sombre), estimée."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボートルクラス%lld（9段階中、1がもっとも暗い、推定）。"
+          }
+        }
+      }
+    },
     "Busy and quiet months: National Park Service Visitor Use Statistics, 2021 to 2025 monthly averages, CC0.": {
       "extractionState": "manual",
       "localizations": {
@@ -2922,6 +3098,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "混み合う月と空いている月：National Park Serviceの来訪者統計、2021〜2025年の月平均、CC0。"
+          }
+        }
+      }
+    },
+    "Check again as the nights come closer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schau wieder nach, wenn die Nächte näher rücken."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check again as the nights come closer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a mirar cuando se acerquen esas noches."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenez à mesure que ces nuits approchent."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日にちが近づいたら、もう一度確認してください。"
           }
         }
       }
@@ -3615,7 +3826,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les nuages limitent cette nuit à %lld."
+            "value": "Les nuages limitent cette nuit-là à %lld."
           }
         },
         "ja": {
@@ -3906,72 +4117,72 @@
         }
       }
     },
-    "Computed for %@, %@. Not a live view. No cloud forecast reaches this night, so no clouds are shown, and the skyline is illustrative.": {
+    "Computed for %@, %@. Not a live view. No cloud forecast yet, so no clouds are shown, and the skyline is illustrative.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Berechnet für %@, %@. Keine Live-Ansicht. Keine Wolkenvorhersage reicht bis zu dieser Nacht, daher werden keine Wolken gezeigt, und die Horizontlinie ist illustrativ."
+            "value": "Berechnet für %@, %@. Keine Live-Ansicht. Noch keine Wolkenvorhersage, daher werden keine Wolken gezeigt, und die Horizontlinie ist illustrativ."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Computed for %@, %@. Not a live view. No cloud forecast reaches this night, so no clouds are shown, and the skyline is illustrative."
+            "value": "Computed for %@, %@. Not a live view. No cloud forecast yet, so no clouds are shown, and the skyline is illustrative."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calculado para %@, %@. No es una vista en vivo. Ningún pronóstico de nubes llega a esta noche, así que no se muestran nubes, y el horizonte es ilustrativo."
+            "value": "Calculado para %@, %@. No es una vista en vivo. Aún sin pronóstico de nubes, así que no se muestran nubes, y el horizonte es ilustrativo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calculé pour %@, %@. Pas une vue en direct. Aucune prévision de nuages ne couvre cette nuit, donc aucun nuage n’est affiché, et la ligne d’horizon est illustrative."
+            "value": "Calculé pour %@, %@. Pas une vue en direct. Pas encore de prévision de nuages, donc aucun nuage n’est affiché, et la ligne d’horizon est illustrative."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@、%2$@について計算した空です。リアルタイムの景色ではありません。この夜に届く雲予報がないため雲は表示しておらず、地平線の景色はイメージです。"
+            "value": "%1$@、%2$@について計算した空です。リアルタイムの景色ではありません。雲予報はまだないため雲は表示しておらず、地平線の景色はイメージです。"
           }
         }
       }
     },
-    "Computed for %@, %@. Not a live view. No cloud forecast reaches this night, so no clouds are shown.": {
+    "Computed for %@, %@. Not a live view. No cloud forecast yet, so no clouds are shown.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Berechnet für %@, %@. Keine Live-Ansicht. Keine Wolkenvorhersage reicht bis zu dieser Nacht, daher werden keine Wolken gezeigt."
+            "value": "Berechnet für %@, %@. Keine Live-Ansicht. Noch keine Wolkenvorhersage, daher werden keine Wolken gezeigt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Computed for %@, %@. Not a live view. No cloud forecast reaches this night, so no clouds are shown."
+            "value": "Computed for %@, %@. Not a live view. No cloud forecast yet, so no clouds are shown."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calculado para %@, %@. No es una vista en vivo. Ningún pronóstico de nubes llega a esta noche, así que no se muestran nubes."
+            "value": "Calculado para %@, %@. No es una vista en vivo. Aún sin pronóstico de nubes, así que no se muestran nubes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calculé pour %@, %@. Pas une vue en direct. Aucune prévision de nuages ne couvre cette nuit, donc aucun nuage n’est affiché."
+            "value": "Calculé pour %@, %@. Pas une vue en direct. Pas encore de prévision de nuages, donc aucun nuage n’est affiché."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@、%2$@について計算した空です。リアルタイムの景色ではありません。この夜に届く雲予報がないため、雲は表示していません。"
+            "value": "%1$@、%2$@について計算した空です。リアルタイムの景色ではありません。雲予報はまだないため、雲は表示していません。"
           }
         }
       }
@@ -4146,7 +4357,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "暗夜、月が出ている"
+            "value": "完全に暗い、月あり"
           }
         }
       }
@@ -4291,37 +4502,37 @@
         }
       }
     },
-    "Deep-sky positions and magnitudes: Wikidata (CC0), the SIMBAD database (CDS, Strasbourg) and the Harris globular cluster catalog.": {
+    "Deep-sky positions, magnitudes and sizes: Wikidata (CC0), the SIMBAD database (CDS, Strasbourg), the Harris globular cluster catalog and the SEDS Messier Database.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Positionen und Helligkeiten der Deep-Sky-Objekte: Wikidata (CC0), die Datenbank SIMBAD (CDS, Straßburg) und der Harris-Katalog der Kugelsternhaufen."
+            "value": "Positionen, Helligkeiten und Größen der Deep-Sky-Objekte: Wikidata (CC0), die Datenbank SIMBAD (CDS, Straßburg), der Harris-Katalog der Kugelsternhaufen und die SEDS Messier Database."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deep-sky positions and magnitudes: Wikidata (CC0), the SIMBAD database (CDS, Strasbourg) and the Harris globular cluster catalog."
+            "value": "Deep-sky positions, magnitudes and sizes: Wikidata (CC0), the SIMBAD database (CDS, Strasbourg), the Harris globular cluster catalog and the SEDS Messier Database."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Posiciones y magnitudes de cielo profundo: Wikidata (CC0), la base de datos SIMBAD (CDS, Estrasburgo) y el catálogo de cúmulos globulares de Harris."
+            "value": "Posiciones, magnitudes y tamaños de cielo profundo: Wikidata (CC0), la base de datos SIMBAD (CDS, Estrasburgo), el catálogo de cúmulos globulares de Harris y la SEDS Messier Database."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Positions et magnitudes du ciel profond : Wikidata (CC0), la base de données SIMBAD (CDS, Strasbourg) et le catalogue des amas globulaires de Harris."
+            "value": "Positions, magnitudes et tailles du ciel profond : Wikidata (CC0), la base de données SIMBAD (CDS, Strasbourg), le catalogue des amas globulaires de Harris et la SEDS Messier Database."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "星雲・星団などの位置と等級：Wikidata（CC0）、SIMBADデータベース（CDS、ストラスブール）、Harrisの球状星団カタログ。"
+            "value": "星雲・星団などの位置、等級、大きさ：Wikidata（CC0）、SIMBADデータベース（CDS、ストラスブール）、Harrisの球状星団カタログ、SEDS Messier Database。"
           }
         }
       }
@@ -4396,37 +4607,37 @@
         }
       }
     },
-    "Dust in the air: the Milky Way will look faint.": {
+    "Dust in the air: the Milky Way may look faint.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Staub in der Luft: Die Milchstraße wird blass wirken."
+            "value": "Staub in der Luft: Die Milchstraße kann blass wirken."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dust in the air: the Milky Way will look faint."
+            "value": "Dust in the air: the Milky Way may look faint."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polvo en el aire: la Vía Láctea se verá tenue."
+            "value": "Polvo en el aire: la Vía Láctea puede verse tenue."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poussière dans l’air : la Voie lactée paraîtra pâle."
+            "value": "Poussière dans l’air : la Voie lactée peut paraître pâle."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "空気中の砂じん：天の川がかすんで見えます。"
+            "value": "空気中の砂じん：天の川がかすんで見えることがあります。"
           }
         }
       }
@@ -4742,6 +4953,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "推定"
+          }
+        }
+      }
+    },
+    "Estimate: %@. %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schätzung: %@. %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate: %@. %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimación: %@. %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimation : %@. %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推定：%@。%@"
           }
         }
       }
@@ -5096,41 +5342,6 @@
         }
       }
     },
-    "Forecast clouds about %@ of the sky": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorhergesagte Wolken auf etwa %@ des Himmels"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Forecast clouds about %@ of the sky"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nubes pronosticadas en cerca del %@ del cielo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nuages prévus sur environ %@ du ciel"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "予報される雲は空の約%@"
-          }
-        }
-      }
-    },
     "Forecast models roughly agree: %@ cloud.": {
       "extractionState": "manual",
       "localizations": {
@@ -5306,6 +5517,41 @@
         }
       }
     },
+    "From nps.gov. Check current access, hours and closures with the park.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von nps.gov. Erkundige dich beim Park nach aktuellem Zugang, Öffnungszeiten und Sperrungen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From nps.gov. Check current access, hours and closures with the park."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De nps.gov. Confirma con el parque el acceso, los horarios y los cierres actuales."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’après nps.gov. Vérifiez l’accès, les horaires et les fermetures actuels auprès du parc."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nps.govより。現在のアクセス、開場時間、閉鎖情報は公園に確認してください。"
+          }
+        }
+      }
+    },
     "Full Moon at its nearest": {
       "extractionState": "manual",
       "localizations": {
@@ -5336,7 +5582,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最も近い満月"
+            "value": "地球に最も近づく満月"
           }
         }
       }
@@ -5551,37 +5797,37 @@
         }
       }
     },
-    "Haze or smoke: the Milky Way will look faint.": {
+    "Haze or smoke: the Milky Way may look faint.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dunst oder Rauch: Die Milchstraße wird blass wirken."
+            "value": "Dunst oder Rauch: Die Milchstraße kann blass wirken."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haze or smoke: the Milky Way will look faint."
+            "value": "Haze or smoke: the Milky Way may look faint."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bruma o humo: la Vía Láctea se verá tenue."
+            "value": "Bruma o humo: la Vía Láctea puede verse tenue."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brume ou fumée : la Voie lactée paraîtra pâle."
+            "value": "Brume ou fumée : la Voie lactée peut paraître pâle."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "もやまたは煙：天の川がかすんで見えます。"
+            "value": "もやまたは煙：天の川がかすんで見えることがあります。"
           }
         }
       }
@@ -6811,41 +7057,6 @@
         }
       }
     },
-    "Middle of darkness": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mitte der Dunkelheit"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Middle of darkness"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mitad de la oscuridad"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Milieu de l’obscurité"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "暗い時間の真ん中"
-          }
-        }
-      }
-    },
     "Middle of the night": {
       "extractionState": "manual",
       "localizations": {
@@ -7039,7 +7250,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Núcleo de la Vía Láctea: visible en oscuridad total de %@ a %@"
+            "value": "Núcleo de la Vía Láctea: sobre el horizonte en oscuridad total de %@ a %@"
           }
         },
         "fr": {
@@ -8095,7 +8306,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le clair de lune limite cette nuit à %lld."
+            "value": "Le clair de lune limite cette nuit-là à %lld."
           }
         },
         "ja": {
@@ -9226,6 +9437,41 @@
         }
       }
     },
+    "No cloud forecast yet, or unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Wolkenvorhersage oder nicht verfügbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cloud forecast yet, or unavailable."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún sin pronóstico de nubes, o no disponible."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de prévision de nuages, ou indisponible."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雲予報はまだないか、取得できません。"
+          }
+        }
+      }
+    },
     "No cloud forecast yet.": {
       "extractionState": "manual",
       "localizations": {
@@ -9541,37 +9787,280 @@
         }
       }
     },
-    "No true darkness in the next %lld nights at this latitude.": {
+    "No true darkness at %@ in the next %lld nights.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In den nächsten %lld Nächten keine echte Dunkelheit auf dieser Breite."
+            "value": "Keine echte Dunkelheit in %1$@ %#@nights@."
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "in der nächsten Nacht"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "in den nächsten %arg Nächten"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No true darkness in the next %lld nights at this latitude."
+            "value": "No true darkness at %1$@ in the next %#@nights@."
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg night"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg nights"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En las próximas %lld noches no hay oscuridad total a esta latitud."
+            "value": "No hay oscuridad total en %1$@ en %#@nights@."
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "la próxima noche"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "las próximas %arg noches"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas d’obscurité totale dans les %lld prochaines nuits à cette latitude."
+            "value": "Pas d’obscurité totale à %1$@ %#@nights@."
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "pour la prochaine nuit"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "dans les %arg prochaines nuits"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この緯度では、この先%lld夜は完全に暗くなりません。"
+            "value": "%1$@では、この先%#@nights@夜は完全に暗くなりません。"
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "No true darkness at %@ in the next %lld nights. The best is %@, %lld out of 100.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine echte Dunkelheit in %1$@ %#@nights@. Am besten ist %3$@, %4$lld von 100."
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "in der nächsten Nacht"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "in den nächsten %arg Nächten"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No true darkness at %1$@ in the next %#@nights@. The best is %3$@, %4$lld out of 100."
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg night"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg nights"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay oscuridad total en %1$@ en %#@nights@. La mejor es %3$@, %4$lld de 100."
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "la próxima noche"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "las próximas %arg noches"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas d’obscurité totale à %1$@ %#@nights@. La meilleure est %3$@, %4$lld sur 100."
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "pour la prochaine nuit"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "dans les %arg prochaines nuits"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@では、この先%#@nights@夜は完全に暗くなりません。いちばんよいのは%3$@で、100点中%4$lld点です。"
+          },
+          "substitutions": {
+            "nights": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -9677,76 +10166,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "この緯度では、今夜は完全に暗くなりません。"
-          }
-        }
-      }
-    },
-    "None drawn: cloud forecast unavailable": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine gezeichnet: Wolkenvorhersage nicht verfügbar"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None drawn: cloud forecast unavailable"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se dibujan: el pronóstico de nubes no está disponible"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun dessiné : prévision de nuages indisponible"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "表示なし：雲予報を取得できません"
-          }
-        }
-      }
-    },
-    "None drawn: no cloud forecast reaches this night": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine gezeichnet: Keine Wolkenvorhersage reicht bis zu dieser Nacht"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "None drawn: no cloud forecast reaches this night"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se dibujan: ningún pronóstico de nubes llega a esta noche"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun dessiné : aucune prévision de nuages ne couvre cette nuit"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "表示なし：この夜に届く雲予報がありません"
           }
         }
       }
@@ -10072,7 +10491,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nyx auf Apple Vision Pro umfasst die US-Nationalparks. Gesicherte Plätze und Orte im Ausland bleiben auf deinem iPhone und iPad."
+            "value": "Nyx auf Apple Vision Pro umfasst die US-Nationalparks. Gespeicherte Plätze und Orte im Ausland bleiben auf deinem iPhone und iPad."
           }
         },
         "en": {
@@ -10090,13 +10509,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nyx sur Apple Vision Pro couvre les parcs nationaux des États-Unis. Les lieux enregistrés et les lieux à l’étranger restent sur votre iPhone et votre iPad."
+            "value": "Nyx sur Apple Vision Pro couvre les parcs nationaux des États-Unis. Les endroits enregistrés et les lieux à l’étranger restent sur votre iPhone et votre iPad."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Vision Pro版のNyxが扱うのは、アメリカの国立公園です。保存したスポットや海外の場所は、iPhoneとiPadに残ります。"
+            "value": "Apple Vision Pro版のNyxが扱うのは、米国の国立公園です。保存したスポットや海外の場所は、iPhoneとiPadに残ります。"
           }
         }
       }
@@ -10167,6 +10586,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "ここでは国立公園のみ"
+          }
+        }
+      }
+    },
+    "Only the Moon and darkness count.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es zählen nur Mond und Dunkelheit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the Moon and darkness count."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo cuentan la Luna y la oscuridad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seules la Lune et l’obscurité comptent."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月と暗さだけで計算しています。"
           }
         }
       }
@@ -10871,6 +11325,41 @@
         }
       }
     },
+    "Places to settle in": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plätze zum Verweilen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Places to settle in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lugares para instalarte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où s’installer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腰を落ち着ける場所"
+          }
+        }
+      }
+    },
     "Poor": {
       "extractionState": "manual",
       "localizations": {
@@ -11536,6 +12025,42 @@
         }
       }
     },
+    "Safety alert: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sicherheitswarnung: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safety alert: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerta de seguridad: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerte de sécurité : %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全に関するアラート：%@"
+          }
+        }
+      },
+      "comment": "Said before a Park Service danger alert's own headline (English, from the Park Service) by VoiceOver and Siri. Keep the colon form of your language."
+    },
     "Saturn": {
       "extractionState": "manual",
       "localizations": {
@@ -11770,7 +12295,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La brièveté de l’obscurité totale limite cette nuit à %lld."
+            "value": "La brièveté de l’obscurité totale limite cette nuit-là à %lld."
           }
         },
         "ja": {
@@ -12155,7 +12680,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le halo lumineux limite cette nuit à %lld."
+            "value": "Le halo lumineux limite cette nuit-là à %lld."
           }
         },
         "ja": {
@@ -12400,7 +12925,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La fumée ou la brume limite cette nuit à %lld."
+            "value": "La fumée ou la brume limite cette nuit-là à %lld."
           }
         },
         "ja": {
@@ -13352,41 +13877,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "月と%@"
-          }
-        }
-      }
-    },
-    "The Moon counts only in true darkness, and this night has none.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Mond zählt nur während echter Dunkelheit, und diese Nacht hat keine."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Moon counts only in true darkness, and this night has none."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La Luna solo cuenta en la oscuridad total, y esta noche no la tiene."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La Lune ne compte que pendant l’obscurité totale, et cette nuit n’en a pas."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "月は完全に暗い時間だけで計算に入りますが、この夜にはその時間がありません。"
           }
         }
       }
@@ -14535,7 +15025,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le solstice tombe cette nuit. À cette latitude, il n’y a pas d’obscurité totale."
+            "value": "Le solstice tombe cette nuit-là. À cette latitude, il n’y a pas d’obscurité totale."
           }
         },
         "ja": {
@@ -14570,7 +15060,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le solstice tombe cette nuit. L’obscurité totale dure %@."
+            "value": "Le solstice tombe cette nuit-là. L’obscurité totale dure %@."
           }
         },
         "ja": {
@@ -15666,6 +16156,76 @@
         }
       }
     },
+    "Usual clouds count instead, or only the Moon and darkness where those cannot be used.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stattdessen zählt die übliche Bewölkung oder, wo sie nicht nutzbar ist, nur Mond und Dunkelheit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usual clouds count instead, or only the Moon and darkness where those cannot be used."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En su lugar cuenta la nubosidad habitual o, donde no se puede usar, solo la Luna y la oscuridad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nébulosité habituelle compte à la place ou, là où elle n’est pas utilisable, seulement la Lune et l’obscurité."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代わりに平年の雲量を使い、それを使えない場所では月と暗さだけで計算しています。"
+          }
+        }
+      }
+    },
+    "Usual clouds count instead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stattdessen zählt die übliche Bewölkung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usual clouds count instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En su lugar cuenta la nubosidad habitual."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nébulosité habituelle compte à la place."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代わりに平年の雲量を使っています。"
+          }
+        }
+      }
+    },
     "Usual clouds: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, Hersbach et al. 2020, CC BY 4.0.": {
       "extractionState": "manual",
       "localizations": {
@@ -15684,7 +16244,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nubes habituales: contiene información modificada del Servicio de Cambio Climático de Copernicus (2026): ERA5, 2015 a 2024, Hersbach et al. 2020, CC BY 4.0."
+            "value": "Nubosidad habitual: contiene información modificada del Servicio de Cambio Climático de Copernicus (2026): ERA5, 2015 a 2024, Hersbach et al. 2020, CC BY 4.0."
           }
         },
         "fr": {
@@ -16401,6 +16961,41 @@
         }
       }
     },
+    "With no true darkness, the Moon counts by how much of it is lit.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne echte Dunkelheit zählt der Mond danach, wie viel von ihm beleuchtet ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With no true darkness, the Moon counts by how much of it is lit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin oscuridad total, la Luna cuenta según qué parte de ella está iluminada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans obscurité totale, la Lune compte selon la part éclairée de son disque."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全に暗い時間がない夜は、月が照らされている割合で数えます。"
+          }
+        }
+      }
+    },
     "With no true darkness, this night can reach only %lld.": {
       "extractionState": "manual",
       "localizations": {
@@ -16425,7 +17020,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sans obscurité totale, cette nuit ne peut atteindre que %lld."
+            "value": "Sans obscurité totale, cette nuit-là ne peut atteindre que %lld."
           }
         },
         "ja": {
@@ -16922,6 +17517,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "明るい"
+          }
+        }
+      }
+    },
+    "cloud forecast unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wolkenvorhersage nicht verfügbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cloud forecast unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pronóstico de nubes no disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prévision de nuages indisponible"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雲予報を取得できません"
           }
         }
       }
@@ -19897,6 +20527,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "ほぼ天頂"
+          }
+        }
+      }
+    },
+    "no cloud forecast yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noch keine Wolkenvorhersage"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no cloud forecast yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aún sin pronóstico de nubes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pas encore de prévision de nuages"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雲予報はまだありません"
+          }
+        }
+      }
+    },
+    "no cloud forecast yet, or unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noch keine Wolkenvorhersage oder nicht verfügbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no cloud forecast yet, or unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aún sin pronóstico de nubes, o no disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pas encore de prévision de nuages, ou indisponible"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雲予報はまだないか、取得できません"
           }
         }
       }

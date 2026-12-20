@@ -74,7 +74,7 @@ private extension Font.Weight {
         SkyLabel(title: "Jupiter", detail: "41° up in the southeast · very bright", style: .card, palette: palette)
         SkyLabel(title: "Moon", detail: "12° up in the west · 23% lit", style: .card, palette: VisionPalette(solid: true))
         SkyLabel(title: "Saturn", detail: "28° up in the south · bright", style: .card, palette: VisionPalette(boldText: true))
-        SkyLabel(title: "Joshua Tree", detail: "Computed for Joshua Tree, Fri, Jul 17. Not a live view; clouds not shown, and the skyline is illustrative. Ahead is south, not your room's real north.", style: .plaque, palette: palette)
+        SkyLabel(title: "Joshua Tree", detail: "Computed for Joshua Tree, Fri, Jul 17. Not a live view. No cloud forecast yet, so no clouds are shown. The skyline is the real terrain around Cap Rock, from elevation data. Ahead of you is south at the park, whichever way your room faces.", style: .plaque, palette: palette)
     }
     .padding(40).background(.black)
 }
@@ -94,7 +94,7 @@ private extension Font.Weight {
     VStack(spacing: 30) {
         SkyLabel(title: "W", detail: nil, style: .compass, palette: palette, typeSize: .accessibility3)
         SkyLabel(title: "Mars", detail: "9° up in the east · bright", style: .card, palette: palette, typeSize: .accessibility3)
-        SkyLabel(title: "Denali", detail: "Computed for Denali, Sun, Jun 21. Not a live view; clouds not shown, and the skyline is illustrative.", style: .plaque, palette: palette, typeSize: .accessibility3)
+        SkyLabel(title: "Denali", detail: "Computed for Denali, Sun, Jun 21. Not a live view. No cloud forecast yet, so no clouds are shown, and the skyline is illustrative.", style: .plaque, palette: palette, typeSize: .accessibility3)
     }
     .padding(40).background(.black)
 }

@@ -22,14 +22,14 @@ struct SpeedBenchmarks {
 
     /// ParksView ranks, scans and fills its rotors per keystroke: about four nights per park.
     @Test func parksKeystroke() {
-        let model=PlanModel()
+        let model=PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
         _=model.parks.map { model.night($0) }  // tonight's skies once, as the list's first appearance does
         let ms=time("parks keystroke (63 parks x 4 nights)") { for park in model.parks { for _ in 0..<4 { _=model.night(park) } } }
         #expect(ms>0)
     }
     /// Plan's month pager: three pages of 35 nights at the starting park.
     @Test func calendarMonth() {
-        let model=PlanModel()
+        let model=PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
         guard let park=model.park("jotr") else { Issue.record("no jotr"); return }
         let start=park.currentNight(at: .now)
         let nights=(0..<105).map { park.date(start, addingDays: $0-35) }
@@ -39,7 +39,7 @@ struct SpeedBenchmarks {
     }
     /// The Journal's constellation and recap: a score for every recorded night, again on each render.
     @Test func journal200() {
-        let model=PlanModel()
+        let model=PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
         let ids=model.parks.map(\.id)
         let entries=(0..<200).map { i in JournalEntry(date: Date.now.addingTimeInterval(-Double(i)*86400*3.3), parkID: ids[i%ids.count]) }
         _=model.loggedNights(entries)
@@ -62,7 +62,7 @@ struct SpeedBenchmarks {
     /// and held it while it built its timeline. After: one decode per change of the file, shared.
     /// Memory is the process footprint while the five copies are held, over the footprint before.
     @Test func snapshotReads() throws {
-        let sky=SameSkyTests(), model=PlanModel(), reference=Date.now
+        let sky=SameSkyTests(), model=PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults()), reference=Date.now
         let forecasts=Dictionary(uniqueKeysWithValues: model.parks.enumerated().map { ($1.id, sky.forecast($0+1, at: reference)) })
         let details=Dictionary(uniqueKeysWithValues: model.parks.enumerated().map { ($1.id, sky.detail($0+1, at: reference)) })
         let saved=model.parks.filter { ["jotr", "deva", "chis"].contains($0.id) }
@@ -101,7 +101,7 @@ struct SpeedBenchmarks {
         let defaults=try #require(UserDefaults(suiteName: "nyx-bench-\(UUID().uuidString)"))
         defaults.set("jotr", forKey: "homePark"); defaults.set(true, forKey: "startChosen")
         let model=PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
-                            detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), defaults: defaults)
+                            detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: defaults)
         await model.catalogReady()
         let reach=model.placesInReach()
         print("BENCH|places in reach|\(reach.places.count)")

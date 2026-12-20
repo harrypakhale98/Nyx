@@ -73,7 +73,7 @@ struct FixedWeather: WeatherProviding {
         // A refresh that finishes late with the older forecast leaves the newer one in place.
         let http=StubHTTP([:])
         let model=PlanModel(weather: FixedWeather(forecast: older), parkStore: ParkStore(transport: http, persist: false),
-                            detail: ForecastDetailService(transport: http, persist: false), defaults: isolatedDefaults())
+                            detail: ForecastDetailService(transport: http, persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
         model.weatherEnabled=false
         await model.refreshForecasts(watching: [])
         #expect(model.forecasts["jotr"]?.updated == older.updated)

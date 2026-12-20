@@ -16,7 +16,15 @@ import Testing
 
     @Test func bundledTableLoadsWithParsedPeaks() throws {
         let events = SkyEvents.shared
-        #expect(events.meteorShowers.count == 13 && events.lunarEclipses.count == 17)
+        // NASA's Five Millennium Catalog, every lunar eclipse from 2026 to 2040 (35; the table ran to
+        // 2032, 17, until 2026-12-15), in date order, each greatest eclipse inside its penumbral contacts.
+        #expect(events.meteorShowers.count == 13 && events.lunarEclipses.count == 35)
+        #expect(events.lunarEclipses.first?.date == "2026-03-03" && events.lunarEclipses.last?.date == "2040-11-18")
+        #expect(events.lunarEclipses.map(\.date) == events.lunarEclipses.map(\.date).sorted())
+        for eclipse in events.lunarEclipses {
+            let first = try #require(eclipse.p1, "\(eclipse.date)"), last = try #require(eclipse.p4, "\(eclipse.date)")
+            #expect(first < eclipse.greatest && eclipse.greatest < last, "\(eclipse.date)")
+        }
         let geminids = try #require(events.meteorShowers.first { $0.code == "GEM" })
         #expect(geminids.publishedPeaks?[2026] == (try? Date("2026-12-14T14:00:00Z", strategy: .iso8601)))
         #expect(events.lunarEclipses.first { $0.date == "2027-07-18" }?.penumbralMagnitude == 0.0014)
@@ -105,6 +113,11 @@ import Testing
         let hidden = WhatsUp(park: jotr, sky: try sky(jotr, "2028-12-30"), isTonight: true)
         #expect(hidden.events.glyph == nil)
         #expect(hidden.eclipse?.detail == "Not visible from this park: the Moon is below the horizon.")
+        // Past 2032, where the table now reaches: 2036-08-07, total from 02:03 to 03:38 UT, is the
+        // evening of August 6 at Acadia (10:03 to 11:38 PM EDT) with the Moon up.
+        let acad = try park("acad")
+        let later = WhatsUp(park: acad, sky: try sky(acad, "2036-08-06"), isTonight: true)
+        #expect(later.events.glyph == .eclipse && later.eclipse?.title == "Total lunar eclipse" && later.eclipse?.spoken.contains("Totality from") == true)
         // The faintest penumbral eclipses are never shown.
         let faint = try #require(SkyEvents.shared.lunarEclipses.first { $0.date == "2027-07-18" })
         #expect(!WhatsUp.Events.worthShowing(faint))

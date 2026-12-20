@@ -72,9 +72,11 @@ import Testing
         let midCount=Face(arc:53,shown:51,settled:false)
         let sweep=plan(revealed:CelestialGauge.alreadyRevealed(revealedOnce:false,countedScore:81,score:97))
         #expect(sweep == .sweep)
-        // The cleanup first, while the old count is still the latest (generation 4)…
+        // The cleanup first, while the old count is still the latest (generation 4): it lands the old
+        // count on its whole answer, word and all, never the half-counted 51…
         var face=CelestialGauge.cancelled(midCount,score:81,generation:4,mine:4)
-        // …then the new reveal (generation 5) writes its own answer.
+        #expect(face == .answer(81) && face.settled)
+        // …then the new reveal (generation 5) writes its own answer over it.
         face=CelestialGauge.face(after:sweep,score:97)
         #expect(face == .answer(97))
         // The new reveal first, then the old count's cleanup: it must not write 81 back.
@@ -89,6 +91,8 @@ import Testing
         let held=plan(held:true,revealed:CelestialGauge.alreadyRevealed(revealedOnce:false,countedScore:nil,score:97))
         #expect(held == .hold)
         var face=CelestialGauge.cancelled(midCount,score:97,generation:4,mine:4)
+        // The cleanup first lands the count whole; the hold then empties the dial, word and all.
+        #expect(face == .answer(97) && face.settled)
         face=CelestialGauge.face(after:held,score:97)
         #expect(face == .empty)
         face=CelestialGauge.face(after:held,score:97)

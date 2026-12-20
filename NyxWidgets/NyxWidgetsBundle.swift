@@ -54,8 +54,9 @@ struct TonightProvider:AppIntentTimelineProvider {
         return entity.name == entity.id ? "" : entity.name
     }
     /// Hourly entries, plus one a second past each shown park's sunrise (`TonightTimeline.turnovers`),
-    /// so "tonight" turns over at the park's own sunrise rather than at the next hour, and one at
-    /// each edge of a promising dusk, where the Smart Stack relevance changes.
+    /// so "tonight" turns over at the park's own sunrise rather than at the next hour, one at each edge
+    /// of a promising dusk, where the Smart Stack relevance changes, and one as each park's clouds turn
+    /// old (`TonightTimeline.ageMoments`), so "No recent forecast" shows on time.
     func timeline(for configuration:TonightWidgetIntent,in context:Context) async -> Timeline<TonightEntry> {
         let now=Date.now, snapshot=SharedSettings.read()
         var builder=TonightTimeline(snapshot:snapshot,large:Self.large(context.family),pinned:Self.park(configuration.park,snapshot:snapshot),
@@ -64,7 +65,7 @@ struct TonightProvider:AppIntentTimelineProvider {
         let hour=Calendar.current.dateInterval(of:.hour,for:now)?.end ?? now.addingTimeInterval(3600)
         let end=hour.addingTimeInterval(23*3600)
         let edges=builder.duskWindows(from:now,nights:2).flatMap { [$0.start,$0.end] }.filter { $0>now && $0<end }
-        let dates=Set([now]+(0..<24).map { hour.addingTimeInterval(Double($0)*3600) }+edges+builder.turnovers(from:now,to:end)).sorted()
+        let dates=Set([now]+(0..<24).map { hour.addingTimeInterval(Double($0)*3600) }+edges+builder.turnovers(from:now,to:end)+builder.ageMoments(from:now,to:end)).sorted()
         return Timeline(entries:dates.map { builder.entry(at:$0) },policy:.after(end))
     }
     /// The Smart Stack's own hints (iOS 18+): the dusk of each Good or better night in the next
@@ -235,4 +236,42 @@ extension TonightProvider {
 #Preview("Closure",as:.accessoryRectangular) { TonightWidget() } timeline:{ TonightProvider.closureSample }
 #Preview("Closure",as:.accessoryCircular) { TonightWidget() } timeline:{ TonightProvider.closureSample }
 #Preview("Closure",as:.accessoryInline) { TonightWidget() } timeline:{ TonightProvider.closureSample }
+extension TonightProvider {
+    /// Joshua Tree with the notes under its score (`FaceNote`), for their previews.
+    static func notedSample(unchecked:Bool=false,old:Bool=false,off:Bool=false,danger:String?=nil,large:Bool=false)->TonightEntry {
+        var builder=TonightTimeline(snapshot:SavedSkySnapshot.sample,large:large)
+        var entry=builder.entry(at:.now)
+        entry.unchecked=unchecked; entry.cloudsOld=old; entry.forecastsOff=off; entry.danger=danger
+        return entry
+    }
+    /// A danger alert's words, illustrative only, for the previews.
+    static let heat="Extreme heat. Carry water and avoid hiking after 10 a.m."
+    /// Denali on a June night, with no true darkness.
+    static var polarSample:TonightEntry? {
+        guard let dena=(try? ParkData.load())?.first(where:{ $0.id == "dena" }),
+              let june=dena.calendar.date(from:DateComponents(year:2026,month:6,day:20,hour:22)) else { return nil }
+        var builder=TonightTimeline(snapshot:SavedSkySnapshot(parks:[dena],forecasts:[:]),large:true)
+        return builder.entry(at:june)
+    }
+}
+#Preview("Notes · closures not checked, old forecast, forecasts off",as:.systemSmall) { TonightWidget() } timeline:{
+    TonightProvider.notedSample(unchecked:true)
+    TonightProvider.notedSample(old:true)
+    TonightProvider.notedSample(old:true,off:true)
+}
+#Preview("Notes · closures not checked, old forecast",as:.systemMedium) { TonightWidget() } timeline:{
+    TonightProvider.notedSample(unchecked:true)
+    TonightProvider.notedSample(old:true)
+}
+#Preview("Notes · old forecast",as:.systemLarge) { TonightWidget() } timeline:{ TonightProvider.notedSample(old:true,large:true) }
+#Preview("Notes · closures not checked",as:.accessoryRectangular) { TonightWidget() } timeline:{ TonightProvider.notedSample(unchecked:true) }
+#Preview("Danger alert",as:.systemSmall) { TonightWidget() } timeline:{ TonightProvider.notedSample(danger:TonightProvider.heat); TonightProvider.notedSample(old:true,danger:TonightProvider.heat) }
+#Preview("Danger alert",as:.systemMedium) { TonightWidget() } timeline:{ TonightProvider.notedSample(old:true,danger:TonightProvider.heat) }
+#Preview("Danger alert",as:.systemLarge) { TonightWidget() } timeline:{ TonightProvider.notedSample(danger:TonightProvider.heat,large:true) }
+#Preview("Danger alert",as:.accessoryRectangular) { TonightWidget() } timeline:{ TonightProvider.notedSample(danger:TonightProvider.heat); TonightProvider.notedSample(old:true,danger:TonightProvider.heat) }
+#Preview("Danger alert",as:.accessoryCircular) { TonightWidget() } timeline:{ TonightProvider.notedSample(danger:TonightProvider.heat) }
+#Preview("Danger alert",as:.accessoryInline) { TonightWidget() } timeline:{ TonightProvider.notedSample(danger:TonightProvider.heat) }
+#Preview("No true darkness · Denali in June",as:.systemSmall) { TonightWidget() } timeline:{ TonightProvider.polarSample ?? TonightProvider.notedSample() }
+#Preview("No true darkness · Denali in June",as:.systemLarge) { TonightWidget() } timeline:{ TonightProvider.polarSample ?? TonightProvider.notedSample(large:true) }
+#Preview("No true darkness · Denali in June",as:.accessoryRectangular) { TonightWidget() } timeline:{ TonightProvider.polarSample ?? TonightProvider.notedSample() }
 #endif

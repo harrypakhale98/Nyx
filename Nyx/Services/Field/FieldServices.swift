@@ -14,7 +14,7 @@ extension FieldActivityAttributes {
     /// The milestones worth a mark on the Lock Screen, most important first when there are too many.
     nonisolated static let priority: [FieldNight.Kind]=[.darkness, .dawn, .moonset, .coreRises, .shower, .moonrise, .coreHighest, .coreSets, .planetRises, .planetSets, .sunset, .sunrise]
     nonisolated static let maximumMilestones=8
-    nonisolated init(night: FieldNight, score: Int, band: String, closure: String?=nil) {
+    nonisolated init(night: FieldNight, score: Int, band: String, closure: String?=nil, danger: String?=nil) {
         let window=SkyAlmanac.nightWindow(night.sky)
         let ranked=night.milestones.filter { $0.kind != .sunset && $0.kind != .sunrise }
             .sorted { (Self.priority.firstIndex(of: $0.kind) ?? 99, $0.date)<(Self.priority.firstIndex(of: $1.kind) ?? 99, $1.date) }
@@ -23,7 +23,7 @@ extension FieldActivityAttributes {
                   dusk: night.sky.sunset ?? window.start, dawn: night.sky.sunrise ?? window.end,
                   darkStart: night.sky.darkStart, darkEnd: night.sky.darkEnd,
                   milestones: kept.map { Milestone(title: $0.title, date: $0.date, symbol: $0.symbol) }, timeZoneID: night.park.timeZoneID,
-                  nightID: night.sky.evening, closure: closure)
+                  nightID: night.sky.evening, closure: closure, danger: danger)
     }
     /// About eight hours: how long iOS keeps a Live Activity running before it ends it (Apple's
     /// documentation; the SDK says only "the maximum duration for Live Activities"). It then stays
@@ -65,11 +65,11 @@ extension FieldActivityAttributes {
     /// Field mode for tonight. A night already followed at this park becomes the field face (no
     /// longer "heading out"); other running activities end, while nights followed for later stay.
     /// Either way it shows the field screen's score, as old as its forecast (`scoredAt`), and the
-    /// park's closure (`fieldScored`), and keeps that score while field mode is open (`held`).
-    static func start(night: FieldNight, score: DarknessScore, scoredAt: Date, nightVision: Bool, closure: String?=nil, now: Date = .now) async {
+    /// park's closure or danger alert (`fieldScored`), and keeps that score while field mode is open (`held`).
+    static func start(night: FieldNight, score: DarknessScore, scoredAt: Date, nightVision: Bool, closure: String?, danger: String?, now: Date = .now) async {
         guard enabled, !night.isOver(at: now) else { return }
         let evening=night.sky.evening
-        let scored=fieldScored(score, closure: closure, at: min(now, scoredAt))
+        let scored=fieldScored(score, closure: closure, danger: danger, at: min(now, scoredAt))
         hold(parkID: night.park.id, night: evening)
         for activity in live {
             let same=activity.attributes.covers(parkID: night.park.id, night: evening)
@@ -80,20 +80,20 @@ extension FieldActivityAttributes {
             }
             if same || activity.activityState != .pending { await activity.end(nil, dismissalPolicy: .immediate) }
         }
-        let attributes=FieldActivityAttributes(night: night, score: score.value, band: score.bandWithBasis, closure: closure)
+        let attributes=FieldActivityAttributes(night: night, score: score.value, band: score.bandWithBasis, closure: closure, danger: danger)
         _=try? Item.request(attributes: attributes, content: attributes.content(at: now, nightVision: nightVision, scored: scored))
         NightFollowing.shared.reload()
     }
     /// What field mode's night shows: the session's score, read once when field mode opened, and the
-    /// park's closure. The band carries its basis ("Excellent, usual clouds"): the Lock Screen has no
+    /// park's closure, else its danger alert. The band carries its basis ("Excellent, usual clouds"): the Lock Screen has no
     /// room for the caption. `at`: when the score was worked out (`FieldSession.scoredAt`), so one
     /// opened offline on Tuesday's forecast says "as of Tue", as a followed night does.
-    static func fieldScored(_ score: DarknessScore, closure: String?, at: Date) -> FieldActivityAttributes.Scored {
-        .init(score: score.value, band: score.bandWithBasis, closure: closure, at: at)
+    static func fieldScored(_ score: DarknessScore, closure: String?, danger: String?=nil, at: Date) -> FieldActivityAttributes.Scored {
+        .init(score: score.value, band: score.bandWithBasis, closure: closure, danger: danger, at: at)
     }
     /// The park and night of the field screen now open. The field screen keeps one score for the
     /// session (`FieldSession.score`), so its activity does too: a refresh with new forecasts leaves
-    /// its score alone and brings only the closure up to date (`scored(_:attributes:previous:now:held:)`).
+    /// its score alone and brings only the closure and the danger alert up to date (`scored(_:attributes:previous:now:held:)`).
     /// Let go when field mode closes; the night's activity then follows the forecast like any other.
     private(set) static var held: (parkID: String, night: Date)?
     static func hold(parkID: String, night: Date) { held=(parkID, night) }
@@ -103,11 +103,12 @@ extension FieldActivityAttributes {
         held.map { attributes.covers(parkID: $0.parkID, night: $0.night) } ?? false
     }
     /// What a followed night is now, handed to `refresh` by whoever holds fresh forecasts and park
-    /// alerts: its night as Nyx scores it, and the park's closure line once its alerts have been
-    /// read (`closureKnown`; without them the last closure line stays, never a lifted one).
+    /// alerts: its night as Nyx scores it, and the park's closure, else its danger alert, once its alerts
+    /// have been read (`closureKnown`; without them the last line of each stays, never a lifted one).
     nonisolated struct Now: Sendable {
         let night: Night
         let closure: String?
+        var danger: String?=nil
         let closureKnown: Bool
     }
     /// When a night's score was worked out, for the "as of" day: the time of the cloud forecast it
@@ -116,20 +117,21 @@ extension FieldActivityAttributes {
     nonisolated static func scoredAt(_ night: Night, now: Date = .now) -> Date {
         min(now, night.forecastUpdated ?? now)
     }
-    /// The score, band and closure a followed night should carry, from what it is now. Nil `now`
+    /// The score, band, closure and danger alert a followed night should carry, from what it is now. Nil `now`
     /// keeps what the state already carries. `held`: field mode's open night, which keeps the score
-    /// its field screen shows and takes only the closure.
+    /// its field screen shows and takes only the closure and the danger alert.
     nonisolated static func scored(_ current: Now?, attributes: FieldActivityAttributes, previous: FieldActivityAttributes.ContentState, now: Date,
                                    held: Bool=false) -> FieldActivityAttributes.Scored? {
         guard let current else { return previous.scored }
         let closure=current.closureKnown ? current.closure : attributes.closure(previous)
-        if held { return .init(score: attributes.score(previous), band: attributes.band(previous), closure: closure, at: previous.scoredAt ?? now) }
-        return .init(score: current.night.score.value, band: current.night.bandWithBasis, closure: closure, at: scoredAt(current.night, now: now))
+        let danger=current.closureKnown ? current.danger : attributes.danger(previous)
+        if held { return .init(score: attributes.score(previous), band: attributes.band(previous), closure: closure, danger: danger, at: previous.scoredAt ?? now) }
+        return .init(score: current.night.score.value, band: current.night.bandWithBasis, closure: closure, danger: danger, at: scoredAt(current.night, now: now))
     }
     /// What a refresh does to a followed night.
     nonisolated enum Action: Equatable { case keep, update, reschedule }
     /// The decision, kept pure so it can be tested. A night changes when what its face shows
-    /// changes: the score, the band, the closure, or the day an old score is "as of" (Monday's 94
+    /// changes: the score, the band, the closure, the danger alert, or the day an old score is "as of" (Monday's 94
     /// confirmed on Thursday reads "as of Thu", confirmed on the day itself it names no day). A
     /// running night is updated. A scheduled one cannot be updated before it starts (ActivityKit),
     /// so it is requested again for the same moment, with the same alert, and only while Nyx is in
@@ -147,17 +149,17 @@ extension FieldActivityAttributes {
     }
     enum FollowResult: Equatable { case scheduled(Date), started, alreadyFollowing, unavailable, over }
     /// "Follow this night": the night's activity, scheduled for `followStart` (iOS 26), or at once
-    /// when that moment has passed. Opens heading out: sunset, true darkness, the closure line.
-    @discardableResult static func follow(night: Night, closure: String?, nightVision: Bool, now: Date = .now) async -> FollowResult {
+    /// when that moment has passed. Opens heading out: sunset, true darkness, the closure line or the danger alert.
+    @discardableResult static func follow(night: Night, closure: String?, danger: String?, nightVision: Bool, now: Date = .now) async -> FollowResult {
         let park=night.park
         guard enabled else { return .unavailable }
         guard !FieldNight.isOver(night.sky, at: now) else { return .over }
         guard !isFollowing(park: park, night: night.id) else { return .alreadyFollowing }
-        let scored=FieldActivityAttributes.Scored(score: night.score.value, band: night.bandWithBasis, closure: closure, at: Self.scoredAt(night, now: now))
+        let scored=FieldActivityAttributes.Scored(score: night.score.value, band: night.bandWithBasis, closure: closure, danger: danger, at: Self.scoredAt(night, now: now))
         let start=FieldActivityAttributes.followStart(night.sky)
         defer { NightFollowing.shared.reload() }
         if start<=now.addingTimeInterval(60) {
-            let attributes=FieldActivityAttributes(night: FieldNight(park: park, sky: night.sky), score: scored.score, band: scored.band, closure: closure)
+            let attributes=FieldActivityAttributes(night: FieldNight(park: park, sky: night.sky), score: scored.score, band: scored.band, closure: closure, danger: danger)
             return (try? Item.request(attributes: attributes, content: attributes.content(at: now, nightVision: nightVision, heading: true, scored: scored))) == nil ? .unavailable : .started
         }
         return (try? schedule(night: night, scored: scored, start: start, nightVision: nightVision, now: now)) == nil ? .unavailable : .scheduled(start)
@@ -165,7 +167,7 @@ extension FieldActivityAttributes {
     /// A followed night's activity, scheduled to start by itself at `start` with its alert. Opens
     /// heading out, worked out for the moment it starts; `updated` says when it was planned.
     @discardableResult private static func schedule(night: Night, scored: FieldActivityAttributes.Scored, start: Date, nightVision: Bool, now: Date) throws -> Item {
-        let attributes=FieldActivityAttributes(night: FieldNight(park: night.park, sky: night.sky), score: scored.score, band: scored.band, closure: scored.closure)
+        let attributes=FieldActivityAttributes(night: FieldNight(park: night.park, sky: night.sky), score: scored.score, band: scored.band, closure: scored.closure, danger: scored.danger)
         let content=attributes.content(at: start, nightVision: nightVision, heading: true, updated: now, scored: scored)
         return try Item.request(attributes: attributes, content: content, pushType: nil, style: .standard, alertConfiguration: alert(night), start: start)
     }
@@ -195,7 +197,7 @@ extension FieldActivityAttributes {
         NightFollowing.shared.reload()
     }
     /// Brings every running activity up to date and ends one whose night is over. `current` says
-    /// what each followed night is now (its score, band and closure, from fresh forecasts and park
+    /// what each followed night is now (its score, band, closure and danger alert, from fresh forecasts and park
     /// alerts); without it the score each one carries stays. A scheduled one keeps its plan unless
     /// its face changed while Nyx is in the foreground (`action`), and ends if its night passed
     /// without it starting.

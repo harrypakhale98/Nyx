@@ -114,7 +114,7 @@ struct NightControls: View {
     private func middle(_ plan: NightPlan) -> some View {
         let dark = plan.sky.darkHours > 0
         return Button { model.darkest(reduceMotion: reduceMotion) } label: {
-            Label(dark ? "Middle of darkness" : "Middle of the night", systemImage: "moon.stars")
+            Label(dark ? "Middle of true darkness" : "Middle of the night", systemImage: "moon.stars")
         }
         .help(dark ? Text("Middle of true darkness") : Text("Middle of the night, halfway from sunset to sunrise"))
         .accessibilityHint(dark ? Text("Moves the clock to the middle of true darkness") : Text("Moves the clock halfway from sunset to sunrise"))

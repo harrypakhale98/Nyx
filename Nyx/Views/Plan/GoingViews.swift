@@ -152,8 +152,8 @@ struct GoingPanel: View {
                 Image(systemName:status == .worse ? "exclamationmark.circle" : status == .uncertain ? "questionmark.circle" : "checkmark.circle").foregroundStyle(status == .worse ? palette.caution : palette.ink).accessibilityHidden(true)
             }
             .font(.subheadline).foregroundStyle(palette.ink)
-            if let closure, hero?.park.id != park.id {
-                ClosureLabel(closure)
+            if hero?.park.id != park.id {
+                if let closure { ClosureLabel(closure) } else if let danger=model.danger(park) { DangerLabel(danger) }
             }
             // The time to leave is also the way to the drive time: one row, no extra button.
             if night.sky.sunset != nil {
@@ -202,7 +202,7 @@ struct GoingPanel: View {
     /// Tell someone, and "Not going" in the menu beside it.
     private func actions(_ going: GoingNight, _ night: Night, closure: String?) -> some View {
         HStack(spacing:10) {
-            ShareLink(item:TellSomeone.message(night:night,spot:MapsLink.spot(for:night.park)?.spot,closure:closure)) {
+            ShareLink(item:TellSomeone.message(night:night,spot:MapsLink.spot(for:night.park)?.spot,closure:closure,danger:model.danger(night.park))) {
                 Label("Tell someone",systemImage:"person.wave.2").font(.subheadline).frame(minHeight:44)
             }
             .secondaryAction().accessibilityHint("Shares where you will be and when you expect to be back. You choose who it goes to.")

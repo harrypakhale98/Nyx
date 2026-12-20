@@ -103,6 +103,11 @@ struct NightTrack: View, Animatable {
     /// the words under the dial (`nonEssential`), so a lowered wrist shows what is still to come.
     var fadesPast = false
     var animatableData: Double { get { reveal } set { reveal=newValue } }
+    /// An hour tick lit for true darkness, always brighter than an unlit one (`line`: 40%, 60% under
+    /// Increase Contrast, 80% through night vision's red), midnight at least as bright as its neighbours.
+    static func litTick(_ palette: NyxPalette, midnight: Bool) -> Double {
+        palette.nightVision ? 1 : palette.highContrast ? (midnight ? 1 : 0.8) : (midnight ? 0.8 : 0.5)
+    }
     nonisolated static func angle(_ position: Double) -> Angle { .degrees(140+260*position) }
     /// Twilight's ink over the hairline (`NyxPalette.line`, itself 3:1 on black): together about half.
     nonisolated static func twilightInk(contrast: Bool) -> Double { contrast ? 0.25 : 0.15 }
@@ -167,7 +172,7 @@ struct NightTrack: View, Animatable {
                         layer.addFilter(.blur(radius: (4+2*k)*soft))
                         layer.stroke(arc(span, at: rim), with: .color(palette.ink.opacity((0.12+0.28*ring.moonlight)*glow)), style: StrokeStyle(lineWidth: max(6, 9*k), lineCap: .round))
                     }
-                    context.stroke(arc(span, at: rim), with: .color(palette.ink.opacity(palette.highContrast ? 0.75 : 0.4+0.2*ring.moonlight)), style: StrokeStyle(lineWidth: 1.2*w*palette.stroke, lineCap: .round))
+                    context.stroke(arc(span, at: rim), with: .color(palette.ink.opacity(palette.legible(palette.highContrast ? 0.75 : 0.4+0.2*ring.moonlight))), style: StrokeStyle(lineWidth: 1.2*w*palette.stroke, lineCap: .round))
                     // A small Moon where it rises or sets within the night, so the halo explains itself.
                     for end in [span.lowerBound, span.upperBound] where end>0.004 && end<0.996 {
                         let a=Self.angle(end).radians, d=max(3.2, 4.2*k)
@@ -183,7 +188,7 @@ struct NightTrack: View, Animatable {
                     line.move(to: CGPoint(x: center.x+cos(a)*outer, y: center.y+sin(a)*outer))
                     line.addLine(to: CGPoint(x: center.x+cos(a)*inner, y: center.y+sin(a)*inner))
                     let lit=ring.dark?.contains(hour.position) ?? false
-                    context.stroke(line, with: .color(lit ? palette.ink.opacity(hour.midnight ? 0.8 : 0.5) : palette.line), lineWidth: (hour.midnight ? 0.9 : 0.6)*w*palette.stroke)
+                    context.stroke(line, with: .color(lit ? palette.ink.opacity(Self.litTick(palette, midnight: hour.midnight)) : palette.line), lineWidth: (hour.midnight ? 0.9 : 0.6)*w*palette.stroke)
                 }
                 if fadesPast, let now=ring.now {
                     // Take back 45% of what lies between sunset and now, the words' Always-On fade.

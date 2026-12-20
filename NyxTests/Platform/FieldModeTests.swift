@@ -302,7 +302,7 @@ import simd
         defaults.removePersistentDomain(forName: suite)
     }
     @MainActor @Test func nearbyParkIsFoundOnlyWhenClose() {
-        let model = PlanModel()
+        let model = PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
         #expect(model.fieldPark(latitude: 33.87, longitude: -115.90)?.id == "jotr")
         #expect(model.fieldPark(latitude: 39.10, longitude: -94.58) == nil)
     }
