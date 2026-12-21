@@ -11,18 +11,24 @@ struct TonightProvider:AppIntentTimelineProvider {
     /// of the widget rather than the empty state's copy.
     func placeholder(in context:Context)->TonightEntry {
         var builder=TonightTimeline(snapshot:SavedSkySnapshot.sample,large:Self.large(context.family))
-        return builder.entry(at:.now)
+        var entry=builder.entry(at:.now)
+        // The sample sky says nothing of its park's closures.
+        entry.unchecked=false
+        return entry
     }
     func snapshot(for configuration:TonightWidgetIntent,in context:Context) async -> TonightEntry {
         let saved=SharedSettings.read()
         var snapshot=saved
         // The widget gallery shows a real sky (Joshua Tree tonight, with its usual clouds), not "save a park".
-        if context.isPreview, snapshot?.parks.isEmpty ?? true, configuration.park == nil { snapshot=SavedSkySnapshot.sample }
+        let sample=context.isPreview && (snapshot?.parks.isEmpty ?? true) && configuration.park == nil
+        if sample { snapshot=SavedSkySnapshot.sample }
         var builder=TonightTimeline(snapshot:snapshot,large:Self.large(context.family),pinned:Self.park(configuration.park,snapshot:saved),
                                     unsaved:Self.unsaved(configuration.park,snapshot:saved))
         // The gallery shows tonight; a placed widget shows the night its buttons moved to.
         if !context.isPreview { builder.stepScope=Self.stepScope(configuration,family:context.family) } else { builder.preview=true }
-        return builder.entry(at:.now)
+        var entry=builder.entry(at:.now)
+        if sample { entry.unchecked=false }
+        return entry
     }
     /// Previous and next night on the medium and large widgets, kept per setting and size; nil elsewhere.
     static func stepScope(_ configuration:TonightWidgetIntent,family:WidgetFamily)->String? {
@@ -80,7 +86,9 @@ struct TonightProvider:AppIntentTimelineProvider {
             let pinned=TonightWidgetIntent(park:ParkEntity(park))
             var one=TonightTimeline(snapshot:snapshot,large:false,pinned:park)
             attributes+=one.duskWindows(from:.now,nights:14).map { WidgetRelevanceAttribute(configuration:pinned,context:.date(interval:$0,kind:.default)) }
-            let region=TonightTimeline.region(park)
+            // Being at a park that closes every night is no reason to look up tonight's sky there.
+            if park.closesAtNight { continue }
+            let region=AtPark.region(park)
             attributes+=[WidgetRelevanceAttribute(configuration:TonightWidgetIntent(),context:.location(region)),
                          WidgetRelevanceAttribute(configuration:pinned,context:.location(region))]
         }
@@ -238,9 +246,9 @@ extension TonightProvider {
 #Preview("Closure",as:.accessoryInline) { TonightWidget() } timeline:{ TonightProvider.closureSample }
 extension TonightProvider {
     /// Joshua Tree with the notes under its score (`FaceNote`), for their previews.
-    static func notedSample(unchecked:Bool=false,old:Bool=false,off:Bool=false,danger:String?=nil,large:Bool=false)->TonightEntry {
+    static func notedSample(unchecked:Bool=false,old:Bool=false,off:Bool=false,polar:Bool=false,danger:String?=nil,large:Bool=false)->TonightEntry {
         var builder=TonightTimeline(snapshot:SavedSkySnapshot.sample,large:large)
-        var entry=builder.entry(at:.now)
+        var entry=polar ? polarSample ?? builder.entry(at:.now) : builder.entry(at:.now)
         entry.unchecked=unchecked; entry.cloudsOld=old; entry.forecastsOff=off; entry.danger=danger
         return entry
     }
@@ -262,6 +270,9 @@ extension TonightProvider {
 #Preview("Notes · closures not checked, old forecast",as:.systemMedium) { TonightWidget() } timeline:{
     TonightProvider.notedSample(unchecked:true)
     TonightProvider.notedSample(old:true)
+    // Two notes share the line: closures not checked first, then an old forecast, or no true darkness.
+    TonightProvider.notedSample(unchecked:true,old:true)
+    TonightProvider.notedSample(unchecked:true,polar:true)
 }
 #Preview("Notes · old forecast",as:.systemLarge) { TonightWidget() } timeline:{ TonightProvider.notedSample(old:true,large:true) }
 #Preview("Notes · closures not checked",as:.accessoryRectangular) { TonightWidget() } timeline:{ TonightProvider.notedSample(unchecked:true) }

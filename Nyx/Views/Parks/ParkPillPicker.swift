@@ -68,7 +68,7 @@ struct ParkPillPicker: View {
                 }
                 .padding(.vertical,4)
                 .frame(maxWidth:360)
-                .nyxGlass(RoundedRectangle(cornerRadius:NyxMetrics.controlRadius),role:.pill,id:"list",in:glass)
+                .nyxGlass(RoundedRectangle(cornerRadius:NyxMetrics.controlRadius),role:.pill,holdsControls:true,id:"list",in:glass)
                 .transition(.opacity)
             }
         }

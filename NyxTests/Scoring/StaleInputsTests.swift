@@ -68,13 +68,16 @@ import Testing
         #expect(TonightMap(nights: [tonight]).fillsLegend == "Filled: forecast. Half: early look. Hollow: usual clouds")
         #expect(TonightMap(nights: [tonight, bare]).fillsLegend == "Filled: forecast. Half: early look. Hollow: usual clouds, or the Moon and darkness only")
     }
-    /// The calendar's key and the river's tip name only the hollow nights there are.
+    /// The calendar's key and the river's tip name only the hollow nights there are, a row for each thing they rest on.
     @Test func monthKeyAndRiverTipFollowTheirNights() throws {
         let jotr = try park("jotr")
         let tonight = night(jotr), later = night(jotr, daysAhead: 12)
-        #expect(CalendarView.legend([tonight, later]).contains("Hollow: no cloud forecast yet, or unavailable. Nyx uses the park's usual clouds."))
-        #expect(CalendarView.legend([later]).contains("Hollow: no cloud forecast yet. Nyx uses the park's usual clouds."))
-        #expect(CalendarView.legend([]).hasPrefix("The number under each night is its darkness score") && CalendarView.legend([]).contains("Solid: full forecast.") && !CalendarView.legend([]).contains("Hollow"))
+        func hollow(_ nights: [Night]) -> [String] {
+            MarkKey.make(nights, past: false, events: [], ring: nil, chosen: true, differentiate: false).rows.filter { $0.mark == .hollow }.map(\.words)
+        }
+        #expect(hollow([tonight, later, later]) == ["Cloud forecast unavailable · usual clouds", "No cloud forecast yet · usual clouds"])
+        #expect(hollow([later]) == ["No cloud forecast yet · usual clouds"])
+        #expect(hollow([]).isEmpty)
         let tip = RiverTip.message(hollow: UsualCloudsNote([tonight])?.hollow)
         #expect(tip.hasPrefix("Hollow: cloud forecast unavailable. Nyx uses the park's usual clouds. Half-filled"))
         #expect(!RiverTip.message(hollow: nil).contains("Hollow"))

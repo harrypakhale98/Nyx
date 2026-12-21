@@ -10,6 +10,10 @@ import UserNotifications
     init() {
         LaunchSignposts.start()
         let launch=LaunchSignposts.begin("App init")
+        #if DEBUG
+        // `-nyx-red-off`: UI tests start in the normal palette, whatever the test before left on.
+        if DebugScenario.isEnabled("red-off") { NightVisionMode.turnedByHand(false); SharedSettings.defaults.set(false,forKey:NightLook.nightVisionKey) }
+        #endif
         // The offline caches start loading on background threads at once.
         // Tonight's skies near the starting point are built there too, light domes included.
         let preload=DebugScenario.screen == nil ? CachePreload.start(lights:SkyGlow.lightSources) : nil
@@ -33,7 +37,11 @@ import UserNotifications
         JournalAccess.configure(container:opened.container,unavailable:model.journalUnavailable)
         // Control Center's night vision can launch Nyx in the background (`LiveActivityIntent`), before any
         // window: the hook is in place from launch so a followed night's Live Activity follows the switch.
-        if DebugScenario.screen == nil { NightVisionFollowers.install(model) }
+        if DebugScenario.screen == nil {
+            NightVisionFollowers.install(model)
+            // Before the first frame, so a morning launch is never red for a moment.
+            NightVisionDusk.settle(model)
+        }
         // The world's starting places (about 31,000) are decoded and indexed off the main thread before the first search.
         StartingPlaces.prepare()
         // A watch's "Update from iPhone" can wake Nyx in the background too: listen from launch.

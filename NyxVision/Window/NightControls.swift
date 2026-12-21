@@ -12,6 +12,10 @@ struct NightControls: View {
     /// so the thumb shows the hand and the time above it shows the sky.
     @State private var held: Double?
     @State private var editing = false
+    /// The height of the system's small slider track, for its outline (measured on visionOS 26).
+    private static let track: CGFloat = 16
+    /// The slider's fill and outline: 3:1 or more on the ornament, under the score's full strength.
+    private var strength: Color { palette.ink.opacity(palette.nightVision ? 0.8 : 0.6) }
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 16)) : AnyLayout(HStackLayout(spacing: 26))
         layout {
@@ -20,17 +24,21 @@ struct NightControls: View {
         }
         .padding(.horizontal, 28).padding(.vertical, 18)
         .frame(minWidth: 760)
-        // Under Reduce Transparency a solid panel, as the Moon's controls have (`MoonControls`).
-        .glassBackgroundEffect(displayMode: model.nightVision || palette.solid ? .never : .always)
+        // The window's night over the glass, or the small times at the slider's ends wash out over a
+        // bright room. Under Reduce Transparency a solid panel, as the Moon's controls have (`MoonControls`).
+        .background { if !model.nightVision, !palette.solid { Self.shape.fill(palette.nightWash) } }
+        .glassBackgroundEffect(in: Self.shape, displayMode: model.nightVision || palette.solid ? .never : .always)
         .background {
-            if model.nightVision { Capsule().fill(palette.nightPanel) }
-            else if palette.solid { Capsule().fill(palette.solidPanel) }
+            if model.nightVision { Self.shape.fill(palette.nightPanel) }
+            else if palette.solid { Self.shape.fill(palette.solidPanel) }
         }
         .modifier(NightVisionFilter(enabled: model.nightVision, red: palette.base.red))
         // Turns red with the window (`NightVisionWindow`), on the same curve, not a frame apart.
         .animation(NyxMotion.spring(reduced: reduceMotion), value: model.nightVision)
     }
-    /// Another night: the title, score and Moon change together on the shared spring.
+    /// A capsule while the controls sit in one row; a rounded panel where they stack.
+    private static let shape = RoundedRectangle(cornerRadius: 56)
+    /// Another night: what moves for it (the ring in "Darkest of the next 30 nights") does so on the shared spring.
     private func show(night offset: Int) {
         withAnimation(NyxMotion.spring(reduced: reduceMotion)) { model.nightOffset = offset }
     }
@@ -39,6 +47,7 @@ struct NightControls: View {
         @Bindable var model = model
         return HStack(spacing: 10) {
             Button { show(night: model.nightOffset - 1) } label: { Image(systemName: "chevron.backward") }
+                .quietAtNight(palette)
                 .disabled(model.nightOffset == 0)
                 .accessibilityLabel(Text("Previous night"))
             VStack(spacing: 0) {
@@ -46,15 +55,19 @@ struct NightControls: View {
                 if model.nightOffset > 0 {
                     // Regular control size: a full 44 pt target, set small by its type.
                     Button("Back to tonight") { show(night: 0) }
+                        .quietAtNight(palette)
                         .font(.callout).buttonStyle(.bordered).buttonBorderShape(.capsule).padding(.top, 6)
                 }
             }
             .frame(minWidth: 130)
             Button { show(night: model.nightOffset + 1) } label: { Image(systemName: "chevron.forward") }
+                .quietAtNight(palette)
                 .disabled(model.nightOffset >= 365)
                 .accessibilityLabel(Text("Next night"))
         }
         .buttonBorderShape(.circle)
+        // The night's name is there at once: fading, the old one could stand beside the new night's Moon.
+        .animation(nil, value: model.nightOffset)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Night"))
     }
@@ -104,8 +117,12 @@ struct NightControls: View {
                 // Reduce Motion in the sky: one move, without a sweep, once the hand lets go.
                 if reduceMotion, model.immersiveOpen { model.move(to: target, reduceMotion: true) }
             }
-            // Starlight, as the iPhone's controls (`RootView`): amber is the score's and light's.
-            .tint(palette.ink)
+            // Starlight short of full strength and a step smaller, so the brightest thing in view stays the score.
+            // Amber is the score's and light's. The empty part of the system's track is as dark as the panel, so
+            // an outline shows how far the night still goes.
+            .tint(strength)
+            .controlSize(.small)
+            .overlay { Capsule().strokeBorder(strength, lineWidth: 2.5).frame(height: Self.track).allowsHitTesting(false).accessibilityHidden(true) }
             .frame(minWidth: 280)
             .accessibilityValue(model.skyMoment.map { Text("\(park.time(now)), \($0.twilight)") } ?? Text(park.time(now)))
         }
@@ -116,6 +133,7 @@ struct NightControls: View {
         return Button { model.darkest(reduceMotion: reduceMotion) } label: {
             Label(dark ? "Middle of true darkness" : "Middle of the night", systemImage: "moon.stars")
         }
+        .quietAtNight(palette)
         .help(dark ? Text("Middle of true darkness") : Text("Middle of the night, halfway from sunset to sunrise"))
         .accessibilityHint(dark ? Text("Moves the clock to the middle of true darkness") : Text("Moves the clock halfway from sunset to sunrise"))
     }

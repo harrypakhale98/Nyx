@@ -89,7 +89,7 @@ struct NightDirections: View {
             AccessNoteLabel(park:park).frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
         case .nothing:
             // Said rather than left as a blank row under the divider: a road park with no viewing spot listed yet.
-            Text(Park.noViewingSpot)
+            Text(park.noViewingSpot)
                 .font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
                 .frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
         case .directions(let spot,let url,let stepFree):

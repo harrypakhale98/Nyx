@@ -18,6 +18,7 @@ struct StartingPointPicker: View {
     let choose:(Choice)->Void
     @State private var search=DebugScenario.place ?? ""
     @FocusState private var searchFocused:Bool
+    private var searchInPage:Bool { SystemSearch.inPage(largeText:typeSize.isAccessibilitySize,nightVision:palette.nightVision) }
     /// "Save a spot", open from here: empty, or with the town whose row asked for it.
     @State private var savingSpot:SpotRequest?
     /// Before a search, outside the US: the largest towns of the starting point's country, else of
@@ -34,7 +35,7 @@ struct StartingPointPicker: View {
         let parks=model.parks.filter { search.isEmpty || $0.matches(search) }
         List {
             // The bar's search field fails at accessibility sizes on iOS 27 (see `SystemSearch`).
-            if typeSize.isAccessibilitySize { InlineSearchField(text:$search,prompt:"City, town or park",focus:$searchFocused,label:"Search cities, towns and parks").listRowBackground(Color.clear).listRowInsets(EdgeInsets(top:8,leading:16,bottom:8,trailing:16)) }
+            if searchInPage { InlineSearchField(text:$search,prompt:"City, town or park",focus:$searchFocused,label:"Search cities, towns and parks").listRowBackground(Color.clear).listRowInsets(EdgeInsets(top:8,leading:16,bottom:8,trailing:16)) }
             if locationOff { Section { Text("Location is off. Choose your city or the park closest to you.").font(.subheadline).foregroundStyle(palette.ink) }.listRowBackground(palette.panel) }
             if let nearMe, search.isEmpty, !locationOff {
                 Section { Button { dismiss(); nearMe() } label:{ Label("Near me",systemImage:"location").frame(minHeight:44,alignment:.leading) }.accessibilityLabel("Use my location").accessibilityInputLabels([Text("Near me"),Text("Use my location")]) }.listRowBackground(palette.panel)
@@ -69,7 +70,7 @@ struct StartingPointPicker: View {
         .nightForm()
         // On an iPhone in landscape the keyboard hides all but the first place: a drag down puts it away.
         .scrollDismissesKeyboard(.interactively)
-        .modifier(SystemSearch(text:$search,focused:$searchFocused,prompt:"City, town or park",enabled:!typeSize.isAccessibilitySize))
+        .modifier(SystemSearch(text:$search,focused:$searchFocused,prompt:"City, town or park",enabled:!searchInPage))
         .navigationTitle("Starting point").navigationBarTitleDisplayMode(.inline)
         .task(id:suggestionCountry) {
             guard let country=suggestionCountry else { suggestions=[]; return }

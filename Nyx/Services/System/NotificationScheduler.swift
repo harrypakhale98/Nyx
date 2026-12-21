@@ -149,7 +149,8 @@ nonisolated struct NotificationScheduler {
     /// when all three forecast models agree the night is clear. `closures` are the snapshot's (park id →
     /// closure as Nyx words it): a reminder for a closed park still fires, since the sky is as dark, but
     /// says the closure first, as the park page, the widget and Siri do. `dangers`, the snapshot's too,
-    /// are said there where no closure stands; a danger never moves a park's place in the ranking.
+    /// are said there where no closure stands; a danger never moves a park's place in the ranking. A park
+    /// that closes to the public every night gets neither kind (`worthAReminder`, `showerPlans`).
     /// `pending`: reminders already scheduled; one keeps its night against a tie (`scorePlans`).
     /// `limit`: how many may be pending at once, the earliest firing kept (`reschedule` passes the room
     /// left under `nightLimit`).
@@ -214,10 +215,21 @@ nonisolated struct NotificationScheduler {
     }
     /// True when all three models agree on a clear night (at most 15% cloud in the cloudiest).
     static func modelsClear(_ models:ModelAgreement?)->Bool { models.map { $0.band == .agree && $0.high<=15 } ?? false }
-    /// "Pristine night at Joshua Tree, Friday": the news first, in the title.
+    /// Whether a place can get a reminder at all: one that closes to the public every night never does, so
+    /// nothing offers them there.
+    static func canRemind(_ place:Place)->Bool { !place.closesAtNight }
+    /// Which of the saved places get no reminder because they close to the public every night, for Settings; nil
+    /// with none of them saved.
+    static func withoutReminders(_ saved:[Place])->String? {
+        let names=saved.filter { !canRemind($0) }.map(\.shortName)
+        guard !names.isEmpty else { return nil }
+        return String(localized:"A saved place that closes at night gets none of these reminders: \(names.formatted(.list(type:.and))).")
+    }
     /// A night a score reminder can announce: Pristine, with a full cloud forecast and some true
-    /// darkness. Tonight's double tap uses the same rule.
-    static func worthAReminder(_ night:Night)->Bool { night.score.value>=ScoreBand.pristine.minimum && night.score.hasForecast && night.sky.darkHours>0 }
+    /// darkness. Never at a park that closes to the public every night (`Place.closesAtNight`): a reminder
+    /// says "go". Tonight's double tap uses the same rule.
+    static func worthAReminder(_ night:Night)->Bool { canRemind(night.park) && night.score.value>=ScoreBand.pristine.minimum && night.score.hasForecast && night.sky.darkHours>0 }
+    /// "Pristine night at Joshua Tree, Friday": the news first, in the title.
     static func title(_ night:Night)->String {
         var weekday=Date.FormatStyle.dateTime.weekday(.wide)
         weekday.timeZone=night.park.timeZone
@@ -267,13 +279,13 @@ nonisolated struct NotificationScheduler {
     /// best moment with the Moon down (`WhatsUp.Events.reminderShower`), whatever the score. One per
     /// night across all saved parks: an open park before a closed one (a closed road beats a higher
     /// rate, as on every best surface), then the highest rate. Skipped when the forecast for that night
-    /// is mostly cloud. Fires at 16:00 park time that day, or in a minute when that has passed, as long
+    /// is mostly cloud, and never at a park that closes to the public every night. Fires at 16:00 park time that day, or in a minute when that has passed, as long
     /// as true darkness has not begun. A closed park's says the closure first, one with a danger alert says that. A night whose shower
     /// reminder was delivered gets no other, whichever park would now be picked (a closure since).
     func showerPlans(nights:[Night],now:Date,delivered:Set<String>,closures:[String:String]=[:],dangers:[String:String]=[:],table:SkyEvents = .shared,device:TimeZone = .current)->[NightReminder] {
         var best:[String:(night:Night,shower:SkyAlmanac.ShowerNight)]=[:]
         let told=Self.showerDays(delivered,nights:nights)
-        for night in nights where night.sky.darkHours>0 && (night.cloudCover ?? 0)<70 {
+        for night in nights where !night.park.closesAtNight && night.sky.darkHours>0 && (night.cloudCover ?? 0)<70 {
             let day=night.park.isoDay(night.id)
             guard !told.contains(day), let shower=WhatsUp.Events(park:night.park,sky:night.sky,table:table).reminderShower else { continue }
             let open=closures[night.park.id] == nil

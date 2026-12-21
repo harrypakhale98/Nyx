@@ -119,18 +119,20 @@ extension VisionModel {
             let place = real.spot ?? plan.park.shortName
             return Sentences.join([honesty(plan), String(localized: "The skyline is the real terrain around \(place), from elevation data.")])
         }
+        // A short date may end in a full stop ("Sa. 19. Dez."), and every sentence below closes right after it:
+        // `oneStop` is given the finished sentence, so it keeps one.
         let park = plan.park, night = park.dayLabel(plan.sky.evening)
         // Without forecast clouds, why: beyond the forecast's reach, or a forecast this night should
         // have but does not (switched off in Your privacy, never fetched): never "No cloud forecast yet" for that.
         if plan.night.basis == .usual, !plan.beyondForecast {
-            return inSky ? String(localized: "Computed for \(park.shortName), \(night). Not a live view. Cloud forecast unavailable, so no clouds are shown, and the skyline is illustrative.")
-                : String(localized: "Computed for \(park.shortName), \(night). Not a live view. Cloud forecast unavailable, so no clouds are shown.")
+            return inSky ? Sentences.oneStop(String(localized: "Computed for \(park.shortName), \(night). Not a live view. Cloud forecast unavailable, so no clouds are shown, and the skyline is illustrative."))
+                : Sentences.oneStop(String(localized: "Computed for \(park.shortName), \(night). Not a live view. Cloud forecast unavailable, so no clouds are shown."))
         }
         switch (plan.night.basis == .usual, inSky) {
-        case (true, false): return String(localized: "Computed for \(park.shortName), \(night). Not a live view. No cloud forecast yet, so no clouds are shown.")
-        case (true, true): return String(localized: "Computed for \(park.shortName), \(night). Not a live view. No cloud forecast yet, so no clouds are shown, and the skyline is illustrative.")
-        case (false, false): return String(localized: "Computed for \(park.shortName), \(night). Not a live view. Clouds follow the hourly forecast; their shapes are illustrative.")
-        case (false, true): return String(localized: "Computed for \(park.shortName), \(night). Not a live view. Clouds follow the hourly forecast; their shapes and the skyline are illustrative.")
+        case (true, false): return Sentences.oneStop(String(localized: "Computed for \(park.shortName), \(night). Not a live view. No cloud forecast yet, so no clouds are shown."))
+        case (true, true): return Sentences.oneStop(String(localized: "Computed for \(park.shortName), \(night). Not a live view. No cloud forecast yet, so no clouds are shown, and the skyline is illustrative."))
+        case (false, false): return Sentences.oneStop(String(localized: "Computed for \(park.shortName), \(night). Not a live view. Clouds follow the hourly forecast; their shapes are illustrative."))
+        case (false, true): return Sentences.oneStop(String(localized: "Computed for \(park.shortName), \(night). Not a live view. Clouds follow the hourly forecast; their shapes and the skyline are illustrative."))
         }
     }
 

@@ -748,10 +748,13 @@ nonisolated enum ForecastPoints {
     /// Parks whose point moved before points were kept: their forecasts from earlier versions are
     /// dropped once. Great Basin's first spot was corrected on 2026-10-15 (it sat on Wheeler Peak's flank);
     /// Denali and Kenai Fjords moved from their centres to visitor centres (`Park.forecastSite`) on 2026-10-31;
-    /// the other sixteen when every viewing spot was re-sourced from federal records on 2026-12-15 (100 m to 3.9 km).
+    /// sixteen more when every viewing spot was re-sourced from federal records on 2026-12-15 (100 m to 3.9 km);
+    /// Cuyahoga Valley when its first spot, in an area its hours page closes from dusk, was left out (3.9 km). A park
+    /// that moves after version 2.16 belongs here too: that version's widget copy (before version 6) names no
+    /// point for a park that is not saved, and versions before 2.12 kept no points at all.
     static let movedBeforeLedger: Set<String>=["dena", "grba", "kefj",
                                                "acad", "arch", "badl", "brca", "cany", "care", "cave", "crla",
-                                               "deva", "jotr", "meve", "neri", "shen", "wica", "yose", "zion"]
+                                               "cuva", "deva", "jotr", "meve", "neri", "shen", "wica", "yose", "zion"]
     /// A move smaller than this keeps the forecast (Open-Meteo answers on a grid of about 1 to 11 km).
     static let tolerance=100.0
     private static let once: Void = {
@@ -819,17 +822,6 @@ nonisolated enum ForecastPoints {
         }
         if kept != points, let data=try? JSONEncoder().encode(points) { try? data.write(to: file, options: .atomic) }
         return moved
-    }
-}
-extension Park {
-    /// Where the forecast is asked for: the park's first named viewing spot (where people actually
-    /// stand under the sky, often far higher or lower than the park's centre point), else its
-    /// forecast-only point (`forecastSite`, a visitor centre: the park's centre is wilderness, or high
-    /// above where people stand, as at Great Sand Dunes), else the
-    /// park's own coordinates. Open-Meteo corrects for the terrain height at the point it is given.
-    /// Moving a point drops the forecasts kept for the old one (`ForecastPoints.reconcile`).
-    nonisolated var forecastPoint: (latitude: Double, longitude: Double) {
-        viewingSpots.first.map { ($0.latitude, $0.longitude) } ?? forecastSite.map { ($0.latitude, $0.longitude) } ?? (latitude, longitude)
     }
 }
 /// Open-Meteo answers one coordinate with an object and several with an array, in request order.

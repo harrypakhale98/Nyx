@@ -33,7 +33,8 @@ nonisolated struct ScoreEngine: ScoreProviding {
     ///
     /// **Caps** (the score is the lowest of the sum and each cap; `DarknessScore.limit` names the
     /// one that binds, so the breakdown can say it in plain words; on a tie, the first of darkness,
-    /// moonlight, sky glow, clouds, smoke):
+    /// moonlight, sky glow, clouds, smoke, and `DarknessScore.smokeTie` keeps that smoke holds the
+    /// night there too, so smoke that limits a night is always said):
     /// - Darkness: no true darkness caps at 39 (Poor), lifting smoothly over the first three hours.
     /// - Moonlight: 100 − 61 × moonlight^(2/3), the same moonlight the Moon's points use. No Moon
     ///   caps nothing; a full Moon high through the dark hours brightens the sky about as much as a
@@ -67,11 +68,14 @@ nonisolated struct ScoreEngine: ScoreProviding {
         // In order of precedence on a tie (`min(by:)` keeps the first): what never changes for the
         // night first, so the named cap stays put when a forecast arrives or smoke clears. The darkness
         // and the Moon are fixed by the sky, sky glow by the place; then the clouds, then smoke.
+        let smoke = aerosol.flatMap(Self.smokeCap)
         let caps: [ScoreLimit] = [.darkness(Self.cap(darkHours: sky.darkHours)), .moonlight(Self.moonCap(light)), .skyGlow(Self.glowCap(bortle: bortle)),
-                                  cloud.map { .clouds(Self.cloudCap($0)) }, aerosol.flatMap(Self.smokeCap).map { .smoke($0) }].compactMap { $0 }
+                                  cloud.map { .clouds(Self.cloudCap($0)) }, smoke.map { .smoke($0) }].compactMap { $0 }
         let binding = caps.filter { $0.cap<sum }.min { $0.cap<$1.cap }
+        // Smoke at the same cap as the one named: no score moves, but both hold the night down.
+        let tie = binding.flatMap { named in smoke.flatMap { $0 == named.cap && named != .smoke($0) ? $0 : nil } }
         return DarknessScore(value: binding?.cap ?? sum, moonPoints: moon/divisor, cloudPoints: cloudPoints,
-                             bortlePoints: glow/divisor, lengthPoints: length/divisor, basis: cloud == nil ? .usual : basis, cloudUsed: cloud, limit: binding)
+                             bortlePoints: glow/divisor, lengthPoints: length/divisor, basis: cloud == nil ? .usual : basis, cloudUsed: cloud, limit: binding, smokeTie: tie)
     }
     /// The highest score a night can reach given its hours of true darkness.
     static func cap(darkHours: Double) -> Int {

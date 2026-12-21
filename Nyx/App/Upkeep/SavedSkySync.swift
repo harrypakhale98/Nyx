@@ -311,20 +311,27 @@ import WidgetKit
     /// when it says something new (or new Moon pictures were drawn), reloads the widgets and the
     /// Tonight control once and refreshes the Smart Stack's hints.
     @discardableResult private func writeSnapshot(_ model:PlanModel,_ parks:[Park],moonsDrawn:Bool=false) async -> SavedSkySnapshot {
-        var snapshot=Self.snapshot(parks:parks,followed:followed(model),bundled:model.parks,forecasts:model.forecasts,details:model.details,closures:Self.closures(model),closuresUpdated:model.alertsUpdated)
-        // Which parks the last park update covered (any of them, as `closures`: a widget can be set to
-        // one not saved), and the cloud forecasts switch: what a widget says beside the score when
-        // closures are not known, or why a forecast is old.
-        snapshot.checkedParkIDs=model.parks.map(\.id).filter(Self.checkedIDs(model).contains)
-        snapshot.forecastsOff=model.weatherEnabled ? nil : true
-        // Each park's danger alert where no closure stands, as the watch is handed it: a widget's note (`FaceNote.danger`).
-        snapshot.dangers=Self.dangers(model)
+        let snapshot=Self.snapshot(model,parks:parks,followed:followed(model))
         if await writer.write(snapshot) || moonsDrawn {
             WidgetCenter.shared.reloadAllTimelines()
             ControlCenter.shared.reloadControls(ofKind:WidgetSelection.controlKind)
             // The Smart Stack's dusk hints come from the same snapshot; a timeline reload alone may not refresh them.
             WidgetCenter.shared.invalidateRelevance(ofKind:WidgetSelection.kind)
         }
+        return snapshot
+    }
+    /// The snapshot as it is written, with what the model knows beside the forecasts.
+    static func snapshot(_ model:PlanModel,parks:[Park],followed:[Park])->SavedSkySnapshot {
+        var snapshot=snapshot(parks:parks,followed:followed,bundled:model.parks,forecasts:model.forecasts,details:model.details,closures:closures(model),closuresUpdated:model.alertsUpdated)
+        // Which parks the last park update covered (any of them, as `closures`: a widget can be set to
+        // one not saved), and the cloud forecasts switches: what a widget says beside the score when
+        // closures are not known, or why a forecast is old.
+        let checked=checkedIDs(model)
+        snapshot.checkedParkIDs=model.parks.map(\.id).filter(checked.contains)
+        snapshot.forecastsOff=model.weatherEnabled ? nil : true
+        snapshot.spotForecastsOff=model.spotForecastsEnabled ? nil : true
+        // Each park's danger alert where no closure stands, as the watch is handed it: a widget's note (`FaceNote.danger`).
+        snapshot.dangers=dangers(model)
         return snapshot
     }
     /// The widgets' snapshot: the saved places (which "darkest saved place" weighs and reminders
@@ -556,7 +563,9 @@ import WidgetKit
                 keep.insert(url.lastPathComponent)
                 guard visible, !FileManager.default.fileExists(atPath:url.path) else { continue }
                 await Task.yield()
-                let renderer=ImageRenderer(content:MoonView(geometry:engine.moon(for:night).geometry).frame(width:60,height:60).environment(\.nyx,neutral))
+                // Cut to the disc: its glow reaches past the frame and would end in a faint square.
+                // The widget draws the glow around it (`WidgetMoon`).
+                let renderer=ImageRenderer(content:MoonView(geometry:engine.moon(for:night).geometry).frame(width:60,height:60).clipShape(.circle).environment(\.nyx,neutral))
                 renderer.scale=3
                 guard let image=renderer.uiImage, let cgImage=image.cgImage, Self.drawn(cgImage), let png=image.pngData() else { continue }
                 if (try? png.write(to:url,options:.atomic)) != nil { drawn=true }

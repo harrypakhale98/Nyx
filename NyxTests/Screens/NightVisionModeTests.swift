@@ -90,12 +90,12 @@ struct NightVisionModeTests {
         defaults.set(true, forKey: NightLook.nightVisionKey)
         #expect(NightVisionMode.current(defaults) == .on)
         // Off and On: a turn by hand needs no hold.
-        NightVisionMode.turnedByHand(defaults)
+        NightVisionMode.turnedByHand(true, defaults)
         #expect(NightVisionMode.heldAt(defaults) == nil)
         defaults.set(true, forKey: NightVisionMode.atDuskKey)
         #expect(NightVisionMode.current(defaults) == .dusk)
         let now = Date(timeIntervalSince1970: 1_791_158_400)
-        NightVisionMode.turnedByHand(defaults, now: now)
+        NightVisionMode.turnedByHand(true, defaults, now: now)
         #expect(NightVisionMode.heldAt(defaults) == now)
         #expect(NightVisionMode.allCases == [.off, .on, .dusk])
     }

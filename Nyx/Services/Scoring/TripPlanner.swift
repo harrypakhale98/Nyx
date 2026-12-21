@@ -149,9 +149,10 @@ nonisolated enum TripPlanner {
         return days
     }
     /// Parks within `radiusMeters` of the starting point, as the crow flies, sorted by id. With
-    /// `drivableOnly`, parks whose sky needs a boat or a plane (`Park.drivable`) are left out.
+    /// `drivableOnly`, parks whose sky needs a boat or a plane (`Park.drivable`) are left out; a park that
+    /// closes to the public every night (`Place.closesAtNight`) always is, since no night can be spent there.
     static func candidates(_ parks: [Park], latitude: Double, longitude: Double, radiusMeters: Double, drivableOnly: Bool = false) -> [Park] {
-        parks.filter { (!drivableOnly || $0.drivable) && $0.distanceMeters(latitude:latitude,longitude:longitude)<=radiusMeters }.sorted { $0.id<$1.id }
+        parks.filter { !$0.closesAtNight && (!drivableOnly || $0.drivable) && $0.distanceMeters(latitude:latitude,longitude:longitude)<=radiusMeters }.sorted { $0.id<$1.id }
     }
     /// The most places one plan weighs. The assignment is nights × places², so with the world
     /// catalogue a wide radius is limited first: 14 × 120 × 120 is about 200,000 steps, as fast as
@@ -267,13 +268,15 @@ nonisolated enum TripPlanner {
         return night.beyondForecast ? String(localized:"no cloud forecast yet") : String(localized:"cloud forecast unavailable")
     }
     /// The plan as plain text for Messages or Notes: one line a night, the best night, and the caveats.
-    static func shareText(_ plan: TripPlan, distance: (Double) -> String) -> String {
+    /// A night's closure is said with it, else the park's danger alert (`dangers`, by park id), in the
+    /// one sentence every message and reminder says them in (`ClosureLine.sentence`).
+    static func shareText(_ plan: TripPlan, dangers: [String: String], distance: (Double) -> String) -> String {
         var lines=[String(localized:"A dark-sky trip, planned with Nyx")]
         for stop in plan.stops {
             let park=stop.night.park
             var parts=[stop.night.spokenSummary(.tripLine(reason:stop.reason))]
             if let hop=stop.hopMeters, hop>1000 { parts.append(String(localized:"\(distance(hop)) from the night before.")) }
-            if let closure=stop.closure { parts.append(ClosureLine.spoken(closure)) }
+            if let alert=ClosureLine.sentence(for:park,closure:stop.closure,danger:dangers[park.id]) { parts.append(alert) }
             if let access=park.accessNote { parts.append(access) }
             lines.append(Sentences.join(parts))
         }
@@ -303,18 +306,20 @@ nonisolated struct CalendarDraft: Sendable, Equatable {
         let park=first.night.park
         let opening=CalendarDraft(night:first.night,closure:first.closure), closing=CalendarDraft(night:last.night,closure:last.closure)
         var lines=stay.map { stop in stop.night.spokenSummary(.stayNote(reason:stop.reason)) }
-        if let access=Self.access(closure:stay.compactMap(\.closure).first,danger:danger) { lines.append(access) }
+        lines+=Self.access(park,closure:stay.compactMap(\.closure).first,danger:danger)
         lines.append(String(localized:"Scores are estimates. Check closures and the forecast before you go."))
         self.init(title:opening.title,start:opening.start,end:max(opening.start.addingTimeInterval(3600),closing.end),timeZone:park.timeZone,location:park.name,notes:lines.joined(separator:"\n"),url:opening.url)
     }
     private init(title:String,start:Date,end:Date,timeZone:TimeZone,location:String,notes:String,url:URL?) {
         self.title=title; self.start=start; self.end=end; self.timeZone=timeZone; self.location=location; self.notes=notes; self.url=url
     }
-    /// The notes' line on getting in: the closure, else the danger alert, never both. Nyx never
-    /// rewrites a saved event, and its night can be months off, so each is told as what the last update listed.
-    private static func access(closure: String?, danger: String?) -> String? {
-        closure.map { String(localized:"The last park update listed a closure: \($0)") }
+    /// The notes' lines on getting in: that the park closes every night, in its own words (a usual pattern,
+    /// not an update's news), then the closure, else the danger alert, never both. Nyx never rewrites a
+    /// saved event, and its night can be months off, so an alert is told as what the last update listed.
+    private static func access(_ park: Park, closure: String?, danger: String?) -> [String] {
+        let alert=closure.map { String(localized:"The last park update listed a closure: \($0)") }
             ?? danger.map { String(localized:"The last park update listed a safety alert: \($0)") }
+        return [park.closesAtNight ? AccessLine.closesAtNight.spoken : nil,alert].compactMap { $0 }
     }
     init(night: Night, closure: String?, danger: String? = nil) {
         let park=night.park, sky=night.sky
@@ -327,7 +332,7 @@ nonisolated struct CalendarDraft: Sendable, Equatable {
         // On the usual clouds the first line has already said there is no forecast and what counts instead.
         var lines=[night.spokenSummary(.eventNote),Sentences.end(TripPlanner.reason(night,clouds:night.basis != .usual))]
         if sky.darkHours==0 { lines.append(SkyConditions.noDarknessMessage(tonight:false)) }
-        if let access=Self.access(closure:closure,danger:danger) { lines.append(access) }
+        lines+=Self.access(park,closure:closure,danger:danger)
         lines.append(String(localized:"Scores are estimates. Check closures and the forecast before you go."))
         notes=lines.joined(separator:"\n")
         url=DeepLink.whatsUp(park:park.id,day:TripDay(night.id,calendar:park.calendar)).url

@@ -22,8 +22,11 @@ nonisolated enum WideLayout {
     static func pageWidth(width:Double,largeText:Bool)->Double {
         columns(width:width,largeText:largeText)==2 ? twoColumnMaximum : readableWidth
     }
-    static func columns(width:Double,largeText:Bool)->Int {
-        width>=(largeText ? twoColumnWidthLargeText : twoColumnWidth) ? 2 : 1
+    /// `compactHeight`: a short window (an iPhone in landscape), where one column would show a strip of the page
+    /// between the bars: two from `compactHeightSideBySide` up, never at accessibility text sizes.
+    static func columns(width:Double,largeText:Bool,compactHeight:Bool=false)->Int {
+        if compactHeight, !largeText, width>=compactHeightSideBySide { return 2 }
+        return width>=(largeText ? twoColumnWidthLargeText : twoColumnWidth) ? 2 : 1
     }
     /// The hero column of a two-column page: wide enough for the gauge and the time river, never
     /// more than half the page. Whole points: a fractional column nudges the page's own width by a fraction of a point,
@@ -48,7 +51,7 @@ nonisolated enum WideLayout {
     static let compactHeightSideBySide=600.0
     static func sideBySide(width:Double,height:Double,largeText:Bool,compactHeight:Bool=false)->Bool {
         guard width>height else { return false }
-        return columns(width:width,largeText:largeText)==2 || (compactHeight && !largeText && width>=compactHeightSideBySide)
+        return columns(width:width,largeText:largeText,compactHeight:compactHeight)==2
     }
     /// The side margin that centres a column of at most `measure` points in `width`.
     static func margin(width:Double,measure:Double)->Double { max(0,(width-measure)/2) }
@@ -108,5 +111,16 @@ private struct ReadableForm: ViewModifier {
         // and focus): the narrow case sets a zero margin on the indicators, which is their default.
         let wide=margin>20
         return content.contentMargins(.horizontal,wide ? margin : 0,for:wide ? ContentMarginPlacement.scrollContent : .scrollIndicators).measuringWidth($width)
+    }
+}
+
+extension View {
+    /// Black behind a page's bars, for a page with an inspector and for what stands beside Parks' list. The page's own
+    /// sky cannot reach there: an inspector hosts its page in a view of its own that starts under the bars, and above it
+    /// show the navigation page's and the split view's own backgrounds. Both are the system's background, which is black
+    /// in a window that fills the screen and a flat dark grey in one that does not (Stage Manager, iPhone Duo).
+    /// Apply outside the inspector.
+    func nightBehindBars()->some View {
+        containerBackground(Color.black,for:.navigation).containerBackground(Color.black,for:.navigationSplitView)
     }
 }

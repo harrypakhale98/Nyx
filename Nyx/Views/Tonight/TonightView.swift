@@ -241,7 +241,7 @@ struct TonightView: View {
             }
             .task(id:loading ? nil : darkerSkyKey(all)) {
                 guard let key=darkerSkyKey(all), let from else { return }
-                let radius=model.radiusMeters, darkest=all.map(\.bortleEstimate).min()
+                let radius=model.radiusMeters, darkest=DarkerSky.darkestInReach(all)
                 let offer=await Task.detached(priority:.utility) { DarkerSky.offer(from:from,radiusMeters:radius,darkestInReach:darkest) }.value
                 if !Task.isCancelled { darkerSky=(key,offer) }
             }
@@ -396,39 +396,41 @@ struct TonightView: View {
     }
     /// The answer's line, and the way to what it names: a tap moves the page to the starting point and
     /// its radius, which sit below the answer and its alternatives.
-    private func reachLine(_ park:Park,day:String)->some View {
+    private func reachLine(_ park:Park,day:String,outscored:Bool)->some View {
         Button { toStart+=1 } label:{
             // The small arrow says the line leads somewhere; the target reaches 44 pt without moving the line.
             HStack(alignment:.firstTextBaseline,spacing:5) {
-                answerLine(day:day)
+                answerLine(day:day,outscored:outscored)
                 if !typeSize.isAccessibilitySize { Image(systemName:"arrow.down").font(.caption2.weight(.semibold)).accessibilityHidden(true) }
             }
             .eyebrow().padding(.vertical,14).contentShape(Rectangle()).padding(.vertical,-14)
         }.buttonStyle(.plain)
         // Outside the eyebrow's capitals, so VoiceOver and Braille get the line and its hint in sentence case.
-        .accessibilityLabel(reachLabel(day:day))
+        .accessibilityLabel(reachLabel(day:day,outscored:outscored))
         .accessibilityHint("Shows the starting point and radius.")
     }
     /// The answer's line as VoiceOver and Braille read it at every size: the night, then where from, as the
     /// two lines read at accessibility sizes.
-    private func reachLabel(day:String)->String {
+    private func reachLabel(day:String,outscored:Bool)->String {
         let radius=SearchRadius.label(model.radiusMeters)
-        let reach=model.startChosen ? String(localized:"Darkest within \(radius)") : String(localized:"Example: from \(model.originName)")
+        let reach = !model.startChosen ? String(localized:"Example: from \(model.originName)")
+            : outscored ? String(localized:"First choice within \(radius)") : String(localized:"Darkest within \(radius)")
         return String(localized:"\(day), \(reach)")
     }
     /// The line above the answer, all data: the night, and where "in reach" is measured from.
     /// Never "nearby" for a starting park or city; an example until a starting point is chosen.
     /// At accessibility sizes the two facts stack as two lines, with no "·" left dangling at a wrap.
-    @ViewBuilder private func answerLine(day:String)->some View {
+    /// The first choice and not the darkest where a park that closes every night scores higher (`TonightReach.outscoredByClosingPark`).
+    @ViewBuilder private func answerLine(day:String,outscored:Bool)->some View {
         let radius=SearchRadius.label(model.radiusMeters)
         if typeSize.isAccessibilitySize {
             VStack(spacing:4) {
                 Text(day)
-                if !model.startChosen { Text("Example: from \(model.originName)") } else { Text("Darkest within \(radius)") }
+                if !model.startChosen { Text("Example: from \(model.originName)") } else if outscored { Text("First choice within \(radius)") } else { Text("Darkest within \(radius)") }
             }.accessibilityElement(children:.combine)
         } else if !model.startChosen { Text("\(day) · Example: from \(model.originName)") }
         // The card below names where from ("From Joshua Tree", "Near me") and how it is measured.
-        else { Text("\(day) · Darkest within \(radius)") }
+        else if outscored { Text("\(day) · First choice within \(radius)") } else { Text("\(day) · Darkest within \(radius)") }
     }
     /// The places a wider radius would add, when the answer is thin (fewer than three parks in
     /// reach, or a bright sky at the best of them); empty otherwise. Abroad, a shortlist.
@@ -445,7 +447,7 @@ struct TonightView: View {
         let wider=SearchRadius.wider()
         if !shortlist.isEmpty, widerPrepared==TonightReach.key(shortlist) {
             let bestScore=best.map { model.night($0).score.value } ?? -1
-            if let far=model.ranked(shortlist).first,
+            if let far=model.ranked(shortlist).first, !far.closesAtNight,
                model.night(far).score.value>bestScore {
                 Button { withAnimation(reduceMotion ? nil : NyxMotion.spring) { model.radiusMeters=wider } } label:{
                     HStack(spacing:8) {
@@ -462,7 +464,7 @@ struct TonightView: View {
     /// class in reach. Nil before there is a starting point or when a place in reach is dark already.
     private func darkerSkyKey(_ all:[Park])->String? {
         guard let from else { return nil }
-        let darkest=all.map(\.bortleEstimate).min()
+        let darkest=DarkerSky.darkestInReach(all)
         guard DarkerSky.needed(darkestInReach:darkest) != nil else { return nil }
         return String(format:"%.3f,%.3f,%.0f,%d",from.latitude,from.longitude,model.radiusMeters,darkest ?? 0)
     }
@@ -534,7 +536,10 @@ struct TonightView: View {
         // The first line is the answer's own context: the night, and from where. At accessibility sizes
         // it follows the dial and the closure, so the park, its score and any closure come first.
         // Another night than tonight is said in starlight, so the held night reads as chosen, not as the default.
-        let context=reachLine(park,day:park.dayLabel(night.id))
+        // Every park in reach that closes at night, on the dial's night.
+        let closing=candidates.filter(\.closesAtNight).map { place in later ? model.night(place,on:TonightScrub.evening(place,tonight:model.tonight(place),offset:offset)) : model.night(place) }
+        let outscored=TonightReach.outscoredByClosingPark((night.score.value,park.closesAtNight),places:closing.map { ($0.score.value,true) })
+        let context=reachLine(park,day:park.dayLabel(night.id),outscored:outscored)
             .foregroundStyle(later ? palette.ink : palette.muted).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true)
         // A forecast older than the age at which clouds are asked for again says when it is from.
         let stale=night.score.hasForecast ? night.forecastUpdated.flatMap { model.forecastIsStale($0) ? $0 : nil } : nil
@@ -544,7 +549,8 @@ struct TonightView: View {
         // At accessibility sizes in landscape the first screen may show only its first line, so that line
         // says "Closure alert" in words rather than leaving the warning to the glyph.
         let compact=verticalSizeClass == .compact
-        let closureLine=closure.map { ClosureLabel($0,prominence:.hero,named:compact && large) }
+        let underScore=AccessLine.lines(park,closure:closure,danger:model.danger(park)).underScore
+        let accessLines=AccessLabels(lines:underScore,prominence:.hero,named:compact && large)
         let scores=Dictionary(others.map { ($0.park.id,$0.score.value) },uniquingKeysWith:{ first,_ in first })
         // The park as a glass pill; the other parks in reach grow out of it (`ParkPillPicker`), scored for the dial's night.
         let pill=ParkPillPicker(park:park,others:others.map(\.park),score:{ scores[$0.id] ?? model.night($0).score.value },zoom:zoom,night:later ? park.dayLabel(night.id) : nil,offset:offset,rowHeight:{ besideFit.pill=$0 })
@@ -553,7 +559,7 @@ struct TonightView: View {
         // would not stand whole above the tab bar with any closure under it (`pillBeside`), and always at
         // accessibility sizes, where the wrapped name and its toggle leave the dial no room and a dial small
         // enough to fit would take the numeral under 80 pt.
-        let beside=compact && (large || (!wide && Self.pillBeside(page:pageHeight,stackedTop:heroFit.stackedTop,inside:CelestialGauge.compactLabelsFrom(band:bandSize),closure:closure == nil ? 0 : heroFit.closure)))
+        let beside=compact && (large || (!wide && Self.pillBeside(page:pageHeight,stackedTop:heroFit.stackedTop,inside:CelestialGauge.compactLabelsFrom(band:bandSize),closure:underScore.isEmpty ? 0 : heroFit.closure)))
         // Beside the dial, the step buttons and the way back follow the context in the column, in words where
         // the column has the room above the tab bar; short of that, the column keeps only the night of the
         // context (the whole line after the hero), the steps become one row of glyphs, and last the context
@@ -583,7 +589,7 @@ struct TonightView: View {
                         .onGeometryChange(for:Double.self) { $0.size.width } action:{ besideFit.side=$0 }
                         .onPreferenceChange(GaugeRingSideKey.self) { besideFit.ring=$0 }
                         .accessibilitySortPriority(3)
-                    if let closureLine { closureLine.onGeometryChange(for:Double.self) { $0.size.height } action:{ besideFit.closure=$0 }.accessibilitySortPriority(2).layoutValue(key:BesideDial.Row.self,value:1) }
+                    if !underScore.isEmpty { accessLines.onGeometryChange(for:Double.self) { $0.size.height } action:{ besideFit.closure=$0 }.accessibilitySortPriority(2).layoutValue(key:BesideDial.Row.self,value:1) }
                     if steps || later {
                         // Either side of the ring they move with the dial as the page scrolls.
                         besideSteps(offset,steps:steps,back:later,way:fit.steps).modifier(DepthParallax(depth:fit.steps == .flank ? 0.08 : 0))
@@ -606,8 +612,8 @@ struct TonightView: View {
             } else {
                 if !large { context }
                 pill
-                dial(night,basis:night.noForecastSentence,range:range,offset:offset,ready:ready,beside:false,closure:closure == nil ? 0 : heroFit.closure)
-                closureLine
+                dial(night,basis:night.noForecastSentence,range:range,offset:offset,ready:ready,beside:false,closure:underScore.isEmpty ? 0 : heroFit.closure)
+                accessLines
                 // Switch Control and "prefers action slider alternative": the nights a button at a time.
                 if ready && access.preferSteps { dialSteps(offset) }
                 // A later night is held after the finger lifts, with the way back right under it.
@@ -631,7 +637,7 @@ struct TonightView: View {
                 VStack(spacing:0) {
                     context.onGeometryChange(for:Double.self) { $0.size.height } action:{ heroFit.context=$0 }
                     ParkPillPicker(park:park,others:others.map(\.park),score:{ scores[$0.id] ?? 0 },zoom:twinZoom,rowHeight:{ heroFit.pill=$0 })
-                    if let closure { ClosureLabel(closure,prominence:.hero).onGeometryChange(for:Double.self) { $0.size.height } action:{ heroFit.closure=$0 } }
+                    if !underScore.isEmpty { AccessLabels(lines:underScore,prominence:.hero).onGeometryChange(for:Double.self) { $0.size.height } action:{ heroFit.closure=$0 } }
                 }
                 .fixedSize(horizontal:false,vertical:true).hidden().accessibilityHidden(true)
             }
@@ -657,7 +663,7 @@ struct TonightView: View {
             .gesture(DialPan(enabled:ready) { dialScrub($0) })
             // VoiceOver steps the nights without the drag: the value is the night, the place and its score.
             .accessibilityValue(TonightScrub.spokenValue(night,tonight:offset==0))
-            .accessibilityHint(ready ? Text("Steps through the next two weeks of nights, each with the darkest place in reach.") : Text(verbatim:""))
+            .accessibilityHint(ready ? Text("Steps through the next two weeks of nights, each with its first choice in reach.") : Text(verbatim:""))
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: stepDial(1)
@@ -829,9 +835,11 @@ struct TonightView: View {
         if shown.count>1, let first=shown.first {
             if offset>0 { Eyebrow(text:"Other dark places in reach on \(first.park.dayLabel(first.id))") } else { Eyebrow(text:"Other dark places in reach") }
             // Rows and hairlines in their own stack, as on Parks: the page's spacing would double each gap.
+            let last=NightPlanner.partedAtNight(Array(shown.dropFirst())) { $0.park }.last.first?.park.id
             VStack(spacing:0) {
                 ForEach(Array(shown.dropFirst()),id:\.park.id) { night in
                     let park=night.park
+                    if park.id==last { ListedLastHeading() }
                     NavigationLink(value:ZoomRoute.row(park,offset:offset)) { ParkRow(night:night,closure:model.closure(park),week:model.nights(park,from:TonightScrub.evening(park,tonight:model.tonight(park),offset:offset),count:7)) }.buttonStyle(.plain).matchedTransitionSource(id:ZoomRoute.row(park).source,in:zoom).parkRowActions(park) { saveFailed=true };Divider().overlay(palette.rule)
                 }
             }
@@ -914,7 +922,7 @@ struct TonightView: View {
         return now>=sunset && !FieldNight.isOver(night.sky,at:now)
     }
     private func fieldButton(park:Park,text:String)->some View {
-        Button { FieldPresenter.present(park:park,model:model,from:commands?.topController ?? SceneCommands.top(in:nil)) } label:{
+        Button { FieldPresenter.present(park:park,model:model,in:commands) } label:{
             HStack(spacing:8) {
                 Image(systemName:"scope").imageScale(.small).accessibilityHidden(true)
                 Text(text).multilineTextAlignment(.leading)
@@ -923,25 +931,13 @@ struct TonightView: View {
         }.buttonStyle(.capsuleAction).padding(.top,4)
         .accessibilityHint("Opens field mode: a dark red screen with tonight's milestones and where to look.")
     }
-    private func upcomingEvent(_ park:Park)->(night:Night,glyph:WhatsUp.Events.Glyph,text:String)? {
-        let first=model.tonight(park)
-        let nights=model.nights(park,from:first,count:4)
-        func when(_ night:Night)->String { night.id==first ? String(localized:"tonight") : String(localized:"on \(park.dayLabel(night.id))") }
-        for night in nights {
-            if let eclipse=model.events(night).eclipse, let visible=eclipse.visible {
-                return (night,.eclipse,String(localized:"\(WhatsUp.eclipseName(eclipse.eclipse)) \(when(night)) at \(park.shortName), \(park.time(visible.start))"))
-            }
-        }
-        for night in nights {
-            if let shower=model.events(night).reminderShower {
-                return (night,.meteors,String(localized:"\(shower.shower.localizedName) peak \(when(night)): \(WhatsUp.rateText(shower.hourlyRate)) at \(park.shortName)"))
-            }
-        }
-        return nil
+    private func upcomingEvent(_ park:Park)->TonightReach.Event? {
+        TonightReach.upcomingEvent(park,nights:model.nights(park,from:model.tonight(park),count:4)) { model.events($0) }
     }
     /// Tonight answers where; this answers when (`NightVerdict.darkerAhead`): the answer's own park's
     /// best night when it is clearly darker (its page's "Darker on…"), else Best nights' best night in
-    /// reach, a closed park after the open ones. Said with what it rests on ("77, usual clouds").
+    /// reach, a closed park after the open ones; never one at a park that closes every night. Said with what it
+    /// rests on ("77, usual clouds").
     @ViewBuilder private func darkerAhead(than tonight:Night,listed:Set<String>)->some View {
         if let ahead=darkerVerdict(than:tonight) { darkerCapsule(ahead,than:tonight,listed:listed) }
     }
@@ -970,11 +966,7 @@ struct TonightView: View {
         // A darker night somewhere the car cannot go says so before the tap, not after.
         if !ahead.park.drivable, saysPlace { AccessNoteLabel(park:ahead.park,alignment:.center).padding(.horizontal,12) }
         // Darker is the sky alone: a closure there, else its danger alert, is said beside it, never weighed into it.
-        if saysPlace, let closure=model.closure(ahead.park) {
-            ClosureLabel(closure,centered:true).padding(.horizontal,12)
-        } else if saysPlace, let danger=model.danger(ahead.park) {
-            DangerLabel(danger,centered:true).padding(.horizontal,12)
-        }
+        if saysPlace { AccessLabels(lines:AccessLine.lines(ahead.park,closure:model.closure(ahead.park),danger:model.danger(ahead.park)),centered:true).padding(.horizontal,12) }
     }
     private func capsule<Destination:View,Icon:View>(text:String,hint:LocalizedStringKey,@ViewBuilder destination:@escaping ()->Destination,@ViewBuilder icon:()->Icon)->some View {
         let mark=icon()
@@ -1148,17 +1140,41 @@ struct PermissionExplainer: View {
 #Preview("Caveat • night vision") { CaveatLine(facts:[String(localized:"No closures listed"),String(localized:"check alerts before you go"),"forecast from Oct 8, 1:51 PM"]).padding(24).frame(width:402).background(.black).environment(\.nyx,NyxPalette(nightVision:true,highContrast:false)).modifier(NightVisionFilter(enabled:true)).preferredColorScheme(.dark) }
 /// Which places Tonight weighs, apart from the view so it can be tested.
 nonisolated enum TonightReach {
+    typealias Event=(night:Night,glyph:WhatsUp.Events.Glyph,text:String)
+    /// The eclipse or shower Tonight offers at its answer's own park, from `nights` (tonight's first). None at a park
+    /// that closes to the public every night, as the reminders: Nyx recommends no night there unasked.
+    static func upcomingEvent(_ park:Park,nights:[Night],events:(Night)->WhatsUp.Events)->Event? {
+        guard !park.closesAtNight else { return nil }
+        func when(_ night:Night)->String { night.id==nights.first?.id ? String(localized:"tonight") : String(localized:"on \(park.dayLabel(night.id))") }
+        for night in nights {
+            if let eclipse=events(night).eclipse, let visible=eclipse.visible {
+                return (night,.eclipse,String(localized:"\(WhatsUp.eclipseName(eclipse.eclipse)) \(when(night)) at \(park.shortName), \(park.time(visible.start))"))
+            }
+        }
+        for night in nights {
+            if let shower=events(night).reminderShower {
+                return (night,.meteors,String(localized:"\(shower.shower.localizedName) peak \(when(night)): \(WhatsUp.rateText(shower.hourlyRate)) at \(park.shortName)"))
+            }
+        }
+        return nil
+    }
     /// Beyond this many places in reach, the first ranking is of a shortlist until every night is ready.
     static let shortlistSize=40
     /// Abroad, the coming nights are looked at for this many of the best places tonight.
     static let aheadSize=12
     /// From a US starting point with only US places in range: the national parks, exactly as before
     /// the world catalogue (US dark-sky places and saved spots stay out of Tonight there, as they did).
-    /// From anywhere else, near a border, or where no national park is in reach: every place in range,
-    /// curated, catalogue and saved spots alike, ranked as the parks always were.
+    /// From anywhere else, near a border, or where no national park in reach is open at night: every place in
+    /// range, curated, catalogue and saved spots alike, ranked as the parks always were (a park that closes
+    /// every night last).
     static func candidates(parks:[Park],places:[Park],originInUS:Bool)->[Park] {
-        if originInUS, !parks.isEmpty, places.allSatisfy({ $0.countryCode.uppercased()=="US" }) { return parks }
+        if originInUS, parks.contains(where:{ !$0.closesAtNight }), places.allSatisfy({ $0.countryCode.uppercased()=="US" }) { return parks }
         return places
+    }
+    /// Whether the answer is the first choice but not the darkest: a park in reach (on the map, in view) that closes
+    /// every night scores higher that night. The same on every width, whether or not the page lists that park.
+    static func outscoredByClosingPark(_ answer:(score:Int,closesAtNight:Bool),places:[(score:Int,closesAtNight:Bool)])->Bool {
+        !answer.closesAtNight && places.contains { $0.closesAtNight && $0.score>answer.score }
     }
     /// Whether a circle of `radiusMeters` around a point leaves the US outline (`USOutline`): sampled at
     /// 36 bearings on rings at a third, two thirds and all of the radius. A coast counts as an edge.
@@ -1296,7 +1312,7 @@ struct DialNightsTip: Tip {
     static let launched=Tips.Event(id:"nyx.launched")
     var rules: [Rule] { #Rule(Self.launched) { $0.donations.count >= 2 } }
     var title: Text { Text("Drag across the dial") }
-    var message: Text? { Text("Step through the next two weeks. Each night shows the darkest place in reach.") }
+    var message: Text? { Text("Step through the next two weeks. Each night shows its first choice in reach.") }
     var image: Image? { Image(systemName:"hand.draw") }
 }
 /// Tonight's "Darker on…" verdict, kept until one of its inputs moves: reading 30 nights at every place

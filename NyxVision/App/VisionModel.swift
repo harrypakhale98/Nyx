@@ -44,12 +44,12 @@ nonisolated struct NightPlan: Sendable {
     /// The clouds at `moment` in words, one line for the window's written sky (`SkyNow`) and the
     /// immersive sky's spoken summary, so both say the same: the cover drawn (an early look says how
     /// it was counted), or why none is: the iPhone's "No cloud forecast yet." or "Cloud forecast
-    /// unavailable." (`Night.noForecastSentence`), or a forecast with no value for that hour.
+    /// unavailable." (`Night.noForecastSentence`), or a forecast, an early look's too, with no value for that hour.
     func cloudLine(at moment: Date) -> String {
         cloudValue(at: moment, sentence: true)
     }
     /// `cloudLine` as a value beside "Forecast clouds" in the window's written sky: the same words,
-    /// with no full stop where none is drawn ("Cloud forecast unavailable", `Night.basisLabel`), as
+    /// with no full stop where none is drawn ("Cloud forecast unavailable", `Night.noForecastLabel`), as
     /// every other value in that list.
     func cloudValue(at moment: Date, sentence: Bool = false) -> String {
         if let cloud = cloud(at: moment) {
@@ -58,7 +58,7 @@ nonisolated struct NightPlan: Sendable {
             return night.usualCloud == nil ? String(localized: "About \(percent) of the sky, an early look counted as it stands")
                 : String(localized: "About \(percent) of the sky, an early look eased toward usual clouds")
         }
-        return (sentence ? night.noForecastSentence : night.basisLabel) ?? String(localized: "None drawn: the forecast has no value for this hour")
+        return (sentence ? night.noForecastSentence : night.noForecastLabel) ?? String(localized: "None drawn: the forecast has no value for this hour")
     }
 }
 
@@ -143,6 +143,9 @@ nonisolated struct SkyMoment: Sendable {
         didSet { if !pinned, nightVision != oldValue, !VisionDebug.isEnabled("night-vision") { UserDefaults.standard.set(nightVision, forKey: Self.nightVisionKey) } }
     }
     var immersiveOpen = false
+    /// Counts presses of "The Moon on your table": a Moon already in the room turns to the planner's night
+    /// on each, as a newly opened one does (`MoonVolume`).
+    var moonAsked = 0
     /// The body whose name card is showing in the sky.
     var selectedBody: String?
     private(set) var plan: NightPlan? { didSet { updateSkyMoment() } }
@@ -364,6 +367,11 @@ nonisolated struct SkyMoment: Sendable {
         return stored
     }
     func night(for park: Park) -> Date { park.date(park.currentNight(at: now), addingDays: nightOffset) }
+    /// Whether a computed night is tonight, for its own words: asked of the night itself, as `nightOffset` is
+    /// already the next night's while that one is being computed.
+    func isTonight(_ plan: NightPlan) -> Bool {
+        plan.park.calendar.isDate(plan.night.id, inSameDayAs: plan.park.currentNight(at: now))
+    }
     var moment: Date? { plan.map { SkyDome.moment(fraction, in: $0.span) } }
     private func updateSkyMoment() {
         skyMoment = plan.flatMap { plan in moment.map { SkyMoment(park: plan.park, at: $0) } }
@@ -485,6 +493,7 @@ nonisolated struct SkyMoment: Sendable {
     func openTonight(_ parkID: String?) {
         if let parkID, parks.contains(where: { $0.id == parkID }) { selectedID = parkID }
         nightOffset = 0
+        handoffElsewhere = false
     }
 
     /// The fastest the immersive sky may turn during a sweep, in degrees a second. The real sky

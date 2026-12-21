@@ -83,7 +83,28 @@ struct DelightTests {
         let still=TripPlanner.plan(days:days,grid:far,closures:["deva":"Badwater Road closed"],maxHopMeters:.infinity)
         // Much darker despite the alert: chosen, flagged, and its score shown unchanged.
         #expect(still.stops.first?.closure=="Badwater Road closed" && still.stops.first?.night.score.value==95)
-        #expect(TripPlanner.shareText(still) { _ in "" }.contains("Closure alert: Badwater Road closed"))
+        #expect(TripPlanner.shareText(still,dangers:[:]) { _ in "" }.contains("Closure alert: Badwater Road closed"))
+        // Where no closure stands, the park's danger alert, in the words the closure's own sentence uses; never both.
+        let open=TripPlanner.plan(days:days,grid:far,closures:[:],maxHopMeters:.infinity)
+        let shared=TripPlanner.shareText(open,dangers:["deva":"Extreme heat","jotr":"Flash floods"]) { _ in "" }
+        let heat=try #require(ClosureLine.sentence(closure:nil,danger:"Extreme heat"))
+        #expect(shared.contains(heat) && !shared.contains("Flash floods"))
+        #expect(!TripPlanner.shareText(still,dangers:["deva":"Extreme heat"]) { _ in "" }.contains("Extreme heat"))
+        #expect(!TripPlanner.shareText(open,dangers:[:]) { _ in "" }.contains("Safety alert"))
+    }
+    /// What the planner shares carries each stop's danger alert from the last park update, and a closure alone where both stand.
+    @MainActor @Test func aSharedTripCarriesItsParksAlerts() throws {
+        let model=PlanModel(weather:Offline.weather,parkStore:Offline.parks,detail:Offline.detail,aurora:Offline.aurora,defaults:isolatedDefaults())
+        let deva=try park("deva")
+        let plan=TripPlanner.plan(days:[friday],grid:[[night(deva,95,day:friday)]],closures:[:],maxHopMeters:.infinity)
+        let heat=ParkAlert(id:"d",title:"Extreme Heat Warning",description:"",category:"Danger"), shut=ParkAlert(id:"c",title:"Badwater Road closed",description:"",category:"Park Closure")
+        func update(_ alerts:[ParkAlert]) { model.enrichments["deva"]=ParkEnrichment(updated:.now,alerts:alerts,programs:[],description:nil) }
+        update([heat])
+        let danger=try #require(model.danger(deva))
+        #expect(model.dangers(along:plan)==["deva":danger])
+        #expect(TripPlanner.shareText(plan,dangers:model.dangers(along:plan)) { _ in "" }.contains(danger))
+        update([shut,heat])
+        #expect(model.dangers(along:plan).isEmpty)
     }
     @Test func emptyPlans() {
         #expect(TripPlanner.plan(days:[friday],grid:[[]],closures:[:],maxHopMeters:1).stops.isEmpty)
@@ -135,7 +156,7 @@ struct DelightTests {
         // Ten days on, the same forecast for a night ten days after it was made counts not at all.
         let far=TripPlanner.nights(parks:[deva],days:[TripDay(year:2026,month:10,day:17)],forecasts:["deva":clear],now:now)
         #expect(far[0][0].basis == .usual && far[0][0].cloudCover==nil)
-        #expect(TripPlanner.shareText(TripPlanner.plan(days:[TripDay(year:2026,month:10,day:17)],grid:far,closures:[:],maxHopMeters:.infinity)) { _ in "" }.contains(String(localized:"usual clouds")))
+        #expect(TripPlanner.shareText(TripPlanner.plan(days:[TripDay(year:2026,month:10,day:17)],grid:far,closures:[:],maxHopMeters:.infinity),dangers:[:]) { _ in "" }.contains(String(localized:"usual clouds")))
     }
     @Test func calendarDraftIsHonest() throws {
         let grba=try park("grba")

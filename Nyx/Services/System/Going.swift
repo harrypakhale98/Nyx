@@ -90,7 +90,8 @@ nonisolated enum GoingCheck {
         return night.score.value<=announced-further
     }
     /// A clearly better choice: the same place on a nearby night, or a place close by on the same
-    /// night. At least 10 points better and Good, never at a closed place, and never a night that
+    /// night. At least 10 points better and Good, never at a closed place or another park that closes every
+    /// night (`Place.closesAtNight`), and never a night that
     /// counts no clouds ("Moon and darkness only") against a night whose clouds are counted; the best
     /// first (a night that counts clouds before one that does not, `NightPlanner.countsCloudsFirst`),
     /// then the same place, then the nearer, then the earlier.
@@ -107,7 +108,7 @@ nonisolated enum GoingCheck {
         // A 97 that counts no clouds is any moonless night, not a clearer sky than one whose clouds are known.
         func better(_ other: Night) -> Bool { other.score.value>=floor && (!counted || other.score.cloudPoints != nil) }
         let here=sameplace.filter { $0.id != night.id && better($0) }.map { Alternative(night:$0,meters:nil) }
-        let near=nearby.filter { !$0.closed && $0.night.park.id != night.park.id && better($0.night) }.map { Alternative(night:$0.night,meters:$0.meters) }
+        let near=nearby.filter { !$0.closed && !$0.night.park.closesAtNight && $0.night.park.id != night.park.id && better($0.night) }.map { Alternative(night:$0.night,meters:$0.meters) }
         let options=here+near
         return options.min { a, b in
             if let first=NightPlanner.countsCloudsFirst(a.night,b.night) { return first }
@@ -197,7 +198,7 @@ nonisolated enum TellSomeone {
             lines.append(Sentences.end(String(localized:"Sunset \(park.time(sunset)); true darkness from \(park.time(start)) to \(park.time(end))")))
         }
         if let sunrise=sky.sunrise { lines.append(Sentences.end(String(localized:"I expect to be back by sunrise, \(park.time(sunrise))"))) }
-        if let access=ClosureLine.sentence(closure:closure,danger:danger) { lines.append(access) }
+        if let access=ClosureLine.sentence(for:park,closure:closure,danger:danger) { lines.append(access) }
         lines.append(park.countryCode=="US" ? String(localized:"In an emergency there, call 911.") : String(localized:"In an emergency there, call the local emergency number."))
         lines.append(Sentences.end(String(localized:"Times in \(park.timeZoneName)")))
         return lines.joined(separator:"\n")

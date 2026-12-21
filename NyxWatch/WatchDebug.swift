@@ -261,9 +261,10 @@ private struct ComplicationReview: View {
         let night = store.tonight(park, at: .now)
         let red = store.nightVision(at: .now)
         let entry = WatchSkyEntry(date: .now, night: night, next: NightMilestone.next(after: .now, in: night.sky), nightVision: red, closure: store.context?.closures[park.id],
-                                  danger: store.context?.danger(park), unchecked: store.context?.closuresUnchecked(park) ?? false,
+                                  danger: store.context?.danger(park), unchecked: WatchContext.closuresUnchecked(park, from: store.context),
                                   cloudsOld: WatchTimeline.cloudsOld(park, forecast: store.context?.cloudForecasts[park.id], detail: store.context?.forecastDetails[park.id], at: .now),
-                                  dataDiffers: store.context?.dataDiffers ?? false)
+                                  dataDiffers: store.context?.dataDiffers ?? false, forecastsOff: store.context?.forecastsOff ?? false,
+                                  spotCloudsOff: store.context?.spotCloudsOff(park) ?? false)
         let moon = MoonEntry(date: .now, park: park, moon: MoonNow(at: .now, park: park, night: park.currentNight(at: .now)), nightVision: red)
         let dark = NextDarkEntry(date: .now, park: park, moment: DarkMoment.next(at: park, now: .now), nightVision: red)
         // Countdowns are drawn for this moment: a live `.currentDate` reference inside an app scroll view

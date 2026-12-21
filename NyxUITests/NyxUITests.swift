@@ -7,7 +7,7 @@ import AppIntents
 final class NyxUITests:XCTestCase {
     private func offlineApp()->XCUIApplication {
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","tonight","-nyx-state","no-forecast","-nyx-reduce-motion"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","tonight","-nyx-state","no-forecast","-nyx-reduce-motion"]
         return app
     }
     func testOfflineTabNavigation() {
@@ -30,6 +30,7 @@ final class NyxUITests:XCTestCase {
         let app=offlineApp()
         app.launch()
         XCTAssertTrue(app.navigationBars["Tonight"].waitForExistence(timeout:15))
+        app.connectKeyboard()
         app.typeKey("2",modifierFlags:.command)
         XCTAssertTrue(app.navigationBars["Parks"].waitForExistence(timeout:10),"⌘2 did not open Parks")
     }
@@ -41,6 +42,7 @@ final class NyxUITests:XCTestCase {
         let app=offlineApp()
         app.launch()
         XCTAssertTrue(app.navigationBars["Tonight"].waitForExistence(timeout:15))
+        app.connectKeyboard()
         app.typeKey("2",modifierFlags:.command)
         XCTAssertTrue(app.navigationBars["Parks"].waitForExistence(timeout:10),"⌘2 did not open Parks")
         let river=app.descendants(matching:.any)["Thirty-night darkness timeline"].firstMatch
@@ -72,7 +74,7 @@ final class NyxUITests:XCTestCase {
     func testCityLightSegmentsSpeakAsShown() {
         continueAfterFailure=false
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","light","-nyx-park","deva","-nyx-state","offline","-nyx-reduce-motion"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","light","-nyx-park","deva","-nyx-state","offline","-nyx-reduce-motion"]
         app.launch()
         let picker=app.segmentedControls.firstMatch
         XCTAssertTrue(picker.waitForExistence(timeout:15),"No segmented control on the Sky glow panel")
@@ -92,7 +94,7 @@ final class NyxUITests:XCTestCase {
     func testAccessibilitySizeSearch() {
         continueAfterFailure=false
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","parks","-nyx-state","offline","-nyx-reduce-motion","-nyx-ax5"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","parks","-nyx-state","offline","-nyx-reduce-motion","-nyx-ax5"]
         app.launch()
         let field=app.textFields["Search parks"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout:15),"No search field at AX5")
@@ -108,7 +110,7 @@ final class NyxUITests:XCTestCase {
     func testRiverActivationKeepsTheNight() {
         continueAfterFailure=false
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","river","-nyx-state","offline","-nyx-reduce-motion","-nyx-activate-river"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","river","-nyx-state","offline","-nyx-reduce-motion","-nyx-activate-river"]
         app.launch()
         let river=app.descendants(matching:.any)["Thirty-night darkness timeline"].firstMatch
         XCTAssertTrue(river.waitForExistence(timeout:20),"No river")
@@ -131,7 +133,7 @@ final class NyxUITests:XCTestCase {
         let app=XCUIApplication()
         // A fixed evening early in a month: on a real date after the 28th's week, that week has folded
         // away as past and the night this test reads for tonight's month is not on the page.
-        app.launchArguments=["-nyx-screen","plan","-nyx-state","no-forecast","-nyx-date","2026-11-10"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","plan","-nyx-state","no-forecast","-nyx-date","2026-11-10"]
         app.launch()
         let next=app.buttons["Next month"].firstMatch
         XCTAssertTrue(next.waitForExistence(timeout:20),"No month bar")
@@ -213,7 +215,7 @@ final class NyxUITests:XCTestCase {
     func testRecordThisNightFromTheMonth() {
         continueAfterFailure=false
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","plan","-nyx-state","no-forecast","-nyx-reduce-motion"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","plan","-nyx-state","no-forecast","-nyx-reduce-motion"]
         app.launch()
         let tonight=app.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Tonight, ")).firstMatch
         XCTAssertTrue(tonight.waitForExistence(timeout:20),"No tonight in the month")
@@ -238,7 +240,7 @@ final class NyxUITests:XCTestCase {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad,"iPad only")
         continueAfterFailure=false
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
         app.launch()
         // The list stands beside the park from 860 points (`ParksTab.split`): an iPad mini in portrait pushes it.
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout:20))
@@ -259,7 +261,7 @@ final class NyxUITests:XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
         app.launch()
         let field=app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout:20),"No search in Parks")
@@ -280,7 +282,7 @@ final class NyxUITests:XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
         app.launch()
         let field=app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout:20),"No search in Parks")
@@ -321,7 +323,7 @@ final class NyxUITests:XCTestCase {
         // Landscape, where the sidebar stands beside the month rather than over it.
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { app.terminate(); XCUIDevice.shared.orientation = .portrait }
-        app.launchArguments=["-nyx-screen","plan","-nyx-state","no-forecast","-nyx-reduce-motion"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","plan","-nyx-state","no-forecast","-nyx-reduce-motion"]
         app.launch()
         let tonight=app.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Tonight, ")).firstMatch
         XCTAssertTrue(tonight.waitForExistence(timeout:20),"No tonight in the month")
@@ -347,7 +349,7 @@ final class NyxUITests:XCTestCase {
         // Portrait: the tabs stand at the top of the window, the list beside the park below them.
         XCUIDevice.shared.orientation = .portrait
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
         app.launch()
         // Stacked (under 860 points, `ParksTab.split`: an iPad mini in portrait) the rows are navigation
         // links with the same menu and drag as the split's, but XCUITest's held press scrolls the list
@@ -371,7 +373,7 @@ final class NyxUITests:XCTestCase {
         continueAfterFailure=false
         XCUIDevice.shared.orientation = .portrait
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
         app.launch()
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout:20))
         try XCTSkipIf(app.windows.firstMatch.frame.width>=860,"The list stands beside the park in a window this wide")
@@ -389,7 +391,7 @@ final class NyxUITests:XCTestCase {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad,"iPad only")
         continueAfterFailure=false
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion","-nyx-seed-spot","-nyx-open-window","pin:00000000-0000-4000-8000-0000000000aa"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion","-nyx-seed-spot","-nyx-open-window","pin:00000000-0000-4000-8000-0000000000aa"]
         app.launch()
         let deletes=app.buttons.matching(identifier:"Delete spot")
         let delete=deletes.firstMatch
@@ -421,7 +423,7 @@ final class NyxUITests:XCTestCase {
         // The window is gone, not left behind: a relaunch restores the main window alone, never "This spot was deleted".
         sleep(2)
         app.terminate()
-        app.launchArguments=["-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
         app.launch()
         XCTAssertTrue(app.navigationBars["Parks"].waitForExistence(timeout:20),"The main window did not come back")
         XCTAssertFalse(app.staticTexts["This spot was deleted"].waitForExistence(timeout:8),"The deleted spot's window came back")
@@ -433,7 +435,7 @@ final class NyxUITests:XCTestCase {
         continueAfterFailure=false
         XCUIDevice.shared.orientation = .portrait
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion","-nyx-open-window","deva"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion","-nyx-open-window","deva"]
         app.launch()
         let show=app.buttons["Show Main Window"]
         XCTAssertTrue(show.waitForExistence(timeout:30),"The park's window did not open")
@@ -442,7 +444,7 @@ final class NyxUITests:XCTestCase {
         XCUIDevice.shared.press(.home)
         sleep(3)
         app.terminate()
-        app.launchArguments=["-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","parks","-nyx-state","no-forecast","-nyx-reduce-motion"]
         app.launch()
         XCTAssertTrue(show.waitForExistence(timeout:30),"The park's window did not come back")
         let bar=app.navigationBars["Parks"]
@@ -462,7 +464,7 @@ final class NyxUITests:XCTestCase {
     func testNightVisionLamp() {
         continueAfterFailure=false
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","tonight","-nyx-state","offline"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","tonight","-nyx-state","offline"]
         app.launch()
         let toggle=app.buttons["Night vision"].firstMatch
         XCTAssertTrue(toggle.waitForExistence(timeout:15))
@@ -470,10 +472,10 @@ final class NyxUITests:XCTestCase {
         XCTAssertEqual(toggle.identifier,"flashlight.off.circle")
         toggle.tap()
         sleep(2)
-        XCTAssertEqual(toggle.identifier,"flashlight.on.circle.fill","The lamp did not turn night vision on")
+        XCTAssertEqual(toggle.identifier,"flashlight.on.circle","The lamp did not turn night vision on")
         toggle.tap(); toggle.tap()
         sleep(2)
-        XCTAssertEqual(toggle.identifier,"flashlight.on.circle.fill","Two quick taps did not end where they began")
+        XCTAssertEqual(toggle.identifier,"flashlight.on.circle","Two quick taps did not end where they began")
         toggle.tap()
         sleep(2)
         XCTAssertEqual(toggle.identifier,"flashlight.off.circle","The lamp did not turn night vision off")
@@ -483,7 +485,7 @@ final class NyxUITests:XCTestCase {
     func testSkyArcHoldKeepsThePage() {
         continueAfterFailure=false
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","detail","-nyx-park","deva","-nyx-state","offline","-nyx-reduce-motion","-nyx-chapter","sky"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","detail","-nyx-park","deva","-nyx-state","offline","-nyx-reduce-motion","-nyx-chapter","sky"]
         app.launch()
         let arc=app.descendants(matching:.any).matching(NSPredicate(format:"label BEGINSWITH %@","Sun and Moon paths")).firstMatch
         XCTAssertTrue(arc.waitForExistence(timeout:20),"No sky arc")
@@ -506,7 +508,7 @@ final class NyxUITests:XCTestCase {
     func testAskNyxCitesFirst() {
         continueAfterFailure=false
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen","ask","-nyx-state","answered","-nyx-reduce-motion"]
+        app.launchArguments=["-nyx-red-off","-nyx-screen","ask","-nyx-state","answered","-nyx-reduce-motion"]
         app.launch()
         let others=app.buttons.matching(NSPredicate(format:"label ENDSWITH %@","other records")).firstMatch
         XCTAssertTrue(others.waitForExistence(timeout:20),"No folded records")

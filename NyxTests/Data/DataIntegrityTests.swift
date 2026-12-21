@@ -171,9 +171,47 @@ struct DataIntegrityTests {
         #expect(try sentence("Shenandoah National Park Moved to Fully Cashless Fee Collection", "shen") == "Shenandoah National Park moved to fully cashless fee collection")
         #expect(try sentence("Road Open To: Mile 30 (Teklanika River)", "dena") == "Road open to: Mile 30 (Teklanika River)")
         #expect(try sentence("No Water or Bathrooms at Kīpahulu", "hale") == "No water or bathrooms at Kīpahulu")
+        // A joining word before a number is no name ("After 10"); "avoid" and "hiking" were taken for one.
+        #expect(try sentence("Carry Water and Avoid Hiking After 10 a.m.", "grca") == "Carry water and avoid hiking after 10 a.m.")
         // Already a sentence, or all capitals: left exactly as NPS wrote it.
         #expect(try sentence("Glacier Point Road is temporarily closed due to the Dome Fire", "yose") == "Glacier Point Road is temporarily closed due to the Dome Fire")
         #expect(try sentence("INNER CANYON TRAIL CLOSURES", "grca") == "INNER CANYON TRAIL CLOSURES")
+    }
+    /// Real NPS headlines (2026-12-19). A word Nyx does not know is a name only where a name stands;
+    /// anywhere else the whole headline is left as NPS wrote it, never half in capitals.
+    @Test func headlinesAreNeverHalfLowered() throws {
+        func sentence(_ title: String, _ id: String) throws -> String { ParkAlert(id: "x", title: title, description: "", category: "").displayTitle(park: try park(id)) }
+        // Where a name stands: leading the headline, ending in a place word, after a direction, after "at".
+        #expect(try sentence("Gifford House Closed for the Season", "care") == "Gifford House closed for the season")
+        #expect(try sentence("White Sands National Park Closed on Friday December 25 for Christmas", "whsa") == "White Sands National Park closed on Friday December 25 for Christmas")
+        #expect(try sentence("Cascade River Road Closed for the Winter Season", "noca") == "Cascade River Road closed for the winter season")
+        #expect(try sentence("Current East Rim Trail Status: Closed", "cuva") == "Current East Rim Trail status: Closed")
+        #expect(try sentence("Road to Lava Point and West Rim Trailhead closed", "zion") == "Road to Lava Point and West Rim Trailhead closed")
+        #expect(try sentence("Stehekin is Open, Services Limited at Stehekin Landing", "noca") == "Stehekin is open, services limited at Stehekin Landing")
+        // Unfamiliar words nothing marks as names: as NPS wrote it ("wildfire Recovery", "on lake Manly" before).
+        for (title, id) in [("Parts of Santa Rosa Island Closed During Wildfire Recovery", "chis"), ("No Boating on Lake Manly (Badwater Basin)", "deva"),
+                            ("Power Outages May Affect Some Facilities and Services", "deva"), ("Trail Closure Due to Recent Weather", "brca"),
+                            ("Bajada Loop Drive Traffic Pattern Change", "sagu"), ("Visitors to Rialto, Ruby Beach & Coastal Areas Cautioned Due to High Tides", "olym")] {
+            #expect(try sentence(title, id) == title)
+        }
+    }
+    /// Capitals that carry meaning: the month May, never the verb, and the letter of a loop or a lot.
+    @Test func headlinesKeepTheMonthMayAndALettersCapital() throws {
+        func sentence(_ title: String, _ id: String) throws -> String { ParkAlert(id: "x", title: title, description: "", category: "").displayTitle(park: try park(id)) }
+        for (title, shown) in [("Road Closed Through May Due to Snow", "Road closed through May due to snow"),
+                               ("Campground Closed May Through September", "Campground closed May through September"),
+                               ("Road Closed From 5 May for Repairs", "Road closed from 5 May for repairs"),
+                               ("Road Closed on May 5 for Repairs", "Road closed on May 5 for repairs"),
+                               ("Trail to May Lake Closed Due to Snow", "Trail to May Lake closed due to snow"),
+                               // The verb, after a numbered road too.
+                               ("Heavy Snow May Close Roads", "Heavy snow may close roads"), ("Highway 101 May Close Due to Snow", "Highway 101 may close due to snow"),
+                               ("Route 9 May Close Due to Snow", "Route 9 may close due to snow"),
+                               ("Loop A Closed for the Season", "Loop A closed for the season"), ("Campground Loop B Closed for Repairs", "Campground loop B closed for repairs"),
+                               ("Parking Lot A Closed for Repairs", "Parking lot A closed for repairs"),
+                               // The article is still lowered.
+                               ("Expect A Long Wait at Entrance Station", "Expect a long wait at entrance station")] {
+            #expect(try sentence(title, "yose") == shown)
+        }
     }
 
     // MARK: Reminders

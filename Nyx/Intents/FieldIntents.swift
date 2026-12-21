@@ -32,7 +32,7 @@ struct OpenSkyIntent: LiveActivityIntent {
     func perform() async throws -> some IntentResult {
         // What night vision was before this tap, so leaving field mode puts it back (`FieldSession`).
         // Field mode already open set it itself, and keeps what it was before.
-        if await MainActor.run(body:{ !FieldPresenter.isOpen(in:nil) }) { OpenSkyPrior.store() }
+        if await MainActor.run(body:{ !FieldPresenter.isOpen(in:nil) }) { FieldPrior.tapped() }
         // As the Control Center switch turns it (widgets, controls, the watch), but no turn by hand:
         // field mode puts back what was kept, and At dusk resumes from there.
         await NightVisionFollowers.set(true,byHand:false)
@@ -40,23 +40,26 @@ struct OpenSkyIntent: LiveActivityIntent {
         return .result()
     }
 }
-/// Night vision as it was before "Open sky" turned it on, kept for the field mode that tap opens:
-/// field mode records what it changed on entry, and by then night vision is already on. Held for
-/// five minutes (a cold launch from the alarm takes a moment), and a second tap within that time
-/// keeps the first one's value, which is the person's own.
-nonisolated enum OpenSkyPrior {
-    static let key="openSkyPriorNightVision"
-    static let lifetime: TimeInterval=300
-    static func store(now: Date = .now, defaults: UserDefaults = SharedSettings.defaults) {
-        if let kept=defaults.dictionary(forKey:key), let at=kept["at"] as? Double, abs(now.timeIntervalSince1970-at)<lifetime { return }
-        defaults.set(["on":defaults.bool(forKey:NightLook.nightVisionKey),"at":now.timeIntervalSince1970],forKey:key)
+/// What field mode and "Open sky" write down before they turn night vision on. What is already kept stays
+/// (a second tap, or a second session the same night after Nyx was closed): by then the red is field mode's
+/// own, not the person's.
+nonisolated extension FieldPrior {
+    /// "Open sky" was tapped: field mode records what it changed on entry, and by then night vision is on.
+    static func tapped(now: Date = .now, defaults: UserDefaults = SharedSettings.defaults) {
+        guard standing(now:now,defaults) == nil else { return }
+        keep(Kept(on:own(defaults),at:now,until:nil),defaults)
     }
-    /// The value kept, once, if it is recent; nil otherwise.
-    static func take(now: Date = .now, defaults: UserDefaults = SharedSettings.defaults) -> Bool? {
-        guard let kept=defaults.dictionary(forKey:key) else { return nil }
-        defaults.removeObject(forKey:key)
-        guard let at=kept["at"] as? Double, abs(now.timeIntervalSince1970-at)<lifetime else { return nil }
-        return kept["on"] as? Bool
+    /// Field mode begins, for a night from `sunset` (nil: the Sun has been down all day) that is over at `end`.
+    static func begin(from sunset: Date? = nil, until end: Date, now: Date = .now, defaults: UserDefaults = SharedSettings.defaults) {
+        keep(Kept(on:standing(now:now,defaults)?.on ?? own(defaults),at:now,from:sunset,until:end),defaults)
+    }
+    /// Field mode closed before it began: a tap's value belongs to the session that tap opened, never to a later one.
+    static func dropTap(_ defaults: UserDefaults = SharedSettings.defaults) {
+        if let kept=kept(defaults), kept.until == nil { drop(defaults) }
+    }
+    /// The person's own setting: under a Stargazing Focus, what it was before the Focus turned it on.
+    private static func own(_ defaults: UserDefaults) -> Bool {
+        defaults.bool(forKey:StargazingFocus.holdsNightVision(defaults) ? StargazingFocus.priorKey : NightLook.nightVisionKey)
     }
 }
 
@@ -93,34 +96,4 @@ struct StargazingFocusFilter: SetFocusFilterIntent {
         if let changed=NightVisionFollowers.changed { await changed(on) } else { await FieldActivities.refresh(nightVision:on) }
         return .result()
     }
-}
-
-/// What the Stargazing Focus changed, kept in shared defaults so it can be undone exactly.
-nonisolated enum StargazingFocus {
-    static let activeKey="stargazingFocus"
-    static let offerKey="stargazingFocusOffersField"
-    static let holdKey="stargazingFocusNightVision"
-    static let priorKey="stargazingFocusPriorNightVision"
-    /// Both off is the system saying no Stargazing Focus is on (its defaults), so whatever was
-    /// changed is put back. Night vision's prior value is kept from the moment the Focus first
-    /// turned it on, and restored when the Focus stops holding it.
-    static func apply(nightVision: Bool, offerField: Bool, defaults: UserDefaults = SharedSettings.defaults) {
-        let active=nightVision || offerField
-        if nightVision && !defaults.bool(forKey:holdKey) {
-            defaults.set(defaults.bool(forKey:NightLook.nightVisionKey),forKey:priorKey)
-            defaults.set(true,forKey:NightLook.nightVisionKey)
-        } else if !nightVision && defaults.bool(forKey:holdKey) {
-            // Put it back only if it is still as the Focus left it (on); a person who turned it off meanwhile keeps it off.
-            if defaults.bool(forKey:NightLook.nightVisionKey), defaults.object(forKey:priorKey) != nil { defaults.set(defaults.bool(forKey:priorKey),forKey:NightLook.nightVisionKey) }
-            defaults.removeObject(forKey:priorKey)
-        }
-        defaults.set(nightVision,forKey:holdKey)
-        defaults.set(active,forKey:activeKey)
-        defaults.set(offerField,forKey:offerKey)
-        if !active { for key in [activeKey,offerKey,holdKey,priorKey] { defaults.removeObject(forKey:key) } }
-    }
-    /// True while the Focus is on and asked Nyx to offer field mode.
-    static func offersField(_ defaults: UserDefaults = SharedSettings.defaults) -> Bool { defaults.bool(forKey:activeKey) && defaults.bool(forKey:offerKey) }
-    /// True while the Focus holds night vision on, so leaving field mode keeps it.
-    static func holdsNightVision(_ defaults: UserDefaults = SharedSettings.defaults) -> Bool { defaults.bool(forKey:holdKey) }
 }

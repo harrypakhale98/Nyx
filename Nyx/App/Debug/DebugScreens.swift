@@ -101,7 +101,8 @@ struct DebugScreen: View {
         // Store art (In-App Event media): the park's computed sky for the night alone, edge to edge,
         // a little brighter than behind text. Same stars, Milky Way, planets and radiant as every screen.
         case "sky": if let park=model.home { RealSky(park:park,night:model.tonight(park),twinkle:pow(Double(model.night(park).score.value)/100,2),strength:0.9).background(Color.black).ignoresSafeArea().toolbarVisibility(.hidden,for:.navigationBar) }
-        default: TonightView()
+        // A name with no page says so: opening Tonight instead, a test or a capture would read the wrong screen.
+        default: Text(verbatim:"No debug screen named \(screen)")
         }
         #else
         TonightView()
@@ -129,6 +130,31 @@ struct DebugScreen: View {
         }.jpegData(compressionQuality:0.9)
     }
     #endif
+    #if DEBUG
+    private static var followed=false
+    #endif
+    /// `-nyx-links` (`DebugScenario.linkSteps`): each step in turn, with nothing between two of them but `wait`.
+    /// Once a launch, in a task of its own: field mode covers the whole window, which cancels the root's first
+    /// task and starts it again as the cover closes, and the steps were cut short and played over and over.
+    static func follow(_ steps:[String],commands:SceneCommands,close:@escaping @MainActor ()->Void,open:@escaping @MainActor (URL)->Void) async {
+        #if DEBUG
+        guard !steps.isEmpty, !followed else { return }
+        followed=true
+        await Task { @MainActor in
+            try? await Task.sleep(for:.seconds(1))
+            for step in steps {
+                switch step {
+                case "wait": try? await Task.sleep(for:.seconds(2))
+                case "close": close()
+                case "settings": commands.ask(.settings)
+                // Something stands over the first page the window shows (a draft, the calendar's editor), opened by hand.
+                case "above": while commands.topController?.presentingViewController?.presentingViewController == nil { try? await Task.sleep(for:.milliseconds(200)) }
+                default: if let url=URL(string:step) { open(url) }
+                }
+            }
+        }.value
+        #endif
+    }
     /// Once the root's first task runs: the fixtures a capture asked for.
     static func launch(model:PlanModel,context:ModelContext,commands:SceneCommands) {
         #if DEBUG
@@ -230,9 +256,18 @@ private struct DebugWindow: ViewModifier {
             content.environment(\.horizontalSizeClass,.regular).environment(\.verticalSizeClass,.regular)
                 .environment(\.debugWindowOrigin,origin).frame(width:window.width,height:window.height).clipped()
                 .onGeometryChange(for:CGPoint.self) { $0.frame(in:.global).origin } action:{ origin=$0 }
-                .frame(maxWidth:.infinity,maxHeight:.infinity).background(Color(white:0.12).ignoresSafeArea())
+                .frame(maxWidth:.infinity,maxHeight:.infinity).background(Color(white:0.12).ignoresSafeArea()).background(RaisedWindow())
         } else { content }
     }
+}
+/// The system raises a window that does not fill the screen, which turns its own backgrounds from black to a dark grey:
+/// `-nyx-window` does the same, so a capture shows what such a window shows.
+private struct RaisedWindow: UIViewRepresentable {
+    final class Raiser: UIView {
+        override func didMoveToWindow() { super.didMoveToWindow(); window?.traitOverrides.userInterfaceLevel = .elevated }
+    }
+    func makeUIView(context:Context)->Raiser { Raiser() }
+    func updateUIView(_ view:Raiser,context:Context) {}
 }
 /// DEBUG captures: `-nyx-open-window deva` opens that park in a window of its own once the app is
 /// up, as "Open in New Window" would.

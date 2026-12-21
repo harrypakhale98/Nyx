@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 import WidgetKit
 @testable import Nyx
@@ -79,24 +80,23 @@ import WidgetKit
         #expect(CloudSource.of(context: on, park: jotr, now: now) == .missing(followed: true))
     }
 
-    @Test func facesNameTheSwitchAndPutNoTrueDarknessFirst() {
+    @Test func facesNameTheSwitch() {
         #expect(FaceNote.notes(cloudsOld: true, dataDiffers: false, forecastsOff: true) == [.forecastsOff])
-        #expect(FaceNote.notes(cloudsOld: true, dataDiffers: true, noDarkness: true) == [.noDarkness, .versionsDiffer, .oldForecast])
-        // The night's own spoken words already say there is no true darkness.
-        #expect(!FaceNote.noDarkness.spokenAfterSummary && FaceNote.oldForecast.spokenAfterSummary)
+        #expect(FaceNote.notes(cloudsOld: true, dataDiffers: true) == [.versionsDiffer, .oldForecast])
+        #expect(FaceNote.oldForecast.spokenAfterSummary)
         #expect(FaceNote.forecastsOff.spoken(wrist: true) == String(localized: "Cloud forecasts are off in Nyx on iPhone."))
         // The iPhone's own widgets name the app and Your privacy, not "on iPhone".
         #expect(FaceNote.forecastsOff.spoken(wrist: false) == String(localized: "Cloud forecasts are off in Your privacy."))
         #expect(FaceNote.oldForecast.spoken(wrist: false) == Sentences.join([Sentences.end(FaceNote.oldForecast.short), String(localized: "Open Nyx to refresh.")]))
     }
 
-    /// One list and one order for the iPhone's widgets and the watch's faces (P-R2): a danger alert,
-    /// no true darkness, closures not checked, versions that differ, then the forecast.
+    /// One list and one order for the iPhone's widgets and the watch's faces (P-R2, R5): a danger alert,
+    /// closures not checked, versions that differ, then the forecast.
     @Test func everyFaceNoteHasOnePlaceInOneOrder() {
-        let all = FaceNote.notes(cloudsOld: true, dataDiffers: true, forecastsOff: false, noDarkness: true, danger: Self.danger, unchecked: true)
+        let all = FaceNote.notes(cloudsOld: true, dataDiffers: true, forecastsOff: false, danger: Self.danger, unchecked: true)
         // A park whose danger alert is known was covered by a park update: never both.
-        #expect(all == [.danger(Self.danger), .noDarkness, .versionsDiffer, .oldForecast])
-        #expect(FaceNote.notes(cloudsOld: true, dataDiffers: true, noDarkness: true, unchecked: true) == [.noDarkness, .unchecked, .versionsDiffer, .oldForecast])
+        #expect(all == [.danger(Self.danger), .versionsDiffer, .oldForecast])
+        #expect(FaceNote.notes(cloudsOld: true, dataDiffers: true, unchecked: true) == [.unchecked, .versionsDiffer, .oldForecast])
         #expect(FaceNote.notes(cloudsOld: false, dataDiffers: false, unchecked: true) == [.unchecked])
         // Short lines on a face carry no full stop (D-R8); the sentence VoiceOver says keeps it.
         #expect(FaceNote.unchecked.short == String(localized: "Closures not checked"))
@@ -194,14 +194,14 @@ import WidgetKit
         let entry = builder.entry(at: now)
         let night = try #require(entry.night)
         #expect(entry.danger == Self.danger)
-        #expect(entry.notes(night).first == .danger(Self.danger))
+        #expect(entry.notes.first == .danger(Self.danger))
         let spoken = TonightWidgetView.summary(night, entry: entry, family: .accessoryCircular)
         #expect(spoken.components(separatedBy: DangerLine.spoken(Self.danger)).count == 2, "said once: \(spoken)")
         // A closure stands instead, alone; the snapshot round trip keeps the dangers, an older one decodes without them.
         snapshot.closures["jotr"] = "Keys View Road closed"
         var closed = TonightTimeline(snapshot: snapshot, large: false)
         let closedEntry = closed.entry(at: now)
-        #expect(closedEntry.danger == nil && !closedEntry.notes(night).contains(.danger(Self.danger)))
+        #expect(closedEntry.danger == nil && !closedEntry.notes.contains(.danger(Self.danger)))
         let decoded = try JSONDecoder().decode(SavedSkySnapshot.self, from: try JSONEncoder().encode(snapshot))
         #expect(decoded.dangers == ["jotr": Self.danger] && decoded.version == SavedSkySnapshot.currentVersion)
         var object = try #require(try JSONSerialization.jsonObject(with: try JSONEncoder().encode(snapshot)) as? [String: Any])
@@ -210,14 +210,379 @@ import WidgetKit
         #expect(older.dangers == nil && older.danger(jotr) == nil)
     }
 
+    /// A widget takes its lines about getting in from the one order (`AccessLine`), and the notes go on after them
+    /// without saying any of them again; VoiceOver hears every line once, in that order.
+    @Test func aWidgetSaysAParkClosesAtNightFirst() throws {
+        let whsa = try park("whsa"), jotr = try park("jotr"), closure = "Dunes Drive closed"
+        func entry(_ park: Park, _ closures: [String: String] = [:], _ dangers: [String: String]? = nil) -> TonightEntry {
+            var snapshot = SavedSkySnapshot(parks: [park], forecasts: [:], closures: closures)
+            snapshot.dangers = dangers
+            var builder = TonightTimeline(snapshot: snapshot, large: false)
+            return builder.entry(at: now)
+        }
+        for (entry, access, notes) in [(entry(whsa), [AccessLine.closesAtNight], [FaceNote.unchecked]),
+                                       (entry(whsa, ["whsa": closure]), [.closesAtNight, .closure(closure)], []),
+                                       (entry(whsa, [:], ["whsa": Self.danger]), [.closesAtNight, .danger(Self.danger)], []),
+                                       (entry(jotr, ["jotr": closure]), [.closure(closure)], []), (entry(jotr), [], [.unchecked])] {
+            let night = try #require(entry.night)
+            #expect(entry.access == access && entry.notes.filter { $0.danger == nil } == notes)
+            // With the notes after them, the whole order is the shared one.
+            #expect(entry.access+notes.map { AccessLine.unchecked($0.short) } == AccessLine.lines(night.park, closure: entry.closure, danger: entry.shownDanger, unchecked: entry.unchecked ? FaceNote.unchecked.short : nil))
+            for family in [WidgetFamily.accessoryInline, .accessoryCircular, .systemSmall] {
+                let spoken = TonightWidgetView.summary(night, entry: entry, family: family)
+                var rest = spoken[...]
+                for line in access {
+                    let found = try #require(rest.range(of: line.spoken), "\(line.spoken) in \(spoken)")
+                    rest = rest[found.upperBound...]
+                    #expect(!rest.contains(line.spoken), "said once: \(spoken)")
+                }
+            }
+        }
+    }
+
+    /// The large widget's content stays inside its margins with two lines about getting in above the month, on an
+    /// iPhone 12 and on the smallest iPhone: no ink in the 16 pt around it, but for the Moon's glow at the side.
+    @Test func theLargeWidgetKeepsItsMargins() throws {
+        var snapshot = SavedSkySnapshot(parks: [try park("whsa")], forecasts: [:], closures: ["whsa": "Dunes Drive closed for missile testing"])
+        for checked in [["whsa"], []] {
+            snapshot.checkedParkIDs = checked
+            if checked.isEmpty { snapshot.closures = [:] }
+            var builder = TonightTimeline(snapshot: snapshot, large: true)
+            let entry = builder.entry(at: now)
+            #expect(entry.access.count == (checked.isEmpty ? 1 : 2) && entry.month != nil)
+            for size in [CGSize(width: 338, height: 354), CGSize(width: 321, height: 324)] {
+                let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: .systemLarge, entry: entry).frame(width: size.width-32, height: size.height-32)
+                    .padding(16).frame(width: size.width, height: size.height))
+                renderer.scale = 2
+                let alpha = try MoonGlyphTests.Alpha(try #require(renderer.cgImage)), margin = 30 // a point of grace: 15 of the 16, at 2x
+                let spilt = (0..<alpha.width).filter { x in (0..<margin).contains { alpha(x, $0) > 0.1 || alpha(x, alpha.height-1-$0) > 0.1 } }
+                #expect(alpha.width == Int(size.width)*2 && spilt.isEmpty, "\(size), \(entry.access.count) lines: \(spilt.count) columns")
+            }
+        }
+    }
+
+    /// "Closures not checked" is drawn, not only spoken, on the smallest widgets (also with a name on two lines, and
+    /// beside a reason that takes two: with smoke in English, alone in German) and on a Lock Screen rectangle whose
+    /// band needs two lines (narrow here, as German, Spanish and French are at full width): a face that left it
+    /// out would draw the same picture as one whose closures were checked. Not at a park that closes every night:
+    /// there the score and "Estimate" are drawn as if closures were checked, and the note is spoken.
+    /// It names no English words, so it also holds run in another language.
+    @Test func closuresNotCheckedIsNeverLeftOutForTheBasis() throws {
+        let issued = now.addingTimeInterval(-14*86400), hours = (-24..<240).map { now.timeIntervalSince1970+Double($0)*3600 }
+        let aged = Forecast(updated: issued, times: (0..<240).map { issued.timeIntervalSince1970+Double($0)*3600 }, clouds: Array(repeating: 10, count: 240))
+        let smoke = ForecastDetail(air: HourlySeries(updated: now, times: hours, values: ["aerosol_optical_depth": hours.map { _ in 1.5 }]))
+        let recent = Forecast(updated: now, times: hours, clouds: hours.map { _ in 5 })
+        for id in ["jotr", "blca", "grsm", "whsa"] {
+            for (old, smoky, fresh) in [(false, false, false), (true, false, false), (true, true, false), (false, true, true)] {
+                func picture(checked: Bool, _ family: WidgetFamily, _ size: CGSize, closure: String? = nil, danger: String? = nil) throws -> Data {
+                    var snapshot = SavedSkySnapshot(parks: [try park(id)], forecasts: old ? [id: aged] : fresh ? [id: recent] : [:], closures: closure.map { [id: $0] } ?? [:])
+                    snapshot.dangers = danger.map { [id: $0] }
+                    if smoky { snapshot.details = [id: smoke] }
+                    if checked { snapshot.checkedParkIDs = [id] }
+                    var builder = TonightTimeline(snapshot: snapshot, large: false)
+                    let entry = builder.entry(at: now), night = try #require(entry.night)
+                    // Smoke caps a score at 59 and no lower, so it is not what holds the Smokies' usual clouds down.
+                    #expect((night.smokeLabel != nil) == (smoky && (id != "grsm" || fresh)), "\(id) \(night.score.value)")
+                    // Where the face has no room left for a word, the summary still says it whole, and always what stops someone.
+                    let spoken = TonightWidgetView.summary(night, entry: entry, family: family)
+                    for line in [closure.map { AccessLine.closure($0) }, danger.map { AccessLine.danger($0) }].compactMap({ $0 }) { #expect(spoken.contains(line.spoken), "\(spoken)") }
+                    // A closure takes the notes' place on every face, so it is not asked about them.
+                    if closure == nil {
+                        // A danger alert came from a park update, so beside one closures were checked.
+                        #expect(entry.unchecked != checked && spoken.contains(FaceNote.unchecked.spoken(wrist: false)) == (!checked && danger == nil), "\(spoken)")
+                        #expect((night.cloudReason(entry.notes) != nil) == old && spoken.contains(FaceNote.oldForecast.spoken(wrist: false)) == old, "\(spoken)")
+                        if fresh { #expect(night.basis == .forecast) } else { #expect(spoken.contains(try #require(night.basisCaption(opening: !old))), "\(spoken)") }
+                    }
+                    let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: family, entry: entry).frame(width: size.width, height: size.height))
+                    return try #require(renderer.cgImage?.dataProvider?.data) as Data
+                }
+                for (family, size) in [(WidgetFamily.systemSmall, CGSize(width: 126, height: 126)), (.systemSmall, CGSize(width: 116, height: 116)),
+                                       (.accessoryRectangular, CGSize(width: 160, height: 72)), (.accessoryRectangular, CGSize(width: 130, height: 72))] {
+                    let same = try picture(checked: true, family, size) == picture(checked: true, family, size)
+                    let told = try picture(checked: true, family, size) != picture(checked: false, family, size)
+                    #expect(same && told == (id != "whsa"), "\(id) \(family) \(size.width) old \(old) smoky \(smoky)")
+                    // What really stops someone is always drawn, there too.
+                    let plain = try picture(checked: false, family, size)
+                    #expect(try picture(checked: false, family, size, closure: "Dunes Drive closed") != plain)
+                    #expect(try picture(checked: false, family, size, danger: Self.danger) != plain)
+                }
+            }
+        }
+    }
+
+    /// The short word for what a score rests on is never the band's own word, which stands just above it, and names the
+    /// smoke that holds the score down: on a full forecast and on an early look. Nil with neither.
+    @Test func theShortBasisNamesTheSmokeAndNeverTheBand() throws {
+        let hours = (-24..<240).map { now.timeIntervalSince1970+Double($0)*3600 }
+        func week(_ optical: Double) throws -> [Night] {
+            var snapshot = SavedSkySnapshot(parks: [try park("yose")], forecasts: ["yose": Forecast(updated: now, times: hours, clouds: hours.map { _ in 5 })])
+            snapshot.details = ["yose": ForecastDetail(air: HourlySeries(updated: now, times: hours, values: ["aerosol_optical_depth": hours.map { _ in optical }]))]
+            var builder = TonightTimeline(snapshot: snapshot, large: false)
+            return builder.entry(at: now).week
+        }
+        let smoky = try week(1.5), clear = try week(0.05)
+        #expect(smoky.contains { $0.basis == .forecast } && smoky.contains { $0.basis.isEarlyLook })
+        for night in smoky {
+            let smoke = try #require(night.smokeLabel), short = try #require(night.faceShortBasis)
+            #expect(short.contains(smoke) && short != night.score.band.label, "\(short)")
+        }
+        for night in clear { #expect(night.faceShortBasis != night.score.band.label && (night.faceShortBasis == nil) == (night.basis == .forecast)) }
+    }
+
+    /// "Closures not checked" never costs anyone at an accessibility text size their text size: where the widget keeps
+    /// their size with closures checked (its picture differs from the one at the largest ordinary size), it keeps it without.
+    @Test func theNoteNeverShrinksAccessibilityText() throws {
+        for id in ["jotr", "blca", "grsm"] { for side in [116.0, 126, 138] {
+            func picture(_ size: DynamicTypeSize, checked: Bool) throws -> Data {
+                var snapshot = SavedSkySnapshot(parks: [try park(id)], forecasts: [:])
+                if checked { snapshot.checkedParkIDs = [id] }
+                var builder = TonightTimeline(snapshot: snapshot, large: false)
+                let view = TonightWidgetView(previewFamily: .systemSmall, entry: builder.entry(at: now)).environment(\.dynamicTypeSize, size)
+                return try #require(ImageRenderer(content: view.frame(width: side, height: side)).cgImage?.dataProvider?.data) as Data
+            }
+            for size in [DynamicTypeSize.accessibility1, .accessibility2, .accessibility3] where try picture(size, checked: true) != picture(.xxxLarge, checked: true) {
+                #expect(try picture(size, checked: false) != picture(.xxxLarge, checked: false), "\(id) \(side) \(size)")
+            }
+        } }
+    }
+
+    /// "Closes at night" stands only where the whole line does not fit under the park's name on the small widget, never on
+    /// the Lock Screen's inline face, which names no park, nor on a wide widget; the summary always says the whole line.
+    /// Two different short forms draw two different faces only where it is drawn. It is translated in every language.
+    @Test func theShortClosingLineStandsOnlyWhereTheWholeDoesNotFit() throws {
+        func shortened(_ family: WidgetFamily, _ size: CGSize, closure: String? = nil) throws -> Bool {
+            var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park("whsa")], forecasts: [:], closures: closure.map { ["whsa": $0] } ?? [:]), large: false)
+            let entry = builder.entry(at: now), night = try #require(entry.night)
+            #expect(TonightWidgetView.summary(night, entry: entry, family: family).contains(AccessLine.closesAtNight.spoken))
+            func picture(_ words: String) throws -> Data {
+                let view = TonightWidgetView(previewFamily: family, entry: entry, closingShort: words)
+                return try #require(ImageRenderer(content: view.frame(width: size.width, height: size.height)).cgImage?.dataProvider?.data) as Data
+            }
+            return try picture("Lllll") != picture("Wwwww")
+        }
+        #expect(try shortened(.systemSmall, CGSize(width: 90, height: 116), closure: "Dunes Drive closed"))
+        #expect(try !shortened(.systemMedium, CGSize(width: 306, height: 126)) && !shortened(.systemSmall, CGSize(width: 220, height: 160), closure: "Dunes Drive closed"))
+        for width in [60.0, 160, 240] { #expect(try !shortened(.accessoryInline, CGSize(width: width, height: 20))) }
+        let english = "Closes at night"
+        for language in ["es", "de", "fr", "ja"] {
+            let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj")), bundle = try #require(Bundle(path: path))
+            let words = bundle.localizedString(forKey: english, value: nil, table: nil)
+            #expect(words != english && !words.isEmpty, "\(language)")
+        }
+    }
+
+    /// The closing line never shrinks to keep the Moon beside it, at any size of widget or text: on one line beside the
+    /// Moon it is as wide as its words, the whole ones or the short ones, at full size.
+    @Test func theClosingLineNeverShrinksForTheMoon() throws {
+        // Where ink starts and ends in some rows, split at gaps wider than a space between words: the mark, the words, the Moon.
+        func runs(_ ink: MoonGlyphTests.Alpha, _ rows: Range<Int>) -> [Range<Int>] {
+            var out: [Range<Int>] = []
+            for x in 0..<ink.width where rows.contains(where: { ink(x, $0) > 0.3 }) {
+                if let last = out.last, x-last.upperBound < 12 { out[out.count-1] = last.lowerBound..<x+1 } else { out.append(x..<x+1) }
+            }
+            return out
+        }
+        func drawn(_ view: some View, _ size: DynamicTypeSize) throws -> MoonGlyphTests.Alpha {
+            let renderer = ImageRenderer(content: view.environment(\.dynamicTypeSize, size)); renderer.scale = 2
+            return try MoonGlyphTests.Alpha(try #require(renderer.cgImage))
+        }
+        // With and without a forecast: with one, the basis takes one line and the Moon has room beside the closing line.
+        let hours = (0..<240).map { now.timeIntervalSince1970+Double($0)*3600 }
+        let entries = try [[:], ["whsa": Forecast(updated: now, times: hours, clouds: hours.map { _ in 5 })]].map { forecasts in
+            var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park("whsa")], forecasts: forecasts), large: false); return builder.entry(at: now)
+        }
+        var beside = 0
+        for entry in entries { for size in [DynamicTypeSize.large, .xLarge, .xxLarge, .xxxLarge] {
+            let full = try [AccessLine.closesAtNight.text, NightGate.shortLine].map { words in
+                let line = try drawn(Text(words).font(.caption2.weight(.medium)).fixedSize(), size)
+                let words = runs(line, 0..<line.height)
+                return (words.last?.upperBound ?? 0)-(words.first?.lowerBound ?? 0)
+            }
+            for side in [116.0, 126, 138, 150] {
+                let ink = try drawn(TonightWidgetView(previewFamily: .systemSmall, entry: entry).frame(width: side, height: side), size)
+                // The first row of ink under the words: one row of text, or two.
+                guard let top = (0..<ink.height).first(where: { y in (40..<140).contains { ink($0, y) > 0.3 } }),
+                      let end = (top..<ink.height).first(where: { y in !(40..<140).contains { ink($0, y) > 0.3 } }),
+                      let next = (end..<ink.height).first(where: { y in (40..<140).contains { ink($0, y) > 0.3 } }),
+                      let after = (next..<ink.height).first(where: { y in !(40..<140).contains { ink($0, y) > 0.3 } }), Double(after-next) > 1.6*Double(end-top) else { continue }
+                let line = runs(ink, top..<end)
+                // The Moon: a disc of its own at the far edge (18 pt, so about 36 px), never the last word reaching that edge.
+                guard line.count >= 3, let moon = line.last, moon.upperBound >= ink.width-8, (24...52).contains(moon.count) else { continue }
+                beside += 1
+                let words = line[line.count-2].upperBound-line[1].lowerBound
+                #expect(full.contains { abs($0-words) <= 4 }, "\(size) \(side): \(words) of \(full)")
+            }
+        } }
+        #expect(beside > 0)
+    }
+
+    /// Where a closure stands, the small widget draws it at every text size and screen scale, under "Park closes at
+    /// night" where the park closes at night: no face is cut at its top.
+    @Test func anAlertIsDrawnAtEveryTextSize() throws {
+        let sizes: [DynamicTypeSize] = [.large, .xLarge, .xxLarge, .xxxLarge, .accessibility1, .accessibility2, .accessibility3, .accessibility4, .accessibility5]
+        for id in ["whsa", "blca", "jotr"] { for size in sizes { for side in [116.0, 126, 138] { for scale in [2.0, 3] {
+            func drawn(_ closure: String) throws -> MoonGlyphTests.Alpha {
+                var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park(id)], forecasts: [:], closures: [id: closure]), large: false)
+                // Inside 20 pt of room, so a face that only fits exactly is told from one that spills over its frame.
+                let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: .systemSmall, entry: builder.entry(at: now)).environment(\.dynamicTypeSize, size).frame(width: side, height: side).padding(20))
+                renderer.scale = scale
+                return try MoonGlyphTests.Alpha(try #require(renderer.cgImage))
+            }
+            let a = try drawn("Dunes Drive closed"), b = try drawn("Dunes Loop closed"), place = "\(id) \(size) \(side) @\(Int(scale))x"
+            func inked(_ y: Int) -> Bool { (0..<a.width).contains { a($0, y) > 0.3 } }
+            // The closure is drawn where the two pictures differ (two closures of nearly the same length, so nothing
+            // else moves); its line starts at the clear row above that.
+            guard let first = (0..<a.height).first(where: { y in (0..<a.width).contains { abs(a($0, y)-b($0, y)) > 0.3 } }) else {
+                Issue.record("\(place): the closure is not drawn"); continue
+            }
+            var top = first; while top > 0, inked(top-1) { top -= 1 }
+            let edge = Int(20*scale)
+            #expect(top >= edge, "\(place): the closure is cut at the top")
+            // "Park closes at night" stands above it: ink inside the frame above the closure's first line (a few rows
+            // above where the two differ, for the closure's own capitals).
+            if id == "whsa" { #expect((edge..<max(edge, first-Int(3*scale))).contains { inked($0) }, "\(place): no closing line above the closure") }
+        } } } }
+    }
+
+    /// A closure that fits in two lines is never cut short to keep "Estimate", which is still spoken: two closures that
+    /// differ only in their last word draw two faces, at every size of the small widget.
+    @Test func aClosureOfTwoLinesIsNeverCut() throws {
+        for id in ["whsa", "jotr", "blca"] { for side in [116.0, 126, 138] { for size in [DynamicTypeSize.large, .xLarge, .xxLarge, .xxxLarge] {
+            func picture(_ closure: String) throws -> Data {
+                var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park(id)], forecasts: [:], closures: [id: closure]), large: false)
+                let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: .systemSmall, entry: builder.entry(at: now)).environment(\.dynamicTypeSize, size).frame(width: side, height: side))
+                renderer.scale = 2
+                return try #require(renderer.cgImage?.dataProvider?.data) as Data
+            }
+            #expect(try picture("Dunes Drive closed for missile testing") != picture("Dunes Drive closed for missile work"), "\(id) \(side) at \(size)")
+        } } }
+        // The medium face too, beside "Park closes at night" (White Sands) or alone, at every ordinary text size, down
+        // to the smaller iPads' 109 pt inside the margins: the week's scores and the larger text give way first.
+        for id in ["whsa", "jotr", "blca"] { for size in [DynamicTypeSize.large, .xLarge, .xxLarge, .xxxLarge] { for (width, height) in [(273.5, 109.0), (289, 116), (306, 126)] {
+            func picture(_ closure: String) throws -> Data {
+                var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park(id)], forecasts: [:], closures: [id: closure]), large: false)
+                let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: .systemMedium, entry: builder.entry(at: now)).environment(\.dynamicTypeSize, size).frame(width: width, height: height))
+                renderer.scale = 2
+                return try #require(renderer.cgImage?.dataProvider?.data) as Data
+            }
+            #expect(try picture("Dunes Drive closed for missile testing") != picture("Dunes Drive closed for missile work"), "medium \(id) \(size) \(width) by \(height)")
+        } } }
+    }
+
+    /// The same under a clear-air forecast, where no basis line takes the room: at White Sands the closure is the second
+    /// line about getting in, under "Park closes at night", and is never cut to one line to keep the notes under the
+    /// park's name. Two closures that differ only in their last word draw two faces, at every size of the small widget
+    /// and every ordinary text size.
+    @Test func aClosureUnderTheClosingLineIsNeverCutBesideAForecast() throws {
+        let hours = (0..<240).map { now.timeIntervalSince1970+Double($0)*3600 }
+        let forecasts = ["whsa": Forecast(updated: now, times: hours, clouds: hours.map { _ in 5 })]
+        for side in [116.0, 126, 138] { for size in [DynamicTypeSize.small, .medium, .large, .xLarge, .xxLarge, .xxxLarge] {
+            func picture(_ closure: String) throws -> Data {
+                var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park("whsa")], forecasts: forecasts, closures: ["whsa": closure]), large: false)
+                let entry = builder.entry(at: now)
+                #expect(entry.night?.basis == .forecast, "the forecast is read")
+                let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: .systemSmall, entry: entry).environment(\.dynamicTypeSize, size).frame(width: side, height: side))
+                renderer.scale = 2
+                return try #require(renderer.cgImage?.dataProvider?.data) as Data
+            }
+            #expect(try picture("Dunes Drive closed for missile testing") != picture("Dunes Drive closed for missile work"), "whsa \(side) at \(size)")
+        } }
+    }
+
+    /// No closure or danger alert is drawn under 9 pt on the small or medium face, at any text size, down to the
+    /// smallest each is drawn at. Measured where it is drawn: two alerts that differ in one letter, "d" for "b" (the same
+    /// width, so the face lays out alike), differ over that letter's height, which must reach its height at 9 pt.
+    @Test func anAlertIsNeverDrawnUnderNinePoints() throws {
+        func image(_ view: some View) throws -> CGImage { let renderer = ImageRenderer(content: view); renderer.scale = 3; return try #require(renderer.cgImage) }
+        /// The rows of the first run where the two pictures differ.
+        func rows(_ a: CGImage, _ b: CGImage) throws -> Int {
+            let one = try MoonGlyphTests.Alpha(a), two = try MoonGlyphTests.Alpha(b)
+            guard one.width == two.width, one.height == two.height else { return -1 }
+            var run = 0
+            for y in 0..<one.height {
+                if (0..<one.width).contains(where: { abs(one($0, y)-two($0, y)) > 0.3 }) { run += 1 } else if run > 0 { break }
+            }
+            return run
+        }
+        func word(_ text: String) throws -> CGImage { try image(Text(text).font(.system(size: 9, weight: .medium)).fixedSize()) }
+        let nine = try rows(word("Floob"), word("Flood"))
+        try #require(nine > 0, "b and d set to different widths")
+        // The closing line's floor: caption 2, its smallest style, is 11 pt at the smallest text size.
+        #expect(11*TonightWidgetView.leastAccessScale >= 9)
+        var caption2: CGFloat = 0
+        _ = try image(Caption2Size { caption2 = $0 }.environment(\.dynamicTypeSize, .xSmall))
+        #expect(caption2 >= 11)
+        let faces: [(WidgetFamily, [(Double, Double)])] = [(.systemSmall, [(116, 116), (126, 126), (138, 138)]), (.systemMedium, [(273.5, 109), (289, 116), (306, 126)])]
+        for id in ["whsa", "jotr"] { for (family, sides) in faces { for (width, height) in sides {
+            for size in [DynamicTypeSize.large, .xLarge, .xxLarge, .xxxLarge, .accessibility3] {
+                for (kind, one, two) in [("closure", "Dunes Drive closed for missile testing", "Dunes Drive closeb for missile testing"),
+                                         ("danger", "Flash Flood Warning until 9 p.m.", "Flash Floob Warning until 9 p.m.")] {
+                    func face(_ line: String) throws -> CGImage {
+                        var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park(id)], forecasts: [:]), large: false)
+                        var entry = builder.entry(at: now)
+                        if kind == "closure" { entry.closure = line } else { entry.danger = line }
+                        return try image(TonightWidgetView(previewFamily: family, entry: entry).environment(\.dynamicTypeSize, size).frame(width: width, height: height))
+                    }
+                    let drawn = try rows(face(one), face(two))
+                    #expect(drawn >= nine-1, "\(id) \(kind) \(family) \(width) by \(height) at \(size): \(drawn) rows, 9 pt is \(nine)")
+                }
+            }
+        } } }
+    }
+
+    /// The medium widget stays inside its frame down to the smallest it is drawn at (305.5 by 141 pt on the smaller
+    /// iPads, 109 pt high inside the margins): no ink on its top or bottom row, at every ordinary text size.
+    @Test func theMediumWidgetStaysInsideItsFrame() throws {
+        for id in ["whsa", "jotr", "blca"] { for closure in [nil, "Dunes Drive closed for missile testing"] {
+            for size in [DynamicTypeSize.large, .xLarge, .xxLarge, .xxxLarge] { for (width, height) in [(273.5, 109.0), (289, 116), (306, 126)] {
+                var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park(id)], forecasts: [:], closures: closure.map { [id: $0] } ?? [:]), large: false)
+                let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: .systemMedium, entry: builder.entry(at: now)).environment(\.dynamicTypeSize, size).frame(width: width, height: height).padding(20))
+                renderer.scale = 2
+                let ink = try MoonGlyphTests.Alpha(try #require(renderer.cgImage))
+                // Inside 20 pt of room: a face that fits exactly touches its frame, one that spills over draws outside it.
+                let edge = 40
+                let outside = (Array(0..<edge) + Array(ink.height-edge..<ink.height)).first { y in (0..<ink.width).contains { ink($0, y) > 0.3 } }
+                #expect(outside == nil, "\(id) \(closure ?? "open") \(size) \(width) by \(height): ink on row \(outside ?? 0), outside the frame")
+            } }
+        } }
+        // At the default text size the basis line stands at every size: the same score on usual clouds and on an early look
+        // draws two faces.
+        let plain = try #require({ var b = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park("whsa")], forecasts: [:]), large: false); return b.entry(at: now) }())
+        let night = try #require(plain.night)
+        for (width, height) in [(273.5, 109.0), (289, 116), (306, 126)] {
+            func picture(_ basis: CloudBasis) throws -> Data {
+                let score = DarknessScore(value: 56, moonPoints: 20, cloudPoints: 12, bortlePoints: 14, lengthPoints: 10, basis: basis)
+                let entry = TonightEntry(date: plain.date, night: Night(park: night.park, sky: night.sky, score: score, cloudCover: nil, forecastUpdated: nil), nightVision: false, week: plain.week)
+                let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: .systemMedium, entry: entry).frame(width: width, height: height)); renderer.scale = 2
+                return try #require(renderer.cgImage?.dataProvider?.data) as Data
+            }
+            #expect(try picture(.usual) != picture(.blended(weight: 0.5, leadDays: 6)), "\(width) by \(height)")
+        }
+    }
+
+    /// The small widget of a park that closes at night says what its score rests on at every size, in two wordings drawn
+    /// as two faces, with no alert and with a short one.
+    @Test func theClosingLineKeepsWhatTheScoreRestsOn() throws {
+        func picture(_ basis: CloudBasis, _ side: Double, _ closure: String?) throws -> Data {
+            var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park("whsa")], forecasts: [:], closures: closure.map { ["whsa": $0] } ?? [:]), large: false)
+            let entry = builder.entry(at: now), plain = try #require(entry.night)
+            let score = DarknessScore(value: 56, moonPoints: 20, cloudPoints: 12, bortlePoints: 14, lengthPoints: 10, basis: basis)
+            let other = TonightEntry(date: entry.date, night: Night(park: plain.park, sky: plain.sky, score: score, cloudCover: nil, forecastUpdated: nil), nightVision: false, closure: closure)
+            return try #require(ImageRenderer(content: TonightWidgetView(previewFamily: .systemSmall, entry: other).frame(width: side, height: side)).cgImage?.dataProvider?.data) as Data
+        }
+        // Beside a closure on the smallest widget the basis gives way to it (and is still spoken).
+        for side in [116.0, 126, 138] { for closure in [nil, "Road closed"] where closure == nil || side > 116 {
+            #expect(try picture(.usual, side, closure) != picture(.blended(weight: 0.5, leadDays: 6), side, closure), "\(side) \(closure ?? "")")
+        } }
+    }
+
     /// B-R6: before the app has written any snapshot, a widget set to a national park says its closures
     /// are not checked; a place the Park Service does not run never does.
     @Test func aWidgetWithNoSnapshotCallsAParksClosuresUnchecked() throws {
         let jotr = try park("jotr")
         var builder = TonightTimeline(snapshot: nil, large: false, pinned: jotr)
         let entry = builder.entry(at: now)
-        let night = try #require(entry.night)
-        #expect(entry.unchecked && entry.notes(night).contains(.unchecked))
+        #expect(entry.night != nil && entry.unchecked && entry.notes.contains(.unchecked))
         var object = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(jotr)) as? [String: Any])
         object["id"] = Park.spotPrefix+"test"
         object["nps"] = nil; object["apiCode"] = nil // the same code under its older name
@@ -335,7 +700,7 @@ import WidgetKit
         let entry = builder.entry(at: now)
         let night = try #require(entry.night)
         #expect(entry.unchecked)
-        #expect(entry.notes(night) == [.unchecked])
+        #expect(entry.notes == [.unchecked])
         #expect(TonightWidgetView.summary(night, entry: entry, family: .systemSmall).contains(String(localized: "Closures not checked.")))
         #expect(FaceNote.unchecked.short == String(localized: "Closures not checked"))
         var checked = SavedSkySnapshot(parks: [jotr], forecasts: [:])
@@ -353,19 +718,78 @@ import WidgetKit
         var builder = TonightTimeline(snapshot: snapshot, large: false)
         let entry = builder.entry(at: now)
         let night = try #require(entry.night)
-        #expect(entry.cloudsOld && entry.notes(night) == [.oldForecast])
+        #expect(entry.cloudsOld && entry.notes == [.oldForecast])
         let spoken = TonightWidgetView.summary(night, entry: entry, family: .accessoryCircular)
         #expect(spoken.contains(String(localized: "Open Nyx to refresh.")))
         // With Cloud forecasts off, the switch is named instead.
         snapshot.forecastsOff = true
         var off = TonightTimeline(snapshot: snapshot, large: false)
         let offEntry = off.entry(at: now)
-        #expect(offEntry.notes(night) == [.forecastsOff])
+        #expect(offEntry.notes == [.forecastsOff])
         #expect(TonightWidgetView.summary(night, entry: offEntry, family: .accessoryCircular).contains(String(localized: "Cloud forecasts are off in Your privacy.")))
         // A fresh forecast says nothing.
         let fresh = SavedSkySnapshot(parks: [jotr], forecasts: ["jotr": Forecast(updated: now, times: hours, clouds: hours.map { _ in 10 })])
         var current = TonightTimeline(snapshot: fresh, large: false)
         #expect(!current.entry(at: now).cloudsOld)
+    }
+
+    /// B4-6: a saved spot's old forecast while "Clouds at your saved spots" is off asks for nothing, since
+    /// opening Nyx fetches none; a park's still does, and so does the spot's with the switch on.
+    @Test func aSpotsOldForecastAsksForNothingWhileItsSwitchIsOff() throws {
+        let jotr = try park("jotr"), refresh = String(localized: "Open Nyx to refresh.")
+        var object = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(jotr)) as? [String: Any])
+        object["id"] = Park.spotPrefix+"test"
+        object["nps"] = nil; object["apiCode"] = nil // the same code under its older name
+        let spot = try JSONDecoder().decode(Park.self, from: JSONSerialization.data(withJSONObject: object))
+        let issued = now.addingTimeInterval(-2*86400)
+        let hours = (0..<240).map { issued.timeIntervalSince1970 + Double($0)*3600 }
+        let old = Forecast(updated: issued, times: hours, clouds: hours.map { _ in 10 })
+        func spoken(_ place: Park, off: Bool?) throws -> (notes: [FaceNote], words: String) {
+            var snapshot = SavedSkySnapshot(parks: [place], forecasts: [place.id: old])
+            snapshot.checkedParkIDs = [place.id]
+            snapshot.spotForecastsOff = off
+            // As the widget reads it, from disk.
+            snapshot = try JSONDecoder().decode(SavedSkySnapshot.self, from: JSONEncoder().encode(snapshot))
+            var builder = TonightTimeline(snapshot: snapshot, large: false)
+            let entry = builder.entry(at: now), night = try #require(entry.night)
+            return (entry.notes, TonightWidgetView.summary(night, entry: entry, family: .accessoryCircular))
+        }
+        let off = try spoken(spot, off: true)
+        #expect(off.notes == [.oldSpotForecast])
+        #expect(off.words.contains(Sentences.end(String(localized: "No recent forecast"))) && !off.words.contains(refresh), "\(off.words)")
+        for other in [try spoken(spot, off: nil), try spoken(spot, off: false), try spoken(jotr, off: true)] {
+            #expect(other.notes == [.oldForecast] && other.words.contains(refresh), "\(other.words)")
+        }
+        // The wrist's own words, the same way; the short line is the same with the switch on or off.
+        #expect(FaceNote.oldSpotForecast.spoken(wrist: true) == FaceNote.oldSpotForecast.spoken(wrist: false))
+        #expect(FaceNote.oldSpotForecast.short == FaceNote.oldForecast.short)
+        // Cloud forecasts off is said first: it holds for every place.
+        #expect(FaceNote.notes(cloudsOld: true, dataDiffers: false, forecastsOff: true, spotCloudsOff: true) == [.forecastsOff])
+    }
+
+    /// Why there is no cloud forecast is said once: "Cloud forecasts off" or "No recent forecast" in the place of
+    /// "Cloud forecast unavailable", on the face and in VoiceOver; the other notes keep their lines.
+    @Test func theReasonTakesThePlaceOfForecastUnavailable() throws {
+        let jotr = try park("jotr"), unavailable = String(localized: "Cloud forecast unavailable")
+        let issued = now.addingTimeInterval(-20*86400), hours = (0..<240).map { issued.timeIntervalSince1970+Double($0)*3600 }
+        var snapshot = SavedSkySnapshot(parks: [jotr], forecasts: ["jotr": Forecast(updated: issued, times: hours, clouds: hours.map { _ in 10 })])
+        for off in [false, true] {
+            snapshot.forecastsOff = off
+            var builder = TonightTimeline(snapshot: snapshot, large: false)
+            let entry = builder.entry(at: now), night = try #require(entry.night), reason: FaceNote = off ? .forecastsOff : .oldForecast
+            #expect(night.basisLabel == unavailable && entry.notes == [.unchecked, reason])
+            #expect(night.faceBasis(entry.notes).line == reason.short && night.faceBasis(entry.notes).notes == [.unchecked])
+            let spoken = TonightWidgetView.summary(night, entry: entry, family: .systemSmall), caption = try #require(night.basisCaption(opening: false))
+            #expect(!spoken.contains(unavailable) && spoken.contains(reason.spoken(wrist: false)) && spoken.contains(caption), "\(spoken)")
+            // With no such note the line and the sentence stay.
+            #expect(night.faceBasis([.unchecked]).line == unavailable && night.widgetSummary(closure: nil).contains(unavailable))
+        }
+        // An early look or a full forecast keeps its own words beside an old forecast's note.
+        let recent = now.addingTimeInterval(-2*86400), soon = (0..<240).map { recent.timeIntervalSince1970+Double($0)*3600 }
+        snapshot = SavedSkySnapshot(parks: [jotr], forecasts: ["jotr": Forecast(updated: recent, times: soon, clouds: soon.map { _ in 10 })])
+        var builder = TonightTimeline(snapshot: snapshot, large: false)
+        let entry = builder.entry(at: now), night = try #require(entry.night)
+        #expect(night.basis != .usual && night.faceBasis(entry.notes).line == night.basisNote && night.faceBasis(entry.notes).notes == entry.notes)
     }
 
     @Test func aWidgetNotesNoTrueDarkness() throws {
@@ -377,16 +801,27 @@ import WidgetKit
         let entry = builder.entry(at: june)
         let night = try #require(entry.night)
         #expect(night.sky.darkHours == 0)
-        #expect(entry.notes(night) == [.noDarkness])
-        // No true darkness leads, as on the watch's faces, before closures not checked.
+        // With the score, where the basis stands on other nights, so no note can push it off the face (P6).
+        let reason = String(localized: "No true darkness")
+        #expect(night.faceShortBand == reason && night.faceBasisNote == reason && entry.notes.isEmpty)
+        #expect(night.faceBand.hasPrefix(night.score.band.label) && night.faceBand.localizedCaseInsensitiveContains(reason))
         var unchecked = TonightTimeline(snapshot: SavedSkySnapshot(parks: [dena], forecasts: [:]), large: false)
-        #expect(unchecked.entry(at: june).notes(night) == [.noDarkness, .unchecked])
-        #expect(FaceNote.noDarkness.short == String(localized: "No true darkness"))
-        // Spoken by the night's own words (`Night.widgetSummary`), never twice.
-        #expect(!FaceNote.noDarkness.spokenAfterSummary)
+        let face = unchecked.entry(at: june)
+        #expect(face.notes == [.unchecked] && face.night?.faceShortBand == reason)
+        // Any other night keeps its basis.
+        let december = try #require(dena.calendar.date(from: DateComponents(year: 2026, month: 12, day: 20, hour: 22)))
+        let dark = try #require(builder.entry(at: december).night)
+        #expect(dark.faceBand == dark.bandWithBasis && dark.faceShortBand == dark.compactBandLabel && dark.faceBasisNote == dark.basisNote)
     }
 }
 private extension FaceNote {
     /// Every note's short line, a danger alert's with an illustrative headline.
-    static var allShort: [String] { [FaceNote.noDarkness, .unchecked, .versionsDiffer, .oldForecast, .forecastsOff].map(\.short) }
+    static var allShort: [String] { [FaceNote.unchecked, .versionsDiffer, .oldForecast, .oldSpotForecast, .forecastsOff].map(\.short) }
+}
+
+/// The size caption 2 is drawn at, as SwiftUI resolves it here.
+private struct Caption2Size: View {
+    @Environment(\.fontResolutionContext) private var context
+    let found: (CGFloat) -> Void
+    var body: some View { let _ = found(Font.caption2.resolve(in: context).pointSize); Color.black.frame(width: 4, height: 4) }
 }

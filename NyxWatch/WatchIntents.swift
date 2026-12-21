@@ -95,7 +95,7 @@ nonisolated enum WristTonightAnswer {
     /// out. Only the clouds are the wrist's own: when the iPhone sent them.
     static func dialog(_ night: Night, context: WatchContext?, now: Date, voiceOnly: Bool = false) -> String {
         TonightAnswer(night: night, closure: context?.closures[night.park.id], danger: context?.danger(night.park), clouds: clouds(night, context: context, now: now),
-                      smokeNote: context?.smokeNote(night.park, night: night), unchecked: context?.alertsNote(night.park)).dialog(voiceOnly: voiceOnly)
+                      smokeNote: context?.smokeNote(night.park, night: night), unchecked: WatchContext.alertsNote(night.park, from: context)).dialog(voiceOnly: voiceOnly)
     }
     /// What the clouds rest on, honestly: the forecast and when the iPhone sent it, or why there is none.
     static func clouds(_ night: Night, context: WatchContext?, now: Date) -> String {

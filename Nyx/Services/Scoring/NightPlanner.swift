@@ -179,7 +179,9 @@ nonisolated struct NightPlanner: Sendable {
     /// page's "Darker on…", Tonight's capsule, Best nights, the river's "Best night", With the lights
     /// out, Siri and Vision Pro's nights ahead. A whole lunar cycle, so the next new Moon is always in it.
     static let horizon = 30
-    /// Best first, by score, after one rule: a night that counts no clouds at all (no forecast and no
+    /// A park that closes to the public every night (`Place.closesAtNight`) comes after every place open
+    /// at night, whatever the scores (`openAtNightFirst`): it is never the answer to "where should I go".
+    /// Then best first, by score, after one rule: a night that counts no clouds at all (no forecast and no
     /// usual clouds it can use: "Moon and darkness only") comes after every night that counts them.
     /// Such a night can read 97 on any moonless night, so it is never named over a night whose sky is
     /// known (`countsCloudsFirst`). Every other night's score already counts clouds (forecast, early
@@ -196,6 +198,7 @@ nonisolated struct NightPlanner: Sendable {
     /// ("within half a point") is not transitive, so a sort could name a different best night
     /// for the same nights given in another order.
     static func better(_ a: Night, _ b: Night) -> Bool {
+        if let first = openAtNightFirst(a, b) { return first }
         if let first = countsCloudsFirst(a, b) { return first }
         if a.score.value != b.score.value { return a.score.value > b.score.value }
         let ga = glowRank(a.park.id), gb = glowRank(b.park.id)
@@ -212,8 +215,25 @@ nonisolated struct NightPlanner: Sendable {
         if a.id != b.id { return a.id < b.id }
         return a.park.name < b.park.name
     }
+    /// Whether `a` goes first because its park is open at night and `b`'s closes to the public every night
+    /// (or the reverse); nil when both or neither do, so it never orders one park's own nights: its best
+    /// night, stretch and "Darker on…" are unchanged. First in both `better`s, before the cloud rule: an
+    /// open sky whose clouds are unknown may still be an answer, a closed gate never is. An alert closure,
+    /// which is often one road and may lift, costs `closurePenalty` instead.
+    static func openAtNightFirst(_ a: Night, _ b: Night) -> Bool? {
+        a.park.closesAtNight == b.park.closesAtNight ? nil : b.park.closesAtNight
+    }
+    /// A list ranked by `better`, parted where the parks that close every night begin, for the small heading over
+    /// them ("Listed last"). Both parts keep the list's order; never sort either again. No second part, and so no
+    /// heading, where it would be untrue: in a list in another order (by name or distance), where an open place
+    /// comes after such a park, and where no open place stands above them.
+    static func partedAtNight<Row>(_ ranked: [Row], park: (Row) -> Park) -> (open: [Row], last: [Row]) {
+        guard let first = ranked.firstIndex(where: { park($0).closesAtNight }), first > ranked.startIndex,
+              ranked[first...].allSatisfy({ park($0).closesAtNight }) else { return (ranked, []) }
+        return (Array(ranked[..<first]), Array(ranked[first...]))
+    }
     /// Whether `a` goes first because it counts clouds and `b` does not (or the reverse); nil when both
-    /// or neither count them. First in both `better`s, so no closure or score lifts such a night past one.
+    /// or neither count them. Before any score in both `better`s, so no closure or score lifts such a night past one.
     static func countsCloudsFirst(_ a: Night, _ b: Night) -> Bool? {
         let ca = a.score.cloudPoints != nil, cb = b.score.cloudPoints != nil
         return ca == cb ? nil : ca
@@ -232,13 +252,15 @@ nonisolated struct NightPlanner: Sendable {
     /// reminder announces), so every such surface picks the same night; the score shown never changes. A
     /// closed road beats a slightly darker sky every time. What claims the darkest (Tonight's answer,
     /// the map's darkest, the watch, the Tonight control, Ask Nyx's parks nearby) ranks the sky alone
-    /// with `better(_:_:)` and shows the closure beside the score. Both put a night that counts no
-    /// clouds after every night that counts them (`countsCloudsFirst`).
+    /// with `better(_:_:)` and shows the closure beside the score. Both put a park that closes every night
+    /// after every open one (`openAtNightFirst`), then a night that counts no clouds after every night
+    /// that counts them (`countsCloudsFirst`).
     static let closurePenalty = 10
     /// `better`, with each closed park's nights `closurePenalty` points down (`closures`: park id →
-    /// closure, as the app words it), after the same cloud rule, so a closure never lifts a night that
+    /// closure, as the app words it), after the same two rules, so a closure never lifts a night that
     /// counts no clouds over a closed park's night that counts them.
     static func better(_ a: Night, _ b: Night, closures: [String: String]) -> Bool {
+        if let first = openAtNightFirst(a, b) { return first }
         if let first = countsCloudsFirst(a, b) { return first }
         let va = a.score.value-(closures[a.park.id] == nil ? 0 : closurePenalty), vb = b.score.value-(closures[b.park.id] == nil ? 0 : closurePenalty)
         if va != vb { return va > vb }
@@ -277,9 +299,10 @@ nonisolated struct NightPlanner: Sendable {
         return end > start ? DateInterval(start: start, end: end) : nil
     }
     /// Whether a night is worth surfacing in a Smart Stack at all, on iPhone and on the watch alike:
-    /// some true darkness, and Good or better with a full cloud forecast, Excellent without one.
+    /// some true darkness, and Good or better with a full cloud forecast, Excellent without one. Never at
+    /// a park that closes every night: a card that rises at dusk says "go now".
     static func worthSurfacing(_ night: Night) -> Bool {
-        night.sky.darkHours > 0 && night.score.value >= (night.score.hasForecast ? ScoreBand.good : ScoreBand.excellent).minimum
+        !night.park.closesAtNight && night.sky.darkHours > 0 && night.score.value >= (night.score.hasForecast ? ScoreBand.good : ScoreBand.excellent).minimum
     }
     /// How strongly the widget should rise at `date`: 0 outside every dusk window, else the
     /// night's score (0.6...1.0) and the time left in its window. WidgetKit compares scores only

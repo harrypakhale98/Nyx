@@ -16,7 +16,7 @@ struct StartingPointPanel: View {
     /// Off where the panel opens a column (Tonight's right column on a wide iPad).
     var rule=true
     /// On where the screen already asks "Where do you start from?" above (Tonight's first run), which
-    /// says location is off itself: the panel then does not say it a second time.
+    /// says location is off itself and offers Near me: the panel then says and offers neither a second time.
     var askedAbove=false
     /// Opens the starting-point picker.
     let choose:()->Void
@@ -80,6 +80,7 @@ struct StartingPointPanel: View {
     /// Near me (or Settings when location is off), always in words: it is the main way into location.
     @ViewBuilder private var locationControl:some View {
         if location.locating { ProgressView().accessibilityLabel("Finding your location") }
+        else if askedAbove { EmptyView() }
         else if location.denied { Button { if let url=URL(string:UIApplication.openSettingsURLString) { openURL(url) } } label:{ Label("Settings",systemImage:"location.slash").font(.subheadline).frame(minHeight:30) }.secondaryAction().fixedSize(horizontal:!typeSize.isAccessibilitySize,vertical:true).accessibilityLabel("Turn on location in Settings").accessibilityInputLabels([Text("Settings"),Text("Turn on location")]) }
         else if location.latitude==nil { Button { nearMe() } label:{ Label("Near me",systemImage:"location").font(.subheadline).frame(minHeight:30) }.secondaryAction().fixedSize(horizontal:!typeSize.isAccessibilitySize,vertical:true).accessibilityLabel("Use my location").accessibilityInputLabels([Text("Near me"),Text("Use my location")]) }
     }
@@ -127,3 +128,7 @@ struct StartingPointSheets: ViewModifier {
     /// The explainer only before iOS's first prompt; once answered, Near me just finds you.
     static func nearMe(_ model:PlanModel,explain:()->Void) { if model.location.needsPermission { explain() } else { model.location.request() } }
 }
+
+#Preview("Starting point") { StartingPointPanel(choose:{},nearMe:{}).padding().background(.black).environment(PlanModel()).preferredColorScheme(.dark) }
+#Preview("Starting point • Near me asked above") { StartingPointPanel(askedAbove:true,choose:{},nearMe:{}).padding().background(.black).environment(PlanModel()).preferredColorScheme(.dark) }
+#Preview("Starting point • AX5") { ScrollView { StartingPointPanel(choose:{},nearMe:{}).padding() }.background(.black).environment(PlanModel()).dynamicTypeSize(.accessibility5).preferredColorScheme(.dark) }

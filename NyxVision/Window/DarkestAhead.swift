@@ -4,8 +4,8 @@ import SwiftUI
 /// night above is. A tap opens that night in the planner, as the ornament's arrows would, and the
 /// night on show is marked. Nights without a full cloud forecast say so in the iPhone's words:
 /// "Early look" or "Estimate" under the score, and the first of them explained beneath. A park
-/// closure is marked on every night ("Closure alert", its words above and in VoiceOver), and a
-/// night smoke holds down says so, as the iPhone's rows do.
+/// closure is marked on every night ("Closure alert", its words above and in VoiceOver), as is a park
+/// that closes every night, and a night smoke holds down says so, as the iPhone's rows do.
 struct DarkestAhead: View {
     @Environment(VisionModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -37,20 +37,21 @@ struct DarkestAhead: View {
                     Text(night.compactBandLabel).font(.callout).foregroundStyle(palette.muted)
                 }
                 HStack(spacing: 8) {
-                    // The phase as a symbol, swapped by name for the southern sky (American Samoa), as on every device.
-                    Image(systemName: night.sky.moon.symbolName(southern: night.park.latitude < 0)).foregroundStyle(palette.ink)
+                    // The phase as Nyx draws it, its other side lit in the southern sky (American Samoa), as on every device.
+                    MoonGlyph(phase: night.sky.moon, southern: night.park.latitude < 0).foregroundStyle(palette.ink)
                     Text(night.sky.moon.litText).font(.subheadline).foregroundStyle(palette.muted)
                 }
                 if let smoke = night.smokeLabel { Text(smoke).font(.subheadline).foregroundStyle(palette.muted) }
-                // The closure's own words stand above the score; each night carries the mark.
-                if inputs.closure(park) != nil {
-                    VisionCaution(text: Text("Closure alert")).font(.subheadline)
+                // The closure's own words stand above the score; each night carries the mark, after the
+                // park's nightly closing where it has one (`AccessLine`'s order).
+                ForEach(AccessLine.lines(park, closure: inputs.closure(park)), id: \.self) { line in
+                    VisionCaution(line: line, short: line == .closesAtNight ? nil : Text("Closure alert")).font(.subheadline)
                 }
             }
             // One height for the row, as the night's fact cells.
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(18)
-            .background(background, in: .rect(cornerRadius: 20))
+            .background(palette.cardFill, in: .rect(cornerRadius: 20))
             .overlay(RoundedRectangle(cornerRadius: 20).stroke(chosen ? palette.ink : palette.line, lineWidth: chosen ? 2 : 0.5))
             .contentShape(.hoverEffect, .rect(cornerRadius: 20))
         }
@@ -58,9 +59,17 @@ struct DarkestAhead: View {
         .hoverEffect()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(name(pick)))
-        .accessibilityValue(Text(verbatim: Sentences.join([Sentences.end(night.scoreWithBasis)]+inputs.spoken(park, night: night))))
+        .accessibilityValue(Text(verbatim: spoken(night, inputs: inputs)))
         .accessibilityHint(Text("Shows this night in the planner"))
         .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
+    }
+    /// What the card draws, in its order: the score, how much of the Moon is lit, smoke that holds the score
+    /// down, then the closing and the closure. That smoke is not counted is added only where the night above,
+    /// which draws why for itself, counts it.
+    private func spoken(_ night: Night, inputs: ScoreInputs) -> String {
+        let above = model.plan.flatMap { $0.park.id == park.id ? inputs.smokeNote(park, night: $0.night) : nil }
+        let drawn = [night.scoreWithBasis, night.sky.moon.litText, night.smokeLabel].compactMap { $0.map { Sentences.end($0) } }
+        return Sentences.join(drawn+inputs.spokenAccess(park, night: night, smokeDrawn: above != nil))
     }
     private func name(_ pick: NightsAhead.Pick) -> String {
         pick.offset == 0 ? String(localized: "Tonight") : park.dayLabel(pick.night.id)
@@ -80,12 +89,6 @@ struct DarkestAhead: View {
             .foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
         }
-    }
-    /// As the night's fact cells: a full material on glass, a solid panel under Reduce
-    /// Transparency, and nothing in night vision, where the window's dark panel shows.
-    private var background: AnyShapeStyle {
-        if palette.nightVision { return AnyShapeStyle(Color.clear) }
-        return palette.solid ? AnyShapeStyle(palette.solidPanel) : AnyShapeStyle(.regularMaterial)
     }
 }
 
@@ -108,6 +111,12 @@ private struct AheadPreview: View {
 #Preview("Darkest ahead, no true darkness: Denali in June") {
     let model = VisionModel(now: (try? Date("2026-06-21T21:00:00Z", strategy: .iso8601)) ?? .now)
     model.selectedID = "dena"
+    return AheadPreview(model: model)
+}
+
+#Preview("Darkest ahead, a park that closes at night: White Sands") {
+    let model = VisionModel(now: .now)
+    model.selectedID = "whsa"
     return AheadPreview(model: model)
 }
 

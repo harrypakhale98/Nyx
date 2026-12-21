@@ -7,10 +7,17 @@ extension PlanModel {
     func closure(_ park:Park)->String? {
         AlertRanking.closure(enrichments[park.id]?.alerts ?? [])?.displayTitle(park:park)
     }
+    /// No park update for this park is on this device, with park alerts on: a closure may still arrive, so a page
+    /// that draws the closure above other things keeps its line's place (Plan's month).
+    func awaitsClosure(_ park:Park)->Bool { park.nps != nil && npsEnabled && enrichments[park.id] == nil }
     /// Where no closure stands, the park's danger alert from the last park update (`AlertRanking.danger`):
     /// drawn beside the score as safety (`DangerLabel`), never as a footnote.
     func danger(_ park:Park)->String? {
         AlertRanking.danger(enrichments[park.id]?.alerts ?? [])?.displayTitle(park:park)
+    }
+    /// The danger alert of every park a trip stops at, by park id: what a shared trip says (`TripPlanner.shareText`).
+    func dangers(along plan:TripPlan)->[String:String] {
+        Dictionary(plan.stops.compactMap { stop in danger(stop.night.park).map { (stop.night.park.id,$0) } },uniquingKeysWith:{ first,_ in first })
     }
     func alertSummary(_ park:Park)->String {
         // The same words Vision Pro says beside its scores (`AlertRanking.summary`).
@@ -25,8 +32,7 @@ extension PlanModel {
         guard let data=enrichments[park.id] else { return MissingInput.unchecked(busy:alertsBusy,refused:alertsRefusal) }
         if closure(park) != nil { return OnDeviceGuide.closureRecord }
         if data.alerts.contains(where:{ $0.kind == .danger }) { return OnDeviceGuide.dangerRecord }
-        if data.alerts.isEmpty { return String(localized:"No alerts in the last park update. Confirm access before travel.") }
-        return String(localized:"No closures in the last park update. Check all park alerts before you go.")
+        return AlertRanking.nothingListed(data.alerts,park:park)
     }
     /// The curated parks with a closure in the last park update, for Ask Nyx's lookups.
     var closedParks:Set<String> { Set(parks.filter { closure($0) != nil }.map(\.id)) }
@@ -34,10 +40,12 @@ extension PlanModel {
     var endangeredParks:Set<String> { Set(parks.filter { danger($0) != nil }.map(\.id)) }
     /// `alertSummary` as short facts for one caption, only when the last park update lists nothing
     /// to stop a trip (no closure, no danger): the fact, then the cue to check before going. Nil
-    /// otherwise, when the summary's full sentence stands alone.
+    /// otherwise, when the summary's full sentence stands alone, and at a park that closes every night
+    /// with other alerts listed, where "No closures listed" would contradict the line above it.
     func alertFacts(_ park:Park)->[String]? {
         guard let data=enrichments[park.id], closure(park) == nil, !data.alerts.contains(where:{ $0.kind == .danger }) else { return nil }
         if data.alerts.isEmpty { return [String(localized:"No alerts listed"),String(localized:"confirm access before you go")] }
+        if park.closesAtNight { return nil }
         return [String(localized:"No closures listed"),String(localized:"check alerts before you go")]
     }
 }

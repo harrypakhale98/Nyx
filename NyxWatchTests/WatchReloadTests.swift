@@ -87,6 +87,7 @@ import Testing
             ("dusk", true, { $0.dusk = [36.5, -117.1] }),
             ("dataVersion", true, { $0.dataVersion = "ffff0000" }),
             ("forecastsOff", true, { $0.forecastsOff = true }),
+            ("spotForecastsOff", true, { $0.spotForecastsOff = true }),
             ("dangers", true, { $0.dangers = [:] }),
             ("alertsOff", true, { $0.alertsOff = true }),
             ("checkedParkIDs", true, { $0.checkedParkIDs = ["jotr"] }),
@@ -97,7 +98,6 @@ import Testing
             ("watchParkIDs", false, { $0.watchParkIDs = ["deva", "grba"] }),
             ("droppedParkIDs", false, { $0.droppedParkIDs = [] }),
             ("aurora", false, { $0.aurora = nil }),
-            ("spotForecastsOff", false, { $0.spotForecastsOff = true }),
             ("smokeOff", false, { $0.smokeOff = true }),
             ("alertsRefusal", false, { $0.alertsRefusal = .own }),
             ("alertsBusy", false, { $0.alertsBusy = true }),
@@ -168,6 +168,29 @@ import Testing
         #expect(!WatchContext.isNewer(late.context, than: held), "a late queued transfer")
         #expect(WatchContext.isNewer(uncountedLater.context, than: uncounted.context))
         #expect(!WatchContext.isNewer(uncounted.context, than: uncountedLater.context))
+    }
+
+    /// A watch app from before danger alerts kept the rest of a hand-over without them. After it updates,
+    /// activation hands over the same data again, with the same number: it is taken once, so the alert shows,
+    /// and never again after that, nor for a resend or a late transfer.
+    @Test func theSameHandOverReadMoreFullyIsApplied() throws {
+        let whole = try Self.base().context
+        let data = try #require(whole.data)
+        var fields = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(fields.removeValue(forKey: "dangers") != nil)
+        let held = try JSONDecoder().decode(WatchContext.self, from: JSONSerialization.data(withJSONObject: fields))
+        #expect(held.dangers.isEmpty)
+        #expect(!WatchContext.isNewer(whole, than: held))
+        #expect(WatchContext.completes(whole, held: held))
+        #expect(!whole.readsSameOnFaces(as: held), "the faces reload for the alert")
+        #expect(!WatchContext.completes(whole, held: whole))
+        #expect(!WatchContext.completes(whole, held: nil))
+        var resent = try Self.base(); resent.sent = Self.sent.addingTimeInterval(60)
+        var late = try Self.base(); late.sequence = 40
+        var uncounted = try Self.base(); uncounted.sequence = nil
+        #expect(!WatchContext.completes(resent.context, held: held))
+        #expect(!WatchContext.completes(late.context, held: held))
+        #expect(!WatchContext.completes(uncounted.context, held: held))
     }
 
     /// A place picked in the first-launch chooser gives way (and the faces reload) once the iPhone

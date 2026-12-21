@@ -248,6 +248,25 @@ struct SavedSpotTests {
         #expect(await noNetwork.spotForecasts(for: spots, network: true, force: true)[Self.jotr] != nil)
         #expect(await http.urls.count == 1)
     }
+    /// Turning "Clouds at your saved spots" off or on changes the snapshot the widgets read, so a spot's old
+    /// forecast stops asking to refresh; each switch says only its own.
+    @MainActor @Test func theWidgetsHearWhetherSpotsCloudsAreFetched() {
+        let spot=Self.place(Self.jotr, 34.0123, -116.1789)
+        // Each case on its own defaults, set before the model is made: a switch turned on a model publishes at once.
+        func snapshot(forecasts: Bool, spots: Bool) -> SavedSkySnapshot {
+            let defaults=isolatedDefaults("spots-snapshot-\(forecasts)-\(spots)")
+            defaults.set(forecasts, forKey: NetworkService.forecasts.key); defaults.set(spots, forKey: SpotForecast.key)
+            let model=PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
+                                detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: defaults)
+            return SavedSkySync.snapshot(model, parks: [spot], followed: [spot])
+        }
+        let on=snapshot(forecasts: true, spots: true)
+        #expect(on.spotForecastsOff == nil && !on.spotCloudsOff(spot) && on.forecastsOff == nil)
+        let off=snapshot(forecasts: true, spots: false)
+        #expect(off.spotForecastsOff == true && off.spotCloudsOff(spot) && off.forecastsOff == nil)
+        let all=snapshot(forecasts: false, spots: true)
+        #expect(all.spotForecastsOff == nil && all.forecastsOff == true)
+    }
     /// The planner asks for spots in their own request, after the parks', and only when both switches allow it.
     @MainActor @Test func thePlannerAsksForSpotsSeparately() async throws {
         // Each case on its own defaults, so the simulator's switches never decide what is checked.

@@ -30,6 +30,6 @@ func hourlySeries(updated: Date, start: Date, keys: [String], hours: Int = 48, v
 func spot(from park: Park, id: String) throws -> Place {
     var object = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(park)) as? [String: Any])
     object["id"] = id
-    object["nps"] = nil
+    object["nps"] = nil; object["apiCode"] = nil // the same code under its older name
     return try JSONDecoder().decode(Place.self, from: JSONSerialization.data(withJSONObject: object))
 }

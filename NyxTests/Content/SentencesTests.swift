@@ -52,6 +52,36 @@ struct SentencesTests {
         #expect(Sentences.end("月の輝面比82%", language: "ja") == "月の輝面比82%。")
         #expect(Sentences.end("82% lit", language: "en") == "82% lit.")
     }
+    /// A time or short date inside a finished sentence never leaves two full stops ("2:14 a.m.."), in every month;
+    /// an ellipsis, and English and Japanese sentences, are left as they are.
+    @Test func aTimeOrDateInsideASentenceLeavesOneFullStop() throws {
+        let whsa=try park("whsa")
+        for month in 1...12 {
+            let night=try date("2026-\(month<10 ? "0" : "")\(month)-19 21:00", park: whsa)
+            for language in ["en_US", "de_DE", "es_US", "fr_FR", "ja_JP"] {
+                let day=whsa.dayLabel(night, locale: Locale(identifier: language)), said="\(day). Next.", one=Sentences.oneStop(said)
+                #expect(!one.contains("..") && one == (day.hasSuffix(".") ? "\(day) Next." : said), "\(language) \(one)")
+                if ["en_US", "ja_JP"].contains(language) { #expect(one == said, "\(language) \(one)") }
+            }
+        }
+        let december=whsa.dayLabel(try date("2026-12-19 21:00", park: whsa), locale: Locale(identifier: "de_DE"))
+        #expect(december.hasSuffix("Dez.") && Sentences.oneStop("White Sands, \(december).") == "White Sands, \(december)")
+        // The partial eclipse's two sentences, in the Spanish the app ships, with times that end in a period.
+        var clock=Date.FormatStyle(date: .omitted, time: .shortened, locale: Locale(identifier: "es_US"))
+        clock.timeZone=whsa.timeZone
+        let time=try date("2026-12-19 02:14", park: whsa).formatted(clock)
+        #expect(time.hasSuffix("."))
+        let spanish=try #require(Bundle.main.path(forResource: "es", ofType: "lproj").flatMap(Bundle.init(path:)))
+        for key in ["Rises already in Earth's shadow; partial phase visible %@–%@. Totality is over before moonrise here.",
+                    "Sets during the partial phase; visible %@–%@. Totality comes after moonset here."] {
+            let words=spanish.localizedString(forKey: key, value: "missing", table: nil)
+            #expect(words != "missing" && words != key, "\(key)")
+            let said=String(format: words, time, time)
+            #expect(said.contains("..") && !Sentences.oneStop(said).contains(".."), "\(Sentences.oneStop(said))")
+        }
+        for same in ["", "Wait...", "Wait…", "Wait.... Then", "3.5 hours.", "Moon down. Clear.", "晴れ。月は沈んでいる。"] { #expect(Sentences.oneStop(same) == same) }
+        #expect(Sentences.oneStop("Until 2:14 a.m.. Then 3:20 a.m..") == "Until 2:14 a.m. Then 3:20 a.m.")
+    }
     /// A time or date that ends in its own period ("9:04 p.m." in Latin American Spanish, "Sa. 31. Okt."
     /// in German) closes the sentence itself, never "p.m..".
     @Test func timesAndDatesThatEndInAPeriodTakeNoSecond() throws {

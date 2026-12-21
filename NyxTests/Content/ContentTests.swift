@@ -60,15 +60,17 @@ struct ContentTests {
         #expect(map.marks.last?.id == "viis")
         #expect(map.marks.first(where: { $0.region == .samoa })?.id == "npsa")
     }
-    /// The rotor and the named few follow the same ranking as every list: score, then the darker sky.
+    /// The rotor and the named few follow the same ranking as every list: the places open at night by
+    /// score, then the darker sky, and after them the parks that close every night, by score too.
     @Test func mapRanksLikeEveryList() throws {
         let all=try nights(on: "2026-10-09")
         let map=TonightMap(nights: all)
         let ranked=all.sorted(by: NightPlanner.better).map(\.park.id)
         #expect(map.darkest.map(\.id) == ranked)
         #expect(map.labelled().map(\.id) == Array(ranked.prefix(3)))
-        let scores=map.darkest.map(\.score)
-        #expect(scores == scores.sorted(by: >))
+        let open=map.darkest.filter { !$0.closesAtNight }, shut=map.darkest.filter(\.closesAtNight)
+        #expect(Set(shut.map(\.id)) == ["pefo", "whsa"] && map.darkest.suffix(2).allSatisfy(\.closesAtNight))
+        for scores in [open.map(\.score), shut.map(\.score)] { #expect(scores == scores.sorted(by: >)) }
     }
     /// Marks look like the calendar's night cells: the same size curve and fill, filled only with a forecast.
     @Test func mapMarksMatchNightCells() throws {

@@ -23,6 +23,18 @@ nonisolated enum DarkerSky {
         let bearing: Double
         /// The darkest class among the places in reach; nil when nothing is in reach.
         let darkestInReach: Int?
+        /// The darkest class among the parks in reach that close to the public every night, which
+        /// `darkestInReach` leaves out; nil with none.
+        var closingInReach: Int?=nil
+    }
+
+    /// The darkest class among `parks`, for `needed` and `offer`: a park that closes to the public every
+    /// night is no dark sky in reach, so White Sands alone never hides the pointer to somewhere open.
+    static func darkestInReach(_ parks: [Park]) -> Int? { parks.filter { !$0.closesAtNight }.map(\.bortleEstimate).min() }
+
+    /// The darkest class among those of `parks` within `meters` of `origin` that close to the public every night.
+    static func closingInReach(_ parks: [Park], from origin: (latitude: Double, longitude: Double), meters: Double) -> Int? {
+        parks.filter { $0.closesAtNight && $0.distanceMeters(latitude: origin.latitude, longitude: origin.longitude)<=meters }.map(\.bortleEstimate).min()
     }
 
     /// The class an area must reach to be worth the trip: dark, and two classes darker than the
@@ -39,14 +51,17 @@ nonisolated enum DarkerSky {
     /// layer: widgets, the watch and Vision Pro bundle none). Reads tiles: call it off the main thread.
     /// `onLand`: the sky layer gives coastal sea a value, so the area must lie on the bundled land
     /// (Natural Earth), 5 km inland by its outline; without the outline nothing is offered.
+    /// `parks`: where the parks that close every night are looked up, for `comparison`; the bundled ones
+    /// unless a test hands its own, so no caller can leave them out.
     static func offer(from origin: (latitude: Double, longitude: Double), radiusMeters: Double, darkestInReach: Int?,
-                      system: SearchRadius.System = .init(), grid: SkyGrid = .shared,
+                      system: SearchRadius.System = .init(), grid: SkyGrid = .shared, parks: [Park] = (try? ParkData.load()) ?? [],
                       onLand: (Double, Double) -> Bool = { WorldLand.bundled?.inland(latitude: $0, longitude: $1) ?? false }) -> Offer? {
         guard let needed=needed(darkestInReach: darkestInReach) else { return nil }
         if let own=grid.skyBrightness(latitude: origin.latitude, longitude: origin.longitude), SkyGrid.bortle(fromMagnitude: own)<=needed { return nil }
         let reach=max(radiusMeters, SearchRadius.wider(system))
         guard let area=grid.nearestDark(to: origin, radiusMeters: reach, atMostBortle: needed, onLand: onLand), area.distanceMeters>=minimumMeters else { return nil }
-        return Offer(area: area, bearing: bearing(from: origin, to: (area.latitude, area.longitude)), darkestInReach: darkestInReach)
+        return Offer(area: area, bearing: bearing(from: origin, to: (area.latitude, area.longitude)), darkestInReach: darkestInReach,
+                     closingInReach: closingInReach(parks, from: origin, meters: radiusMeters))
     }
 
     /// Initial great-circle bearing, degrees from true north, 0..<360.
@@ -73,9 +88,11 @@ nonisolated enum DarkerSky {
     static func skyLine(_ offer: Offer) -> String {
         String(localized: "\(BortleScale.name(offer.area.bortle)), Bortle \(offer.area.bortle), estimated from satellite data.")
     }
-    /// What it is darker than: "The darkest place in reach has a Bortle 6 sky." Nil with nothing in reach.
+    /// What it is darker than: "The darkest place in reach has a Bortle 6 sky." Nil with nothing in reach,
+    /// and where a park that closes every night has a darker sky, since the sentence would then be untrue.
     static func comparison(_ offer: Offer) -> String? {
-        offer.darkestInReach.map { String(localized: "The darkest place in reach has a Bortle \($0) sky.") }
+        if let darkest=offer.darkestInReach, let closing=offer.closingInReach, closing<darkest { return nil }
+        return offer.darkestInReach.map { String(localized: "The darkest place in reach has a Bortle \($0) sky.") }
     }
     /// The honest limit, said wherever the area is shown.
     static var caution: String {

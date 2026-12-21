@@ -4,7 +4,8 @@ import UIKit
 
 /// One stretch of time in field mode: the park, its night, the eye's dark-adaptation clock, and
 /// what field mode changed on the phone (night vision, screen brightness, auto-lock), each put back
-/// exactly as it was on the way out. Leaving the app restores the brightness for other apps.
+/// exactly as it was on the way out. Leaving the app restores the brightness for other apps, and what
+/// night vision was is kept beyond the app itself (`FieldPrior`).
 /// It guards the battery through a long night: auto-lock returns after ten minutes without a touch
 /// (the Live Activity carries the night on the Lock Screen), the compass rests while the phone is
 /// hot, and Low Power Mode turned on mid-session stills the sky.
@@ -35,7 +36,8 @@ import UIKit
     @ObservationIgnored let changesPhone: Bool
     /// DEBUG only: shifts "now" so a screenshot can show a moment in the night.
     @ObservationIgnored private let offset: TimeInterval
-    @ObservationIgnored private var prior: (nightVision: Bool, brightness: CGFloat?, idle: Bool)?
+    @ObservationIgnored private var prior: FieldScreen.Found?
+    private static var shared=FieldScreen()
     /// Set by `end()`: a cover closed during its own presentation must not begin afterwards.
     @ObservationIgnored private var ended=false
     @ObservationIgnored private var observers: [NSObjectProtocol]=[]
@@ -80,8 +82,8 @@ import UIKit
     func begin() {
         guard changesPhone, prior == nil, !ended else { return }
         let defaults=SharedSettings.defaults
-        // Opened from an alarm's "Open sky", which turned night vision on first: what it was before that.
-        prior=(OpenSkyPrior.take() ?? defaults.bool(forKey: NightLook.nightVisionKey), screen?.brightness, UIApplication.shared.isIdleTimerDisabled)
+        FieldPrior.begin(from: FieldNight.begins(night.sky), until: FieldNight.ends(night.sky))
+        prior=Self.shared.opened((screen?.brightness, UIApplication.shared.isIdleTimerDisabled))
         setNightVision(true)
         dim()
         UIApplication.shared.isIdleTimerDisabled=true
@@ -132,8 +134,6 @@ import UIKit
     }
     func end() {
         ended=true
-        // A kept "Open sky" value belongs to the session that tap opened, never to a later one.
-        SharedSettings.defaults.removeObject(forKey: OpenSkyPrior.key)
         ticker?.cancel(); ticker=nil
         idleWatch?.cancel(); idleWatch=nil
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
@@ -141,12 +141,19 @@ import UIKit
         FieldMotion.shared.stop()
         // The night's activity, if it runs on, follows the forecast again.
         FieldActivities.release(parkID: park.id)
-        guard let prior else { return }
-        self.prior=nil
-        // A Stargazing Focus that switched night vision on keeps it on.
-        if !StargazingFocus.holdsNightVision() { setNightVision(prior.nightVision) }
-        if let brightness=prior.brightness { screen?.brightness=brightness }
-        UIApplication.shared.isIdleTimerDisabled=prior.idle
+        guard prior != nil else {
+            if changesPhone { FieldPrior.dropTap() }
+            return
+        }
+        prior=nil
+        // Another iPad window still in field mode keeps the screen dim, awake and red.
+        guard let found=Self.shared.closed() else { return }
+        // Nothing is kept once the person has turned the switch; a Stargazing Focus that switched it on keeps it on.
+        // Ended with Nyx behind other apps, iOS let the window go: the night's red stays, as if Nyx had been closed.
+        let away = !UIApplication.shared.connectedScenes.contains { $0.activationState == .foregroundActive || $0.activationState == .foregroundInactive }
+        if let earlier=FieldPrior.leave(away: away), !StargazingFocus.holdsNightVision() { setNightVision(earlier) }
+        if let brightness=found.brightness { screen?.brightness=brightness }
+        UIApplication.shared.isIdleTimerDisabled=found.idle
         Task { await FieldActivities.refresh(nightVision: SharedSettings.defaults.bool(forKey: NightLook.nightVisionKey)) }
     }
     /// Start or stop the Lock Screen countdown; remembered as the default for next time.
@@ -215,6 +222,26 @@ import UIKit
 /// sheet over another sheet, Control Center, Siri or the Live Activity. Presented from the top of
 /// the asking window's stack (`SceneCommands.topController`), like parks opened from reminders, so
 /// nothing the person was doing is dismissed and another iPad window is never covered.
+/// The screen's brightness and auto-lock as the first window to open field mode found them. Several iPad windows
+/// can be in field mode at once, each finding it dimmed by the one before: the last to close puts these back.
+struct FieldScreen {
+    typealias Found=(brightness: CGFloat?, idle: Bool)
+    private var found: Found?
+    private var windows=0
+    mutating func opened(_ now: Found) -> Found {
+        windows+=1
+        if let found { return found }
+        found=now
+        return now
+    }
+    /// What to put back; nil while another window is in field mode.
+    mutating func closed() -> Found? {
+        windows=max(0,windows-1)
+        guard windows == 0 else { return nil }
+        defer { found=nil }
+        return found
+    }
+}
 @MainActor enum FieldPresenter {
     /// Field mode is for a phone or iPad held up to the sky. On a Mac running the iPad app there is
     /// no sky to point at and no Lock Screen, so it is simply not offered.
@@ -238,19 +265,27 @@ import UIKit
         if open { hosts.append(WeakHost(host)) }
         NotificationCenter.default.post(name:changed,object:nil)
     }
-    static func present(park: Park, model: PlanModel, from controller: UIViewController?) {
+    /// The queue of a window whose commands are not known (a view outside the main windows).
+    private static let keyWindow=LinkQueue { SceneCommands.atRest(in:nil) }
+    /// Opens field mode over a window, after any link already waiting there (`SceneCommands.links`).
+    static func present(park: Park, model: PlanModel, in commands: SceneCommands?) {
+        (commands?.links ?? keyWindow).add { await show(park: park, model: model, in: commands) }
+    }
+    /// The same, from a link already at the front of that queue. Everything is decided after the waits: the
+    /// page that was on top when the link came may have gone, and field mode may have closed, by then.
+    static func show(park: Park, model: PlanModel, in commands: SceneCommands?) async {
         // Field mode keeps the night's score for the whole session: opened from Control Center on a slow
         // launch, it waits for the offline caches (`ScoreGate`) rather than keeping a score they would change.
-        if model.cachesPending {
-            Task { [weak controller] in await model.cachesReady(); present(park: park, model: model, from: controller) }
-            return
-        }
-        guard supported, var top=controller else { return }
-        while let next=top.presentedViewController { top=next }
+        if model.cachesPending { await model.cachesReady() }
+        await (commands?.links ?? keyWindow).settled()
+        show(park: park, model: model, over: commands?.topController ?? SceneCommands.top(in: nil))
+    }
+    private static func show(park: Park, model: PlanModel, over controller: UIViewController?) {
+        guard supported, let top=controller else { return }
         if let open=top as? FieldHostingController {
             // Already in the field: a different park replaces it; the same park stays.
             guard open.parkID != park.id else { return }
-            open.close { [weak top=open.presentingViewController] in present(park: park, model: model, from: top) }
+            open.close { [weak under=open.presentingViewController] in show(park: park, model: model, over: under) }
             return
         }
         let session=FieldSession(park: park, model: model)

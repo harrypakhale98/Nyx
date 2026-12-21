@@ -34,13 +34,13 @@ struct TonightComplicationProvider: AppIntentTimelineProvider {
     func snapshot(for configuration: TonightParkIntent, in context: Context) async -> WatchSkyEntry {
         let choice = Self.snapshot(for: configuration, at: .now)
         if choice.unsaved { return WatchSkyEntry(date: .now, night: nil, next: nil, nightVision: WristLook.current.nightVision(park: nil, at: .now), unsaved: true) }
-        var snapshot = choice.snapshot
-        // The face gallery shows a real sky (Joshua Tree tonight, with its usual clouds), not an empty state.
-        if context.isPreview, snapshot?.parks.isEmpty ?? true { snapshot = SavedSkySnapshot.sample }
+        var snapshot = choice.snapshot, sent = WatchSky.readContext()
+        // The face gallery shows a real sky (Joshua Tree tonight, with its usual clouds), not an empty state,
+        // and says nothing of that sample park's closures.
+        if context.isPreview, snapshot?.parks.isEmpty ?? true { snapshot = SavedSkySnapshot.sample; sent = nil }
         var cache: [String: SkyConditions] = [:]
-        let sent = WatchSky.readContext()
         return WatchTimeline.entry(at: .now, snapshot: snapshot, look: .current, dataDiffers: sent?.dataDiffers ?? false, forecastsOff: sent?.forecastsOff ?? false,
-                                   alerts: sent, cache: &cache)
+                                   alerts: sent, live: !context.isPreview, cache: &cache)
     }
     func timeline(for configuration: TonightParkIntent, in context: Context) async -> Timeline<WatchSkyEntry> {
         await Self.noteFacePlaces()
@@ -51,7 +51,7 @@ struct TonightComplicationProvider: AppIntentTimelineProvider {
         }
         let sent = WatchSky.readContext()
         return WatchTimeline.timeline(WatchTimeline.entries(from: now, snapshot: choice.snapshot, look: .current, dataDiffers: sent?.dataDiffers ?? false,
-                                                            forecastsOff: sent?.forecastsOff ?? false, alerts: sent), now: now, until: choice.until)
+                                                            forecastsOff: sent?.forecastsOff ?? false, alerts: sent, live: true), now: now, until: choice.until)
     }
     /// Notes the places the Tonight complications on the faces are set to (`WatchSky.facePlaces`), so
     /// the watch names them the next time it asks the iPhone for clouds. Left as it was when the
@@ -190,8 +190,6 @@ struct DuskEntry: RelevanceEntry {
     let entry: WatchSkyEntry
 }
 struct DuskProvider: RelevanceEntriesProvider {
-    /// Around this far from a park's main viewing spot counts as being at the park.
-    static let parkRadius: CLLocationDistance = 25_000
     func relevance() async -> WidgetRelevance<DuskNight> {
         let now = Date.now
         guard let snapshot = WatchSky.faces(at: now).snapshot else { return WidgetRelevance([]) }
@@ -205,11 +203,8 @@ struct DuskProvider: RelevanceEntriesProvider {
                 attributes.append(WidgetRelevanceAttribute(configuration: DuskNight(park: park.id, evening: evening), context: .date(interval: window, kind: .informational)))
             }
             // At the park, the card is the point of the trip, whatever the score. The system matches
-            // the region itself; Nyx asks for no location.
-            let spot = park.viewingSpots.first.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
-                ?? CLLocationCoordinate2D(latitude: park.latitude, longitude: park.longitude)
-            let region = CLCircularRegion(center: spot, radius: Self.parkRadius, identifier: "nyx.park.\(park.id)")
-            attributes.append(WidgetRelevanceAttribute(configuration: DuskNight(park: park.id, evening: nil), context: .location(region)))
+            // the region itself; Nyx asks for no location. Never at one that closes every night.
+            if !park.closesAtNight { attributes.append(WidgetRelevanceAttribute(configuration: DuskNight(park: park.id, evening: nil), context: .location(AtPark.region(park)))) }
         }
         return WidgetRelevance(attributes)
     }
@@ -231,9 +226,10 @@ struct DuskProvider: RelevanceEntriesProvider {
         // The closure from the snapshot, or from the iPhone's context for a park the snapshot no longer weighs.
         let closure = parks.contains { $0.id == id } ? snapshot?.closures[id] : context?.closures[id]
         return DuskEntry(entry: WatchSkyEntry(date: now, night: night, next: NightMilestone.next(after: now, in: night.sky), nightVision: look.nightVision(park: park, at: now),
-                                              closure: closure, danger: context?.danger(park), unchecked: context?.closuresUnchecked(park) ?? false,
+                                              closure: closure, danger: context?.danger(park), unchecked: WatchContext.closuresUnchecked(park, from: context),
                                               cloudsOld: WatchTimeline.cloudsOld(park, forecast: forecast, detail: detail, at: now),
-                                              dataDiffers: context?.dataDiffers ?? false, forecastsOff: context?.forecastsOff ?? false))
+                                              dataDiffers: context?.dataDiffers ?? false, forecastsOff: context?.forecastsOff ?? false,
+                                              spotCloudsOff: context?.spotCloudsOff(park) ?? false))
     }
     func placeholder(context: Context) -> DuskEntry {
         var cache: [String: SkyConditions] = [:]

@@ -37,6 +37,19 @@ import Testing
         #expect(!WideLayout.sideBySide(width:750,height:600,largeText:false))
     }
 
+    /// Plan's pages take the same two columns in a short, wide window, by size alone.
+    @Test func aShortWideWindowTakesTwoColumns() {
+        for width in [832.0,750,667,605] { #expect(WideLayout.columns(width:width,largeText:false,compactHeight:true)==2) }
+        #expect(WideLayout.columns(width:590,largeText:false,compactHeight:true)==1)
+        #expect(WideLayout.columns(width:832,largeText:true,compactHeight:true)==1)
+        #expect(WideLayout.columns(width:832,largeText:false)==1)
+    }
+    /// The bar's own search takes no colour for its prompt, so night vision searches in the page, as the largest text does.
+    @Test func nightVisionSearchesInThePage() {
+        #expect(SystemSearch.inPage(largeText:false,nightVision:true) && SystemSearch.inPage(largeText:true,nightVision:false))
+        #expect(!SystemSearch.inPage(largeText:false,nightVision:false))
+    }
+
     // MARK: The fold
 
     @Test func bookFoldPlacesTheGap() throws {

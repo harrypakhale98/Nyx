@@ -30,7 +30,7 @@ nonisolated struct MoonFacts: Sendable, Equatable {
         illumination = glance.illumination
         nextNewMoon = MoonWeek.newMoon(after: date)
     }
-    /// The phase as every device names it, picks its symbol (`MoonPhase.symbolName`) and says it.
+    /// The phase as every device names it, draws it small (`MoonPhaseDisc`) and says it.
     var phase: MoonPhase { MoonPhase(fraction: fraction) }
     var percent: Int { phase.percentLit }
     /// "Waxing crescent, 23 percent lit. Next new moon Tuesday, October 21."
@@ -178,7 +178,7 @@ struct MoonWidgetFace: View {
 /// The Moon from NASA's map, lit at tonight's phase, drawn once by the Moon shader into an image
 /// (a widget cannot run a shader as it draws). Textbook orientation: north up, lit on the right
 /// while waxing, as seen from the northern states: the widget follows no place, so it has no park's
-/// tilt to turn by. A phase symbol stands in if the render fails, the one every device uses.
+/// tilt to turn by. The phase as Nyx draws it small (`MoonPhaseDisc`) stands in if the render fails.
 struct WidgetMoon: View {
     let phaseAngle: Double
     let waxing: Bool
@@ -192,7 +192,7 @@ struct WidgetMoon: View {
             if let image = Self.render(phaseAngle: phaseAngle, waxing: waxing, side: side) {
                 Image(uiImage: image).resizable().scaledToFit()
             } else {
-                Image(systemName: phase.symbolName(southern: false)).resizable().scaledToFit().foregroundStyle(.white)
+                MoonPhaseDisc(phase: phase, southern: false).aspectRatio(1, contentMode: .fit).foregroundStyle(.white)
             }
         }
         .accessibilityIgnoresInvertColors()

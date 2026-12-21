@@ -77,11 +77,12 @@ nonisolated enum WhatsUpAnswer {
 }
 
 extension ClosureLine {
-    /// Every other spoken answer about a place, as to closures: a park's closure first; at a place
+    /// Every other spoken answer about a place, as to closures: that the park closes every night, where
+    /// it does, and a park's closure first; at a place
     /// the Park Service does not run, a last sentence that says Nyx cannot know its closures
     /// (`ClosureLine.unknown`), so silence never reads as "nothing is closed". Where no closure stands,
     /// the park's danger alert takes its place ("Safety alert: …", `DangerLine`), as in `TonightAnswer`.
     nonisolated static func around(_ body:String,park:Park,closure:String?,danger:String?=nil)->String {
-        first(Sentences.join([body,unknown(park) ?? ""]),closure:closure,danger:danger)
+        first(Sentences.join([body,unknown(park) ?? ""]),park:park,closure:closure,danger:danger)
     }
 }

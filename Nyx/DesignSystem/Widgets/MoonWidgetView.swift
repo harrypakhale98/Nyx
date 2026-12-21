@@ -134,20 +134,11 @@ struct MoonWidgetView: View {
             .dynamicTypeSize(.small ... .xLarge)
         }
     }
-    /// The phase as a symbol, turned for the southern sky.
-    private var symbol: some View {
-        Image(systemName: entry.moon.phase.symbolName(southern: southern))
-    }
-    /// The app's picture of that night's Moon, else the vector Moon.
-    @ViewBuilder private var disc: some View {
-        if let park=entry.park, let night=entry.night, let url=SharedSettings.moonImage(park: park.id, night: night), let image=UIImage(contentsOfFile: url.path) {
-            Image(uiImage: image).resizable().widgetAccentedRenderingMode(.accentedDesaturated).scaledToFit()
-                .accessibilityIgnoresInvertColors().modifier(NightVisionFilter(enabled: nightVision, red: look.red))
-        } else {
-            MoonDisc(illumination: entry.moon.phase.illumination, waxing: entry.moon.phase.waxing, southern: southern)
-                .environment(\.nyx, look.palette)
-                .accessibilityIgnoresInvertColors().modifier(NightVisionFilter(enabled: nightVision, red: look.red))
-        }
+    /// The phase as Nyx draws it, turned for the southern sky.
+    private var symbol: some View { MoonGlyph(phase: entry.moon.phase, southern: southern) }
+    private var disc: some View {
+        WidgetMoon(phase: entry.moon.phase, southern: southern, park: entry.park?.id, night: entry.night, side: 58, palette: look.palette)
+            .modifier(NightVisionFilter(enabled: nightVision, red: look.red))
     }
     /// "Waxing crescent, 23 percent lit. The Moon is up. Moonset at 11:40 PM, Joshua Tree."
     var summary: String { text.spoken }

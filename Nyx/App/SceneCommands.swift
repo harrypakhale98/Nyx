@@ -66,8 +66,12 @@ nonisolated enum AppTab: Int, CaseIterable, Hashable, Sendable {
         request.waits=false
         calendarRequest=request
     }
-    /// Bumped to close this window's Settings sheet, so a link from Learn shows where it leads.
-    var closeSettings=0
+    /// Bumped to close this window's Settings sheet, so a link from Learn shows where it leads (`closeSettingsSheet`).
+    private(set) var closeSettings=0
+    /// Settings was asked to close and its toolbar has not heard yet: the window is not at rest until it has.
+    @ObservationIgnored private var settingsClosing=false
+    /// Closes the Settings of the tab on screen. A link asked for right after waits until it has gone (`links`).
+    func closeSettingsSheet() { settingsClosing=settingsOpen; closeSettings+=1 }
     /// A link that asked this window for Tonight itself (`nyx://tonight`), each one new: Tonight returns its
     /// dial to tonight and its page to the top, whether or not a page was pushed over it. `closesNight`:
     /// Plan closes its night sheet, where an essay's link was followed; false when that sheet is not open,
@@ -77,13 +81,43 @@ nonisolated enum AppTab: Int, CaseIterable, Hashable, Sendable {
     func askTonight(closesNight:Bool) { tonightRequest=TonightRequest(id:(tonightRequest?.id ?? 0)+1,closesNight:closesNight) }
     /// Plan's night sheet is open in this window (`CalendarView.chosen`), so a link to Tonight knows it from a draft.
     @ObservationIgnored var nightSheet=false
+    /// Bumped to close that sheet alone, for what is shown on another tab (a journal file's question).
+    private(set) var closeNight=0
+    func closeNightSheet() { closeNight+=1 }
     /// The tab on screen has its Settings open (`TabRootToolbar`), which a link to Tonight or to a month closes.
-    @ObservationIgnored var settingsOpen=false
+    @ObservationIgnored var settingsOpen=false { didSet { if !settingsOpen { settingsClosing=false } } }
     /// This window's scene, so a park or field mode opened from a link, a reminder or a menu is
     /// presented in the window that asked, never in whichever window happens to be key.
-    @ObservationIgnored weak var windowScene:UIWindowScene?
+    @ObservationIgnored weak var windowScene:UIWindowScene? { didSet { if windowScene != nil { hadScene=true } } }
+    @ObservationIgnored private var hadScene=false
+    /// This window has closed (iPad). False until its scene is known.
+    var windowGone:Bool { hadScene && (windowScene.map { $0.activationState == .unattached } ?? true) }
     /// The top of this window's presentation stack (else the key window's, before the scene is known).
     var topController:UIViewController? { Self.top(in:windowScene) }
+    /// The links, reminders and requests this window follows, one at a time, each once nothing over it is
+    /// opening or closing.
+    @ObservationIgnored private(set) lazy var links=LinkQueue { [weak self] in
+        guard let self else { return true }
+        return !settingsClosing && Self.atRest(in:windowScene)
+    }
+    /// A page stands over this window's tabs (a tip's popover is not one).
+    var covered:Bool {
+        var page=topController
+        while let shown=page, let under=shown.presentingViewController {
+            if shown.modalPresentationStyle != .popover { return true }
+            page=under
+        }
+        return false
+    }
+    /// No page over a scene's window is opening or closing; without a scene, the key window's.
+    static func atRest(in scene:UIWindowScene?)->Bool {
+        var page=top(in:scene)
+        while let shown=page, shown.presentingViewController != nil {
+            if shown.isBeingPresented || shown.isBeingDismissed { return false }
+            page=shown.presentingViewController
+        }
+        return true
+    }
     /// The top of a scene's presentation stack; without a scene, the key window's.
     static func top(in scene:UIWindowScene?)->UIViewController? {
         let windows=scene?.windows ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)

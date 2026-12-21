@@ -227,6 +227,7 @@ struct ParkDetailView: View {
             // page's own bar (`toolbar`): in the Parks split view with the list hidden, the only place a 13-inch
             // iPad has room for it there, the inspector's own bar items were dropped.
             .inspector(isPresented:$inspector) { NightInspector(night:night,isTonight:isTonight) }
+            .nightBehindBars()
             // The page's bar items below the inspector, not above it: declared inside, in the Parks split view
             // they went to the inspector's column and the park's bar stood empty (no Save, Share or Jump to).
             .toolbar { toolbar }

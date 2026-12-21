@@ -232,6 +232,22 @@ nonisolated struct WatchLink: Hashable, Sendable {
     }
 }
 
+/// What a complication's tap does while the dark-adaptation screen may be up: the page it asks for never
+/// changes under that screen, unseen (the page beneath would also take the Crown from it).
+nonisolated enum CoveredLink: Equatable, Sendable {
+    /// No screen over the pages: straight there.
+    case opens
+    /// The screen is up with nothing to lose, its clock not started or its half hour done: it closes, and the page opens.
+    case closesCover
+    /// The clock is running: the red screen stays up, with its minutes and its wrist taps, and the page
+    /// opens once it closes.
+    case waits
+    static func of(coverUp: Bool, clock: AdaptationClock?, now: Date) -> CoveredLink {
+        guard coverUp else { return .opens }
+        return clock.map { !$0.isAdapted(at: now) } ?? false ? .waits : .closesCover
+    }
+}
+
 extension NyxPalette {
     /// The quietest text level on the watch (past milestones), by the one rule every surface reads
     /// (`NyxPalette.faintOpacity`): in red, or under Increase Contrast, it is muted, so it holds 4.5:1

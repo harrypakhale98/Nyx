@@ -167,7 +167,7 @@ struct ViewingSpots: View {
     var body: some View {
         VStack(alignment:.leading,spacing:22) {
             Eyebrow(text:"Places to settle in")
-            if park.viewingSpots.isEmpty { Text(Park.noViewingSpot).foregroundStyle(palette.muted) }
+            if park.viewingSpots.isEmpty { Text(park.noViewingSpot).foregroundStyle(palette.muted) }
             ForEach(park.viewingSpots,id:\.name) { spot in
                 ViewingSpotRow(park:park,spot:spot)
                 if spot != park.viewingSpots.last { Divider().overlay(palette.rule) }
@@ -325,10 +325,14 @@ struct ProtectThisSky: View {
                     .font(.system(.body,design:.serif))
             }
             if let rank=SkyGlow.shared.trendRank(park.id) {
+                let trend=SkyGlow.trendSentence(rank)
+                let source=String(localized:"NASA satellite night lights within \(Measurement(value:150,unit:UnitLength.kilometers).formatted(.measurement(width:.wide,usage:.road))), compared across parks. The sensor misses much of the blue light of white LEDs, and older and newer data were processed differently, so Nyx shows only the comparison.")
                 VStack(alignment:.leading,spacing:6) {
-                    Text(SkyGlow.trendSentence(rank)).font(.system(.body,design:.serif)).fixedSize(horizontal:false,vertical:true)
-                    Text("NASA satellite night lights within \(Measurement(value:150,unit:UnitLength.kilometers).formatted(.measurement(width:.wide,usage:.road))), compared across parks. The sensor misses much of the blue light of white LEDs, and older and newer data were processed differently, so Nyx shows only the comparison.").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
-                }.accessibilityElement(children:.combine)
+                    Text(trend).font(.system(.body,design:.serif)).fixedSize(horizontal:false,vertical:true)
+                    Text(source).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+                }.accessibilityElement(children:.ignore)
+                // Two sentences: combined, they were read as one with ".," between them.
+                .accessibilityLabel(Sentences.join([trend,source])).accessibilityAddTraits(.isStaticText)
             }
             // The how (shielding, warm bulbs, sensors) lives in the essay; the park page only points to it.
             VStack(alignment:.leading,spacing:2) {

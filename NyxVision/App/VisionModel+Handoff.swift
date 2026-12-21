@@ -8,6 +8,8 @@ extension VisionModel {
     /// with a calm alert (`handoffElsewhere`), never silence.
     func open(_ handoff: ParkHandoff) {
         guard let park = parks.first(where: { $0.id == handoff.parkID }) else { handoffElsewhere = true; return }
+        // An earlier "Only national parks here" would stand over the park now asked for.
+        handoffElsewhere = false
         selectedID = park.id
         nightOffset = Self.offset(for: handoff, park: park, now: now)
     }

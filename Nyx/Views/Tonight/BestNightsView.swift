@@ -15,7 +15,10 @@ struct BestNightsView: View {
     @State private var choosing=false
     @State private var explaining=false
     @State private var width=0.0
-    private var wide:Bool { WideLayout.columns(width:width,largeText:typeSize.isAccessibilitySize)==2 }
+    @Environment(\.verticalSizeClass) private var verticalSize
+    /// A short window (an iPhone in landscape): the answer's score must clear the tab bar, so nothing stands above it.
+    private var short:Bool { verticalSize == .compact }
+    private var wide:Bool { WideLayout.columns(width:width,largeText:typeSize.isAccessibilitySize,compactHeight:short)==2 }
     /// Abroad or near a border, the world catalogue must arrive before "in reach" means anything
     /// (`PlanModel.awaitingWorld`); and caches the loader is about to replace are never ranked (Tonight waits for the same).
     private var loading:Bool { DebugScenario.state=="loading" || model.cachesPending || model.awaitingWorld }
@@ -31,9 +34,9 @@ struct BestNightsView: View {
                 // The two columns meet at iPhone Duo's fold on its inner display, half open or flat. The
                 // answer leads the first column, above where it is measured from; the places follow beside it.
                 FoldColumns(narrow:.leading,narrowMax:420,spacing:NyxMetrics.columnGap) {
-                    VStack(alignment:.leading,spacing:24) { intro; answer; startingPoint }.frame(maxWidth:.infinity,alignment:.leading)
+                    VStack(alignment:.leading,spacing:24) { if short { answer; intro } else { intro; answer }; startingPoint }.frame(maxWidth:.infinity,alignment:.leading)
                     VStack(alignment:.leading,spacing:24) { others }.frame(maxWidth:.infinity)
-                }.padding(NyxMetrics.pagePadding).readableColumn(WideLayout.twoColumnMaximum)
+                }.padding(.horizontal,NyxMetrics.pagePadding).padding(.bottom,NyxMetrics.pagePadding).padding(.top,short ? 8 : NyxMetrics.pagePadding).readableColumn(WideLayout.twoColumnMaximum)
             } else {
                 VStack(alignment:.leading,spacing:24) {
                     // At accessibility sizes the answer comes first, so its score is on the first screen.
@@ -89,9 +92,11 @@ struct BestNightsView: View {
             VStack(alignment:.leading,spacing:12) {
                 if !others.isEmpty {
                     Eyebrow(text:"Other places, each at its best")
+                    let last=NightPlanner.partedAtNight(others) { $0.best.park }.last.first?.id
                     VStack(spacing:0) {
                         ForEach(others) { row in
-                            self.row(row.best,closure:ranking.closures[row.id])
+                            if row.id==last { ListedLastHeading() }
+                            self.row(row.best,closure:ranking.closures[row.id],lowered:row.id==ranking.loweredByClosure)
                             if row.id != others.last?.id { Divider().overlay(palette.rule) }
                         }
                     }
@@ -104,8 +109,9 @@ struct BestNightsView: View {
         Group {
             if ranking.inReach>ranking.total { Text("Ranked from the \(ranking.total) places with the darkest skies nearest your starting point, of \(ranking.inReach) in reach.") }
             else if ranking.total>ranking.rows.count { Text("The \(ranking.rows.count) best of \(ranking.total) places in reach.") }
-            // A closure moves a place down without changing its score, so a lower number can lead: say why.
-            if ranking.rows.contains(where:{ ranking.closures[$0.id] != nil }) { Text("A place with a closure in its latest park alert ranks lower. Its score stays the same.") }
+            // A closure moves a place down without changing its score. Where a higher number stands below a lower
+            // one, its own row says why (`loweredByClosure`); otherwise it is said here.
+            if ranking.loweredByClosure == nil, ranking.rows.contains(where:{ ranking.closures[$0.id] != nil }) { Text(BestNightsInReach.closureNote) }
             // What the rows' words ("usual clouds", "Moon and darkness only", "early look") rest on, only
             // where a row shows it, in the shared note (`UsualCloudsNote.plain`).
             if let note=UsualCloudsNote.plain(ranking.rows.map(\.best)) { Text(note) }
@@ -113,14 +119,16 @@ struct BestNightsView: View {
     }
     /// The place and its night beside the score; at accessibility sizes the score goes underneath, as
     /// the trip planner's stays do, so a long name keeps the width.
-    private func row(_ night:Night,closure:String?)->some View {
+    /// `lowered`: this place scores higher than one above it, and its closure is why it stands here: said beside it.
+    private func row(_ night:Night,closure:String?,lowered:Bool)->some View {
         let park=night.park
         let words=VStack(alignment:.leading,spacing:4) {
             Text(park.shortName).font(.system(.title3,design:.serif)).foregroundStyle(palette.ink).multilineTextAlignment(.leading)
             // The night, then what it rests on in the hero's words ("Thu, Nov 5, usual clouds"; the
             // hero says "Excellent, usual clouds"), so one screen says it one way. The note below explains them.
             Text(night.score.withBasis(park.dayLabel(night.id))).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.leading)
-            if let closure { ClosureLabel(closure) }
+            AccessLabels(lines:AccessLine.lines(park,closure:closure))
+            if lowered { Text(BestNightsInReach.closureNote).font(.caption).foregroundStyle(palette.muted).multilineTextAlignment(.leading) }
             AccessNoteLabel(park:park,alignment:.leading)
         }.fixedSize(horizontal:false,vertical:true)
         let score=HStack(alignment:.firstTextBaseline,spacing:6) {
@@ -134,7 +142,7 @@ struct BestNightsView: View {
             }.padding(.vertical,12).frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
         }.buttonStyle(.plain)
         .accessibilityElement(children:.ignore)
-        .accessibilityLabel(BestNightsInReach.spoken(night,closure:closure))
+        .accessibilityLabel(BestNightsInReach.spoken(night,closure:closure,lowered:lowered))
         .accessibilityHint("Opens that night at the park.")
         .accessibilityAddTraits(.isButton)
         .parkRowActions(park) { saveFailed=true }
@@ -164,7 +172,8 @@ struct BestNightsView: View {
 /// one row of small capitals over the place, the night, the numeral, then the band and what it rests on
 /// as a quiet line under it (never a second heading). A closure sits directly under the score, on a
 /// dark scrim (`ClosureLabel`). A tap opens that night; a long press is the park row's menu
-/// (`parkRowActions`), as every place standing in a list has.
+/// (`parkRowActions`), as every place standing in a list has. A park that closes every night is never called
+/// the best night (`BestNightsInReach.isRecommended`).
 struct BestNightHero: View {
     @Environment(\.nyx) private var palette
     @MotionReduced private var reduceMotion: Bool
@@ -182,13 +191,14 @@ struct BestNightHero: View {
         let park=night.park
         NavigationLink { ParkDetailView(park:park,initialDate:night.id).onAppear { ReviewPrompt.noteNightViewed(score:night.score.value) } } label:{
             VStack(spacing:10) {
-                Eyebrow(text:"The best night",meta:true)
+                if BestNightsInReach.isRecommended(night) { Eyebrow(text:"The best night",meta:true) }
                 Text(park.shortName).font(.system(.title,design:.serif)).multilineTextAlignment(.center).foregroundStyle(palette.ink)
+                    .accessibilityAddTraits(BestNightsInReach.isRecommended(night) ? [] : .isHeader)
                 Text(park.dayLabel(night.id)).font(.subheadline).foregroundStyle(palette.muted)
                 Text("\(night.score.value)").scoreNumeral(size:min(heroSize,150),accent:palette.accent)
                     .contentTransition(.counting(Double(night.score.value),reduced:reduceMotion))
                 Text(night.bandWithBasis).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center)
-                if let closure { ClosureLabel(closure,prominence:.hero) } else if let danger { DangerLabel(danger,centered:true) }
+                AccessLabels(lines:AccessLine.lines(park,closure:closure,danger:danger),prominence:.hero)
                 if let reason { Text(reason).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true) }
                 AccessNoteLabel(park:park,alignment:.center)
             }.frame(maxWidth:.infinity).contentShape(Rectangle())
@@ -201,6 +211,10 @@ struct BestNightHero: View {
 #Preview("The best night") {
     let m=PlanModel()
     if let p=m.home { NavigationStack { BestNightHero(night:m.night(p),closure:nil) {}.padding(24) }.environment(m).background(.black).preferredColorScheme(.dark) }
+}
+#Preview("The best night • a park that closes at night") {
+    let m=PlanModel()
+    if let p=m.park("whsa") { NavigationStack { BestNightHero(night:m.night(p),closure:nil) {}.padding(24) }.environment(m).background(.black).preferredColorScheme(.dark) }
 }
 #Preview("The best night • closure, reason, AX5") {
     let m=PlanModel()
@@ -221,4 +235,5 @@ struct BestNightHero: View {
     }
 }
 #Preview("Best nights") { NavigationStack { BestNightsView() }.environment(PlanModel()).preferredColorScheme(.dark) }
+#Preview("Best nights • short and wide",traits:.landscapeLeft) { NavigationStack { BestNightsView() }.environment(PlanModel()).preferredColorScheme(.dark) }
 #Preview("Best nights AX5") { NavigationStack { BestNightsView() }.environment(PlanModel()).dynamicTypeSize(.accessibility5).preferredColorScheme(.dark) }

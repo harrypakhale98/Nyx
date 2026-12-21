@@ -22,6 +22,7 @@ struct YourPrivacyView: View {
                         Text("Handoff offers the park and night on screen to your own devices signed in to the same Apple Account, so you can continue there.")
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    .listRowBackground(palette.rowFill)
                     Section {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("What is sent").font(.subheadline.weight(.semibold))
@@ -58,10 +59,12 @@ struct YourPrivacyView: View {
                     } header: {
                         Text("Optional data updates")
                     }
+                    .listRowBackground(palette.rowFill)
                     Section {
                         Text("Turning forecasts off stops new requests. The last forecast stays on this device and counts less as it ages, then the park's usual clouds take over. Turning smoke and haze off removes the smoke forecast, and scores say smoke is not counted. Turning park alerts off stops new requests; closures already here stay beside the score. Turning the aurora forecast off removes it from this device. The Moon, the stars and every score still work offline.")
                             .font(.callout).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
                     }
+                    .listRowBackground(palette.rowFill)
                 }
                 // Switches that are on in the iPhone's violet, not the system's green.
                 .tint(palette.controlTint)
@@ -76,13 +79,16 @@ struct YourPrivacyView: View {
             }
             .navigationTitle(Text("Your privacy"))
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.quietAtNight(palette) }
             }
         }
         .frame(minWidth: 560, minHeight: 600)
         // A sheet is its own presentation: it takes night vision's red here, as the window does.
         .modifier(NightVisionFilter(enabled: palette.nightVision, red: palette.base.red))
-        .background { if palette.nightVision { palette.nightPanel } }
+        .background {
+            // The window's night behind the sheet too: the glass alone left muted words at about 3:1 in a bright room.
+            if palette.nightVision { palette.nightPanel } else { palette.nightWash.ignoresSafeArea().accessibilityHidden(true) }
+        }
     }
     /// When the last forecast arrived, in this headset's time. Each of these lines ends in a time and
     /// is closed here, not in the catalog: "2:00 p.m." takes no second period.

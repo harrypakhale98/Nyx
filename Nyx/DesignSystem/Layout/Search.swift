@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The system search field in the navigation bar, except at accessibility text sizes, where the
 /// screen shows `InlineSearchField` instead: on iOS 27 the bar's field keeps its height while its
-/// text grows, so at AX5 it draws neither placeholder nor text and does not take a tap.
+/// text grows, so at AX5 it draws neither placeholder nor text and does not take a tap. In night vision too:
+/// the bar's field takes no colour for its prompt, which the red filter leaves at under 2:1 (`inPage`).
 /// A sheet asked for from the keyboard (⌘N, ⌘,) ends Find a Park's search first: left presented under the
 /// sheet after ⌘F, the search took the sheet's first Cancel (seen on iPad). Inside the searchable content,
 /// where `dismissSearch` reaches it.
@@ -17,10 +18,14 @@ struct SystemSearch: ViewModifier {
     var focused: FocusState<Bool>.Binding
     let prompt: LocalizedStringKey
     let enabled: Bool
+    /// Whether the search stands in the page (`InlineSearchField`) and not in the bar. What is typed is the screen's own
+    /// state, so it stays when night vision or the text size changes.
+    nonisolated static func inPage(largeText:Bool,nightVision:Bool)->Bool { largeText || nightVision }
     func body(content:Content)->some View {
+        // Names, so no autocorrection ("Bis" for Biscayne was offered other words).
         // Always shown: a field that tucks away under the bar moved the whole list 52 pt while the accessibility
         // tree kept the old positions, so the system audit measured every row against the wrong pixels.
-        if enabled { content.searchable(text:$text,placement:.navigationBarDrawer(displayMode:.always),prompt:prompt).searchFocused(focused) } else { content }
+        if enabled { content.searchable(text:$text,placement:.navigationBarDrawer(displayMode:.always),prompt:prompt).searchFocused(focused).autocorrectionDisabled() } else { content }
     }
 }
 /// A one-line field that wraps (`axis: .vertical`) takes Return as a newline, which the field strips,

@@ -50,6 +50,17 @@ enum DebugScenario {
         return nil
         #endif
     }
+    /// `-nyx-links "nyx://park/jotr close nyx://park/deva"`: steps taken in one breath once the app is up, to land
+    /// a link while a page is still opening or closing, which no test can time from outside. `close` closes
+    /// what is on top, `settings` opens Settings, `wait` lets what came before it finish, and `above` waits for
+    /// something opened by hand over the first page.
+    static var linkSteps: [String] {
+        #if DEBUG
+        return argument("-nyx-links")?.split(separator:" ").map(String.init) ?? []
+        #else
+        return []
+        #endif
+    }
     /// `-nyx-window 878x669`: the app's root drawn at that size, regular in both directions, so an iPad
     /// simulator stands in for iPhone Duo's open inner display (which Device Hub cannot always open).
     static var window: CGSize? {

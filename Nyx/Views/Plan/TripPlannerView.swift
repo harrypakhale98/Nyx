@@ -7,8 +7,6 @@ import EventKitUI
 /// a line on why. Planned on this iPhone from cached forecasts and park updates; nothing is fetched.
 /// Plan's second mode ("My free nights"); the choices are kept for the window while the month is open.
 struct TripPlannerView: View {
-    /// A link to a month that came while a stay's calendar event was being edited is followed once that closes.
-    @Environment(SceneCommands.self) private var commands: SceneCommands?
     @Environment(PlanModel.self) private var model
     @Environment(\.nyx) private var palette
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -34,8 +32,9 @@ struct TripPlannerView: View {
     @State private var width=0.0
     /// A save from the best night's menu could not be stored.
     @State private var saveFailed=false
-    /// The planning inputs on the left and the plan on the right, on a wide iPad.
-    private var wide:Bool { WideLayout.columns(width:width,largeText:typeSize.isAccessibilitySize)==2 }
+    /// The planning inputs on the left and the plan on the right, in a wide window or a short one.
+    private var wide:Bool { WideLayout.columns(width:width,largeText:typeSize.isAccessibilitySize,compactHeight:verticalSize == .compact)==2 }
+    @Environment(\.verticalSizeClass) private var verticalSize
     /// Never earlier than last night: a window kept from another day starts again from tonight.
     private var first:Date { firstStamp>0 && firstStamp>=Date.now.timeIntervalSince1970-86400 ? Date(timeIntervalSince1970:firstStamp) : Date.now }
     private var last:Date { lastStamp>0 && lastStamp>=first.timeIntervalSince1970 ? Date(timeIntervalSince1970:lastStamp) : first.addingTimeInterval(6*86400) }
@@ -90,11 +89,11 @@ struct TripPlannerView: View {
         .defaultScrollAnchor(DebugScenario.isEnabled("bottom") ? .bottom : .top)
         .background(NightBackground(seed:"trip",park:plan?.best?.night.park,night:plan?.best?.night.id))
         .toolbar { if let plan, !plan.stops.isEmpty { ToolbarItem(placement:.topBarTrailing) {
-            ShareLink(item:TripPlanner.shareText(plan,distance:Self.miles)) { Label("Share plan",systemImage:"square.and.arrow.up") }.accessibilityLabel("Share plan")
+            ShareLink(item:shareText(plan)) { Label("Share plan",systemImage:"square.and.arrow.up") }.accessibilityLabel("Share plan")
         } } }
         .modifier(StartingPointSheets(choosing:$choosingStart,explaining:$explainLocation))
         .parkSaveAlert(isPresented:$saveFailed,journalUnavailable:model.journalUnavailable)
-        .sheet(item:$calendarStay,onDismiss:{ commands?.followHeldCalendarRequest() }) { stay in
+        .sheet(item:$calendarStay) { stay in
             if let draft=CalendarDraft(stay:stay.stops,danger:(stay.stops.first?.night.park).flatMap(model.danger)) { CalendarEditor(draft:draft) { calendarStay=nil }.ignoresSafeArea().nyxPresentation() }
         }
         .sensoryFeedback(.selection,trigger:planned)
@@ -134,6 +133,8 @@ struct TripPlannerView: View {
         }
     }
     private static func miles(_ meters:Double)->String { Measurement(value:meters,unit:UnitLength.meters).formatted(.measurement(width:.abbreviated,usage:.road)) }
+    /// The plan as the toolbar and the page share it, with the parks' alerts in the last park update.
+    private func shareText(_ plan:TripPlan)->String { TripPlanner.shareText(plan,dangers:model.dangers(along:plan),distance:Self.miles) }
     /// One plain line on what this mode answers; Plan's bar already names the page.
     private var intro:some View {
         Text("The best park in reach for each night you are free.").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
@@ -146,17 +147,18 @@ struct TripPlannerView: View {
             Text("\(days.count) nights, at most \(TripPlanner.maxNights)").font(.caption).foregroundStyle(palette.muted)
             Divider().overlay(palette.rule)
             distancePicker(title:"Farthest between nights",selection:$maxHop,values:SearchRadius.hopSteps(),note:"straight line, back-to-back nights")
-            Toggle(isOn:$drivableOnly) { VStack(alignment:.leading,spacing:2) { Text("Parks you can drive to"); Text("Leaves out parks reached only by boat or plane").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) } }.tint(palette.controlTint)
+            Toggle(isOn:$drivableOnly) { VStack(alignment:.leading,spacing:2) { Text("Parks you can drive to"); Text("Leaves out U.S. parks where the night sky takes a boat or plane").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) } }.tint(palette.controlTint)
         }
     }
     /// The one starting point and radius, as Tonight shows them.
     private var startingPoint:some View {
         StartingPointPanel(choose:{ choosingStart=true },nearMe:{ StartingPointSheets.nearMe(model) { explainLocation=true } })
     }
+    /// The menu says the title with its value, so the title beside it is for the eye alone.
     private func distancePicker(title:LocalizedStringKey,selection:Binding<Double>,values:[Double],note:LocalizedStringKey)->some View {
         ViewThatFits(in:.horizontal) {
-            HStack(alignment:.firstTextBaseline) { VStack(alignment:.leading,spacing:2) { Text(title).fixedSize(horizontal:false,vertical:true); Text(note).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }.layoutPriority(1); Spacer(minLength:8); menu(title:title,selection:selection,values:values) }
-            VStack(alignment:.leading,spacing:4) { Text(title); Text(note).font(.caption).foregroundStyle(palette.muted); menu(title:title,selection:selection,values:values) }
+            HStack(alignment:.firstTextBaseline) { VStack(alignment:.leading,spacing:2) { Text(title).fixedSize(horizontal:false,vertical:true).accessibilityHidden(true); Text(note).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }.layoutPriority(1); Spacer(minLength:8); menu(title:title,selection:selection,values:values) }
+            VStack(alignment:.leading,spacing:4) { Text(title).accessibilityHidden(true); Text(note).font(.caption).foregroundStyle(palette.muted); menu(title:title,selection:selection,values:values) }
         }
     }
     private func menu(title:LocalizedStringKey,selection:Binding<Double>,values:[Double])->some View {
@@ -168,8 +170,8 @@ struct TripPlannerView: View {
     @ViewBuilder private var results:some View {
         if let plan {
             if plan.stops.isEmpty {
-                // Boat or plane parks only: the toggle's own caption just above says what it leaves out, so this names the toggle and the way out.
-                CalmState(symbol:"moon.stars",title:plan.candidates==0 ? "No parks in reach" : "No nights to plan",message:plan.candidates==0 ? (onlyByBoatOrPlane ? "Parks you can drive to leaves out every park inside this radius. Turn it off, or widen the radius." : "No parks or dark-sky places fall inside this radius. Widen it or choose a different starting point.") : "Weekends only leaves no night before a day off in these dates. Add a weekend or include weeknights.")
+                let why=plan.candidates==0 ? noPlaces : nil
+                CalmState(symbol:"moon.stars",title:why == nil || why == .closesAtNight ? "No nights to plan" : "No parks in reach",message:emptyMessage(why))
             } else {
                 Panel { VStack(alignment:.leading,spacing:12) {
                     Eyebrow(text:"The route")
@@ -191,14 +193,23 @@ struct TripPlannerView: View {
                     if let note=UsualCloudsNote.trip(TripStay.marked(plan.stops),unmarked:TripStay.unmarked(plan.stops)) { Text(note).fixedSize(horizontal:false,vertical:true) }
                     Text("Distances are straight lines, not roads. Scores are estimates; a closure in the last park update counts against a park. Check closures and the forecast before you go.").fixedSize(horizontal:false,vertical:true)
                 }.font(.caption).foregroundStyle(palette.muted)
-                ShareLink(item:TripPlanner.shareText(plan,distance:Self.miles)) { Label("Share plan",systemImage:"square.and.arrow.up") }.secondaryAction()
+                ShareLink(item:shareText(plan)) { Label("Share plan",systemImage:"square.and.arrow.up") }.secondaryAction()
             }
         } else if planning || !prepared { ProgressView("Planning your nights").frame(maxWidth:.infinity).padding(.vertical,30) }
     }
-    /// An empty plan only because the drive-to filter left out the boat-and-plane parks in reach.
-    private var onlyByBoatOrPlane:Bool {
-        guard drivableOnly, let point else { return false }
-        return !model.tripCandidates(latitude:point.latitude,longitude:point.longitude,radiusMeters:radius).isEmpty
+    private var noPlaces:PlanModel.NoTripPlaces {
+        guard let point else { return .nothing }
+        return model.noTripPlaces(latitude:point.latitude,longitude:point.longitude,radiusMeters:radius,drivableOnly:drivableOnly)
+    }
+    /// What an empty plan says: why no place is in reach, or (nil) that the dates hold no night.
+    private func emptyMessage(_ why:PlanModel.NoTripPlaces?)->LocalizedStringKey {
+        switch why {
+        case nil: "Weekends only leaves no night before a day off in these dates. Add a weekend or include weeknights."
+        // The toggle's own caption just above says what it leaves out, so this names the toggle and the way out.
+        case .boatOrPlane: "Parks you can drive to leaves out every park inside this radius. Turn it off, or widen the radius."
+        case .closesAtNight: "Every national park inside this radius closes at night. Widen the radius or choose a different starting point."
+        case .nothing: "No parks or dark-sky places fall inside this radius. Widen it or choose a different starting point."
+        }
     }
     /// The route on a map fitted around the trip's places and the parks in reach of its first night
     /// (Lambert, centred on them), so a trip of a few hundred kilometres fills the panel wherever

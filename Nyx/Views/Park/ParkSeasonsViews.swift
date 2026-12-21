@@ -10,7 +10,7 @@ nonisolated extension NightAccess.Rule {
     /// The rule's mark: a gate at night, a road under snow, a ticket.
     var symbol: String {
         switch kind {
-        case "nightClosure": "moon.zzz"
+        case "nightClosure": NightGate.symbol
         case "seasonalRoad": "snowflake"
         default: "ticket"
         }

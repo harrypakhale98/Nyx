@@ -75,12 +75,16 @@ nonisolated enum NightVerdict {
     /// Tonight's "Darker on…" under the answer: first the answer's own park, its best night by the
     /// park page's rule (`darker`), so the capsule and that page name the same night; otherwise the
     /// best night across the places in reach as Best nights ranks them (`BestNightsInReach.make`, a
-    /// closure counting against its park), when it clears tonight's answer by the same margin.
+    /// closure counting against its park), when it clears tonight's answer by the same margin. Never a
+    /// night at a park that closes to the public every night, the answer's own included (it is the answer
+    /// only where nothing in reach is open): Nyx recommends none there unasked. Such a park's own page
+    /// still names its darker night (`darker`), so there the page has a line the capsule leaves out.
     /// `here`: the answer's park's nights from tonight; `across`: each place's nights from tonight.
     static func darkerAhead(than tonight: Night, here: [Night], across: [[Night]], closures: [String: String]) -> Night? {
-        if let own=darker(than: tonight, among: here) { return own }
+        if !tonight.park.closesAtNight, let own=darker(than: tonight, among: here) { return own }
         // The answer's park leading here is a night already turned down above (none clears tonight).
-        guard let best=BestNightsInReach.make(across, closures: closures, limit: 1).best, best.park.id != tonight.park.id, clearlyDarker(best, than: tonight) else { return nil }
+        guard let best=BestNightsInReach.make(across, closures: closures, limit: 1).best, best.park.id != tonight.park.id, !best.park.closesAtNight,
+              clearlyDarker(best, than: tonight) else { return nil }
         return best
     }
     /// The capsule under a dial, Tonight's and a park page's, two short lines: when, then where and

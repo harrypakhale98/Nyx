@@ -65,11 +65,12 @@ nonisolated struct NightRing: Equatable, Sendable {
     }
 
     /// What the ring shows, for VoiceOver, in the park's time: "Sunset 5:58 PM, true darkness 7:23 PM
-    /// to 5:32 AM, Moon up until 5:18 AM, sunrise 6:43 AM."
+    /// to 5:32 AM, Moon up until 5:18 AM, sunrise 6:43 AM." The best window to ten minutes, as it is
+    /// written beside the dial (`ClearWindow.line`): it is only as sharp as an hourly forecast.
     func spoken(sky: SkyConditions, park: Park, best window: DateInterval?) -> String {
         var parts=[String(localized: "The dial shows the night: sunset \(park.time(sunset))")]
         if let start=sky.darkStart, let end=sky.darkEnd, dark != nil { parts.append(String(localized: "true darkness from \(park.time(start)) to \(park.time(end))")) }
-        if let window, best != nil { parts.append(String(localized: "best window from \(park.time(window.start)) to \(park.time(window.end))")) }
+        if let window, best != nil { parts.append(String(localized: "best window from \(WhatsUp.around(window.start, park: park)) to \(WhatsUp.around(window.end, park: park))")) }
         parts.append(String(localized: "sunrise \(park.time(sunrise))"))
         // Closed here, not in the catalog: a time that ends in "a.m." takes no second period.
         return Sentences.end(Phrase.clauses(parts))

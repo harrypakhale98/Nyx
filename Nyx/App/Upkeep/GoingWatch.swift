@@ -57,14 +57,14 @@ import Foundation
             guard let park=model.park(going.parkID) else { continue }
             let night=model.night(park,on:going.night)
             guard !FieldNight.isOver(night.sky,at:now) else { continue }
-            // Said first in both reminders: the closure, else the park's danger alert.
+            // Said first in both reminders: that the park closes every night, then the closure, else its danger alert.
             let closure=model.closure(park), danger=model.danger(park)
             if allowed, GoingCheck.announces(going,night:night) {
                 // Park time, as every time in the reminder, with its zone where this iPhone keeps another clock.
                 let body=Sentences.join([GoingCheck.summary(going,night:night,alternative:alternative(model,night:night)),Sentences.end(String(localized:"As of \(park.zonedTime(now))"))])
                 let alert=NightReminder(id:"\(prefix)fall-\(going.id)-\(night.score.value)",parkID:park.id,
                                         title:String(localized:"\(park.dayLabel(night.id)) at \(park.shortName) has changed"),
-                                        body:ClosureLine.first(body,closure:closure,danger:danger),fireDate:now.addingTimeInterval(5),timeZone:park.timeZone,night:park.isoDay(night.id))
+                                        body:ClosureLine.first(body,park:park,closure:closure,danger:danger),fireDate:now.addingTimeInterval(5),timeZone:park.timeZone,night:park.isoDay(night.id))
                 if (try? await center.add(alert)) != nil { store.announced(night.score.value,for:going) }
             }
             if let leave=LeaveBy.time(sky:night.sky,driveMinutes:going.driveMinutes), leave.addingTimeInterval(-leaveWarning)>now,
@@ -74,7 +74,7 @@ import Foundation
                 guard allowed else { leaving.insert(id); continue }
                 let body=Sentences.join([line,String(localized:"Last score there: \(night.score.value), \(night.score.band.label).")])
                 let reminder=NightReminder(id:id,parkID:park.id,title:String(localized:"Time to get ready for \(park.shortName)"),
-                                           body:ClosureLine.first(body,closure:closure,danger:danger),fireDate:leave.addingTimeInterval(-leaveWarning),timeZone:park.timeZone,night:park.isoDay(night.id))
+                                           body:ClosureLine.first(body,park:park,closure:closure,danger:danger),fireDate:leave.addingTimeInterval(-leaveWarning),timeZone:park.timeZone,night:park.isoDay(night.id))
                 if (try? await center.add(reminder)) != nil { leaving.insert(id) }
             }
         }

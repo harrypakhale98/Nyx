@@ -89,9 +89,10 @@ import Testing
         let forecast = Forecast(updated: now, times: hours, clouds: hours.map { _ in 80 })
         let bare = night(jotr, daysAhead: 6, forecast: forecast, climate: CloudClimate(parks: [:])), eased = night(jotr, daysAhead: 6, forecast: forecast)
         try #require(bare.basis.isEarlyLook && bare.usualCloud == nil && eased.basis.isEarlyLook && eased.usualCloud != nil)
+        func key(_ nights: [Night]) -> String { MarkKey.make(nights, past: false, events: [], ring: nil, chosen: true, differentiate: false).rows.first { $0.mark == .half }?.words ?? "" }
         let words = [bare.basisCaption() ?? "", ScoreBreakdownView.cloudFact(bare), ScoreBreakdownView.cloudDetail(usualClouds: false, context: false),
                      ScoreBreakdownView.cloudDetail(usualClouds: false, context: true), NightLookup.basis(bare), FieldView.basisNote(bare) ?? "",
-                     CalendarView.legend([bare]), UsualCloudsNote.trip([bare]) ?? ""]
+                     key([bare]), UsualCloudsNote.trip([bare]) ?? ""]
         for line in words {
             #expect(line.contains("as it stands"), "\(line)")
             #expect(!line.contains("eased") && !line.contains(" ease "), "\(line)")
@@ -102,8 +103,8 @@ import Testing
         // With usual clouds, the words are as before.
         #expect(FieldView.basisNote(eased) == eased.basisCaption() && eased.basisCaption()?.contains("eased toward usual clouds") == true)
         #expect(ScoreBreakdownView.cloudFact(eased).contains("mixes it with the usual clouds") && NightLookup.basis(eased).contains("eased toward usual clouds"))
-        #expect(CalendarView.legend([eased]).contains("Solid: full forecast. Half-filled: an early look, the forecast eased toward the usual clouds."))
-        #expect(CalendarView.legend([eased, bare]).contains("eased toward the usual clouds, or counted as it stands where those are not known."))
+        #expect(key([eased]) == "Early look · forecast eased toward usual clouds")
+        #expect(key([eased, bare]) == "Early look · forecast eased toward usual clouds, or counted as it stands")
         #expect(UsualCloudsNote.trip([eased, bare]) == "Nights marked \"Early look\" ease the forecast toward each park's usual clouds, or count it as it stands where those are not known.")
         // A stay's unmarked early look with no usual clouds leans on none.
         #expect(UsualCloudsNote.trip([night(jotr, daysAhead: 1, forecast: forecast)], unmarked: [bare]) == nil)
@@ -131,6 +132,50 @@ import Testing
         // A night smoke does not hold down says nothing about smoke.
         let clear = night(jotr, forecast: forecast)
         #expect(clear.smokeLabel == nil && !clear.spokenSummary(.river).contains("Smoke"))
+    }
+    /// Smoke at the same cap as the sky glow the screens name (Cuyahoga Valley's Bortle 6 at 59, Saguaro's
+    /// Bortle 5 at 74) is said wherever smoke is, and Ask Nyx's record gives both reasons, each once. Where
+    /// the sky glow holds the night lower still (Gateway Arch), smoke is not a reason and is not given as one.
+    @Test(arguments: [("cuva", 0.6, 59, "Heavy smoke or haze"), ("sagu", 0.3, 74, "Haze or smoke")])
+    func smokeThatTiesWithSkyGlowIsSaidEverywhere(id: String, aerosol: Double, cap: Int, label: String) throws {
+        let first = (floor(now.timeIntervalSince1970/3600)-24)*3600
+        let hours = (0..<(17*24)).map { first+Double($0)*3600 }
+        let forecast = Forecast(updated: now, times: hours, clouds: hours.map { _ in 0 })
+        func detail(_ aerosol: Double) -> ForecastDetail {
+            ForecastDetail(air: HourlySeries(updated: now, times: hours, values: ["aerosol_optical_depth": hours.map { _ in aerosol }]))
+        }
+        let smoky = night(try park(id), forecast: forecast, detail: detail(aerosol)), clean = night(try park(id), forecast: forecast)
+        #expect(smoky.score.value == cap && smoky.score.limit == .skyGlow(cap) && smoky.score.smokeTie == cap)
+        #expect(clean.score.value == cap && clean.score.limit == .skyGlow(cap) && clean.smokeSentence() == nil)
+        #expect(smoky.smokeLabel == label && smoky.bandWithBasis == "\(smoky.score.band.label), haze or smoke")
+        for words in [smoky.spokenSummary(.river), smoky.spokenSummary(.calendar(event: nil)), smoky.widgetSummary(closure: nil, ahead: true)] {
+            #expect(words.contains("Smoke or haze limits this night to \(cap)."), "\(words)")
+        }
+        for words in [smoky.widgetSummary(closure: nil), TonightAnswer(night: smoky).dialog(voiceOnly: false), TonightAnswer(night: smoky).dialog(voiceOnly: true)] {
+            #expect(words.contains("Smoke or haze limits tonight to \(cap)."), "\(words)")
+        }
+        #expect(ShareCard(night: smoky).basis.hasSuffix("· \(label)"))
+        #expect(smoky.spokenRow(closure: nil).contains("\(label).") && WeekAcrossParks.spoken(smoky, isBest: false).contains(label))
+        // Where the named cap is said, smoke follows it once and the number is not said again: the breakdown
+        // (its meter still the sky glow's), "I'm going" and its alert, and Ask Nyx's record. The watch and
+        // Vision Pro show the same `limitSentence`. The sky glow's sentence stays when the smoke clears.
+        let glow = "Sky glow limits this night to \(cap).", both = glow+" So does smoke or haze."
+        #expect(smoky.score.limitSentence(tonight: true) == "Sky glow limits tonight to \(cap). So does smoke or haze.")
+        #expect(clean.score.limitSentence(tonight: false) == glow)
+        #expect(ScoreReadout.limitLine(smoky.score, tonight: false) == both+" The four parts add up to \(smoky.score.partsSum), but that limit comes first.")
+        #expect(ScoreReadout.limiting(smoky.score) == .glow)
+        let going = GoingNight(parkID: id, night: smoky.id, chosenScore: cap+20, chosenAt: now)
+        let summary = GoingCheck.summary(going, night: smoky, alternative: nil)
+        #expect(summary.hasSuffix(" when you chose it. "+both), "\(summary)")
+        #expect(NightLookup.basis(smoky).hasSuffix("; "+both), "\(NightLookup.basis(smoky))")
+        #expect(NightLookup.basis(clean).hasSuffix("; "+glow))
+        for words in [summary, NightLookup.basis(smoky)] { #expect(words.ranges(of: "moke or haze").count == 1, "\(words)") }
+        // Smoke that is itself the cap named is given once.
+        let alone = NightLookup.basis(night(try park("jotr"), forecast: forecast, detail: detail(0.6)))
+        #expect(alone.hasSuffix("; Smoke or haze limits this night to 59.") && alone.ranges(of: "moke or haze").count == 1, "\(alone)")
+        let city = night(try park("jeff"), forecast: forecast, detail: detail(0.6))
+        #expect(city.score.limit == .skyGlow(39) && city.smokeLabel == nil)
+        for words in surfaces(city)+[NightLookup.basis(city)] { #expect(!words.localizedStandardContains("smoke"), "\(words)") }
     }
     /// Best nights' footer is the shared note (`UsualCloudsNote.plain`) and says only what its rows show,
     /// in the rows' words (`DarknessScore.withBasis`): usual clouds, the Moon and darkness only, an early
@@ -193,7 +238,12 @@ import Testing
             let plain = NightMark.weekLegend(usual, ringed: ringed), mixed = NightMark.weekLegend(usual + [bare], ringed: ringed)
             #expect(plain.contains("Hollow: usual clouds.") && !plain.lowercased().contains(words), "\(plain)")
             #expect(mixed.contains("Hollow: usual clouds, or the ") && mixed.lowercased().contains(words), "\(mixed)")
-            for legend in [plain, mixed] { #expect(legend.contains("The ring marks") == ringed, "\(legend)") }
+            for legend in [plain, mixed] {
+                #expect(legend.contains("The ring marks") == ringed, "\(legend)")
+                // Only the marks the week draws: no night here is solid or half-filled.
+                #expect(!legend.contains("Solid") && !legend.contains("Half-filled"), "\(legend)")
+            }
+            #expect(NightMark.weekLegend([bare], ringed: ringed).hasPrefix("Hollow: the Moon and darkness only."))
         }
         // Tonight's grid reads every row it draws, not only the first, and always rings its best night.
         let other = try park("arch")

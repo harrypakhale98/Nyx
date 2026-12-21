@@ -31,6 +31,7 @@ struct WhatsUpPage: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .scenePadding(.horizontal)
         }
         .task(id: key(night)) {
             guard computes, worked?.key != key(night) else { return }
@@ -72,7 +73,8 @@ struct WhatsUpPage: View {
         VStack(alignment: .leading, spacing: 1) {
             let title = Text(item.title).font(.system(.body, design: .serif)).foregroundStyle(palette.ink)
             if let note = item.note { Text("\(title) · \(Text(note).font(.caption2).foregroundStyle(palette.muted))") } else { title }
-            if let value = item.value {
+            // None for a planet, as on the iPhone: its sentence already gives the time.
+            if let value = item.figure {
                 Text(value).font(.system(.subheadline, design: .serif)).monospacedDigit().foregroundStyle(palette.ink)
             }
             Text(item.detail).font(.caption2).foregroundStyle(palette.muted).nonEssential()

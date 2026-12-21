@@ -1,6 +1,7 @@
 import AppIntents
 import CoreSpotlight
 import Foundation
+import SwiftUI
 import Testing
 @testable import Nyx
 
@@ -218,6 +219,29 @@ import Testing
         let june = Date(timeIntervalSince1970: 1_782_086_400)
         let polar = try #require(BestNightSearch.answer(parks: [gaar], planner: planner, from: june, nights: 7, now: june))
         #expect(BestNightSearch.dialog(polar, voiceOnly: false).hasPrefix("No true darkness"))
+    }
+    /// The card says that a park's night sky takes a boat or a plane, and keeps to its height at any text size,
+    /// with a closure or without.
+    @MainActor @Test func bestNightCardSaysHowABoatParkIsReached() throws {
+        func card(_ park: Park, _ size: DynamicTypeSize, closure: String? = nil) throws -> Double {
+            let answer = try #require(BestNightSearch.answer(parks: [park], planner: NightPlanner(forecasts: [:]), from: now, nights: 30, now: now))
+            let view = BestNightSnippetView(night: answer.best, rank: 0, total: answer.ranked.count, nights: answer.count, following: false, closure: closure).environment(\.dynamicTypeSize, size)
+            return UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 362, height: CGFloat.greatestFiniteMagnitude)).height
+        }
+        let boats = parks.filter { $0.boatOrPlaneNote != nil }
+        #expect(boats.count == 11)
+        var road = try park("drto")
+        road.access = nil
+        #expect(try card(park("drto"), .large) > card(road, .large))
+        for place in boats + [try park("jotr")] {
+            for size in [DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility3, .accessibility5] {
+                for closure in [nil, "White Sands National Park closed on Friday December 25 for Christmas",
+                                "Park road closed from the visitor center to the summit until further notice, with no access for vehicles, bicycles or people on foot"] {
+                    let height = try card(place, size, closure: closure)
+                    #expect(height > 100 && height <= 340, "\(place.id), \(size), closure of \(closure?.count ?? 0): \(height) points")
+                }
+            }
+        }
     }
     @Test func snippetBrowsingStepsThroughTheRankedNightsAndWraps() throws {
         let suite = "nyx-tests-browse-\(UUID().uuidString)"

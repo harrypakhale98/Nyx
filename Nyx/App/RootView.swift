@@ -62,8 +62,8 @@ struct RootView:View {
     @State private var tonightNavigation=NavigationHolder()
     /// Plan's, whose pages (the next six months, Ask Nyx) would hide the month a link turns to.
     @State private var planNavigation=NavigationHolder()
-    /// A page is pushed over Tonight's first screen (it left while its tab stayed chosen).
-    @State private var tonightPushed=false
+    /// The Journal's, whose pages would hide the question about a journal file opened from Files.
+    @State private var journalNavigation=NavigationHolder()
     /// The tab bar recedes as a page scrolls down and returns on the way up, except where a bar that
     /// moves would cost someone their place: VoiceOver, Switch Control and accessibility text sizes.
     private var tabBarMinimize:TabBarMinimizeBehavior {
@@ -88,9 +88,6 @@ struct RootView:View {
                     Tab(value:AppTab.tonight) {
                         NavigationStack(path:$tonightPath) {
                             TonightView()
-                                .onAppear { tonightPushed=false }
-                                // Leaving while Tonight stays the chosen tab is a page pushed over it, not a tab switch.
-                                .onDisappear { if commands.tab == .tonight { tonightPushed=true } }
                                 .background(NavigationReader(holder:tonightNavigation).frame(width:0,height:0).accessibilityHidden(true))
                         }.modifier(TabChrome(tab:.tonight,tint:palette.ink))
                     } label:{ Label { Text(AppTab.tonight.title) } icon:{ moonIcon } }
@@ -99,7 +96,7 @@ struct RootView:View {
                     Tab(AppTab.plan.title,systemImage:AppTab.plan.symbol,value:.plan) { NavigationStack { PlanView().background(NavigationReader(holder:planNavigation).frame(width:0,height:0).accessibilityHidden(true)) }.modifier(TabChrome(tab:.plan,tint:palette.ink)) }
                         // A park held over Plan's tab item or sidebar row opens Plan, whose screen takes the drop (its month).
                         .springLoadingBehavior(.enabled)
-                    Tab(AppTab.journal.title,systemImage:AppTab.journal.symbol,value:.journal) { NavigationStack { JournalView() }.modifier(TabChrome(tab:.journal,tint:palette.ink)) }
+                    Tab(AppTab.journal.title,systemImage:AppTab.journal.symbol,value:.journal) { NavigationStack { JournalView().background(NavigationReader(holder:journalNavigation).frame(width:0,height:0).accessibilityHidden(true)) }.modifier(TabChrome(tab:.journal,tint:palette.ink)) }
                         // A night from Plan's month or a park held over the Journal's tab item or sidebar
                         // row opens the Journal, which takes the drop (`acceptsJournalDrop`). The tab item itself
                         // takes none: SwiftUI's tab drop destination did not fire on iPadOS 26 or 27.
@@ -112,7 +109,7 @@ struct RootView:View {
                 // under the park page's picker, rows at full brightness under the tab bar), iOS 26's soft.
                 .scrollEdgeEffectStyle(.soft,for:.all)
                 // A followed night under way: a strip above the tabs that opens field mode (iOS 26.1).
-                .modifier(NightInProgressAccessory { id in withPlace(id) { FieldPresenter.present(park:$0,model:model,from:commands.topController) } })
+                .modifier(NightInProgressAccessory { id in openField(id) })
                 .tint(commands.sidebar ? palette.selectionTint : palette.accent)
                 .tabViewSidebarHeader { Text(verbatim:"Nyx").font(.system(.title2,design:.serif)).foregroundStyle(palette.ink).accessibilityAddTraits(.isHeader) }
                 .opacity(revealed ? 1 : 0).scaleEffect(revealed ? 1 : 0.97)
@@ -153,6 +150,7 @@ struct RootView:View {
         // A location found is a starting point chosen, from whichever screen asked (Tonight or Plan).
         .onChange(of:model.location.latitude != nil) { _,found in if found, DebugScenario.screen == nil { model.startChosen=true } }
         .onChange(of:commands.tab) { _,tab in savedTab=tab.rawValue }
+        .task(id:commands.calendarRequest) { if let request=commands.calendarRequest, request.waits { await followOnceClear(request) } }
         // Field mode can open from Tonight or Control Center before any park page has appeared; its dawn
         // "Keep this night" needs the journal's store.
         .onAppear { KeepThisNight.container=context.container }
@@ -174,10 +172,12 @@ struct RootView:View {
                 // launch and the score read as one motion rather than two in a row.
                 Task { try? await Task.sleep(for:.seconds(NyxMotion.launchSettle)); launchSettled=true }
             }
-            openRequestedField(); openRequestedPark()
+            // A file whose window closed while no other was open is asked about in the next one to open.
+            openRequestedField(); openRequestedPark(); takeStrayJournals()
             // Every park's week, worked out off the main thread once the first frame is up, so Parks opens ready.
             Task(priority:.utility) { await model.prepareNights(model.parks,count:7) }
             if let link=DebugScenario.link { try? await Task.sleep(for:.seconds(1)); handle(DeepLink(link)) }
+            await DebugScreens.follow(DebugScenario.linkSteps,commands:commands,close:closeTop) { arrive($0) }
             if DebugScenario.screen == nil { firstLight=await FirstLightWatcher.check(model:model) }
             if DebugScenario.screen == nil {
                 LuminanceProof.shared.start()
@@ -194,7 +194,8 @@ struct RootView:View {
                 // Journals opened from other apps are copied into Documents/Inbox; ones left behind
                 // by an import cut short are cleared, keeping one still waiting to be imported and
                 // one being imported right now.
-                let waiting=[model.journalFile,model.importingJournal].compactMap { $0 }
+                model.releaseClosedJournals()
+                let waiting=model.heldJournals
                 Task.detached(priority:.utility) { JournalInbox.sweep(keeping:waiting) }
             }
             if phase == .active {
@@ -206,7 +207,7 @@ struct RootView:View {
             // What waited for this window to come forward, then anything asked for meanwhile.
             let waiting=forwarded; forwarded=[]
             waiting.forEach { $0() }
-            openRequestedField(); openRequestedPark()
+            openRequestedField(); openRequestedPark(); takeStrayJournals()
         } }
         // "Tonight", the saved parks (and so reminders) and the night's Live Activity catch up whenever Nyx
         // comes forward, in whichever window: a park's own window in front of this one does the same. While
@@ -232,11 +233,9 @@ struct RootView:View {
                 }
             }
         }
-        .onOpenURL { url in
-            // A journal export opened from Files: the Journal tab offers to import it.
-            if url.isFileURL, url.pathExtension.lowercased() == JournalArchive.fileExtension { commands.tab = .journal; model.journalFile=url; return }
-            handle(DeepLink(url))
-        }
+        .onOpenURL { arrive($0) }
+        // A journal file whose window closed first: the window in front asks about it, now or once one is.
+        .onChange(of:model.strayJournals) { if scenePhase == .active { takeStrayJournals() } }
         // Differentiate Without Color, Reduce Highlighting, Cross-Fade, reduced resources: read once, for every screen and sheet.
         .nyxAccessibility()
     }
@@ -281,6 +280,11 @@ struct RootView:View {
             Task { @MainActor in let waiting=forwarded; forwarded=[]; waiting.forEach { $0() } }
         }
     }
+    /// An address the system handed Nyx: a journal export opened from Files, which the Journal tab offers to
+    /// import, or a link.
+    private func arrive(_ url:URL) {
+        if url.isFileURL, url.pathExtension.lowercased() == JournalArchive.fileExtension { openJournal(url) } else { handle(DeepLink(url)) }
+    }
     /// Widgets, Spotlight, Live Activities, calendar events Nyx drafted and In-App Events all land here.
     private func handle(_ link:DeepLink?) {
         forward { route(link) }
@@ -289,8 +293,8 @@ struct RootView:View {
         switch link {
         case .park(let id): withPlace(id) { open($0) }
         case .parkNight(let id,let day): withPlace(id) { open($0,night:LaunchPark.night(day.evening(in:$0),tonight:model.tonight($0),whatsUp:false)) }
-        case .tonight: showTonight()
-        case .field(let id): withPlace(id) { FieldPresenter.present(park:$0,model:model,from:commands.topController) }
+        case .tonight: commands.links.add { await commands.links.settled(); showTonight() }
+        case .field(let id): openField(id)
         case .whatsUp(let id,let day): withPlace(id) { open($0,night:LaunchPark.night(day.evening(in:$0),tonight:model.tonight($0),whatsUp:true)) }
         case .calendar(let id,let year,let month):
             withPlace(id) { _ in
@@ -302,6 +306,65 @@ struct RootView:View {
             }
         case nil: break
         }
+    }
+    /// A month held for something that must not be lost (`CalendarRequest.waits`) is followed once the last page
+    /// over this window has closed and Plan is back on its first screen: one place for every sheet, alert or
+    /// explainer that can stand over Plan, whichever it was and whatever it opened in its turn (the starting
+    /// point picker opens the location explainer). Looks only while a month is held.
+    private func followOnceClear(_ held:CalendarRequest) async {
+        while true {
+            await commands.links.settled()
+            // Given up: the window has gone, the month was followed, or another link asked for another one.
+            guard !Task.isCancelled, commands.calendarRequest == held else { return }
+            let plan=planNavigation.controller
+            if HeldMonth.clear(covered:commands.covered,planPages:plan?.viewControllers.count ?? 1,planMoving:plan?.transitionCoordinator != nil) {
+                commands.followHeldCalendarRequest()
+                return
+            }
+            try? await Task.sleep(for:.milliseconds(250))
+        }
+    }
+    /// A journal file opened from Files: the Journal asks whether to import it, seen once the park pages and
+    /// Settings over the window have closed. A draft stays, and the file waits for it to close: the question
+    /// belongs to the Journal under it, which could not ask.
+    private func openJournal(_ file:URL) {
+        // Known at once, so a sweep of the inbox never clears it while it waits (`JournalInbox`).
+        if !model.waitingJournals.contains(file) { model.waitingJournals.append(file) }
+        forward {
+            commands.links.add {
+                await commands.links.settled()
+                makeWayForJournal()
+                await commands.links.settled()
+                // Waiting here would hold up every later link, so the file waits beside the queue.
+                Task {
+                    // In a window out of sight (iPad) the question would be asked of no one.
+                    await model.offerJournal(file,in:JournalWindow(id:ObjectIdentifier(commands),gone:{ commands.windowGone },
+                                                                  clear:{ commands.windowScene?.activationState != .background && commands.topController?.presentingViewController == nil },
+                                                                  settled:{ await commands.links.settled() },
+                                                                  // Only for a page: a tip's popover goes by itself, and choosing the tab at every look would hold the window there.
+                                                                  makeWay:{ if !parkPages().layers.isEmpty { makeWayForJournal() } },show:{
+                        commands.tab = .journal
+                        // The Journal's first screen asks, so a night opened over it gives way.
+                        if let journal=journalNavigation.controller, journal.viewControllers.count>1 { journal.popToRootViewController(animated:true) }
+                    }))
+                }
+            }
+        }
+    }
+    /// Turns the window to the Journal and closes the park pages, Settings or night sheet that would hide its question.
+    /// With anything else over them (a draft, the calendar's editor, an alert) all stay as they are: asked again once
+    /// that has closed (`offerJournal`). Settings is closed before its tab has gone, which forgets that it is open.
+    private func makeWayForJournal() {
+        let layers=parkPages().layers
+        guard LinkedPages.remaining(layers,after:LinkedPages.close(layers)) == 0 else { return }
+        commands.tab = .journal
+        if closeParkPages().close == .night { commands.closeNightSheet() }
+    }
+    private func takeStrayJournals() {
+        guard !model.strayJournals.isEmpty, !commands.windowGone else { return }
+        let files=model.strayJournals
+        model.strayJournals=[]
+        files.forEach(openJournal)
     }
     /// Tonight itself (`nyx://tonight`: a widget, an essay's "Tonight's darkest place", the Tonight control):
     /// its first screen, whatever was pushed over it or opened over the window as a park page. Asked from a
@@ -318,16 +381,32 @@ struct RootView:View {
     /// Tonight's stack back to its first screen, by the system's pop: the path emptied (the parks its dial
     /// and rows opened, and every page pushed above them), or, for a page a capsule pushed with no value in
     /// the path, the navigation controller's own pop to its root, which SwiftUI follows as it does a back swipe.
+    /// What is pushed is read from that controller, as Plan's is, whichever tab was on screen when it was.
     private func resetTonight() {
         if !tonightPath.isEmpty { tonightPath=NavigationPath() }
-        else if tonightPushed, let navigation=tonightNavigation.controller, navigation.viewControllers.count>1 { navigation.popToRootViewController(animated:true) }
+        else if let navigation=tonightNavigation.controller, navigation.viewControllers.count>1 { navigation.popToRootViewController(animated:true) }
     }
     /// Closes the park pages a link opened over this window, from the top down to the first presentation
     /// that is not one; that one and what lies under it stay (`LinkedPages.close`). Returns what closes, and
     /// how many presentations stay above the tabs. For a link to Tonight or to Plan's calendar, which would
-    /// otherwise change unseen under a park's page.
-    private func closeParkPages()->(close:LinkedPages.Close,remaining:Int) {
-        guard let top=commands.topController else { return (.none,0) }
+    /// otherwise change unseen under a park's page. Asked only of a window at rest (`LinkQueue.settled`).
+    @discardableResult private func closeParkPages()->(close:LinkedPages.Close,remaining:Int) {
+        let (stack,layers)=parkPages()
+        let close=LinkedPages.close(layers)
+        switch close {
+        // Plan closes its own sheet when it hears the request (`showTonight`).
+        case .none, .night: break
+        // The first park opened over the tabs is SwiftUI's own sheet (`launch`): closing it closes what is above it too.
+        case .launch: launch=nil
+        // The tab's own sheet, closed as an essay's link closes it.
+        case .settings: commands.closeSettingsSheet()
+        case .from(let index): stack[index].presentingViewController?.dismiss(animated:true)
+        }
+        return (close,LinkedPages.remaining(layers,after:close))
+    }
+    /// What stands over this window's tabs, bottom first, and what each is.
+    private func parkPages()->(stack:[UIViewController],layers:[LinkedPages.Layer]) {
+        guard let top=commands.topController else { return ([],[]) }
         // This window's presentations, bottom first: not one already closing (Settings, as a link from Learn
         // leaves it), nor a tip's popover, which goes with the page it points at.
         var stack:[UIViewController]=[]
@@ -341,26 +420,21 @@ struct RootView:View {
             guard index == 0 else { return .other }
             return launch != nil ? .launch : commands.nightSheet ? .night : commands.settingsOpen ? .settings : .other
         }
-        let close=LinkedPages.close(layers)
-        switch close {
-        // Plan closes its own sheet when it hears the request (`showTonight`).
-        case .none, .night: break
-        // The first park opened over the tabs is SwiftUI's own sheet (`launch`): closing it closes what is above it too.
-        case .launch: launch=nil
-        // The tab's own sheet, closed as an essay's link closes it.
-        case .settings: commands.closeSettings+=1
-        case .from(let index): stack[index].presentingViewController?.dismiss(animated:true)
-        }
-        return (close,LinkedPages.remaining(layers,after:close))
+        return (stack,layers)
     }
     /// Opens a park from a reminder, Spotlight, a widget or a link (at a given night, and at What's
     /// up, when the link names one). When another sheet is already up (a journal draft, a
     /// breakdown), the park is presented above it instead of waiting or dismissing it, so nothing
-    /// the person was doing is lost.
+    /// the person was doing is lost. Asked only of a window at rest (`LinkQueue.settled`): UIKit drops what is
+    /// presented on a page that is opening or closing.
     private func open(_ park:Park,night:(date:Date,whatsUp:Bool)?=nil) {
         let page=LaunchPark(park:park,night:night?.date,whatsUp:night?.whatsUp ?? false)
         // This window's own stack: a link or reminder never opens over another iPad window.
-        guard let top=commands.topController, top.presentingViewController != nil else { launch=page; return }
+        guard let top=commands.topController, top.presentingViewController != nil else {
+            // Nothing is over the tabs, so a page still named here has closed: a new identity opens it again.
+            launch=launch.map(page.replacing) ?? page
+            return
+        }
         // The same page already on top (a widget or reminder tapped twice, or a link from inside it): a fresh
         // one replaces it, at the night and place the link names, never stacked twice and never ignored, since
         // the page may have moved to another night or pushed an essay since it opened.
@@ -388,13 +462,14 @@ struct RootView:View {
     /// place used in the field, else the starting place.
     private func openRequestedField() {
         guard DebugScenario.screen == nil, let request=FieldModeRequest.take() else { return }
-        let show:(Park)->Void={ FieldPresenter.present(park:$0,model:model,from:commands.topController) }
         forward {
-            if let id=request.parkID { withPlace(id,show); return }
+            if let id=request.parkID { openField(id); return }
             let last=SharedSettings.defaults.string(forKey:FieldModeRequest.lastParkKey)
-            // "Tonight" as of now first, as `withPlace` does for a named place.
-            model.tick()
-            Task { if let park=await model.usualFieldPlace(lastUsed:last) { show(park) } }
+            commands.links.add {
+                // "Tonight" as of now first, as `withPlace` does for a named place.
+                model.tick()
+                if let park=await model.usualFieldPlace(lastUsed:last) { await FieldPresenter.show(park:park,model:model,in:commands) }
+            }
         }
     }
     /// A tapped reminder opens the night it announced (a shower reminder at What's up).
@@ -406,7 +481,7 @@ struct RootView:View {
     private func openRequestedPark() {
         guard DebugScenario.screen == nil, let request=ParkOpenRequest.take() else { return }
         forward {
-            guard let id=request.parkID else { showTonight(); return }
+            guard let id=request.parkID else { route(.tonight); return }
             // A night the best-night card named opens as a widget's link to that night does.
             if let day=request.night.flatMap(TripDay.init(iso:)) { route(.parkNight(park:id,day:day)) } else { withPlace(id) { open($0) } }
         }
@@ -414,14 +489,34 @@ struct RootView:View {
     /// Every route from outside (links, widgets, reminders, Spotlight, Handoff, Siri) finds its place
     /// here: at once when it is known; a place abroad named on a cold launch, before the world catalogue
     /// is read, once it is (`PlanModel.place(named:)`). An id Nyx does not know opens nothing, never another place.
+    /// Each acts in the order it came, on a window where nothing is opening or closing any more (`LinkQueue`).
     private func withPlace(_ id:String?,_ act:@escaping (Park)->Void) {
         guard let id else { return }
+        commands.links.add {
+            guard let park=await place(id) else { return }
+            await commands.links.settled()
+            act(park)
+        }
+    }
+    /// Field mode at a named place, which waits for the window itself (`FieldPresenter.show`).
+    private func openField(_ id:String) {
+        commands.links.add { if let park=await place(id) { await FieldPresenter.show(park:park,model:model,in:commands) } }
+    }
+    private func place(_ id:String) async->Park? {
         // "Tonight" as of now first: a request handled as Nyx comes forward, right after a night turned
         // over, may arrive before the window's upkeep has looked at the clock (`ActiveUpkeep`).
         model.tick()
-        if let park=model.park(id) { act(park); return }
-        guard model.awaitsCatalog(id) else { return }
-        Task { if let park=await model.place(named:id) { act(park) } }
+        return await model.place(named:id)
+    }
+    /// DEBUG `-nyx-links`: what is on top, closed as its own Close button closes it.
+    private func closeTop() {
+        #if DEBUG
+        let top=commands.topController
+        if let field=top as? FieldHostingController { field.close() }
+        else if top is ParkSheetHost { top?.dismiss(animated:true) }
+        else if launch != nil { launch=nil }
+        else { commands.closeSettingsSheet() }
+        #endif
     }
     private static func currentMoonIcon()->Image {
         let moon=AstronomyEngine().moonPhase(at:.now)
@@ -491,6 +586,11 @@ nonisolated enum LinkedPages {
         case .from(let index): index
         }
     }
+}
+/// When a month that waited may be shown: nothing left over the window, and Plan on its first screen at rest. A
+/// page pushed there goes with the mode it was opened from, so Plan turns only once it is left.
+nonisolated enum HeldMonth {
+    static func clear(covered:Bool,planPages:Int,planMoving:Bool)->Bool { !covered && planPages<=1 && !planMoving }
 }
 /// The navigation controller under a SwiftUI stack, held weakly (`NavigationReader`).
 @MainActor final class NavigationHolder {

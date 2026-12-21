@@ -145,12 +145,15 @@ nonisolated enum StartingPlaces {
     }
     /// The one place a name means, for Ask Nyx: an exact name (with or without its region) first,
     /// else the most populous place that starts with it. Nil for an empty or unknown name.
-    static func named(_ text: String, in places: [StartingPlace] = all) -> StartingPlace? {
+    static func named(_ text: String, in places: [StartingPlace] = all) -> StartingPlace? { match(text, in: places)?.place }
+    /// The same, and whether the words are the place's whole name (with or without its region) rather than
+    /// only its beginning: "Denver" is Denver, "Kruger" only begins Krugersdorp.
+    static func match(_ text: String, in places: [StartingPlace] = all) -> (place: StartingPlace, whole: Bool)? {
         let query=Query(text)
         guard !query.isEmpty else { return nil }
         let index=isBundled(places) ? self.index : Index(places)
         guard let best=index.search(query, limit: 1).first, let tier=index.tier(best, query), tier<=Index.namePrefix else { return nil }
-        return places[best]
+        return (places[best], tier==Index.exact)
     }
     /// Folded for search as `Park.folded` folds (case, accents and width; words split on anything
     /// not a letter or digit; "&" is "and"), with the usual abbreviations spelled out: "St." is
@@ -220,16 +223,8 @@ nonisolated enum StartingPlaces {
     }
     /// The country in the reader's language: "France". Never stored, so it follows the language.
     static func countryName(_ code: String) -> String { Locale.current.localizedString(forRegionCode:code) ?? code }
-    /// US states by postal code, for `regionName`.
-    static let stateNames: [String:String] = [
-        "AL":"Alabama","AK":"Alaska","AZ":"Arizona","AR":"Arkansas","CA":"California","CO":"Colorado","CT":"Connecticut","DE":"Delaware",
-        "DC":"District of Columbia","FL":"Florida","GA":"Georgia","HI":"Hawaii","ID":"Idaho","IL":"Illinois","IN":"Indiana","IA":"Iowa",
-        "KS":"Kansas","KY":"Kentucky","LA":"Louisiana","ME":"Maine","MD":"Maryland","MA":"Massachusetts","MI":"Michigan","MN":"Minnesota",
-        "MS":"Mississippi","MO":"Missouri","MT":"Montana","NE":"Nebraska","NV":"Nevada","NH":"New Hampshire","NJ":"New Jersey",
-        "NM":"New Mexico","NY":"New York","NC":"North Carolina","ND":"North Dakota","OH":"Ohio","OK":"Oklahoma","OR":"Oregon",
-        "PA":"Pennsylvania","RI":"Rhode Island","SC":"South Carolina","SD":"South Dakota","TN":"Tennessee","TX":"Texas","UT":"Utah",
-        "VT":"Vermont","VA":"Virginia","WA":"Washington","WV":"West Virginia","WI":"Wisconsin","WY":"Wyoming",
-    ]
+    /// US states by postal code, for `regionName` (`USStates`, shared with search on every device).
+    static let stateNames = USStates.names
 
     // MARK: The file
 
@@ -437,13 +432,13 @@ nonisolated enum StartingPlaces {
             return (name, [fold(name), fold(english), code.lowercased()])
         }
         /// What a place's region can be typed as, folded as a query is: in the US the postal code
-        /// and the state's name ("il", "illinois"); elsewhere the region, the region with its
+        /// and the state's name ("il", "illinois"; "D.C." folds to "d c"); elsewhere the region, the region with its
         /// country, and the country ("ontario", "ontario canada", "canada", "ca"); the region also as the
         /// app's language names it ("bayern" for Bavaria).
         private static func regionKeys(_ place: StartingPlace, country: (name: String, keys: [String])) -> [String] {
             let keys:[String]
             if place.countryCode=="US" {
-                keys=[fold(place.state), fold(StartingPlaces.stateNames[place.state] ?? place.state)]
+                keys=[fold(place.state), fold(StartingPlaces.stateNames[place.state] ?? place.state)]+(place.state=="DC" ? [fold("D.C.")] : [])
             } else {
                 let local=StartingPlaces.localRegion(countryCode: place.countryCode, region: place.state)
                 keys=[fold(place.state), fold(StartingPlaces.regionName(region: place.state, country: country.name)), fold(local),

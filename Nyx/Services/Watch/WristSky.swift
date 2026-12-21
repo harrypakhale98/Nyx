@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 
 /// The watch's pure logic, kept beside `WatchContext` so the watch targets compile it and the
@@ -248,6 +249,9 @@ nonisolated struct MoonRectangleText: Equatable, Sendable {
     let event: String?
     /// "Rises 8:12 PM"
     let shortEvent: String?
+    /// "8:12 PM" alone, beside `eventSymbol`: for a face where even the short line would be cut.
+    let eventTime: String?
+    var eventSymbol: String { rises == false ? "moonset" : "moonrise" }
     /// The event's time carries the park's zone (`device`'s clock is another): a face short of room
     /// drops the park's name before it cuts the zone.
     let zoned: Bool
@@ -270,11 +274,12 @@ nonisolated struct MoonRectangleText: Equatable, Sendable {
         }
         var spoken=Sentences.end(moon.phase.spoken)
         if let up=moon.isUp { spoken+=" "+(up ? String(localized: "The Moon is up.") : String(localized: "The Moon is down.")) }
-        guard let park, let next=moon.next else { event=nil; shortEvent=nil; rises=nil; zoned=false; self.spoken=spoken; return }
+        guard let park, let next=moon.next else { event=nil; shortEvent=nil; eventTime=nil; rises=nil; zoned=false; self.spoken=spoken; return }
         let zoned=device.map { park.timeZone.keepsOtherTime(at: next.date, device: $0) } ?? false
         self.zoned=zoned
         let clock=zoned ? park.timeZone.clockTime(next.date, zoned: true, locale: locale) : park.time(next.date)
         rises=next.rises
+        eventTime=clock
         event=next.rises ? String(localized: "Rises \(clock) · \(park.shortName)") : String(localized: "Sets \(clock) · \(park.shortName)")
         shortEvent=next.rises ? String(localized: "Rises \(clock)") : String(localized: "Sets \(clock)")
         let at=park.time(next.date)
@@ -325,7 +330,7 @@ nonisolated enum CloudSource: Equatable, Sendable {
     /// `wanted`: the places this watch asks the iPhone for (`WatchSky.wantedPlaces`).
     static func of(context: WatchContext?, park: Park, now: Date, wanted: [String] = []) -> CloudSource {
         guard let context else { return .unsynced }
-        let spotsOff = context.spotForecastsOff && park.id.hasPrefix(Park.spotPrefix)
+        let spotsOff = context.spotCloudsOff(park)
         guard let updated = issued(park, forecast: context.forecasts[park.id]?.updated, layers: context.details[park.id]?.layers?.updated) else {
             // The iPhone fetches no clouds at all: said first, since nothing else would bring them.
             if context.forecastsOff { return .forecastsOff }
@@ -387,26 +392,30 @@ nonisolated enum CloudSource: Equatable, Sendable {
 }
 
 /// What a face says beneath the score, one list in one order for the iPhone's widgets and the
-/// watch's complications: a danger alert where no closure stands (`AlertRanking.danger`: a closure has
-/// its own line, first), since it is about safety; no true darkness, since it is why the score is low;
-/// that a national park's closures are not known (park alerts off, or no park update covering it), so
-/// no closure never reads as "nothing closed" (never beside a danger alert, which came from such an
-/// update); the iPhone running a Nyx whose data differs from this watch's (`WatchContext.dataDiffers`:
-/// the same night may score differently on each; never on the iPhone's own widgets); then an old forecast, or, while "Cloud forecasts" is off, the switch named
-/// instead of a request to refresh (`forecastsOff`), as the watch app's line does (`CloudSource.forecastsOff`).
+/// watch's complications, access before the sky, since a face may have room for only the first: a danger
+/// alert where no closure stands (`AlertRanking.danger`: a closure has its own line, first); that a
+/// national park's closures are not known (park alerts off, or no park update covering it), so no closure
+/// never reads as "nothing closed" (never beside a danger alert, which came from such an update); the iPhone running a Nyx whose data differs from this
+/// watch's (`WatchContext.dataDiffers`: the same night may score differently on each; never on the iPhone's
+/// own widgets); then an old forecast, or, while "Cloud forecasts" is off, the switch named instead of a
+/// request to refresh (`forecastsOff`), as the watch app's line does (`CloudSource.forecastsOff`). A saved
+/// spot's old forecast while "Clouds at your saved spots" is off asks for nothing (`oldSpotForecast`):
+/// opening Nyx would fetch none.
 /// A few words where a face has room (`short`, with no full stop, as every short line on a face),
-/// whole sentences in every face's VoiceOver label (`spoken`). A danger alert and no true darkness
-/// are said in the night's own words (`Night.widgetSummary`), so `spoken` is not said again for them.
+/// whole sentences in every face's VoiceOver label (`spoken`). A danger alert is said in the night's own
+/// words (`Night.widgetSummary`), so `spoken` is not said again for it. No true darkness is not a note: it is
+/// why the score is low, so it stands with the score (`Night.faceBand`) and never competes with these.
 nonisolated enum FaceNote: Sendable, Hashable {
-    case danger(String), noDarkness, unchecked, versionsDiffer, oldForecast, forecastsOff
-    static func notes(cloudsOld: Bool, dataDiffers: Bool, forecastsOff: Bool = false, noDarkness: Bool = false, danger: String? = nil, unchecked: Bool = false) -> [FaceNote] {
+    case danger(String), unchecked, versionsDiffer, oldForecast, oldSpotForecast, forecastsOff
+    /// `spotCloudsOff`: the place is a saved spot whose own clouds switch is off (`SavedSkySnapshot.spotCloudsOff`,
+    /// `WatchContext.spotCloudsOff`).
+    static func notes(cloudsOld: Bool, dataDiffers: Bool, forecastsOff: Bool = false, spotCloudsOff: Bool = false, danger: String? = nil, unchecked: Bool = false) -> [FaceNote] {
         var notes: [FaceNote] = []
         if let danger { notes.append(.danger(danger)) }
-        if noDarkness { notes.append(.noDarkness) }
         // A danger alert came from a park update, so the park's alerts were read.
         if unchecked && danger == nil { notes.append(.unchecked) }
         if dataDiffers { notes.append(.versionsDiffer) }
-        if cloudsOld { notes.append(forecastsOff ? .forecastsOff : .oldForecast) }
+        if cloudsOld { notes.append(forecastsOff ? .forecastsOff : spotCloudsOff ? .oldSpotForecast : .oldForecast) }
         return notes
     }
     /// The danger alert's headline, where a face draws it (`DangerLine`).
@@ -414,10 +423,9 @@ nonisolated enum FaceNote: Sendable, Hashable {
     var short: String {
         switch self {
         case .danger(let text): DangerLine.shown(text)
-        case .noDarkness: String(localized: "No true darkness")
         case .unchecked: String(localized: "Closures not checked")
         case .versionsDiffer: String(localized: "Nyx versions differ")
-        case .oldForecast: String(localized: "No recent forecast")
+        case .oldForecast, .oldSpotForecast: String(localized: "No recent forecast")
         case .forecastsOff: String(localized: "Cloud forecasts off")
         }
     }
@@ -426,29 +434,85 @@ nonisolated enum FaceNote: Sendable, Hashable {
     func spoken(wrist: Bool) -> String {
         switch self {
         case .danger(let text): DangerLine.spoken(text)
-        case .noDarkness: SkyConditions.noDarknessMessage(tonight: true)
         case .unchecked: String(localized: "Closures not checked.")
         case .versionsDiffer: WatchContext.versionsNote
         case .oldForecast: wrist ? String(localized: "No recent forecast. Open Nyx on iPhone to refresh.")
             : Sentences.join([Sentences.end(short), String(localized: "Open Nyx to refresh.")])
+        case .oldSpotForecast: Sentences.end(short)
         case .forecastsOff: wrist ? String(localized: "Cloud forecasts are off in Nyx on iPhone.") : String(localized: "Cloud forecasts are off in Your privacy.")
         }
     }
-    /// Said in a face's VoiceOver summary after the night's own words; a danger alert and no true darkness are already in them.
+    /// Said in a face's VoiceOver summary after the night's own words; a danger alert is already in them.
     var spokenAfterSummary: Bool {
         switch self {
-        case .danger, .noDarkness: false
+        case .danger: false
         default: true
         }
     }
     var symbol: String {
         switch self {
         case .danger: DangerLine.symbol
-        case .noDarkness: "sun.horizon"
         case .unchecked: "questionmark.circle"
         case .versionsDiffer: "exclamationmark.arrow.triangle.2.circlepath"
-        case .oldForecast: "clock.arrow.circlepath"
+        case .oldForecast, .oldSpotForecast: "clock.arrow.circlepath"
         case .forecastsOff: "icloud.slash"
         }
+    }
+}
+/// What a face says with its score, the same on the iPhone's widgets and the watch's complications: the
+/// band and what it rests on, or, on a night without true darkness (Denali in June), that in the basis's
+/// place, since it is why the score is low and the clouds are not.
+extension Night {
+    nonisolated private var noDarknessShort: String? { sky.darkHours == 0 ? String(localized: "No true darkness") : nil }
+    /// Beside the numeral: "Good, usual clouds", "Poor, no true darkness".
+    nonisolated var faceBand: String {
+        guard let reason = noDarknessShort else { return bandWithBasis }
+        // Inside the phrase it takes a small letter, as the other bases do.
+        return String(localized: "\(score.band.label), \(reason.prefix(1).lowercased()+reason.dropFirst())")
+    }
+    /// The same where that is too long: "Estimate", "No true darkness".
+    nonisolated var faceShortBand: String { noDarknessShort ?? compactBandLabel }
+    /// `faceBasisNote` in a word or two, under a band word that is already drawn: "No true darkness", the smoke that
+    /// holds the score down, else "Early look" or "Estimate". Nil on a full forecast in clear air, where
+    /// `faceShortBand` is the band's own word and would say it twice.
+    nonisolated var faceShortBasis: String? { noDarknessShort ?? smokeLabel ?? (basis == .forecast ? nil : compactBandLabel) }
+    /// Under a band word that stands alone: "Cloud forecast unavailable", "No true darkness"; nil on a full forecast.
+    nonisolated var faceBasisNote: String? { noDarknessShort ?? basisNote }
+    /// The note among a face's that says why this night has no cloud forecast ("Cloud forecasts off", "No recent
+    /// forecast"): said instead of "Cloud forecast unavailable", never after it. Nil on a night the forecast
+    /// reaches or is not due yet.
+    nonisolated func cloudReason(_ notes: [FaceNote]) -> FaceNote? {
+        guard basis == .usual, !beyondForecast else { return nil }
+        return notes.first { [.oldForecast, .oldSpotForecast, .forecastsOff].contains($0) }
+    }
+    /// `faceBasisNote` beside a face's notes: the reason takes its place, with any smoke, and the notes left for
+    /// lines of their own go on without it. "Moon and darkness only" and "No true darkness" keep theirs.
+    nonisolated func faceBasis(_ notes: [FaceNote]) -> (line: String?, notes: [FaceNote]) {
+        guard noDarknessShort == nil, score.cloudPoints != nil, let reason = cloudReason(notes) else { return (faceBasisNote, notes) }
+        return (smokeLabel.map { String(localized: "\(reason.short), \($0)") } ?? reason.short, notes.filter { $0 != reason })
+    }
+}
+extension NightGate {
+    /// "Closes at night": `line` without its subject, drawn only under the park's own name and only where the whole
+    /// line does not fit. Never where no name stands (the inline faces) or where it is spoken.
+    nonisolated static var shortLine: String {
+        String(localized: "Closes at night", comment: "Short form of 'Park closes at night', drawn only under the park's own name where the full line does not fit. The park closes to the public every night; this is not an alert or a closure.")
+    }
+}
+
+extension AccessLine {
+    /// The mark where a face has room for nothing else (the opening of the score's ring, on the watch and the Lock
+    /// Screen): the one place it is chosen. Alone, the nightly closing's lock would read as a locked device, so the
+    /// plain "no entry" circle stands for it there. VoiceOver says the sentence. Wherever words fit, `symbol` stands with them.
+    nonisolated var ringSymbol: String { self == .closesAtNight ? "nosign" : symbol }
+}
+/// Being at a park, for the Smart Stack on the iPhone and the watch alike: within 25 km of where people
+/// stand at night there (`Park.forecastPoint`: the first named viewing spot, else the visitor centre,
+/// else the park's own point, which at Denali and Kenai Fjords is wilderness far from any visitor).
+nonisolated enum AtPark {
+    static let radius: CLLocationDistance = 25_000
+    static func region(_ park: Park) -> CLCircularRegion {
+        let point = park.forecastPoint
+        return CLCircularRegion(center: CLLocationCoordinate2D(latitude: point.latitude, longitude: point.longitude), radius: radius, identifier: "nyx-\(park.id)")
     }
 }

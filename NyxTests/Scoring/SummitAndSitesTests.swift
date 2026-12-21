@@ -157,9 +157,9 @@ import Testing
         #expect(dena.viewingSpots.isEmpty && kefj.viewingSpots.isEmpty)
         #expect(dena.forecastSite?.sourceURL.hasPrefix("https://www.nps.gov/dena/") == true && kefj.forecastSite?.sourceURL.hasPrefix("https://www.nps.gov/kefj/") == true)
         #expect((dena.latitude, dena.longitude) == (63.29777484, -151.0526568))
-        // Only these and Great Sand Dunes have one (below); a park with spots keeps its first spot.
+        // Only these, Great Sand Dunes (below) and three parks whose spots close at night have one; a park with spots keeps its first spot.
         let parks=try ParkData.load()
-        #expect(parks.filter { $0.forecastSite != nil }.map(\.id).sorted() == ["dena", "grsa", "kefj"])
+        #expect(parks.filter { $0.forecastSite != nil }.map(\.id).sorted() == ["bisc", "dena", "grsa", "kefj", "pefo", "whsa"])
         #expect(parks.allSatisfy { $0.forecastSite == nil || $0.viewingSpots.isEmpty })
         let hale=try park("hale"), first=try #require(hale.viewingSpots.first)
         #expect(hale.forecastPoint == (first.latitude, first.longitude))

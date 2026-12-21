@@ -19,6 +19,21 @@ nonisolated enum Sentences {
         return language.hasPrefix("ja") && !latin ? text+"。" : text+"."
     }
 
+    /// A finished sentence in which a time or short date that ends in its own full stop ("2:14 a.m." in
+    /// Latin American Spanish, "Sa. 19. Dez." in German) met the sentence's: exactly two in a row become one.
+    /// Three or more ("...") and "…" stay. Given the whole sentence, never the value, since a translation may set
+    /// the value in the middle, where its full stop belongs.
+    static func oneStop(_ text: String) -> String {
+        guard text.contains("..") else { return text }
+        var out="", stops=0
+        for character in text {
+            if character == "." { stops+=1; continue }
+            out+=String(repeating: ".", count: stops == 2 ? 1 : stops)+String(character)
+            stops=0
+        }
+        return out+String(repeating: ".", count: stops == 2 ? 1 : stops)
+    }
+
     /// Empty parts are dropped. In Japanese no space follows a sentence that ends in a Japanese
     /// character or full-width mark; one that ends in plain ASCII (a closure headline from the
     /// Park Service, a figure) keeps its space so the next sentence does not stick to it.
@@ -66,6 +81,63 @@ nonisolated enum Phrase {
     }
 }
 
+/// What stands beside one place's score about getting in, every line in one order on every device. No
+/// surface orders them itself: a face with one line takes the first, one with two the first two, and
+/// VoiceOver and the park page always take all of them.
+nonisolated enum AccessLine: Sendable, Hashable {
+    /// The park closes to the public every night (`Place.closesAtNight`), a usual pattern.
+    case closesAtNight
+    /// The closure from the last park update, as Nyx words it.
+    case closure(String)
+    /// The danger alert from it (`AlertRanking.danger`, which gives none where a closure stands).
+    case danger(String)
+    /// Why closures are not known, in the surface's own words (`ScoreInputs.uncheckedNote`, `FaceNote.unchecked`).
+    case unchecked(String)
+    /// The lines that stand, in order. A blank text is no line, and `unchecked` is dropped beside a
+    /// closure or danger alert, which came from a park update; the nightly closing hides none of them.
+    static func lines(_ park: Park, closure: String?, danger: String? = nil, unchecked: String? = nil) -> [AccessLine] {
+        lines(closesAtNight: park.closesAtNight, closure: closure, danger: danger, unchecked: unchecked)
+    }
+    /// The same where only the park's fact is at hand (the Live Activity's attributes).
+    static func lines(closesAtNight: Bool, closure: String?, danger: String? = nil, unchecked: String? = nil) -> [AccessLine] {
+        let gate: AccessLine? = closesAtNight ? .closesAtNight : nil
+        let closed=said(closure).map(AccessLine.closure), warned=said(danger).map(AccessLine.danger)
+        let unknown=closed == nil && warned == nil ? said(unchecked).map(AccessLine.unchecked) : nil
+        // The order on every surface, in this one line.
+        return [gate, closed, warned, unknown].compactMap { $0 }
+    }
+    private static func said(_ line: String?) -> String? {
+        line.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
+    }
+    /// The line as it is drawn, beside its mark.
+    var text: String {
+        switch self {
+        case .closesAtNight: NightGate.line
+        case .closure(let text), .unchecked(let text): text
+        case .danger(let text): DangerLine.shown(text)
+        }
+    }
+    /// The line as a sentence of its own, for VoiceOver, Siri, reminders and messages: "Park closes at
+    /// night.", "Closure alert: Keys View Road closed.", "Safety alert: Extreme heat."
+    var spoken: String {
+        switch self {
+        case .closesAtNight: Sentences.end(NightGate.line)
+        case .closure(let text): Sentences.end(ClosureLine.spoken(text))
+        case .danger(let text): Sentences.end(DangerLine.spoken(text))
+        case .unchecked(let text): Sentences.end(text)
+        }
+    }
+    /// The mark beside it. Only `.closure` takes the caution colour; the others are drawn in ink.
+    var symbol: String {
+        switch self {
+        case .closesAtNight: NightGate.symbol
+        case .closure: ClosureLine.symbol
+        case .danger: DangerLine.symbol
+        case .unchecked: "questionmark.circle"
+        }
+    }
+}
+
 /// The closure beside a score, said one way on every device: the iPhone and its widgets and Siri,
 /// Apple Watch and its faces, and Vision Pro. A long drive to a closed road is the worst outcome
 /// Nyx can cause, so a closure is said first and never dropped for room.
@@ -90,6 +162,20 @@ nonisolated enum ClosureLine {
         }
         if let closure=text(closure) { return Sentences.end(spoken(closure)) }
         return text(danger).map { Sentences.end(DangerLine.spoken($0)) }
+    }
+    /// The same where the park is at hand, which is wherever one is named: that it closes every night
+    /// first, whatever else stands, then its closure, else its danger alert ("Park closes at night.
+    /// Closure alert: …."), in `AccessLine`'s order. Reminders, the Live Activity, messages, widgets and
+    /// Siri read this form. Nil with none of them.
+    static func sentence(for park: Park, closure: String?, danger: String?) -> String? {
+        let alert=sentence(closure: closure, danger: nil) == nil ? danger : nil
+        let lines=AccessLine.lines(park, closure: closure, danger: alert)
+        return lines.isEmpty ? nil : Sentences.join(lines.map(\.spoken))
+    }
+    /// `sentence(for:closure:danger:)` before an answer about `park`, when there is one to say.
+    static func first(_ body: String, park: Park, closure: String?, danger: String? = nil) -> String {
+        guard let access=sentence(for: park, closure: closure, danger: danger) else { return body }
+        return Sentences.join([access, body])
     }
     /// "94 · Keys View Road closed at night", for one short line: the park's own words, cut by the line
     /// if they must be, never a bare "Closure alert", which reads as the whole park closed when a road is.
@@ -212,7 +298,7 @@ nonisolated enum Credits {
                 Line(text: String(localized: "Cloud forecasts and the three forecast models: Open-Meteo, CC BY 4.0."), devices: .all),
                 Line(text: String(localized: "Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo."), devices: .all),
                 Line(text: String(localized: "Usual clouds: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, Hersbach et al. 2020, CC BY 4.0."), devices: .all),
-                Line(text: String(localized: "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0."), devices: [.phone, .vision]),
+                Line(text: String(localized: "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Capitol Reef and Denali, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20)."), devices: [.phone, .vision]),
                 Line(text: String(localized: "Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains."), devices: .all),
             ]
             case .sky: [

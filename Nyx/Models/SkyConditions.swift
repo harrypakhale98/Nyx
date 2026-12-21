@@ -249,10 +249,13 @@ nonisolated struct DarknessScore: Sendable {
     var cloudUsed: Double?
     /// The cap that holds the score below the sum of its parts, if any.
     var limit: ScoreLimit?
+    /// Smoke's cap where it ties with the one `limit` names: smoke holds the night to the same score, so it is
+    /// said too (`smokeHold`). Nil when smoke is itself the named cap, caps higher, or no cap holds the score down.
+    var smokeTie: Int?
     init(value: Int, moonPoints: Double, cloudPoints: Double?, bortlePoints: Double, lengthPoints: Double,
-         basis: CloudBasis? = nil, cloudUsed: Double? = nil, limit: ScoreLimit? = nil) {
+         basis: CloudBasis? = nil, cloudUsed: Double? = nil, limit: ScoreLimit? = nil, smokeTie: Int? = nil) {
         self.value=value; self.moonPoints=moonPoints; self.cloudPoints=cloudPoints; self.bortlePoints=bortlePoints; self.lengthPoints=lengthPoints
-        self.basis=basis ?? (cloudPoints == nil ? .usual : .forecast); self.cloudUsed=cloudUsed; self.limit=limit
+        self.basis=basis ?? (cloudPoints == nil ? .usual : .forecast); self.cloudUsed=cloudUsed; self.limit=limit; self.smokeTie=smokeTie
     }
     var band: ScoreBand { .band(value) }
     /// The four parts added, unrounded: what the night would score if nothing held it down (ties
@@ -280,10 +283,14 @@ nonisolated struct DarknessScore: Sendable {
     var hasForecast: Bool { basis == .forecast }
     /// The weakest link in words, when its cap holds the score below the sum of its parts ("Clouds
     /// limit tonight to 55."), on every device; nil when nothing does. The iPhone, which shows the
-    /// four parts, adds their sum. A night with no true darkness has no duration points.
+    /// four parts, adds their sum. A night with no true darkness has no duration points. Smoke that ties
+    /// with the cap named (`smokeTie`) follows it without the number again, so every caller says both:
+    /// "Sky glow limits tonight to 59. So does smoke or haze."
     func limitSentence(tonight: Bool) -> String? {
         guard let limit, limit.cap < partsSum else { return nil }
-        return limit.sentence(tonight: tonight, noDarkness: lengthPoints <= 0)
+        let named = limit.sentence(tonight: tonight, noDarkness: lengthPoints <= 0)
+        guard smokeTie != nil else { return named }
+        return Sentences.join([named, String(localized: "So does smoke or haze.", comment: "Follows the sentence naming another limit, when smoke sets the same one: \"Sky glow limits tonight to 59. So does smoke or haze.\" The first sentence may name sky glow, moonlight, clouds or short hours of true darkness.")])
     }
 }
 extension SkyConditions {

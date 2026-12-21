@@ -4,7 +4,8 @@ import SwiftUI
 /// for a wide window with room to spare. Rows are parks, darkest week first: ordered by their
 /// darkest night of the week (the sky alone, `NightPlanner.better`); columns are nights. The ring
 /// marks the week's best night, where a closure counts against its park as wherever a best night is
-/// picked (`NightPlanner.better(_:_:closures:)`); a closed park's row says so. Pure, so it is tested.
+/// picked (`NightPlanner.better(_:_:closures:)`); a closed park's row says so. Never a night at a park that
+/// closes to the public every night: Nyx recommends none there unasked. Pure, so it is tested.
 nonisolated struct WeekAcrossParks: Sendable {
     struct Row: Identifiable, Sendable {
         var id: String { park.id }
@@ -18,6 +19,7 @@ nonisolated struct WeekAcrossParks: Sendable {
     /// Every park in reach, when more than the rows shown.
     let total: Int
     /// The week's best night among the rows shown, marked with the calendar's ring.
+    /// Nil where no park among them is open at night.
     let best: Cell?
     /// Each row's park's closure from the last park update, said beside its name.
     var closures: [String: String] = [:]
@@ -37,7 +39,7 @@ nonisolated struct WeekAcrossParks: Sendable {
         let rows=ordered.prefix(max(0,limit)).compactMap { week in week.first.map { Row(park:$0.park,nights:Array(week.prefix(nights))) } }
         var best:Cell?, bestNight:Night?
         for (r,row) in rows.enumerated() {
-            for (n,night) in row.nights.enumerated() where bestNight.map({ better(night,$0) }) ?? true {
+            for (n,night) in row.nights.enumerated() where BestNightsInReach.isRecommended(night) && (bestNight.map { better(night,$0) } ?? true) {
                 best=Cell(row:r,night:n); bestNight=night
             }
         }
@@ -60,12 +62,18 @@ nonisolated struct WeekAcrossParks: Sendable {
     static func spoken(_ night:Night,isBest:Bool,closure:String?=nil)->String {
         var parts=[night.park.shortName,night.park.dayLabel(night.id),String(localized:"\(night.score.value), \(night.score.band.label)")]
         parts+=night.standaloneBasisLabels
+        if night.park.closesAtNight { parts.append(NightGate.line) }
         if let closure { parts.append(String(localized:"Closure: \(closure)")) }
         if isBest { parts.append(String(localized:"The best night this week")) }
         return Phrase.sentences(parts)
     }
+    /// A row's lines about getting in, beside its name: an alert as its mark alone, since the week is about nights, but
+    /// that the park closes every night in words, under the name. A lock by itself explains nothing on this screen.
+    static func beside(_ lines:[AccessLine])->(marks:[AccessLine],words:[AccessLine]) {
+        (lines.filter { $0 != .closesAtNight },lines.filter { $0 == .closesAtNight })
+    }
     /// What the fills mean, under the grid (`NightMark.weekLegend`, the watch's words too).
-    var legend: String { NightMark.weekLegend(rows.flatMap(\.nights),ringed:true) }
+    var legend: String { NightMark.weekLegend(rows.flatMap(\.nights),ringed:best != nil) }
 }
 /// The week as a compact grid on Tonight (wide windows): each night drawn as the calendar draws it
 /// (dot size by score; solid, half or hollow by forecast), its score beneath, the week's best ringed.
@@ -95,12 +103,20 @@ struct WeekAcrossParksPanel: View {
                         ForEach(Array(first.nights.enumerated()),id:\.offset) { index,night in header(night,tonight:index==0) }
                     }
                 }
+                let last=NightPlanner.partedAtNight(week.rows) { $0.park }.last.first?.park.id
                 ForEach(Array(week.rows.enumerated()),id:\.element.id) { r,row in
+                    if row.park.id==last { ListedLastHeading() }
                     HStack(spacing:2) {
-                        // A closed park's name carries the closure mark; its cells say the closure.
-                        HStack(alignment:.firstTextBaseline,spacing:4) {
-                            Text(row.park.shortName).font(.system(.subheadline,design:.serif)).foregroundStyle(palette.ink)
-                            if week.closures[row.park.id] != nil { Image(systemName:ClosureLine.symbol).font(.caption).foregroundStyle(palette.caution).accessibilityHidden(true) }
+                        // The name carries what stands about getting in (`WeekAcrossParks.beside`); VoiceOver hears it from its cells.
+                        let lines=WeekAcrossParks.beside(AccessLine.lines(row.park,closure:week.closures[row.park.id]))
+                        VStack(alignment:.leading,spacing:3) {
+                            HStack(alignment:.firstTextBaseline,spacing:4) {
+                                Text(row.park.shortName).font(.system(.subheadline,design:.serif)).foregroundStyle(palette.ink)
+                                ForEach(lines.marks,id:\.self) { line in
+                                    Image(systemName:line.symbol).font(.caption).foregroundStyle(line.isClosure ? palette.caution : palette.ink).accessibilityHidden(true)
+                                }
+                            }
+                            AccessLabels(lines:lines.words,font:.caption.weight(.medium)).accessibilityHidden(true)
                         }
                         .fixedSize(horizontal:false,vertical:true).frame(width:150,alignment:.leading)
                         .accessibilityElement(children:.combine).accessibilityAddTraits(.isHeader)
@@ -127,8 +143,9 @@ struct WeekAcrossParksPanel: View {
     }
     /// The nights scoring Excellent or better, best first (a closure counting against its park, so
     /// the ringed night leads); at least the week's three best.
+    /// None at a park that closes every night, as the ring.
     private var rotorCells:[WeekAcrossParks.Cell] {
-        let all=week.rows.enumerated().flatMap { r,row in row.nights.indices.map { WeekAcrossParks.Cell(row:r,night:$0) } }
+        let all=week.rows.enumerated().filter { $0.element.nights.allSatisfy(BestNightsInReach.isRecommended) }.flatMap { r,row in row.nights.indices.map { WeekAcrossParks.Cell(row:r,night:$0) } }
         let sorted=all.sorted { NightPlanner.better(week.rows[$0.row].nights[$0.night],week.rows[$1.row].nights[$1.night],closures:week.closures) }
         let excellent=sorted.filter { week.rows[$0.row].nights[$0.night].score.value>=ScoreBand.excellent.minimum }
         return excellent.count>=3 ? excellent : Array(sorted.prefix(3))
@@ -180,6 +197,13 @@ struct WeekAcrossParksPanel: View {
         ScrollView {
             WeekAcrossParksPanel(week:.make(parks.map { model.nights($0,from:model.tonight($0),count:7) }),reach:"within \(SearchRadius.label(SearchRadius.wider())) of Joshua Tree").padding(24)
         }.background(Color.black)
+    }.environment(model).preferredColorScheme(.dark)
+}
+#Preview("Week across parks • closes at night") {
+    let model=PlanModel()
+    let parks=["pefo","grca"].compactMap { model.park($0) }
+    NavigationStack {
+        WeekAcrossParksPanel(week:.make(parks.map { model.nights($0,from:model.tonight($0),count:7) },closures:["pefo":"Holiday Closures"]),reach:"within 200 mi of Holbrook").padding(24).background(Color.black)
     }.environment(model).preferredColorScheme(.dark)
 }
 #Preview("Week across parks • one park") {

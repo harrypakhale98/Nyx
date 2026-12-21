@@ -77,11 +77,19 @@ nonisolated enum AlertRanking {
     /// is handed it as a line of its own (`WatchContext.dangers`).
     static func danger(_ alerts: [ParkAlert]) -> ParkAlert? { closure(alerts) == nil ? alerts.first { $0.kind == .danger } : nil }
     /// What the last park update says beside a park's score, in one line: its closure, else a
-    /// danger alert, else that nothing is listed. The iPhone's park page and Tonight, and Vision Pro.
+    /// danger alert, else what `nothingListed` says. The iPhone's park page and Tonight, and Vision Pro.
     static func summary(_ alerts: [ParkAlert], park: Park) -> String {
         if let closure=closure(alerts) { return closure.displayTitle(park: park) }
         if let danger=danger(alerts) { return danger.displayTitle(park: park) }
+        return nothingListed(alerts, park: park)
+    }
+    /// The line where the last park update lists no closure and no danger alert, in Nyx's fixed words and never
+    /// the Park Service's, so Ask Nyx's records say it too. At a park that closes every night it stands under
+    /// "Park closes at night" (`NightGate`), where "No closures" would read as the opposite: only the cue to
+    /// read the park's alerts is said there.
+    static func nothingListed(_ alerts: [ParkAlert], park: Park) -> String {
         if alerts.isEmpty { return String(localized: "No alerts in the last park update. Confirm access before travel.") }
+        if park.closesAtNight { return String(localized: "Check all park alerts before you go.") }
         return String(localized: "No closures in the last park update. Check all park alerts before you go.")
     }
 }
@@ -100,11 +108,19 @@ extension ParkAlertsCache {
     }
 }
 /// NPS headlines are mostly Title Case ("Notch Trail Closure for Repairs"); Nyx's voice is
-/// sentence case. Only words known to be ordinary are lowered, so names survive: anything
-/// unfamiliar, the park's own names, acronyms, words before a number, and place words that
-/// continue a name ("Hoh River Bridge"). A headline already in sentence case, or in capitals
-/// throughout, is left exactly as NPS wrote it.
+/// sentence case. Only words known to be ordinary are lowered, so names survive: the park's own
+/// names, acronyms, words before a number ("Mile 30", but never a joining word: "after 10 a.m."),
+/// the month May where the verb cannot stand ("through May", but "may affect"), a lettered place ("Loop A"),
+/// place words that continue a name ("Hoh River Bridge"), and anything unfamiliar where a name
+/// stands: it leads the headline ("Gifford House closed"), ends in a place word ("West Rim
+/// Trailhead") or follows "at", "near" or "along". An unfamiliar word anywhere else may be a name or
+/// an ordinary word Nyx does not know ("Wildfire Recovery"), and Nyx does not guess: the whole headline
+/// is then left exactly as NPS wrote it, never half lowered. So is one already in sentence case, or
+/// in capitals throughout.
 nonisolated enum AlertText {
+    /// What became of a headline's word: lowered (or never capitalised), kept for a reason of its own, a
+    /// place word kept after a name, or unfamiliar.
+    private enum Word { case lowered, kept, place, unfamiliar }
     static func names(_ park: Park) -> Set<String> {
         let phrases=[park.name, park.shortName]+(Park.aliases[park.id] ?? [])+park.viewingSpots.map(\.name)
         // Generic words in park names ("National Park", "and") are not names on their own.
@@ -117,32 +133,67 @@ nonisolated enum AlertText {
         let later=tokens.dropFirst().map(core).filter { $0.count>=4 }
         let capitalised=later.filter { $0.first?.isUppercase == true }.count
         guard later.count>=2, Double(capitalised)>=0.75*Double(later.count) else { return title }
-        var out: [String]=[]
+        func ordinary(_ word: String) -> Bool {
+            word.split(separator: "-").map { Park.folded(String($0)) }.allSatisfy { common.contains($0) || placeNouns.contains($0) }
+        }
+        var out: [String]=[], words: [Word]=[], leading: Set<Int>=[]
         var name=false
         for (index, token) in tokens.enumerated() {
             let word=core(token), lower=Park.folded(word)
             let previous=index>0 ? tokens[index-1] : ""
             let clause=index==0 || [":",";",".","?","!"].contains { previous.hasSuffix($0) } || previous=="-" || previous=="–"
-            let nextIsNumber=tokens.indices.contains(index+1) && tokens[index+1].first?.isNumber == true
-            guard let first=word.first, first.isUppercase else { out.append(token); name=false; continue }
+            let next=tokens.indices.contains(index+1) ? core(tokens[index+1]) : ""
+            let nextIsNumber=next.first?.isNumber == true && !joining.contains(lower)
+            let before=Park.folded(previous), after=Park.folded(next)
+            let mayLake=lower=="may" && after=="lake" // Yosemite's.
+            guard let first=word.first, first.isUppercase else { out.append(token); words.append(.lowered); name=false; continue }
             if clause || word.count>=2 && word==word.uppercased() || word.contains(where: \.isNumber) || nextIsNumber
-                || names.contains(lower) || properNouns.contains(lower) {
-                out.append(token); name = !common.contains(lower) || names.contains(lower) || properNouns.contains(lower); continue
+                || names.contains(lower) || properNouns.contains(lower) || mayLake {
+                out.append(token); words.append(.kept)
+                name = !common.contains(lower) || names.contains(lower) || properNouns.contains(lower) || mayLake
+                if clause && (name || lower=="the") { leading.insert(index) }
+                continue
             }
-            if placeNouns.contains(lower) && name { out.append(token); continue }
-            let parts=word.split(separator: "-").map { Park.folded(String($0)) }
-            if parts.allSatisfy({ common.contains($0) || placeNouns.contains($0) }) { out.append(token.lowercased()); name=false; continue }
-            out.append(token); name=true
+            // The month May, and the letter of a loop, area or lot: capitals that carry meaning and begin no name.
+            let numbered=index>1 ? Park.folded(tokens[index-2]) : ""
+            let isDay=Int(before).map { (1...31).contains($0) } == true && numbered != "mile" && !lettered(numbered)
+            if lower=="may" && (beforeMonth.contains(before) || afterMonth.contains(after) || isDay) || word.count==1 && lettered(before) {
+                out.append(token); words.append(.kept); name=false; continue
+            }
+            if placeNouns.contains(lower) && name { out.append(token); words.append(.place); continue }
+            // "West Rim Trailhead": a direction before an unfamiliar name is part of it.
+            if directions.contains(lower), next.first?.isUppercase == true, !ordinary(next) { out.append(token); words.append(.kept); name=true; continue }
+            if ordinary(word) { out.append(token.lowercased()); words.append(.lowered); name=false; continue }
+            out.append(token); words.append(.unfamiliar); name=true
+        }
+        // Every run of kept words that holds an unfamiliar one must stand where a name does.
+        var start=0
+        while start<words.count {
+            guard words[start] != .lowered else { start+=1; continue }
+            let end=words[start...].firstIndex(of: .lowered) ?? words.count
+            if let last=words[start..<end].lastIndex(of: .unfamiliar), !leading.contains(start), !words[last..<end].contains(.place),
+               !(start>0 && ["at","near","along"].contains(Park.folded(tokens[start-1]))) { return title }
+            start=end
         }
         return out.joined(separator: " ")
     }
+    /// Joining words, which no number turns into a name ("After 10 a.m.", "Until 5").
+    private static let joining: Set<String>=["a","an","the","and","or","of","at","in","on","by","from","to","with","without","for","as","but","past",
+        "beyond","until","through","after","before","during","between","near","along"]
+    /// What stands before the month May and never before the verb ("Until May"), and what stands after it and
+    /// never after the verb ("May through September"; nothing at all: "Closed Until Late May").
+    private static let beforeMonth: Set<String>=["until","till","through","in","by","since","before","after","from","to","of","during","between"]
+    private static let afterMonth: Set<String>=["","through","to","until","and","due"]
+    /// Whether a lone letter or a number after this word names one of several ("Loop A", "Lot B", "Route 9").
+    private static func lettered(_ word: String) -> Bool { placeNouns.contains(word) || ["lot","section","site","zone"].contains(word) }
+    private static let directions: Set<String>=["north","south","east","west","northern","southern","eastern","western","upper","lower","inner","outer"]
     /// Words that end a name ("Glacier Point Road"): kept after a name, lowered otherwise.
     private static let placeNouns: Set<String>=["road","trail","bridge","highway","drive","route","campground","trailhead","boardwalk","overlook","loop",
         "path","island","islands","lake","river","creek","wash","canyon","mountain","mountains","beach","dunes","basin","pass","falls","springs","point",
         "peak","valley","key","cove","volcano","glacier","lagoon","harbor","landing","entrance","gate","center","station","district","unit","area","park"]
     private static let properNouns: Set<String>=["january","february","march","april","june","july","august","september","october","november",
-        "december","monday","tuesday","wednesday","thursday","friday","saturday","sunday","moon","sun","milky","way","national","american","native"]
-    /// Ordinary words that NPS headlines capitalise. Anything not here is treated as a name.
+        "december","monday","tuesday","wednesday","thursday","friday","saturday","sunday","christmas","thanksgiving","moon","sun","milky","way","national","american","native"]
+    /// Ordinary words that NPS headlines capitalise. Anything not here may be a name (`sentenceCase`).
     private static let common: Set<String>=Set("""
         closed closure closures close closes closing open opens opened reopen reopens reopened reopening partial partially temporary temporarily \
         seasonal seasonally due to for and or of the a an at in on by from with without near past beyond until through after before during between \
@@ -165,6 +216,6 @@ nonisolated enum AlertText {
         boater boaters paddling navigation break ins break-ins theft vehicle-break warning warnings watch information info other multiple \
         tent tents corridor zone wilderness summit sunrise sunset season status get your you we our this that these those them their \
         repaired repairing closing reopening approved trailheads shoulder speed limits limit much inside surrounding highways risk \
-        flash debris area-wide rabies tests positive urged potential health advisory e coli emergency drought shutoff shutoffs suspended
+        flash debris area-wide rabies tests positive urged potential health advisory e coli emergency drought shutoff shutoffs suspended avoid hiking winter
         """.split(whereSeparator: \.isWhitespace).map(String.init))
 }

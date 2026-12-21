@@ -125,8 +125,10 @@ nonisolated enum Lettering {
 /// so a 40-point widget and the dial read as one face, with tabular digits so a count-up or a column
 /// of scores never shifts sideways. Each surface keeps its own size.
 nonisolated enum ScoreNumeral {
-    /// Light, the iPhone dial's weight. Bold Text draws the next weight up on its own.
-    static let weight=Font.Weight.light
+    /// Regular, New York's lightest (its weight axis starts at 400, so `.light` drew the same numeral).
+    /// Named as it is drawn: a text style asked for `.light` stayed as it was under Bold Text, while a
+    /// fixed size grew heavier. Now both do.
+    static let weight=Font.Weight.regular
     /// 2% tight, the iPhone dial's proportion.
     static let tracking = -0.02
     /// A text style's size at the default Dynamic Type size (iOS's; the watch's differ by a point

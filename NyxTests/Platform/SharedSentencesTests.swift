@@ -29,7 +29,22 @@ struct SharedSentencesTests {
         #expect(jotr.bortleLine == "Bortle class \(jotr.bortleEstimate) of 9 (1 is the darkest), estimated.")
         #expect(jotr.bortleValue == "Class \(jotr.bortleEstimate) of 9")
         #expect(Park.bortleNote == "Artificial light in the sky, as a conservative Bortle estimate. It is not a measurement.")
-        #expect(Park.noViewingSpot == "Ask a ranger for a permitted viewing area with an open horizon. Nyx has no verified viewing spot for this park yet.")
+    }
+
+    /// What a park with no viewing spot says: the two that close every night point to a ranger and
+    /// evening programs (the closing itself is said beside the score), Biscayne points to its islands, and every other park keeps the general sentence. It goes by the park alone, so it holds
+    /// whatever spots the bundled data lists.
+    @Test func aParkWithNoViewingSpotSaysWhatIsTrueThere() throws {
+        for id in ["pefo", "whsa"] {
+            #expect(try park(id).noViewingSpot == "No viewing spot listed. Ask a ranger about evening programs.")
+        }
+        #expect(try park("bisc").noViewingSpot == "Nyx has no viewing spot on Biscayne's islands yet. Ask a ranger where you can camp with an open horizon.")
+        for other in try ParkData.load() where !["pefo", "whsa", "bisc"].contains(other.id) {
+            #expect(other.noViewingSpot == "Ask a ranger for a permitted viewing area with an open horizon. Nyx has no verified viewing spot for this park yet.", "\(other.id)")
+        }
+        // Petrified Forest's closing note is the park's, in every month: the After dark panel reads the
+        // park's rules, so it shows whether or not the rule names a spot.
+        #expect(NightAccess.shared.rules("pefo").contains { rule in rule.kind == "nightClosure" && (1...12).allSatisfy { rule.applies(inMonth: $0) } })
     }
 
     /// Each surface reads the shared builder: the iPhone's breakdown, sky glow page and viewing spots,
@@ -37,10 +52,10 @@ struct SharedSentencesTests {
     @Test func everySurfaceReadsTheSharedBuilder() throws {
         let uses: [String: [String]] = [
             "Nyx/Views/Park/ScoreBreakdownView.swift": ["night.park.bortleLine", "Park.bortleNote"],
-            "Nyx/Views/Park/SkyGlowViews.swift": ["park.bortleValue", "Park.noViewingSpot"],
-            "Nyx/Views/Plan/NightActions.swift": ["Park.noViewingSpot"],
+            "Nyx/Views/Park/SkyGlowViews.swift": ["park.bortleValue", "park.noViewingSpot"],
+            "Nyx/Views/Plan/NightActions.swift": ["park.noViewingSpot"],
             "NyxWatch/WatchViews.swift": ["night.park.bortleLine"],
-            "NyxVision/Window/NightDetail.swift": ["park.bortleValue", "Park.bortleNote", "Park.noViewingSpot"],
+            "NyxVision/Window/NightDetail.swift": ["park.bortleValue", "Park.bortleNote", "park.noViewingSpot"],
         ]
         for (path, builders) in uses {
             let text = try Self.source(path)
@@ -51,7 +66,8 @@ struct SharedSentencesTests {
     /// No copy left: outside `Park.swift`, no shipping file writes these sentences out again.
     @Test func noSurfaceKeepsItsOwnCopy() throws {
         let copies = ["of 9 (1 is the darkest), estimated.", "as a conservative Bortle estimate. It is not a measurement.",
-                      "Ask a ranger for a permitted viewing area with an open horizon."]
+                      "Ask a ranger for a permitted viewing area with an open horizon.", "so Nyx lists no viewing spot here.",
+                      "Nyx has no viewing spot on Biscayne's islands yet."]
         for file in try Self.shippingSources() where file.path != "Nyx/Models/Park.swift" {
             for copy in copies { #expect(!file.text.contains(copy), "\(file.path) writes out its own copy of \"\(copy)\"") }
         }
@@ -154,6 +170,36 @@ struct SharedSentencesTests {
         let detail = try Self.source("NyxVision/Window/NightDetail.swift")
         #expect(detail.contains("plan.cloudValue(at: moment.date)") && !detail.contains("plan.cloudLine(at: moment.date)"))
         let model = try Self.source("NyxVision/App/VisionModel.swift")
-        #expect(model.contains("(sentence ? night.noForecastSentence : night.basisLabel)"))
+        #expect(model.contains("(sentence ? night.noForecastSentence : night.noForecastLabel)"))
+        #expect(night.noForecastLabel == night.basisLabel)
+    }
+    /// Only a night on the usual clouds has a "no forecast" label. An early look has a forecast: an hour it
+    /// has no value for is said as that, never as "Early look" in place of a cloud amount.
+    @Test func anEarlyLookIsNeverSaidAsACloudAmount() throws {
+        let jotr = try park("jotr"), now = Date(timeIntervalSince1970: 1_796_158_800)
+        let first = (floor(now.timeIntervalSince1970/3600)-24)*3600, hours = (0..<(20*24)).map { first+Double($0)*3600 }
+        let forecast = Forecast(updated: now, times: hours, clouds: hours.map { _ in 20 })
+        func night(_ days: Int) -> Night {
+            NightPlanner.night(park: jotr, sky: AstronomyEngine().conditions(for: jotr, on: jotr.date(jotr.currentNight(at: now), addingDays: days)), forecast: forecast, detail: nil, now: now)
+        }
+        let early = night(6)
+        try #require(early.basis.isEarlyLook)
+        #expect(early.basisLabel != nil && early.noForecastLabel == nil && early.noForecastSentence == nil)
+        #expect(night(0).noForecastLabel == nil && night(15).noForecastLabel == night(15).basisLabel)
+    }
+    /// Round 4 on Vision Pro: the Moon opens on the planner's night, the launch ranking does not scroll
+    /// the list, Handoff and Siri wait for an open sheet, and the Little Dipper stands apart from the
+    /// sky glow's note. No test target runs the headset's views, so these read the source.
+    @Test func visionOpensWhereItWasAsked() throws {
+        let moon = try Self.source("NyxVision/Moon/MoonVolume.swift")
+        #expect(moon.contains("MoonVolumeNight.opening(planner: VisionDebug.moonNights ?? model.nightOffset)") && moon.contains("min(lastNight, max(0, nights))"))
+        let planner = try Self.source("NyxVision/Window/PlannerWindow.swift")
+        // Asked for again with the Moon already out, it turns to the planner's night once more.
+        #expect(planner.contains("model.moonAsked += 1; openWindow(id: MoonVolume.id)") && moon.contains(".onChange(of: model.moonAsked) { nights = MoonVolumeNight.opening(planner: model.nightOffset) }"))
+        #expect(planner.contains("guard ranked else { ranked = true; return }"))
+        #expect(planner.contains("uncovered { model.open(handoff) }") && planner.contains("guard !showCredits, !showPrivacy, afterSheet == nil"))
+        #expect(planner.components(separatedBy: "onDismiss: sheetClosed").count == 3 && planner.contains("Night sky by boat or plane"))
+        let detail = try Self.source("NyxVision/Window/NightDetail.swift")
+        #expect(detail.contains("note: Park.bortleNote, aside: dipper?.sentence") && detail.contains("GettingThere(park: park)"))
     }
 }

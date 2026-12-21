@@ -352,7 +352,7 @@ struct YearRecapView: View {
     }
     private func tile(_ value:Int,_ label:String)->some View {
         VStack(spacing:4) {
-            Text("\(value)").font(.system(.largeTitle,design:.serif,weight:.light)).foregroundStyle(palette.ink).minimumScaleFactor(0.6).lineLimit(1)
+            Text("\(value)").font(.system(.largeTitle,design:.serif,weight:ScoreNumeral.weight)).foregroundStyle(palette.ink).minimumScaleFactor(0.6).lineLimit(1)
             Text(label).font(.caption).foregroundStyle(palette.ink).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true)
         }.frame(maxWidth:.infinity).padding(.vertical,16).nyxCard(radius:NyxMetrics.rowRadius,fill:palette.panel)
             .accessibilityElement(children:.combine)

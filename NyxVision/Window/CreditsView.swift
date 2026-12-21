@@ -29,13 +29,16 @@ struct CreditsView: View {
             }
             .navigationTitle(Text("Credits"))
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.quietAtNight(palette) }
             }
         }
         .frame(minWidth: 520, minHeight: 560)
         // A sheet is its own presentation: it takes night vision's red here, as the window does.
         .modifier(NightVisionFilter(enabled: palette.nightVision, red: palette.base.red))
-        .background { if palette.nightVision { palette.nightPanel } }
+        .background {
+            // The window's night behind the sheet too: the glass alone left muted words at about 3:1 in a bright room.
+            if palette.nightVision { palette.nightPanel } else { palette.nightWash.ignoresSafeArea().accessibilityHidden(true) }
+        }
     }
 }
 

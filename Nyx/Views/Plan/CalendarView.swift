@@ -36,8 +36,7 @@ struct NightCell: View {
                 // The night's event beside its date: a reason to go that is not part of the score.
                 .overlay(alignment:.topTrailing) { if let marker { SkyGlyph(SkyGlyph.Kind(marker.glyph),color:palette.ink.opacity(isPast ? palette.legible(0.5) : 1)).frame(width:12,height:12).offset(x:15,y:-3) } }
             Canvas { context,size in
-                // Size follows the score on a curve, so a 95 night reads clearly larger than a 70.
-                let center=CGPoint(x:size.width/2,y:size.height/2),radius=(1.5+8*pow(Double(night.score.value)/100,1.5))*scale
+                let center=CGPoint(x:size.width/2,y:size.height/2),radius=Self.radius(score:night.score.value)*scale
                 // A past night is its date alone: it can no longer be chosen, and a row of grey dots read
                 // as half a month of nights still to plan.
                 if isPast { return }
@@ -45,14 +44,14 @@ struct NightCell: View {
                 mark.draw(in:&context,center:center,radius:radius,fill:night.basis.fill,color:palette.accent,fillOpacity:palette.markOpacity(score:night.score.value),stroke:palette.stroke)
             }.frame(height:28*scale)
             // The ring and its soft halo (the stretch glows a little, like a dark sky does), behind the dot.
-            .background { if highlighted && !isPast { ring } }
+            .background { if highlighted && !isPast { StretchRing(scale:scale,drawn:ringDrawn).animation(reduceMotion ? nil : NyxMotion.spring.delay(ringDelay),value:ringDrawn) } }
             .accessibilityHidden(true)
             // Space, not hidden text: a hidden placeholder stretched the date's text frame over the whole cell.
             if isPast { Color.clear.frame(height:scoreLine) }
             // As tall as the score line, so an overcast night's date sits on its row; the score stays
             // beside the cloud, so a ringed stretch never hides the numbers it was chosen by. The number
             // alone is centred, under its date and dot, and the cloud hangs off its leading side.
-            else if let cloud=night.cloudCover,cloud>75 {
+            else if Self.overcast(night) {
                 Text("\(night.score.value)").monospacedDigit().fontWeight(.medium)
                     .overlay(alignment:.leading) { Image(systemName:"cloud.fill").imageScale(.small).alignmentGuide(.leading) { $0[.trailing]+2 } }
                     .font(.caption2).foregroundStyle(palette.muted).lineLimit(1).minimumScaleFactor(0.8).frame(height:scoreLine)
@@ -65,15 +64,10 @@ struct NightCell: View {
             .accessibilityElement(children:.ignore)
             .accessibilityLabel(spoken)
     }
-    private var ring: some View {
-        ZStack {
-            Circle().fill(palette.accent.opacity(0.22*access.glow)).frame(width:18*scale,height:18*scale).blur(radius:5*scale)
-                .opacity(ringDrawn ? 1 : 0)
-            Circle().trim(from:0,to:ringDrawn ? 1 : 0).stroke(palette.accent.opacity(palette.legible(0.65)),lineWidth:0.7*palette.stroke)
-                .rotationEffect(.degrees(-90)).frame(width:25*scale,height:25*scale)
-        }
-        .animation(reduceMotion ? nil : NyxMotion.spring.delay(ringDelay),value:ringDrawn)
-    }
+    /// Size follows the score on a curve, so a 95 night reads clearly larger than a 70. The key draws by it too.
+    nonisolated static func radius(score:Int)->Double { 1.5+8*pow(Double(score)/100,1.5) }
+    /// Mostly covered: the night wears a cloud beside its score.
+    nonisolated static func overcast(_ night:Night)->Bool { (night.cloudCover ?? 0)>75 }
     private var spoken:String {
         // As sentences, so a date that ends in a period ("Sa. 31. Okt.") takes no second one.
         if isPast { return Phrase.sentences([night.park.dayLabel(night.id),String(localized:"Past night")]) }
@@ -84,6 +78,21 @@ struct NightCell: View {
         if highlighted, let stretchName { parts.append(stretchName) }
         if let marker { parts.append(marker.name) }
         return Phrase.sentences(parts)
+    }
+}
+/// The ring around a night of the best stretch, and its soft halo: behind the dot, in the month and in its key.
+struct StretchRing: View {
+    @Environment(\.nyx) private var palette
+    @Environment(\.nyxAccess) private var access
+    var scale=1.0
+    var drawn=true
+    var body: some View {
+        ZStack {
+            Circle().fill(palette.accent.opacity(0.22*access.glow)).frame(width:18*scale,height:18*scale).blur(radius:5*scale)
+                .opacity(drawn ? 1 : 0)
+            Circle().trim(from:0,to:drawn ? 1 : 0).stroke(palette.accent.opacity(palette.legible(0.65)),lineWidth:0.7*palette.stroke)
+                .rotationEffect(.degrees(-90)).frame(width:25*scale,height:25*scale)
+        }
     }
 }
 /// The long-press preview: one night at a glance. The system gives a preview only the room above its menu and
@@ -124,7 +133,7 @@ private struct NightPeekCard: View {
             if night.sky.darkHours==0 { Text(SkyConditions.noDarknessMessage(tonight:isTonight)).font(.subheadline).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) }
             else { Text("True darkness \(night.park.time(night.sky.darkStart)) – \(night.park.time(night.sky.darkEnd))").font(.subheadline).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) }
             Text(Sentences.join([night.basisCaption(typical:true) ?? night.cloudCover.map { String(localized:"Clouds \(Int($0.rounded()))% on average") } ?? "",night.smokeSentence(tonight:isTonight) ?? ""])).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
-            if let closure { ClosureLabel(closure) } else if let danger { DangerLabel(danger) }
+            AccessLabels(lines:AccessLine.lines(night.park,closure:closure,danger:danger))
             if let event {
                 Divider().overlay(palette.rule)
                 HStack(alignment:.top,spacing:12) {
@@ -224,6 +233,16 @@ struct CalendarView: View {
     /// month's first weeks clear the tab bar.
     @State private var screenHeight=0.0
     private var short:Bool { screenHeight>0 && screenHeight<720 }
+    @Environment(\.verticalSizeClass) private var verticalSize
+    /// A short, wide window (an iPhone in landscape): the park and its stretch beside the month, so more than one
+    /// week of nights shows between the bars. A window wide enough for the inspector keeps its one large month.
+    private var beside:Bool { verticalSize == .compact && WideLayout.columns(width:width,largeText:typeSize.isAccessibilitySize,compactHeight:true)==2 }
+    private var measure:Double { beside ? WideLayout.twoColumnMaximum : wide ? 760 : WideLayout.readableWidth }
+    /// The park whose closure line keeps its place for this visit, because no park update was here when its month opened
+    /// (`PlanModel.awaitsClosure`): a closure that arrives late takes the place held for it and the nights never move.
+    @State private var lineHeldFor:String?
+    /// The park whose update has been asked for and has had its answer, or none.
+    @State private var askedFor:String?
     /// The window's place; the starting park only once the place is known not to be there. A place
     /// abroad restored with the window waits for the world catalogue (`waiting`) rather than
     /// showing the starting park's month first.
@@ -275,28 +294,40 @@ struct CalendarView: View {
                 let pages=pages(park), data=pages.current
                 // The month bar and the ring's panel follow the page in view as soon as it is ready.
                 let shown=visible(park).flatMap { pages.others[$0] } ?? data
-                VStack(alignment:.leading,spacing:short ? 12 : 24) {
-                    // The answer first (the month's darkest stretch), then the month it is ringed in: the
-                    // nights you can still plan are not left under half a month already past.
-                    heading(park); windowPanel(park,shown); monthBar(park,shown)
-                    if typeSize.isAccessibilitySize { list(park,data) } else { months(park,data,others:pages.others,scale:wide && width>=640 ? 1.3 : 1) }
-                    LongViewLink(park:park); legend(shown,apartSaid:panelBest(park,shown).flatMap { Self.apart(best:$0,from:shown.stretch) } != nil)
-                }.padding(.horizontal,NyxMetrics.pagePadding).padding(.top,short ? 16 : NyxMetrics.pagePadding).padding(.bottom,NyxMetrics.pagePadding).clipped().readableColumn(wide ? 760 : WideLayout.readableWidth)
+                let apartSaid=panelBest(park,shown).flatMap { Self.apart(best:$0,from:shown.stretch,monthEnd:shown.nights.last?.id) } != nil
+                Group {
+                    if beside {
+                        FoldColumns(narrow:.leading,narrowMax:360,spacing:NyxMetrics.columnGap) {
+                            VStack(alignment:.leading,spacing:12) { heading(park); windowPanel(park,shown); LongViewLink(park:park); legend(shown,apartSaid:apartSaid) }
+                            VStack(alignment:.leading,spacing:0) { monthBar(park,shown); months(park,data,others:pages.others,scale:1) }
+                        }
+                    } else {
+                        VStack(alignment:.leading,spacing:short ? 12 : 24) {
+                            // The answer first (the month's darkest stretch), then the month it is ringed in: the
+                            // nights you can still plan are not left under half a month already past.
+                            heading(park); windowPanel(park,shown); monthBar(park,shown)
+                            if typeSize.isAccessibilitySize { list(park,data) } else { months(park,data,others:pages.others,scale:wide && width>=640 ? 1.3 : 1) }
+                            LongViewLink(park:park); legend(shown,apartSaid:apartSaid)
+                        }
+                    }
+                }.padding(.horizontal,NyxMetrics.pagePadding).padding(.top,beside ? 8 : short ? 16 : NyxMetrics.pagePadding).padding(.bottom,NyxMetrics.pagePadding).clipped().readableColumn(measure)
             } else if waiting { ConstellationLoader().frame(maxWidth:.infinity).padding(.top,80) }
         }.restsDecorationWhileScrolling().background(NightBackground(seed:park?.id ?? "nyx",park:park,veil:0.45))
             // `-nyx-legend` (DEBUG): the key open, at the foot of the page, for review captures.
             .defaultScrollAnchor(DebugScenario.isEnabled("legend") ? .bottom : nil)
             .background { Color.clear.ignoresSafeArea().onGeometryChange(for:Double.self) { $0.size.height } action:{ screenHeight=$0 } }
             // The bar (Plan's picker) as wide as the month under it, so their edges line up.
-            .safeAreaBar(edge:.top,spacing:0) { if let bar { bar.readableColumn(wide ? 760 : WideLayout.readableWidth) } }
+            .safeAreaBar(edge:.top,spacing:0) { if let bar { bar.readableColumn(measure) } }
             .measuringWidth($width)
-            .inspector(isPresented:Binding(get:{ inspector },set:{ open in inspector=open; if !open { inspectorWanted=false } })) {
+            .foldSource()
+            .inspector(isPresented:Binding(get:{ inspector },set:{ inspector=$0 })) {
                 // The page in view, so a keyboard step across a month's edge shows its night while the page
                 // slides. Only that one night is worked out here, not its month.
                 if let park, let id=MonthPager.focus(MonthPager.evenings(park,tonight:model.tonight(park),offset:visible(park) ?? monthOffset),chosen:focusedID,tonight:park.evening(model.tonight(park))) {
                     aside(model.night(park,on:id))
                 }
             }
+            .nightBehindBars()
             .toolbar {
                 if inspectorRoom {
                     ToolbarItem(placement:.topBarTrailing) {
@@ -311,7 +342,8 @@ struct CalendarView: View {
             .onChange(of:sizeClass) { _,_ in syncInspector() }
             .onChange(of:typeSize) { _,_ in syncInspector() }
             .onChange(of:inspectorWanted) { _,_ in syncInspector() }
-            .task(id:park?.id) { if let park { await model.refresh([park]) } }
+            .onChange(of:park.flatMap { model.awaitsClosure($0) ? $0.id : nil },initial:true) { _,waits in if let waits { lineHeldFor=waits } }
+            .task(id:park?.id) { if let park { await model.refresh([park]); if !Task.isCancelled { askedFor=park.id } } }
             // The months either side, worked out off the main thread so a swipe finds them ready
             // (with the four nights before and 38 after that a month's darkest stretch looks across).
             .task(id:"\(park?.id ?? "")-\(monthOffset)") {
@@ -345,6 +377,7 @@ struct CalendarView: View {
             // the sheet closes so Tonight is seen, unless something else stands above it (a journal draft).
             .onChange(of:chosen != nil,initial:true) { _,open in commands?.nightSheet=open }
             .onChange(of:commands?.tonightRequest) { _,request in if request?.closesNight == true { chosen=nil } }
+            .onChange(of:commands?.closeNight) { chosen=nil }
             .sheet(item:$calendarNight) { night in CalendarEditor(draft:CalendarDraft(night:night,closure:model.closure(night.park),danger:model.danger(night.park))) { calendarNight=nil }.ignoresSafeArea().nyxPresentation() }
             .sheet(item:$recording) { prefill in NavigationStack { JournalEditorView(prefill:prefill) }.nyxPresentation() }
             .sheet(item:$chosen,onDismiss:{peeking=false}) { night in NavigationStack { if peeking { ParkDetailView(park:night.park,initialDate:night.id).toolbar { ToolbarItem(placement:.cancellationAction) { Button(role:.close) { chosen=nil } } }.environment(\.parkInSheet,true) } else { ScoreBreakdownView(night:model.night(night.park,on:night.id),isTonight:night.id==model.tonight(night.park),actions:AnyView(sheetActions(model.night(night.park,on:night.id))),closure:model.closure(night.park),danger:model.danger(night.park)) } }.nyxPresentation()
@@ -364,7 +397,10 @@ struct CalendarView: View {
     }
     /// The park whose month this is, as the page's title: its state and Dark Sky status above it
     /// (data, not a slogan), and the name itself the menu that changes it.
-    @ViewBuilder private func heading(_ park:Park)->some View {
+    private func heading(_ park:Park)->some View {
+        heading(park,closure:model.closure(park),danger:model.danger(park))
+    }
+    private func heading(_ park:Park,closure:String?,danger:String?)->some View {
         VStack(alignment:.leading,spacing:6) {
             Eyebrow(text:"\(park.pageEyebrow)",meta:true)
             Menu {
@@ -376,10 +412,24 @@ struct CalendarView: View {
                     Spacer(minLength:0)
                 }.frame(minHeight:44).contentShape(Rectangle())
             }.accessibilityLabel("Park")
-            // The park's closure, else its danger alert, said once a month before any night: a night's menu offers "I'm going", and
-            // VoiceOver hears no peek (the sheet and inspector say it under the score, `ScoreBreakdownView.closure`).
-            .accessibilityValue(ClosureLine.sentence(closure:model.closure(park),danger:model.danger(park)).map { Sentences.join([Sentences.end(park.shortName),$0]) } ?? park.shortName).accessibilityInputLabels([Text("Park"),Text("Choose park"),Text(park.shortName)])
+            // With the breakdown open beside the month, which shows the line under its score, VoiceOver still hears
+            // it here, before any night: a night's menu offers "I'm going".
+            .accessibilityValue(inspector ? ClosureLine.sentence(for:park,closure:closure,danger:danger).map { Sentences.join([Sentences.end(park.shortName),$0]) } ?? park.shortName : park.shortName).accessibilityInputLabels([Text("Park"),Text("Choose park"),Text(park.shortName)])
+            // The park's closure, else its danger alert, under its name before any night is planned, as on the next
+            // six months. Once on a screen: the open breakdown says it under its score (`ScoreBreakdownView.closure`).
+            if !inspector {
+                AccessLabels(lines:AccessLine.lines(park,closure:closure,danger:danger),prominence:.hero,centered:false,hangs:true).padding(.vertical,4)
+                if closure == nil, danger == nil, lineHeldFor==park.id || model.awaitsClosure(park) { heldLine(park) }
+            }
         }
+    }
+    /// Room for a closure of two lines, empty while the park's alerts are asked for; if none can be had, it says
+    /// that access was not checked, as every page does.
+    private func heldLine(_ park:Park)->some View {
+        ZStack(alignment:.topLeading) {
+            ClosureLabel(" \n ",prominence:.hero,centered:false).hidden()
+            if askedFor==park.id, model.awaitsClosure(park) { Text(model.alertSummary(park)).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+        }.padding(.vertical,4)
     }
     private func monthBar(_ park:Park,_ data:Month)->some View {
         HStack {
@@ -713,7 +763,7 @@ struct CalendarView: View {
                 if let best {
                     bestNight(best,park)
                     // Why the best night can lie outside the ringed stretch, in one line where the two meet.
-                    if let why=Self.apart(best:best,from:stretch) { Text(why).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+                    if let why=Self.apart(best:best,from:stretch,monthEnd:data.nights.last?.id) { Text(why).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
                 }
             } else if stretch.kind == .best {
                 Text("No stretch stands out in these forecasts.",comment:"Plan's month: forecasts reach these nights, but no two in a row are better than Poor.").font(.subheadline).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
@@ -752,17 +802,22 @@ struct CalendarView: View {
             .flatMap { best in thisMonth || (data.nights+data.stretch.nights).contains { $0.id==best.id } ? best : nil }
     }
     /// Why the park's best night is not in the ringed stretch, when it is not: the stretch keeps to
-    /// nights a forecast reaches, or it is nights in a row, which one fine night alone can outscore.
+    /// nights a forecast reaches, or it is nights in a row, which one fine night alone can outscore (a lone
+    /// 89 beside Fair nights, while two nights at 61 and 60 carry the ring). After `monthEnd` (the last night
+    /// of the month shown) the best night may sit in a finer run, so the reason is only that the stretch is
+    /// this month's.
     /// A moon stretch counts the moonlight the score counts (`SkyConditions.scoredMoonlight`, which
     /// weighs when the Moon is up), while a score also counts what the night's clouds are known to be
     /// and the hours of true darkness.
-    nonisolated static func apart(best:Night,from stretch:Stretch)->String? {
+    nonisolated static func apart(best:Night,from stretch:Stretch,monthEnd:Date?=nil)->String? {
         guard !stretch.nights.isEmpty, !stretch.nights.contains(where:{ $0.id==best.id }) else { return nil }
         switch stretch.kind {
         case .best:
             if best.basis == .usual { return String(localized:"The stretch keeps to forecast nights; the best night lies beyond.") }
             // A night that only equals the stretch's best needs no reason: it scores no higher.
-            return stretch.nights.allSatisfy { $0.score.value<best.score.value } ? String(localized:"The stretch is the best run of nights; one night alone scores higher.") : nil
+            guard stretch.nights.allSatisfy({ $0.score.value<best.score.value }) else { return nil }
+            if let monthEnd, best.id>monthEnd { return String(localized:"The stretch is this month's best run of nights; the best night is in the next month.") }
+            return String(localized:"The stretch is the best run of nights; one night alone scores higher.")
         case .moon:
             // "Past the forecasts" and "near the new moon", always: a night outside either may have less.
             // "This stretch", not "the ring": at accessibility sizes the month is a list with no ring.
@@ -771,45 +826,35 @@ struct CalendarView: View {
                 : String(localized:"Past the forecasts, this stretch has the least moonlight near the new moon; the score also counts usual clouds and the hours of true darkness.")
         }
     }
-    /// How the ring was chosen, for the key: up to five nights in a row by score while forecasts reach them,
-    /// else the least moonlight near the new moon. Nil when the panel already says the stretch lies beyond the month.
-    /// `list`: the accessibility-size list, which draws no ring and names the stretch on its nights.
-    nonisolated static func stretchNote(_ stretch:Stretch,list:Bool=false)->String? {
-        guard !stretch.nights.isEmpty else { return nil }
-        return switch (stretch.kind,list) {
-        case (.best,false): String(localized:"The ring marks the nights in a row with the highest total score, up to five and none of them Poor, while forecasts reach them. A closure can still change the best choice.")
-        case (.best,true): String(localized:"The best stretch is the nights in a row with the highest total score, up to five and none of them Poor, while forecasts reach them. A closure can still change the best choice.")
-        case (.moon,false): stretch.inMonth ? String(localized:"Past the forecasts, the ring marks the five nights near the new moon with the least moonlight. Their clouds are not known yet.") : nil
-        case (.moon,true): stretch.inMonth ? String(localized:"Past the forecasts, the darkest moon stretch is the five nights near the new moon with the least moonlight. Their clouds are not known yet.") : nil
-        }
+    /// How the accessibility-size list's stretch was chosen (`Stretch.Kind.note`).
+    /// Nil when the panel already says the stretch lies beyond the month.
+    nonisolated static func stretchNote(_ stretch:Stretch)->String? {
+        guard !stretch.nights.isEmpty, stretch.kind == .best || stretch.inMonth else { return nil }
+        return stretch.kind.note
     }
-    /// The key says how this month's early looks treat their forecast (`EarlyLookNote`), from the
-    /// half-filled nights shown, else from any night ahead: eased toward the usual clouds, or counted
-    /// as it stands where the place has none for the month. `list`: the accessibility-size list, which
-    /// draws no dots, fills or streaks: its rows say each night's score, basis and stretch in words.
-    nonisolated static func legend(_ ahead:[Night],list:Bool=false)->String {
-        if list { return String(localized:"Each night shows its darkness score, from 0 to 100, and what the score rests on. Nights in the stretch above say so. A meteor shower's peak or a lunar eclipse you can see is named under its night; neither changes the score.") }
-        let early=ahead.filter { $0.basis.isEarlyLook }, note=EarlyLookNote(early.isEmpty ? ahead : early)
-        let half=switch (note?.eased ?? true,note?.asItStands ?? false) {
-        case (true,true): String(localized:"Solid: full forecast. Half-filled: an early look, the forecast eased toward the usual clouds, or counted as it stands where those are not known.")
-        case (false,true): String(localized:"Solid: full forecast. Half-filled: an early look, the forecast counted as it stands.")
-        default: String(localized:"Solid: full forecast. Half-filled: an early look, the forecast eased toward the usual clouds.")
-        }
-        return Sentences.join([String(localized:"The number under each night is its darkness score, from 0 to 100, and the dot grows with it. A cloud marks overcast skies. Past nights show their date alone. A small streak marks a meteor shower's peak, a shaded Moon a lunar eclipse you can see; neither changes the score."),half,UsualCloudsNote(ahead)?.hollow ?? ""])
+    /// The accessibility-size list's key: it draws no dots, fills or streaks, and its rows say each night's score, basis
+    /// and stretch in words. `stretch`: a night of the month carries the stretch's words; with none, the key says nothing of one.
+    nonisolated static func listLegend(stretch:Bool)->String {
+        stretch ? String(localized:"Each night shows its darkness score, from 0 to 100, and what the score rests on. Nights in the stretch above say so. A meteor shower's peak or a lunar eclipse you can see is named under its night; neither changes the score.")
+            : String(localized:"Each night shows its darkness score, from 0 to 100, and what the score rests on. A meteor shower's peak or a lunar eclipse you can see is named under its night; neither changes the score.")
     }
-    /// The marks, with what this month's hollow nights rest on in their own words (`UsualCloudsNote`); past nights show their date alone, never hollow.
-    /// The key stays one tap away under the month rather than a paragraph across it; the night cells
-    /// and their VoiceOver labels already carry each night's own basis.
+    /// The key stays one tap away under the month rather than standing across it; the night cells and their
+    /// VoiceOver labels already carry each night's own basis. Each mark the month draws is drawn again beside a phrase (`MarkKey`).
     /// `apartSaid`: the panel above already says why the best night lies outside the ring (`apart`),
     /// which is how the ring was chosen in that month's own terms, so the key leaves its stretch note out.
     @ViewBuilder private func legend(_ data:Month,apartSaid:Bool=false)->some View {
+        let ahead=data.nights.filter { $0.id>=data.tonight }, ringed=ahead.contains { data.inWindow.contains($0.id) }
         DisclosureGroup(isExpanded:$legendShown) {
-            VStack(alignment:.leading,spacing:8) {
-                // What the number is, first; then the ring.
-                let list=typeSize.isAccessibilitySize
-                Text(Self.legend(data.nights.filter { $0.id>=data.tonight },list:list)).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
-                if !apartSaid, let note=Self.stretchNote(data.stretch,list:list) { Text(note).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
-                if access.differentiate && !list { Text(Sentences.join([NightMark.legend,String(localized:"A line through the date marks a night that has passed.")])).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment:.leading,spacing:8) {
+                        Text(Self.listLegend(stretch:ringed))
+                        if !apartSaid, let note=Self.stretchNote(data.stretch) { Text(note) }
+                    }.font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+                } else {
+                    let events=Set(data.nights.compactMap { model.events($0).marker(park:$0.park)?.glyph })
+                    MarkKeyView(key:MarkKey.make(ahead,past:ahead.count<data.nights.count,events:events,ring:ringed ? data.stretch.kind : nil,chosen:!apartSaid,differentiate:access.differentiate))
+                }
             }.padding(.top,6).frame(maxWidth:.infinity,alignment:.leading)
         } label:{
             Text("What the marks mean").font(.subheadline).foregroundStyle(palette.ink).frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
@@ -918,15 +963,20 @@ struct CalendarView: View {
     nonisolated static func lightingOrder(_ nights:[Date],forward:Bool)->[Date] { forward ? nights : nights.reversed() }
     /// The nights in a row the ring marks.
     struct Stretch {
-        enum Kind {
-            /// The best two to five nights in a row by score, none of them Poor, while a forecast (or an early
-            /// look) reaches them. With no nights: forecasts reach this month and no two nights in a row earn it.
+        nonisolated enum Kind: Sendable {
+            /// The best two to five nights in a row by score, all Good or better where two such nights come in a
+            /// row and never Poor, while a forecast (or an early look) reaches them. With no nights: forecasts reach this month and no two nights in a row earn it.
             case best
             /// Beyond the forecasts: the five nights with the least moonlight near a new moon.
             case moon
             var title:String { self == .best ? String(localized:"Best stretch") : String(localized:"Darkest moon stretch") }
             /// What VoiceOver adds to a ringed night.
             var spoken:String { self == .best ? String(localized:"In the best stretch") : String(localized:"In the darkest moon stretch") }
+            /// How it was chosen: the drawn key (`MarkKey`) and the accessibility-size list say it in the same words.
+            var note:String {
+                self == .best ? String(localized:"The best stretch is two to five forecast nights in a row with the highest total score: Good or better where two such nights come in a row, and never Poor. A closure can still change the best choice.")
+                    : String(localized:"Past the forecasts, the darkest moon stretch is the five nights near the new moon with the least moonlight. Their clouds are not known yet.")
+            }
         }
         let kind:Kind
         let nights:ArraySlice<Night>
@@ -934,9 +984,12 @@ struct CalendarView: View {
         let inMonth:Bool
     }
     /// The ring, ignoring nights already past. While forecasts exist, it marks the two to five consecutive
-    /// nights with the highest total score, none of them Poor (the longer run on a tie, then the earlier), so
-    /// the ring and the numbers beside it always agree and "best" never stands on a 10 (DECISIONS 2026-12-19;
-    /// Kenai Fjords' best five in a row were 61, 53, 10, 13 and 14). Two forecast nights are
+    /// nights with the highest total score (the longer run on a tie, then the earlier). Where two or more nights
+    /// in a row are Good or better, only runs of such nights are weighed: the ring says which nights to take off
+    /// work, and a higher total alone kept a weak night at an end (Joshua Tree's 45, 53, 61, 68, 67 now rings the
+    /// last three). Where none are, no night of the run is Poor, so "best" never stands on a 10 (DECISIONS
+    /// 2026-12-19; Kenai Fjords' best five in a row were 61, 53, 10, 13 and 14). One fine night with none beside
+    /// it can lie outside: `apart` says why. Two forecast nights are
     /// enough, so a forecast a week old still names its own. With no such run it falls back to the five
     /// consecutive nights past every forecast with the least moonlight the score counts (`SkyConditions.scoredMoonlight`,
     /// summed on a 0.001 grid); on a tie, the stretch holding the best of those nights
@@ -946,7 +999,7 @@ struct CalendarView: View {
     /// lit inside the month itself (DECISIONS 2026-12-15). Otherwise the next one ahead is returned, with
     /// `inMonth` false: the darkest stretch around the first new Moon after the month (its run of nights
     /// under 12% lit), never one a lunation further on. Mid-December 2026 at Joshua Tree, with the month's
-    /// own new Moon past, that is January 5 to 9, not December 31 to January 4.
+    /// own new Moon past, that is January 4 to 8, not December 31 to January 4.
     static func stretch(_ nights:[Night],month:[Night],after tonight:Date)->Stretch {
         guard let first=month.first?.id,let last=month.last?.id else { return Stretch(kind:.moon,nights:[],inMonth:false) }
         func inMonth(_ night:Night)->Bool { night.id>=first && night.id<=last }
@@ -955,7 +1008,9 @@ struct CalendarView: View {
         let runs=nights.indices.flatMap { i in (2...5).map { i..<(i+$0) } }.filter { run in
             run.upperBound<=nights.count && nights[run].allSatisfy { forecast($0) && $0.score.band != .poor } && nights[run].contains(where:inMonth)
         }
-        let best=runs.max { a,b in
+        // Nights worth going for come first: with two Good nights in a row, only runs of Good nights are weighed.
+        let good=runs.filter { nights[$0].allSatisfy { $0.score.value>=ScoreBand.good.minimum } }
+        let best=(good.isEmpty ? runs : good).max { a,b in
             if total(a) != total(b) { return total(a)<total(b) }
             return a.count != b.count ? a.count<b.count : a.lowerBound>b.lowerBound
         }
@@ -1021,6 +1076,16 @@ struct ChosenNightActions<More: View>: View {
     }
 }
 #Preview("Calendar") { NavigationStack { CalendarView() }.environment(PlanModel()).preferredColorScheme(.dark) }
+/// One park's month with an alert in its latest park update: on a phone's width, where no breakdown stands beside it.
+@MainActor private func previewCalendar(_ title:String,category:String)->some View {
+    let model=PlanModel()
+    if let home=model.home { model.enrichments[home.id]=ParkEnrichment(updated:.now,alerts:[ParkAlert(id:"preview",title:title,description:"",category:category)],programs:[],description:nil) }
+    return NavigationStack { CalendarView() }.environment(model).preferredColorScheme(.dark)
+}
+#Preview("Calendar • short and wide",traits:.landscapeLeft) { previewCalendar(previewClosure,category:"Park Closure") }
+#Preview("Calendar • closure under the name") { previewCalendar(previewClosure,category:"Park Closure") }
+#Preview("Calendar • closure under the name, AX5") { previewCalendar(previewClosure,category:"Park Closure").dynamicTypeSize(.accessibility5) }
+#Preview("Calendar • danger under the name") { previewCalendar("Extreme Heat Warning",category:"Danger") }
 
 #Preview("Night cell • forecast / unknown / moon window") { let m=PlanModel();if let p=m.home { let n=m.night(p);HStack { NightCell(night:n);NightCell(night:n,highlighted:true) }.frame(width:150).padding().background(.black) } }
 #Preview("Night cell • ring drawing in") {

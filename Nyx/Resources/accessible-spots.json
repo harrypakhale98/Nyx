@@ -2,7 +2,7 @@
   "source": "National Park Service, nps.gov accessibility, place and night-sky pages; one record per viewing spot in parks.json, each claim with its page and a quote.",
   "license": "Public domain (US Government work, 17 USC 105)",
   "credit": "National Park Service",
-  "built": "Scripts/build_accessible_spots.py from Research/accessible-spots.json (pages read 2026-10-05; records matched to the viewing spots of 2026-12-15)",
+  "built": "Scripts/build_accessible_spots.py from Research/accessible-spots.json (pages read 2026-10-05; records matched to the viewing spots of 2026-12-19)",
   "retrieved": "2026-10-05",
   "spots": [
     {
@@ -73,17 +73,6 @@
       "evidence": null,
       "note": "Park page says most overlooks are accessible, but does not name this one.",
       "checked": "https://www.nps.gov/bibe/planyourvisit/accessibility.htm"
-    },
-    {
-      "park": "bisc",
-      "spot": "Dante Fascell Visitor Center (Convoy Point)",
-      "stepFree": "yes",
-      "features": [
-        "accessibleParking",
-        "accessibleRestroom"
-      ],
-      "sourceURL": "https://www.nps.gov/bisc/planyourvisit/accessibility.htm",
-      "evidence": "There are 4 designated handicap parking spaces available."
     },
     {
       "park": "blca",
@@ -183,17 +172,6 @@
       "sourceURL": "https://www.nps.gov/crla/planyourvisit/accessibility.htm",
       "evidence": "Accessible parking is available near the Rim Visitor Center.",
       "note": "Promenade is described as a 3/4-mile paved walk with uneven surfaces and a grade of less than 5%."
-    },
-    {
-      "park": "cuva",
-      "spot": "Pine Hollow Trailhead (Quick Road)",
-      "stepFree": "yes",
-      "features": [
-        "accessibleRestroom"
-      ],
-      "sourceURL": "https://www.nps.gov/places/000/pine-hollow-trailhead.htm",
-      "evidence": "Restroom - Accessible, Scenic View/Photo Spot, Toilet - Flush, Trash/Litter Receptacles, Water - Drinking/Potable, Wheelchair Accessible",
-      "note": "NPS place page amenity list, no further detail."
     },
     {
       "park": "cuva",
@@ -412,15 +390,6 @@
       "checked": "https://www.nps.gov/gumo/planyourvisit/accessibility.htm"
     },
     {
-      "park": "gumo",
-      "spot": "Salt Basin Dunes Trailhead",
-      "stepFree": "unknown",
-      "features": [],
-      "sourceURL": null,
-      "evidence": null,
-      "checked": "https://www.nps.gov/gumo/planyourvisit/accessibility.htm"
-    },
-    {
       "park": "hale",
       "spot": "Haleakalā Visitor Center",
       "stepFree": "yes",
@@ -620,26 +589,6 @@
       "note": "Same section: surface paved, maximum running slope 6-13% on the path to the overlook."
     },
     {
-      "park": "pefo",
-      "spot": "Kachina Point",
-      "stepFree": "yes",
-      "features": [],
-      "sourceURL": "https://www.nps.gov/places/kachina-point.htm",
-      "evidence": "The overlook is reached by an easy accessible trail behind the Painted Desert Inn National Historic Landmark.",
-      "note": "Place page amenities also list \"Accessible Sites\" and \"Wheelchair Accessible\". The Painted Desert Rim Trail beyond the viewpoint is not accessible."
-    },
-    {
-      "park": "pefo",
-      "spot": "Hózhó Point Picnic Area",
-      "stepFree": "partial",
-      "features": [
-        "accessibleRestroom"
-      ],
-      "sourceURL": "https://www.nps.gov/pefo/planyourvisit/accessibility.htm",
-      "evidence": "The Hózhó Point picnic area has some accessible sites, including an accessible restroom.",
-      "note": "Formerly called Chinde Point."
-    },
-    {
       "park": "pinn",
       "spot": "Bacon Ranch",
       "stepFree": "unknown",
@@ -832,17 +781,6 @@
       ],
       "sourceURL": "https://www.nps.gov/voya/planyourvisit/accessibility.htm",
       "evidence": "Accessible entrance and restrooms at all three visitor centers."
-    },
-    {
-      "park": "whsa",
-      "spot": "Dunes Drive Amphitheater (Evening Program Area)",
-      "stepFree": "partial",
-      "features": [
-        "amphitheater"
-      ],
-      "sourceURL": "https://www.nps.gov/whsa/planyourvisit/full-moon-night.htm",
-      "evidence": "The amphitheater is an outdoor venue with a compact sand surface in most areas.",
-      "note": "NPS place page \"White Sands Amphitheater\" lists the amenity \"Wheelchair Accessible\". Full Moon Night page adds a temporary accessible ramp and limited accessible parking."
     },
     {
       "park": "wica",

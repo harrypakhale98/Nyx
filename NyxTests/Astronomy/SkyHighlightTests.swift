@@ -523,6 +523,63 @@ struct NightClimateTests {
         let high=try #require(grid.nightTemperatures(latitude: 39.0, longitude: -114.2, month: 7, elevation: 2600))
         #expect(abs((low.dawn-high.dawn)-6.5)<1e-9)
     }
+    /// A withheld park gives no figures, and the world grid never stands in for it; every other park
+    /// keeps its own. The list is optional.
+    @Test func withheldParksGiveNoFigures() throws {
+        let kefj=try park("kefj"), deva=try park("deva")
+        let year="[1,1,1,1,1,1,1,1,1,1,1,1]", months="{\"dawn\":\(year),\"evening\":\(year),\"dewSpread\":\(year)}"
+        func climate(_ withheld: String) throws -> NightClimate {
+            try #require(NightClimate.decode(Data("{\"parks\":{\"kefj\":\(months),\"deva\":\(months)}\(withheld)}".utf8)))
+        }
+        // The grid does have an answer there: without the rule it would be shown instead.
+        #expect(SkyGrid().nightTemperatures(latitude: kefj.latitude, longitude: kefj.longitude, month: 7) != nil)
+        let list=",\"withheld\":[{\"id\":\"kefj\",\"reason\":\"A station there disproves them.\"}]"
+        let withheld=try climate(list)
+        #expect(withheld.withheld==["kefj"])
+        for month in 1...12 { #expect(withheld.usual(kefj, month: month)==nil && withheld.lines(kefj, month: month)==nil) }
+        #expect(withheld.usual(deva, month: 7) != nil)
+        let none=try climate("")
+        #expect(none.withheld.isEmpty && none.usual(kefj, month: 7) != nil)
+        // A withheld park with no figures of its own in the file is not looked up on the grid either.
+        let only=try #require(NightClimate.decode(Data("{\"parks\":{}\(list)}".utf8)))
+        #expect(only.usual(kefj, month: 7)==nil && only.usual(deva, month: 7) != nil)
+        // As bundled: every id withheld is a park, and none of them says a figure.
+        let parks=try ParkData.load()
+        for id in NightClimate.shared.withheld {
+            let park=try #require(parks.first { $0.id==id }, "\(id)")
+            #expect((1...12).allSatisfy { NightClimate.shared.usual(park, month: $0)==nil }, "\(id)")
+        }
+    }
+    /// A saved spot in or beside a withheld park shows no figure either: the world grid is the same record.
+    /// A place past the reach keeps its figures, and so does every park with figures of its own.
+    @Test func placesNearAWithheldParkGiveNoFigures() throws {
+        let climate=NightClimate.shared, grid=SkyGrid()
+        func spot(_ name: String, _ latitude: Double, _ longitude: Double) -> Park {
+            Park(spotID: "pin:\(name)", name: name, latitude: latitude, longitude: longitude, timeZoneID: "America/Anchorage", countryCode: "US", region: "Alaska")
+        }
+        #expect(climate.withheld.isSuperset(of: ["kefj", "wrst"]) && climate.withheldPoints.count==climate.withheld.count)
+        let wrst=try park("wrst").forecastPoint
+        let inside=[spot("Exit Glacier", 60.18833, -149.63165), spot("Seward", 60.1042, -149.4422), spot("McCarthy", 61.4333, -142.9217),
+                    spot("Chitina", 61.5158, -144.4369), spot("99 km north", wrst.latitude+0.89, wrst.longitude)]
+        for place in inside {
+            for month in 1...12 {
+                // The grid does have an answer there: without the rule it would be shown.
+                #expect(grid.nightTemperatures(latitude: place.latitude, longitude: place.longitude, month: month) != nil, "\(place.name)")
+                #expect(climate.usual(place, month: month)==nil && climate.lines(place, month: month)==nil, "\(place.name), month \(month)")
+            }
+        }
+        for place in [spot("Anchorage", 61.2181, -149.9003), spot("101 km north", wrst.latitude+0.91, wrst.longitude)] {
+            let shown=try #require(climate.usual(place, month: 1), "\(place.name)")
+            #expect(shown.dawn==grid.nightTemperatures(latitude: place.latitude, longitude: place.longitude, month: 1)?.dawn)
+        }
+        for park in try ParkData.load() where !climate.withheld.contains(park.id) { #expect(climate.usual(park, month: 1) != nil, "\(park.id)") }
+        // Why: NOAA's 1991–2020 January means (the whole day's) at the two stations in Wrangell-St. Elias. A
+        // usual dawn cannot be warmer than its day. If a rebuilt grid passes here, look at the reach again.
+        for (name, latitude, longitude, mean) in [("McCarthy 3 SW", 61.4181, -142.9961, -18.7), ("Silver Lake", 61.5175, -144.1914, -19.4)] {
+            let dawn=try #require(grid.nightTemperatures(latitude: latitude, longitude: longitude, month: 1)).dawn
+            #expect(dawn>mean+4, "\(name)")
+        }
+    }
     @Test func wordsSayUsualAndNeverLow() throws {
         let deva=try #require(try ParkData.load().first { $0.id=="deva" })
         let lines=try #require(NightClimate.shared.lines(deva, month: 10))

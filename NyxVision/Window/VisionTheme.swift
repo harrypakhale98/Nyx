@@ -26,15 +26,40 @@ struct VisionPalette: Equatable {
     var skyInk: Color { nightVision ? NightTint.brighter.color : NyxPalette.starlight }
     /// A sky label's opacity: as given in starlight, full under Increase Contrast or in night vision.
     func skyOpacity(_ opacity: Double) -> Double { highContrast || nightVision ? 1 : opacity }
-    /// Secondary text. On glass it is the system's vibrant secondary style, which keeps its
-    /// contrast over whatever the room shows through; night vision and Increase Contrast use the
-    /// iPhone's rule (`NyxPalette.mutedOpacity`) over a solid panel instead.
-    var muted: AnyShapeStyle {
-        highContrast || nightVision ? AnyShapeStyle(ink.opacity(NyxPalette.mutedOpacity(nightVision: nightVision, highContrast: highContrast))) : AnyShapeStyle(.secondary)
+    /// Secondary text: the iPhone's rule (`NyxPalette.muted`), over glass too. It does not adapt to the
+    /// room as the system's `.secondary` does, so `nightWash` stands behind it everywhere, on the window,
+    /// its sheets and its ornaments: what is behind it must be #515151 or darker for 4.5:1. Over bare
+    /// glass it fell to 2.7:1 (a sheet's heading), and on the system's selected row to 3.1:1, 2.5:1 under
+    /// the eyes. Measured from screenshots in the simulator's bright living room on 2026-12-19 (the blank
+    /// background beside each text, the ink worked out over it), it is now 5.6:1 or more on the window, its
+    /// chosen row and its ornaments (4.6:1 on another row under the eyes), 7.5:1 or more on a sheet, and
+    /// 8:1 or more under Reduce Transparency.
+    var muted: Color { base.muted }
+    /// Nyx's night over the glass, behind the words of the window, its sheets and its ornaments: deep
+    /// indigo fading to void black, calm in a bright room, with a little of the room's light still in it.
+    /// Under Reduce Transparency it is nearly opaque, so nothing in the room shows through.
+    var nightWash: LinearGradient {
+        LinearGradient(colors: [NyxPalette.indigo.opacity(solid ? 0.96 : 0.72), Color.black.opacity(solid ? 0.96 : 0.64)], startPoint: .top, endPoint: .bottom)
     }
+    /// A card on the window: a shade darker than the glass around it (a material made it lighter, and the
+    /// words in it fainter), a solid panel under Reduce Transparency, and nothing in night vision, where
+    /// the window's dark panel shows.
+    var cardFill: Color { nightVision ? .clear : solid ? solidPanel : .black.opacity(0.2) }
+    /// Behind a form's rows, as behind a card: nil keeps the system's own rows in night vision, where
+    /// the red filter dims them over the dark panel.
+    var rowFill: Color? { nightVision ? nil : cardFill }
     /// Hairlines, tracks and outlines at 3:1 for graphics, the iPhone's rule (`NyxPalette.line`):
     /// heavier under Increase Contrast and through night vision's red, which dims them.
     var line: Color { base.line }
+    /// The fill of a quiet button: ink, faint. Through night vision's red a word on it must reach 4.5:1 for
+    /// protan eyes, so the fill as shown may be no lighter than #280E0A; 6% was too faint to be seen as a button.
+    var quietFill: Color { ink.opacity(nightVision ? 0.08 : 0.1) }
+    /// The edge of a quiet button, 1 pt, in night vision with Increase Contrast only: its fill alone is 1.07:1
+    /// against the panel. 3.6:1 against the panel and 3.4:1 against the fill for protan eyes, measured in the
+    /// simulator on 2026-12-20, and dimmer and half as wide as the ring that means "on" (`quietRing`).
+    var quietOutline: Color? { nightVision && highContrast ? ink.opacity(0.7) : nil }
+    /// The 2 pt ring round a switch that is on: full ink where the others have an outline.
+    var quietRing: Color { ink.opacity(nightVision && highContrast ? 1 : 0.8) }
     /// A switch that is on: the iPhone's lifted violet, so amber keeps to the score and light.
     var controlTint: Color { base.controlTint }
     /// Behind the window's content in night vision, where grey glass would read as a bright panel:
@@ -67,6 +92,49 @@ enum VisionMotion {
     static let spring = NyxMotion.spring
 }
 
+/// A button through night vision. The system's own grey fill left words at 3.9:1 for protan eyes there, and a
+/// disabled button's fill stood out more than a live one's, so the system draws the button bare and `quietFill`
+/// lies behind it: its size, target, look under the eyes and dimmed mark when disabled stay the system's. Out of
+/// night vision the button is left exactly as it is. Goes on the button itself, inside `disabled` and any style
+/// of its own, which then holds only out of night vision.
+struct QuietNightButton: ViewModifier {
+    let palette: VisionPalette
+    /// A toolbar's mark alone: a circle, as the system draws it out of night vision (left to itself it came out wider).
+    var mark = false
+    @Environment(\.isEnabled) private var isEnabled
+    func body(content: Content) -> some View {
+        if palette.nightVision {
+            // Never dim it with `opacity`: a disabled button then leaves the red filter and shows as a grey disc.
+            let bare = content.buttonStyle(.borderless).foregroundStyle(palette.ink)
+            Group { if mark { bare.buttonBorderShape(.circle) } else { bare } }
+                .background(palette.quietFill, in: .capsule)
+                .overlay { if isEnabled, let outline = palette.quietOutline { Capsule().strokeBorder(outline, lineWidth: 1).allowsHitTesting(false) } }
+        } else { content }
+    }
+}
+extension View {
+    /// Night vision's quiet fill on a button (`QuietNightButton`). The palette is handed over, as a toolbar's
+    /// items need not see the window's environment.
+    func quietAtNight(_ palette: VisionPalette, mark: Bool = false) -> some View { modifier(QuietNightButton(palette: palette, mark: mark)) }
+}
+
+#Preview("Buttons in night vision: live and disabled, then with Increase Contrast") {
+    VStack(spacing: 20) {
+        ForEach([false, true], id: \.self) { contrast in
+            let palette = VisionPalette(nightVision: true, highContrast: contrast)
+            HStack(spacing: 16) {
+                ForEach([false, true], id: \.self) { off in
+                    Button {} label: { Label("Middle of true darkness", systemImage: "moon.stars") }.quietAtNight(palette).disabled(off)
+                    Button {} label: { Image(systemName: "chevron.forward") }.quietAtNight(palette).buttonBorderShape(.circle).disabled(off)
+                        .accessibilityLabel(Text("Next night"))
+                    Toggle(isOn: .constant(!off)) { Label("Night vision", systemImage: "flashlight.off.circle") }.toggleStyle(QuietToggle(palette: palette))
+                }
+            }
+            .padding(30).background(palette.nightPanel).modifier(NightVisionFilter(enabled: true, red: palette.base.red))
+        }
+    }
+}
+
 /// A section's heading, as the iPhone's `Eyebrow`: serif sentence case in ink, so it outranks its rows.
 /// `meta` keeps small spaced capitals for the one line of facts above a title (set solid in Japanese,
 /// `Lettering`, and at accessibility sizes).
@@ -91,20 +159,67 @@ struct VisionEyebrow: View {
     }
 }
 
-/// A closure: the warning glyph in its red, pinned to the first line with a tight gap, and the words
-/// in ink, as on the iPhone (amber is the score's). A plain `Label` in a list row gets a centred icon column.
+/// One line about getting in (`AccessLine`): its mark pinned to the first line with a tight gap, and the
+/// words in ink, as on the iPhone (amber is the score's). Only a closure's mark is in the caution red; that
+/// the park closes at night, a danger alert and closures not checked are marked in ink. VoiceOver hears the
+/// line's own sentence. A plain `Label` in a list row gets a centred icon column.
 struct VisionCaution: View {
     @Environment(\.visionPalette) private var palette
-    let text: Text
-    /// A danger alert where no closure stands (`DangerLine`): the outline glyph in ink, as on the iPhone (`DangerLabel`).
-    var danger = false
+    let line: AccessLine
+    /// Shorter words where the line's own stand above ("Closure alert" on a night's card).
+    var short: Text?
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Image(systemName: DangerLine.symbol).symbolVariant(danger ? .none : .fill).foregroundStyle(danger || palette.nightVision ? palette.ink : NyxPalette.cautionColor).accessibilityHidden(true)
-            text.foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
+            // Every mark in the width of the widest, at any type size, so the words of two lines start together.
+            ZStack(alignment: .centerFirstTextBaseline) {
+                ForEach([AccessLine.closesAtNight, .closure(""), .danger(""), .unchecked("")], id: \.self) { Image(systemName: $0.symbol).hidden() }
+                Image(systemName: line.symbol).foregroundStyle(mark)
+            }
+            .accessibilityHidden(true)
+            (short ?? Text(verbatim: line.text)).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: line.spoken))
     }
+    private var mark: Color {
+        if case .closure = line, !palette.nightVision { NyxPalette.cautionColor } else { palette.ink }
+    }
+}
+extension ScoreInputs {
+    /// What VoiceOver says about getting in on a park's row or a night's card: the lines drawn there, in
+    /// `AccessLine`'s order, each said once. No danger alert: a ranked list draws none and says none (summer
+    /// heat alerts would stand on most rows); the night itself does both. Nor that closures are not checked:
+    /// the list's notes and the night always draw that (`listNote`, `accessNote`). That smoke is not counted
+    /// is said here only where no drawn words say it (`smokeDrawn`): a park, or a night, without a smoke
+    /// forecast among others that have one.
+    func spokenAccess(_ park: Park, night: Night?, smokeDrawn: Bool) -> [String] {
+        let lines = AccessLine.lines(park, closure: closure(park)).map(\.spoken)
+        // `spoken` says smoke last, so its words stay in one place.
+        return smokeDrawn || smokeNote(park, night: night) == nil ? lines : lines+spoken(park, night: night).suffix(1)
+    }
+    /// Whether a drawn note says that smoke is not counted.
+    static func saysSmoke(_ note: String?) -> Bool {
+        guard let note else { return false }
+        return [MissingInput.smokeOff, MissingInput.noSmokeYet, MissingInput.smokeShort].contains { note.contains($0) }
+    }
+}
+
+#Preview("Getting in: every line, in order") {
+    let palette = VisionPalette()
+    return VStack(alignment: .leading, spacing: 12) {
+        ForEach(AccessLine.lines(closesAtNight: true, closure: "Dunes Drive closed for missile testing", danger: "Extreme heat. Carry water."), id: \.self) { VisionCaution(line: $0) }
+        VisionCaution(line: .unchecked("Access not checked. Confirm closures with the park."))
+    }
+    .font(.headline).frame(width: 340).padding(30).environment(\.visionPalette, palette).glassBackgroundEffect()
+}
+
+#Preview("Getting in, night vision, largest accessibility size") {
+    let palette = VisionPalette(nightVision: true)
+    return VStack(alignment: .leading, spacing: 12) {
+        ForEach(AccessLine.lines(closesAtNight: true, closure: "Dunes Drive closed for missile testing"), id: \.self) { VisionCaution(line: $0) }
+    }
+    .font(.headline).frame(width: 420).padding(30).background(palette.nightPanel).environment(\.visionPalette, palette)
+    .dynamicTypeSize(.accessibility5).modifier(NightVisionFilter(enabled: true, red: palette.base.red))
 }
 
 /// The Moon from the iPhone's shader (`Moon.metal`): NASA's lunar map on a lit sphere with the

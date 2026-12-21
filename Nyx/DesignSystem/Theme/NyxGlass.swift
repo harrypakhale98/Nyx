@@ -8,7 +8,7 @@ struct NyxGlass<S: Shape>: ViewModifier {
         /// A floating control (the sky's buttons and panels): glass lightly tinted with the panel.
         case control
         /// The park pill, its list and the Ask Nyx bar: tinted more, so a name keeps its contrast over a
-        /// bright stretch of the Milky Way, and interactive, so it answers the finger.
+        /// bright stretch of the Milky Way, and interactive, so it answers the finger (but see `holdsControls`).
         case pill
         /// A control in a bar the page scrolls under (Plan's mode menu at large text sizes): tinted nearly
         /// solid, so the words passing beneath are veiled rather than read through the glass.
@@ -19,6 +19,10 @@ struct NyxGlass<S: Shape>: ViewModifier {
     private var reduceTransparency: Bool { access.reduceTransparency }
     let shape: S
     let role: Role
+    /// The glass stands behind controls of its own (Plan's segments, the Ask Nyx bar, the open list of parks)
+    /// rather than being one button's label. It is then never interactive: interactive glass takes the touch
+    /// itself, and on iOS 27.3 the segments behind it answered no tap, press or drag.
+    var holdsControls=false
     /// A pill's glass id, so the list grows out of the pill (`glassEffectID`).
     var id: String?=nil
     var namespace: Namespace.ID?=nil
@@ -36,15 +40,16 @@ struct NyxGlass<S: Shape>: ViewModifier {
     private var glass: Glass {
         switch role {
         case .control: .regular.tint(palette.panel.opacity(0.35))
-        case .pill: .regular.tint(palette.panel.opacity(0.5)).interactive()
-        case .bar: .regular.tint(palette.panel.opacity(0.85)).interactive()
+        case .pill: .regular.tint(palette.panel.opacity(0.5)).interactive(!holdsControls)
+        case .bar: .regular.tint(palette.panel.opacity(0.85)).interactive(!holdsControls)
         }
     }
 }
 extension View {
     /// `NyxGlass`: system glass, or a solid panel where glass would cost contrast.
-    func nyxGlass<S: Shape>(_ shape: S, role: NyxGlass<S>.Role = .control, id: String?=nil, in namespace: Namespace.ID?=nil) -> some View {
-        modifier(NyxGlass(shape:shape,role:role,id:id,namespace:namespace))
+    /// `holdsControls` where the glass stands behind controls instead of being a button's label.
+    func nyxGlass<S: Shape>(_ shape: S, role: NyxGlass<S>.Role = .control, holdsControls: Bool=false, id: String?=nil, in namespace: Namespace.ID?=nil) -> some View {
+        modifier(NyxGlass(shape:shape,role:role,holdsControls:holdsControls,id:id,namespace:namespace))
     }
 }
 
@@ -74,6 +79,12 @@ struct FittingPicker<Segmented: View, Menu: View>: View {
         Label("Facing south",systemImage:"location.north.line").padding(14).nyxGlass(RoundedRectangle(cornerRadius:NyxMetrics.controlRadius))
         Text(verbatim:"Joshua Tree").padding(.horizontal,18).padding(.vertical,10).nyxGlass(Capsule(),role:.pill)
     }.padding(30).background(NyxPalette.indigo).environment(\.nyx,NyxPalette(nightVision:false,highContrast:true)).preferredColorScheme(.dark)
+}
+/// The segments answer a tap: the glass behind them is not interactive (`holdsControls`).
+#Preview("Glass • behind controls") {
+    @Previewable @State var choice=0
+    Picker("Plan",selection:$choice) { Text(verbatim:"Best nights").tag(0); Text(verbatim:"One park").tag(1) }.pickerStyle(.segmented)
+        .padding(4).nyxGlass(Capsule(),role:.bar,holdsControls:true).padding(30).background(NyxPalette.indigo).preferredColorScheme(.dark)
 }
 private struct FittingPreview: View {
     @State private var choice=0

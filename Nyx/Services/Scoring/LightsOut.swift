@@ -22,9 +22,10 @@ nonisolated enum LightsOut {
         return (SkyGrid.bortle(fromMagnitude:magnitude),true)
     }
     /// The darkest place in reach (the lowest estimate), the nearer of equals, then by id; nil unless
-    /// it is at least `difference` classes darker than the start.
+    /// it is at least `difference` classes darker than the start. Never a park that closes to the public
+    /// every night (`Place.closesAtNight`): its sky is not one to see with the lights out.
     static func darkest(_ places: [Park], latitude: Double, longitude: Double, homeClass: Int) -> (place: Park, meters: Double)? {
-        let ranked=places.map { ($0,$0.distanceMeters(latitude:latitude,longitude:longitude)) }.min { a, b in
+        let ranked=places.filter { !$0.closesAtNight }.map { ($0,$0.distanceMeters(latitude:latitude,longitude:longitude)) }.min { a, b in
             if a.0.bortleEstimate != b.0.bortleEstimate { return a.0.bortleEstimate<b.0.bortleEstimate }
             if a.1 != b.1 { return a.1<b.1 }
             return a.0.id<b.0.id

@@ -95,10 +95,8 @@ struct ClosureLabel: View {
 /// filled glyph in the caution colour, so the two differ by shape as well as colour and neither reads as
 /// a footnote; VoiceOver's "Safety alert: …" whatever is shown. Its lines grow at every text size and never
 /// clip, a clock time held whole (`DangerLine.shown`); centred under a centred answer until accessibility
-/// sizes read it from the leading edge. Watch: `WristDangerLine`.
+/// sizes read it from the leading edge. Watch: `WristAccessLine`.
 struct DangerLabel: View {
-    @Environment(\.nyx) private var palette
-    @Environment(\.dynamicTypeSize) private var typeSize
     let danger: String
     var centered: Bool
     /// The way to the park's alerts (a park page): a chevron says so, but not at accessibility sizes.
@@ -110,10 +108,24 @@ struct DangerLabel: View {
         self.danger=danger; self.centered=centered; self.opens=opens; self.named=named; self.font=font
     }
     var body: some View {
+        AccessInkLabel(text:named ? DangerLine.spoken(danger) : DangerLine.shown(danger),symbol:DangerLine.symbol,spoken:DangerLine.spoken(danger),centered:centered,opens:opens,font:font)
+    }
+}
+/// A line about getting in that is not a closure: its mark and its words both in ink, growing at every text
+/// size and never clipped. A danger alert, a park that closes every night, closures not checked.
+private struct AccessInkLabel: View {
+    @Environment(\.nyx) private var palette
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let text: String
+    let symbol: String
+    let spoken: String
+    var centered=false
+    var opens=false
+    var font: Font?
+    var body: some View {
         let large=typeSize.isAccessibilitySize
         HStack(alignment:.firstTextBaseline,spacing:6) {
-            Label { Text(named ? DangerLine.spoken(danger) : DangerLine.shown(danger)).multilineTextAlignment(centered && !large ? .center : .leading) }
-                icon:{ Image(systemName:DangerLine.symbol) }
+            Label { Text(text).multilineTextAlignment(centered && !large ? .center : .leading) } icon:{ Image(systemName:symbol) }
                 .foregroundStyle(palette.ink)
                 .fixedSize(horizontal:false,vertical:true)
             if opens && !large { Image(systemName:"chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(palette.muted) }
@@ -122,9 +134,61 @@ struct DangerLabel: View {
         .frame(minHeight:opens ? 44 : nil)
         // One element in its own words, and text, as a label is (`ClosureLabel`).
         .accessibilityElement(children:.ignore)
-        .accessibilityLabel(DangerLine.spoken(danger))
+        .accessibilityLabel(spoken)
         .accessibilityAddTraits(.isStaticText)
     }
+}
+/// One of the lines beside a place's score (`AccessLine`): a closure as `ClosureLabel`, the others in ink.
+struct AccessLabel: View {
+    let line: AccessLine
+    var prominence: ClosureLabel.Prominence = .row
+    var centered: Bool?
+    var named=false
+    /// For every line, and for the lines in ink where a screen sets those alone.
+    var font: Font?
+    var inkFont: Font?
+    var body: some View {
+        switch line {
+        case .closure(let closure): ClosureLabel(closure,prominence:prominence,centered:centered,named:named,font:font)
+        case .danger(let danger): DangerLabel(danger,centered:centered ?? (prominence == .hero),named:named,font:inkFont ?? font)
+        case .closesAtNight, .unchecked: AccessInkLabel(text:line.text,symbol:line.symbol,spoken:line.spoken,centered:centered ?? (prominence == .hero),font:inkFont ?? font)
+        }
+    }
+}
+/// Every line that stands beside a place's score, in the one order every device keeps (`AccessLine.lines`).
+/// No screen orders them, or chooses one of them, itself. Nothing where none stands.
+struct AccessLabels: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let lines: [AccessLine]
+    var prominence: ClosureLabel.Prominence = .row
+    var centered: Bool?
+    var named=false
+    /// On a page read from its leading edge, a closure's scrim hangs into the margin, so every mark starts
+    /// on the column the headings start on (`hangingScrim`).
+    var hangs=false
+    var font: Font?
+    var inkFont: Font?
+    var body: some View {
+        if !lines.isEmpty {
+            let middle=(centered ?? (prominence == .hero)) && !typeSize.isAccessibilitySize
+            VStack(alignment:middle ? .center : .leading,spacing:prominence == .hero ? 8 : 4) {
+                ForEach(lines,id:\.self) { line in
+                    AccessLabel(line:line,prominence:prominence,centered:centered,named:named,font:font,inkFont:inkFont)
+                        .padding(.leading,hangs && line.isClosure ? -NyxMetrics.chipInset : 0)
+                }
+            }
+        }
+    }
+}
+nonisolated extension AccessLine {
+    var isClosure: Bool { if case .closure=self { true } else { false } }
+    var isDanger: Bool { if case .danger=self { true } else { false } }
+}
+nonisolated extension [AccessLine] {
+    /// Tonight and a park's page say a danger alert among the park's alerts, right under the night's lines, and
+    /// every other line straight under the score. Together the two are all of them, in order.
+    var underScore: [AccessLine] { filter { !$0.isDanger } }
+    var amongAlerts: [AccessLine] { filter(\.isDanger) }
 }
 
 private let previewClosure="Keys View Road closed at night for repairs through the end of the month"
@@ -141,6 +205,20 @@ private let previewDanger="Extreme heat. Carry water and avoid hiking after 10 a
     ClosureLabel(previewClosure,prominence:.hero).environment(\.nyx,NyxPalette(nightVision:true,highContrast:false)).padding(24).background(.black)
         .modifier(NightVisionFilter(enabled:true)).preferredColorScheme(.dark)
 }
+/// "Listed last", over the parks that close every night at the end of a list sorted by score
+/// (`NightPlanner.partedAtNight`): a heading for VoiceOver, quieter than the list's own.
+struct ListedLastHeading: View {
+    @Environment(\.nyx) private var palette
+    var body: some View {
+        Text("Listed last",comment:"Small heading in a list of parks sorted by score, over the parks that close every night, which always stand at the end").font(.subheadline.weight(.medium)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
+            .frame(maxWidth:.infinity,alignment:.leading).padding(.top,20).padding(.bottom,4).accessibilityAddTraits(.isHeader)
+    }
+}
+#Preview("Listed last") { ListedLastHeading().padding(24).background(.black).preferredColorScheme(.dark) }
+#Preview("Listed last • AX5, night vision") {
+    ListedLastHeading().environment(\.nyx,NyxPalette(nightVision:true,highContrast:false)).dynamicTypeSize(.accessibility5).padding(24).background(.black)
+        .modifier(NightVisionFilter(enabled:true)).preferredColorScheme(.dark)
+}
 #Preview("Danger • centred") { DangerLabel(previewDanger,centered:true).frame(width:300).padding(24).background(.black).preferredColorScheme(.dark) }
 #Preview("Danger • opens the alerts") { DangerLabel(previewDanger,centered:true,opens:true).frame(width:300).padding(24).background(.black).preferredColorScheme(.dark) }
 #Preview("Danger • leading, AX5") { DangerLabel(previewDanger,centered:true,opens:true).dynamicTypeSize(.accessibility5).frame(width:320).padding(24).background(.black).preferredColorScheme(.dark) }
@@ -151,4 +229,18 @@ private let previewDanger="Extreme heat. Carry water and avoid hiking after 10 a
 }
 #Preview("Closure beside a danger's look") {
     VStack(spacing:16) { ClosureLabel(previewClosure); DangerLabel(previewDanger) }.frame(width:320).padding(24).background(.black).preferredColorScheme(.dark)
+}
+#Preview("Closes every night • alone, and with a closure") {
+    VStack(spacing:28) {
+        AccessLabels(lines:AccessLine.lines(closesAtNight:true,closure:nil),prominence:.hero)
+        AccessLabels(lines:AccessLine.lines(closesAtNight:true,closure:previewClosure),prominence:.hero)
+        AccessLabels(lines:AccessLine.lines(closesAtNight:true,closure:nil,danger:previewDanger),prominence:.hero)
+        AccessLabels(lines:AccessLine.lines(closesAtNight:true,closure:previewClosure))
+    }.frame(width:320).padding(24).background(.black).preferredColorScheme(.dark)
+}
+#Preview("Closes every night • leading page") { AccessLabels(lines:AccessLine.lines(closesAtNight:true,closure:previewClosure),prominence:.hero,centered:false,hangs:true).frame(width:320,alignment:.leading).padding(24).background(.black).preferredColorScheme(.dark) }
+#Preview("Closes every night • AX5") { ScrollView { AccessLabels(lines:AccessLine.lines(closesAtNight:true,closure:previewClosure),prominence:.hero).padding(24) }.dynamicTypeSize(.accessibility5).background(.black).preferredColorScheme(.dark) }
+#Preview("Closes every night • night vision") {
+    AccessLabels(lines:AccessLine.lines(closesAtNight:true,closure:previewClosure),prominence:.hero).environment(\.nyx,NyxPalette(nightVision:true,highContrast:false)).frame(width:320).padding(24).background(.black)
+        .modifier(NightVisionFilter(enabled:true)).preferredColorScheme(.dark)
 }

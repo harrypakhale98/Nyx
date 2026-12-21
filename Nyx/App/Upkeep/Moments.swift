@@ -86,6 +86,7 @@ import UserNotifications
 /// reminders (once, and only while iOS has not yet been asked), and a new journal entry may
 /// ask for a rating. Invisible; lives behind the tabs.
 struct MomentsWatcher: View {
+    @Environment(PlanModel.self) private var model
     @Environment(SceneCommands.self) private var commands: SceneCommands?
     @Environment(\.nyx) private var palette
     @Environment(\.modelContext) private var context
@@ -103,10 +104,11 @@ struct MomentsWatcher: View {
         Color.clear.frame(width:0,height:0).accessibilityHidden(true)
             .onChange(of:saved.count) { old,new in
                 // A park saved just now (not a store loading), by someone never asked about reminders.
-                // Offered in the window the person is using.
+                // Offered in the window the person is using, and only for a place that can get one: a park that
+                // closes at night leaves the one offer for the next place.
                 guard new>old, DebugScenario.screen == nil, !offerShown, !notificationsEnabled, !Self.claimed,
                       commands?.windowScene.map({ $0.activationState == .foregroundActive }) ?? true,
-                      saved.contains(where:{ Date.now.timeIntervalSince($0.savedAt)<30 }) else { return }
+                      Self.offers(forSaved:saved.filter { Date.now.timeIntervalSince($0.savedAt)<30 }.map { model.park($0.parkID) }) else { return }
                 Self.claimed=true
                 Task {
                     guard await Self.undecided() else { Self.claimed=false; return }
@@ -134,14 +136,21 @@ struct MomentsWatcher: View {
               let entryID=JournalEntry.id(of:id,in:context.container) else { return }
         ConstellationArrivals.expect(entryID.uuidString)
     }
+    /// Whether places just saved call for the reminders offer (nil: one not read yet, which closes nowhere we know of).
+    nonisolated static func offers(forSaved places:[Place?])->Bool { places.contains { $0.map(NotificationScheduler.canRemind) ?? true } }
     private var explainer:some View { RemindersExplainer { granted in notificationsEnabled=granted } }
     /// iOS has not yet asked about notifications.
     nonisolated private static func undecided() async -> Bool { await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined }
     /// At once, over whatever is open (a park's page in a sheet, say). A tip's popover gives way first:
     /// a sheet asked of a window already showing one waited until some later presentation (a widget's
     /// tap) and arrived out of place.
+    /// Once no page is opening or closing (the sheet a spot was just saved in, say), as a link is (`LinkQueue`).
     private func offer() {
-        guard let top=commands?.topController else { offering=true; return }
+        guard let commands else { offering=true; return }
+        commands.links.add { await commands.links.settled(); showExplainer(over:commands.topController) }
+    }
+    private func showExplainer(over top:UIViewController?) {
+        guard let top else { offering=true; return }
         let host=UIHostingController(rootView:explainer.nyxPresentation().environment(\.nyx,palette))
         // Three quarters, as the explainer asks of a SwiftUI sheet (`PermissionExplainer`); the whole
         // screen at accessibility sizes, where its choices follow the reason down the page.

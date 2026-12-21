@@ -55,7 +55,7 @@ final class AccessibilityAuditTests:XCTestCase {
             // largest size short of the accessibility ones). Later systems shrink it on either.
             let longer=Self.hasStrip ? [] : ["-UIPreferredContentSizeCategoryName","UICTContentSizeCategoryXXXL"]
             // The same offline page in both palettes: the night-vision fixture's own is shorter still.
-            app.launchArguments=["-nyx-screen","tonight","-nyx-state","offline","-nyx-reduce-motion","-nyx-following"]+(state=="night-vision" ? ["-nyx-night-vision"] : [])+longer
+            app.launchArguments=["-nyx-red-off","-nyx-screen","tonight","-nyx-state","offline","-nyx-reduce-motion","-nyx-following"]+(state=="night-vision" ? ["-nyx-night-vision"] : [])+longer
             app.launch()
             _=app.wait(for:.runningForeground,timeout:30)
             // Regular width (iPad full screen, 2026-10-13): `.sidebarAdaptable` floats the tab bar at the top of the
@@ -154,7 +154,7 @@ final class AccessibilityAuditTests:XCTestCase {
             // The editor opens on the starting park, which the simulator keeps from earlier runs: pin the longest
             // park name, so the row is audited at its widest every time.
             let pinned=screen=="editor" ? ["-homePark","blca"] : []
-            app.launchArguments=["-nyx-screen",screen,"-nyx-state",fixture,"-nyx-reduce-motion"]+palette+pinned+own+extra+Self.language
+            app.launchArguments=["-nyx-red-off","-nyx-screen",screen,"-nyx-state",fixture,"-nyx-reduce-motion"]+palette+pinned+own+extra+Self.language
             app.launch()
             _=app.wait(for:.runningForeground,timeout:30)
             sleep(2)

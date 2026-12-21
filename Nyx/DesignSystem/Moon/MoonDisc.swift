@@ -25,21 +25,7 @@ struct MoonDisc: View, Animatable {
     ]
     /// The lit part of the disc, in the disc's own coordinates.
     static func litPath(center:CGPoint,radius r:Double,illumination:Double,litRight:Bool,samples:Int=96)->Path {
-        let k=1-2*min(1,max(0,illumination))
-        let side:Double=litRight ? 1 : -1
-        var path=Path()
-        // Bright limb from the north pole to the south pole, then back up the terminator.
-        for i in 0...samples {
-            let t = -Double.pi/2+Double.pi*Double(i)/Double(samples)
-            let point=CGPoint(x:center.x+side*r*cos(t),y:center.y+r*sin(t))
-            if i==0 { path.move(to:point) } else { path.addLine(to:point) }
-        }
-        for i in stride(from:samples,through:0,by:-1) {
-            let t = -Double.pi/2+Double.pi*Double(i)/Double(samples)
-            path.addLine(to:CGPoint(x:center.x+side*k*r*cos(t),y:center.y+r*sin(t)))
-        }
-        path.closeSubpath()
-        return path
+        MoonLitShape.path(center:center,radius:r,illumination:illumination,litRight:litRight,samples:samples)
     }
     /// A faint glow that grows with the light the Moon actually throws. Drawn in a larger
     /// layer behind the disc so the blur is never cut off at the disc's frame.

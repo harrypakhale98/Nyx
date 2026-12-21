@@ -65,9 +65,9 @@ struct ScoreAnatomy:View {
     }
     /// The example's night, the real one the real dial would draw: the coming new Moon at the starting
     /// park, taken as clear, so all of its true darkness is the best window. Nil where the Sun does not
-    /// set (a far-north summer), and the example keeps the plain score dial.
+    /// set (a far-north summer) or the park closes every night, and the example keeps the plain score dial.
     private var example:(ring:NightRing,park:Park,spoken:String)? {
-        guard let park=model.home else { return nil }
+        guard let park=model.home, !park.closesAtNight else { return nil }
         let engine=AstronomyEngine(), now=Date.now
         let newMoon=now.addingTimeInterval((1-engine.moonPhase(at:now).fraction)*AstronomyEngine.synodicDays*86400)
         let sky=engine.conditions(for:park,on:park.evening(newMoon))

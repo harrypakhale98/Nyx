@@ -95,7 +95,7 @@ No third-party packages.
 ## Data sources
 
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Smoke and haze contain modified Copernicus Atmosphere Monitoring Service information, via Open-Meteo.
-- Usual cloud cover and night temperatures: ERA5 reanalysis 2015–2024 (Hersbach et al. 2020), modified Copernicus Climate Change Service information, CC BY 4.0. Neither the European Commission nor ECMWF is responsible for any use of it.
+- Usual cloud cover and night temperatures: ERA5 reanalysis 2015–2024 (Hersbach et al. 2020), modified Copernicus Climate Change Service information, CC BY 4.0. Neither the European Commission nor ECMWF is responsible for any use of it. Night temperatures at Denali and Capitol Reef are taken from ERA5 hourly data in the NSF NCAR Research Data Archive ([doi:10.5065/BH6N-5N20](https://doi.org/10.5065/BH6N-5N20), CC BY 4.0).
 - Sky glow: NASA Black Marble nighttime lights (VNP46A4), public domain.
 - Parks, alerts, events, night access and visitor statistics: National Park Service. Measured night skies: NPS Night Skies Program.
 - World parks and dark-sky places: [Wikidata](https://www.wikidata.org/) (CC0).

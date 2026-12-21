@@ -13,6 +13,8 @@ struct WatchRootView: View {
     /// Every page above Tonight, as values (`WatchRoute`), so a complication's tap can return to
     /// Tonight or replace what is open.
     @State private var path: [WatchRoute] = []
+    /// A tap's page waiting for the dark-adaptation screen to close (`CoveredLink.waits`).
+    @State private var waiting: URL?
     var body: some View {
         // The app's one clock, read once a minute: At dusk turns red at civil dusk with the app
         // open, and every page below reads the same minute (`\.watchNow`).
@@ -42,7 +44,13 @@ struct WatchRootView: View {
             }
             .watchRoutes()
         }
-        .onOpenURL { open($0) }
+        .onOpenURL { receive($0) }
+        .onChange(of: store.adaptationCover == nil) { _, closed in
+            guard closed, let url = waiting else { return }
+            waiting = nil
+            // Read now, not when it was tapped: a night may have turned over in the dark.
+            open(url)
+        }
         .environment(\.nyx, palette)
         // Starlight for titles, links and pickers: amber is the score's and light's alone.
         .foregroundStyle(palette.ink)
@@ -59,6 +67,14 @@ struct WatchRootView: View {
         .background(Color.black)
         .modifier(WatchDebug.AlwaysOn())
         .modifier(WatchDebug.ScrollEnd())
+    }
+    /// A complication's tap, never followed unseen under the dark-adaptation screen (`CoveredLink`).
+    private func receive(_ url: URL) {
+        switch CoveredLink.of(coverUp: store.adaptationCover != nil, clock: store.adaptation, now: .now) {
+        case .opens: waiting = nil; open(url)
+        case .closesCover: waiting = nil; store.adaptationCover = nil; open(url)
+        case .waits: waiting = url
+        }
     }
     /// A complication's park and night (`WatchLink`): pushed above Tonight, or Tonight itself when
     /// it is tonight at the park Tonight already shows.
@@ -82,10 +98,10 @@ private struct HomeNight: View {
         else { ParkChooser() }
     }
 }
-/// The pages the watch's navigation stack opens: Parks, Credits, and a park's night (a row, a
+/// The pages the watch's navigation stack opens: Parks, Night vision, Credits, and a park's night (a row, a
 /// complication's or the Smart Stack's tap).
 enum WatchRoute: Hashable {
-    case parks, credits
+    case parks, credits, nightVision
     case night(WatchLink)
 }
 private struct WatchRoutes: ViewModifier {
@@ -95,6 +111,7 @@ private struct WatchRoutes: ViewModifier {
             switch route {
             case .parks: ParksList()
             case .credits: WatchCredits()
+            case .nightVision: NightVisionPage()
             case .night(let link):
                 if let park = store.park(link.parkID) { ParkNightView(park: park, startNight: link.offset(in: park, now: .now, limit: 6)) }
                 else { GoneNight() }
@@ -259,6 +276,9 @@ struct TonightFace: View {
     /// Where no closure stands, the park's danger alert from that update, as the iPhone and Vision Pro
     /// say it under the score (`AlertRanking.summary`).
     private var danger: String? { context?.danger(night.park) }
+    /// Everything that stands under the score about getting in, in the order every device uses (`AccessLine`):
+    /// that the park closes every night, then its closure or danger alert. This is the park's page, so all of it.
+    private var access: [AccessLine] { AccessLine.lines(night.park, closure: closure, danger: danger) }
     private var looking: Bool { engaged || offset != 0 }
     /// The forecast models' range for the night on the dial, as the iPhone shows it.
     private var models: ClosedRange<Int>? { context?.modelRange(for: shown) }
@@ -266,7 +286,7 @@ struct TonightFace: View {
     private var standardSizes: DynamicTypeSize { WatchTonightLayout.largestStandard(screenHeight: WKInterfaceDevice.current().screenBounds.height) }
     /// Why no closure under the score may be known (`WatchContext.alertsNote`): park alerts off,
     /// busy, refused or not yet checked.
-    private var alertsNote: String? { context?.alertsNote(night.park) }
+    private var alertsNote: String? { WatchContext.alertsNote(night.park, from: context) }
     /// The clock-time line under tonight's countdown says only the time, so a note can take its place
     /// (`NextMoment`): no forecast words or models' range already hold it.
     private var timeLineFree: Bool {
@@ -276,8 +296,8 @@ struct TonightFace: View {
     /// is shown, whose words are never cut, or a note says closures may not be known where it would
     /// cost the dial a line (`WatchTonightLayout.designed`).
     private var designed: Bool {
-        // A danger alert's words are never cut either: it is laid out as a closure is.
-        WatchTonightLayout.designed(standardSize: typeSize <= standardSizes, closure: closure != nil || danger != nil, note: alertsNote != nil, timeLineFree: timeLineFree)
+        // A danger alert's words, or the nightly closing's, are never cut either: each is laid out as a closure is.
+        WatchTonightLayout.designed(standardSize: typeSize <= standardSizes, closure: !access.isEmpty, note: alertsNote != nil, timeLineFree: timeLineFree)
     }
     private var measured: WatchTonightLayout {
         WatchTonightLayout.choose(room: room, words: wordsHeight, standardSize: designed, accessibilitySize: typeSize.isAccessibilitySize)
@@ -328,12 +348,8 @@ struct TonightFace: View {
                 if typeSize.isAccessibilitySize { Text(shown.score.band.label).bandWord(.headline, ink: palette.ink).accessibilityHidden(true) }
                 // Directly under the score, as on iPhone and Vision Pro: the one line never to be missed,
                 // and then, if the Park Service refuses requests, that it is an earlier update's.
-                if let closure {
-                    WristClosureLine(text: closure)
-                    if let note = context?.alertsNote(night.park) { AlertsNote(text: note) }
-                } else if let danger {
-                    // Where no closure stands, a danger alert from the same update, as on iPhone and Vision Pro.
-                    WristDangerLine(text: danger)
+                ForEach(access, id: \.self) { WristAccessLine(line: $0) }
+                if closure != nil || danger != nil {
                     if let note = alertsNote { AlertsNote(text: note) }
                 } else if let note = alertsNote {
                     // Where a closure would stand, that closures may not be known: the short line, the
@@ -355,8 +371,10 @@ struct TonightFace: View {
                 // Why no closure under the score may be known, in the iPhone's words (with a closure, under
                 // it); VoiceOver heard it with the short line under the score.
                 if closure == nil, danger == nil, let note = alertsNote { AlertsNote(text: note).accessibilityHidden(true) }
-                AskIPhoneRow(source: WatchSky.cloudSource(night.park, context: context, now: now))
-            }.frame(maxWidth: .infinity)
+                AskIPhoneRow(source: WatchSky.cloudSource(night.park, context: context, now: now), alignment: .center)
+            }
+            .frame(maxWidth: .infinity)
+            .scenePadding(.horizontal)
         }
         .scrollPosition($position)
         .onScrollGeometryChange(for: Double.self) { $0.contentOffset.y } action: { _, y in scrolled = y }
@@ -395,15 +413,10 @@ struct TonightFace: View {
         let lines: Int? = wraps ? nil : 1
         // A closure stands directly under the score on every surface, whole, so the road or trail it
         // names is never cut off: it wraps, and the face scrolls where it would leave the gauge too small.
-        if let closure {
-            WristClosureLine(text: closure).layoutPriority(1)
-            // A closure kept from an earlier update while the Park Service refuses requests says so under it.
-            if let note = context?.alertsNote(night.park) { AlertsNote(text: note).layoutPriority(1) }
-        } else if let danger {
-            // Where no closure stands, a danger alert from the same update, whole, as a closure is.
-            WristDangerLine(text: danger).layoutPriority(1)
-            if let note = alertsNote { AlertsNote(text: note).layoutPriority(1) }
-        }
+        // So do a danger alert and that the park closes every night.
+        ForEach(access, id: \.self) { WristAccessLine(line: $0).layoutPriority(1) }
+        // An alert kept from an earlier update while the Park Service refuses requests says so under it.
+        if closure != nil || danger != nil, let note = alertsNote { AlertsNote(text: note).layoutPriority(1) }
         if looking {
             NightGlance(night: shown, isTonight: isTonight, models: context?.modelRange(for: shown), wraps: wraps).layoutPriority(1)
         } else {
@@ -474,39 +487,26 @@ struct TonightFace: View {
     }
 }
 
-/// A park's closure, the warning mark in `caution` and the words in ink, as the iPhone shows it
-/// beside the score: whole, wrapped, never shrunk or cut.
-struct WristClosureLine: View {
+/// One line about getting in (`AccessLine`), as the iPhone shows it beside the score: its mark and its words in
+/// ink (only a closure's mark is in `caution`), whole, wrapped, never shrunk or cut, a clock time never broken
+/// inside (`DangerLine.shown`), and its whole sentence for VoiceOver ("Closure alert: …"). It stays as bright as
+/// the score wrist down, where a note about the alerts fades with the other hints.
+struct WristAccessLine: View {
     @Environment(\.nyx) private var palette
-    let text: String
+    let line: AccessLine
     /// Centred under the dial; leading on a page set flush left (the week).
     var alignment: TextAlignment = .center
     var body: some View {
-        Label { Text(text).foregroundStyle(palette.ink) } icon: { Image(systemName: ClosureLine.symbol).foregroundStyle(palette.caution) }
+        Label { Text(line.text).foregroundStyle(palette.ink) } icon: { Image(systemName: line.symbol).foregroundStyle(palette.tone(line)) }
             .font(.caption2)
             .multilineTextAlignment(alignment).fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(ClosureLine.spoken(text))
+            .accessibilityLabel(line.spoken)
     }
 }
-
-/// A park's danger alert where no closure stands (`WatchContext.danger`), as the iPhone shows it beside
-/// the score (`DangerLabel`): the outline warning mark and the words in ink (a closure keeps the filled
-/// mark in `caution`), whole, wrapped, never shrunk or cut, a clock time never broken inside
-/// (`DangerLine.shown`), and "Safety alert: …" for VoiceOver. Safety, so it stays as bright as the
-/// score wrist down, where a note about the alerts fades with the other hints.
-struct WristDangerLine: View {
-    @Environment(\.nyx) private var palette
-    let text: String
-    /// Centred under the dial; leading on a page set flush left (the week).
-    var alignment: TextAlignment = .center
-    var body: some View {
-        Label { Text(DangerLine.shown(text)) } icon: { Image(systemName: DangerLine.symbol) }
-            .font(.caption2).foregroundStyle(palette.ink)
-            .multilineTextAlignment(alignment).fixedSize(horizontal: false, vertical: true)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(DangerLine.spoken(text))
-    }
+private extension NyxPalette {
+    /// A closure's mark takes the caution colour; a danger alert's, and that of a park that closes every night, are in ink.
+    func tone(_ line: AccessLine) -> Color { if case .closure = line { caution } else { ink } }
 }
 
 /// Why a national park's closures are not known on the wrist (`WatchContext.alertsNote`): without it
@@ -863,7 +863,7 @@ struct MilestonesPage: View {
                 ForEach(cloudLines(night, context: context, now: now), id: \.self) {
                     Text($0).font(.caption2).foregroundStyle(palette.muted).nonEssential()
                 }
-                if let note = context?.alertsNote(night.park) { AlertsNote(text: note, alignment: .leading) }
+                if let note = WatchContext.alertsNote(night.park, from: context) { AlertsNote(text: note, alignment: .leading) }
                 AskIPhoneRow(source: WatchSky.cloudSource(night.park, context: context, now: now))
                 // No score stands on this page, so the line says what the range is of: under "Clouds
                 // from …" a bare "Forecast models: 59–89" read as cloud cover.
@@ -890,6 +890,7 @@ struct MilestonesPage: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .scenePadding(.horizontal)
         }
     }
 }
@@ -919,13 +920,16 @@ struct WeekPage: View {
             VStack(alignment: .leading, spacing: 8) {
                 WatchEyebrow(text: "Next 7 nights")
                 if typeSize.isAccessibilitySize {
+                    // What every night rests on is said once, above them; otherwise under the night it belongs to.
+                    let shared = Self.sharedBasis(nights)
+                    if let shared { Text(shared).font(.caption2).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true) }
                     // Rows of words, no dots: what a hollow dot would say ("Early look", "Usual clouds")
                     // is written under the night it belongs to, so the legend below is not needed.
                     ForEach(nights) { night in
                         VStack(alignment: .leading, spacing: 0) {
                             // Clear of the scroll indicator at the trailing edge.
                             HStack { Text(park.dayLabel(night.id)); Spacer(); Text(night.score.value, format: .number).foregroundStyle(palette.accent) }.padding(.trailing, 8)
-                            if let basis = night.standaloneBasisLabel { Text(basis).font(.caption2).foregroundStyle(palette.muted) }
+                            if shared == nil, let basis = night.standaloneBasisLabel { Text(basis).font(.caption2).foregroundStyle(palette.muted) }
                         }
                         .font(.footnote).fixedSize(horizontal: false, vertical: true)
                         .accessibilityElement(children: .ignore).accessibilityLabel(label(night))
@@ -933,28 +937,13 @@ struct WeekPage: View {
                 } else {
                     HStack(spacing: 0) { ForEach(nights) { night in column(night, best: night.id == ringed?.id, low: low, high: high) } }
                 }
-                if let best, let line = WeekBest.label(nights, scored: false) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        // "Best this week: Sat", "…: tonight" or "…: every night", as the iPhone's Parks
-                        // rows and medium widget say it, with the score as a numeral under it.
-                        Text(line).font(.footnote)
-                        // The score in the accent, its band word in ink as the dial sets it, and what
-                        // the score rests on in a line of its own.
-                        HStack(alignment: .firstTextBaseline, spacing: 5) {
-                            Text(best.score.value, format: .number).scoreNumeral(.body, accent: palette.accent)
-                            Text(best.score.band.label).bandWord(.subheadline, ink: palette.ink)
-                        }
-                        if let note = best.basisNote { Text(note).font(.caption2).foregroundStyle(palette.muted) }
+                ForEach(Self.words(park, context: store.context), id: \.self) { word in
+                    switch word {
+                    case .access(let line): WristAccessLine(line: line, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading)
+                    case .note(let text): AlertsNote(text: text, alignment: .leading)
+                    case .best: bestNight(best)
                     }
-                    .fixedSize(horizontal: false, vertical: true).accessibilityElement(children: .combine)
                 }
-                // The park's closure from the iPhone's last park update, under the week's score, as on every surface.
-                if let closure = store.context?.closures[park.id] { WristClosureLine(text: closure, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading) }
-                // Where none stands, the park's danger alert from that update, as on iPhone and Vision Pro.
-                else if let danger = store.context?.danger(park) { WristDangerLine(text: danger, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading) }
-                // Then why none may be known (park alerts off on iPhone, or no park update covering the
-                // park), or that the closure is an earlier update's while the Park Service refuses requests.
-                if let note = store.context?.alertsNote(park) { AlertsNote(text: note, alignment: .leading) }
                 Group {
                     // Why Tonight shows this place, where nothing on screen says so: nothing is saved on iPhone.
                     if isHome, let line = WatchSky.caption(store.rule(at: now)) { Text(line) }
@@ -973,7 +962,41 @@ struct WeekPage: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .scenePadding(.horizontal)
         }
+    }
+    /// What stands under the week's marks, in order. First whether the park can be entered at all: that it closes
+    /// every night, then its closure or danger alert from the iPhone's last park update (`AccessLine`): the page never
+    /// recommends a night above the reason not to go. The alerts note (the closure is an earlier update's, or why none
+    /// is known: park alerts off on iPhone, or no park update covering the park) stands with the lines it explains;
+    /// with none to explain it follows the best night, which stays high on the page.
+    enum Word: Hashable { case access(AccessLine), note(String), best }
+    static func words(_ park: Park, context: WatchContext?) -> [Word] {
+        let access = AccessLine.lines(park, closure: context?.closures[park.id], danger: context?.danger(park)).map(Word.access)
+        let note = WatchContext.alertsNote(park, from: context).map { [Word.note($0)] } ?? []
+        return access.isEmpty ? [.best] + note : access + note + [.best]
+    }
+    @ViewBuilder private func bestNight(_ best: Night?) -> some View {
+        if let best, let line = WeekBest.label(nights, scored: false) {
+            VStack(alignment: .leading, spacing: 0) {
+                // "Best this week: Sat", "…: tonight" or "…: every night", as the iPhone's Parks
+                // rows and medium widget say it, with the score as a numeral under it.
+                Text(line).font(.footnote)
+                // The score in the accent, its band word in ink as the dial sets it, and what
+                // the score rests on in a line of its own.
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(best.score.value, format: .number).scoreNumeral(.body, accent: palette.accent)
+                    Text(best.score.band.label).bandWord(.subheadline, ink: palette.ink)
+                }
+                if let note = best.basisNote { Text(note).font(.caption2).foregroundStyle(palette.muted) }
+            }
+            .fixedSize(horizontal: false, vertical: true).accessibilityElement(children: .combine)
+        }
+    }
+    /// What every night of the week rests on, when they all rest on the same ("Cloud forecast unavailable").
+    nonisolated static func sharedBasis(_ nights: [Night]) -> String? {
+        guard let first = nights.first?.standaloneBasisLabel, nights.count > 1, nights.allSatisfy({ $0.standaloneBasisLabel == first }) else { return nil }
+        return first
     }
     /// What the marks mean, in the iPhone's week legend: the fills where a night has no full forecast,
     /// the stars under Differentiate Without Color.
@@ -1021,37 +1044,48 @@ struct WatchEyebrow: View {
     }
 }
 
-/// Every park, saved ones first with tonight's score; the palette choice and the credits live here too.
+/// Every park, saved ones first with tonight's score, so the page opens on parks. Night vision stands
+/// before the 63, found without scrolling past them (first of all where nothing is saved); the credits close the page.
 struct ParksList: View {
     @Environment(WatchStore.self) private var store
     @Environment(\.nyx) private var palette
     @Environment(\.watchNow) private var now
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        @Bindable var store = store
         Group {
             List {
+                if store.savedParks.isEmpty { nightVisionSection } else {
+                    Section("Saved on iPhone") { ForEach(store.savedParks) { row($0, now: now, scored: true) } }
+                }
                 if let pinned = store.park(store.pinned) {
                     Section {
                         Button { store.pin(nil) } label: { Label("Follow iPhone again", systemImage: "pin.slash") }
                     } footer: { Text("Tonight shows \(pinned.shortName).") }
                 }
-                if !store.savedParks.isEmpty {
-                    Section("Saved on iPhone") { ForEach(store.savedParks) { row($0, now: now, scored: true) } }
-                }
+                if !store.savedParks.isEmpty { nightVisionSection }
                 // The watch bundles the 63 US national parks only; saved spots and places abroad come from iPhone, above.
                 Section("US national parks") { ForEach(store.parks) { row($0, now: now, scored: false) } }
-                Section {
-                    Picker("Night vision", selection: $store.palette) { ForEach(PaletteChoice.allCases) { Text($0.title).tag($0) } }
-                // The option named in quotes, as the picker shows it, so "At dusk is red" never reads as a slip.
-                } footer: { Text("“\(PaletteChoice.automatic.title)” is red from dusk to dawn at your iPhone's starting point. Night vision keeps your eyes adapted to the dark.",
-                                 comment: "Watch Settings footer under the Night vision picker. The quoted word is that picker's option \"At dusk\"; use your language's quotation marks.") }
-                Section {
-                    NavigationLink(value: WatchRoute.credits) { Label("Credits", systemImage: "text.book.closed") }
-                } footer: { Text("Nyx on Apple Watch makes no network requests. Clouds come from Nyx on your iPhone.") }
+                Section { NavigationLink(value: WatchRoute.credits) { Label("Credits", systemImage: "text.book.closed") } }
             }
         }
         .nyxTitle(String(localized: "Parks"))
+    }
+    private var nightVisionSection: some View { Section { NavigationLink(value: WatchRoute.nightVision) { nightVisionRow } } }
+    /// "Night vision" and the choice it is on, the choice in the muted ink every quiet line takes: the
+    /// system picker's own value colour fell to about 2.7:1 through the red.
+    private var nightVisionRow: some View {
+        Label {
+            let stacked = typeSize.isAccessibilitySize
+            let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 6))
+            layout {
+                Text("Night vision").fixedSize(horizontal: false, vertical: true)
+                if !stacked { Spacer(minLength: 2) }
+                Text(store.palette.title).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
+            }
+        } icon: { Image(systemName: "flashlight.on.circle") }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Night vision"))
+        .accessibilityValue(Text(store.palette.title))
     }
     private func row(_ park: Park, now: Date, scored: Bool) -> some View {
         let night = scored ? store.tonight(park, at: now) : nil, closure = scored ? store.context?.closures[park.id] : nil
@@ -1065,6 +1099,7 @@ struct ParksList: View {
                     Text(park.shortName).font(.system(.body, design: .serif)).lineLimit(stacked ? nil : 2)
                         .fixedSize(horizontal: false, vertical: stacked)
                     Text(park.statesLine).font(.caption2).foregroundStyle(palette.muted)
+                    if scored, let line = AccessLine.lines(park, closure: closure).first, line == .closesAtNight { WristAccessLine(line: line, alignment: .leading) }
                 }
                 if !stacked { Spacer(minLength: 2) }
                 HStack(spacing: 6) { marks(park, night: night, closure: closure) }
@@ -1077,10 +1112,40 @@ struct ParksList: View {
     @ViewBuilder private func marks(_ park: Park, night: Night?, closure: String?) -> some View {
                 if store.pinned == park.id { Image(systemName: "pin.fill").font(.caption2).accessibilityLabel("On Tonight") }
                 if let night {
-                    // A known closure's mark beside the score, as on the iPhone's rows; its words are on the park's page.
-                    if closure != nil { Image(systemName: ClosureLine.symbol).font(.caption2).foregroundStyle(palette.caution) }
+                    // A known closure's mark beside the score; its words are on the park's page. That the park closes every
+                    // night stands in words under the name (`row`), as its sign alone would read as a locked watch.
+                    if let line = AccessLine.lines(park, closure: closure).first(where: { $0 != .closesAtNight }) { Image(systemName: line.symbol).font(.caption2).foregroundStyle(palette.tone(line)) }
                     Text(night.score.value, format: .number).scoreNumeral(.title3, accent: palette.accent)
                 }
+    }
+}
+/// Night vision's choices as a page of Nyx's own, in the red like every other: the system's menu opens
+/// outside the app's filter, a white sheet with a white close button to eyes adapted to the dark.
+struct NightVisionPage: View {
+    @Environment(WatchStore.self) private var store
+    @Environment(\.nyx) private var palette
+    var body: some View {
+        List {
+            Section {
+                ForEach(PaletteChoice.allCases) { choice in
+                    let chosen = store.palette == choice
+                    // The page stays up and changes colour with the choice, which is the answer to "is this red enough?".
+                    Button { store.palette = choice } label: {
+                        HStack(spacing: 6) {
+                            Text(choice.title).fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 2)
+                            if chosen { Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(palette.ink) }
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(choice.title))
+                    .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
+                }
+            // The option named in quotes, as the rows show it, so "At dusk is red" never reads as a slip.
+            } footer: { Text("“\(PaletteChoice.automatic.title)” is red from dusk to dawn at your iPhone's starting point. Night vision keeps your eyes adapted to the dark.",
+                             comment: "Watch footer under the Night vision choices. The quoted word is the choice \"At dusk\"; use your language's quotation marks.") }
+        }
+        .nyxTitle(String(localized: "Night vision"))
     }
 }
 /// A scored row's VoiceOver words in place of its parts': the row label every device says, then
@@ -1162,22 +1227,39 @@ private struct NyxTitle: ViewModifier {
     }
 }
 #Preview("Tonight • At dusk by day") {
-    WatchPreviewHost(nightVision: false) { park, store in TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: nil) }
+    WatchPreviewHost(nightVision: false) { park, store in TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: checkedContext(park)) }
 }
 #Preview("Tonight • red • AX5") {
-    WatchPreviewHost(nightVision: true) { park, store in TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: nil) }
+    WatchPreviewHost(nightVision: true) { park, store in TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: checkedContext(park)) }
         .dynamicTypeSize(.accessibility5)
 }
 #Preview("Tonight • xxxLarge") {
     // Fixed where the dial keeps its minimum under whole lines, scrolling where it cannot (`WatchTonightLayout`).
-    WatchPreviewHost(nightVision: false) { park, store in TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: nil) }
+    WatchPreviewHost(nightVision: false) { park, store in TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: checkedContext(park)) }
         .dynamicTypeSize(.xxxLarge)
+}
+#Preview("Tonight • never heard from the iPhone") {
+    // No context at all: the park's closures are not checked, and the face says so (`WatchContext.alertsNote(_:from:)`).
+    WatchPreviewHost(nightVision: false) { park, store in TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: nil) }
+}
+#Preview("Milestones • never heard from the iPhone") {
+    WatchPreviewHost(nightVision: true) { park, store in MilestonesPage(night: store.tonight(park, at: .now), now: .now, context: nil) }
 }
 #Preview("Tonight • danger alert") {
     // A danger alert where no closure stands (illustrative words), as the iPhone hands it over (`WatchContext.dangers`).
     WatchPreviewHost(nightVision: false) { park, store in
         TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: dangerContext(park))
     }
+}
+#Preview("Tonight • park closes at night") {
+    WatchPreviewHost(nightVision: false, parkID: "whsa") { park, store in
+        TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: checkedContext(park))
+    }
+}
+#Preview("Tonight • park closes at night, danger alert • red • AX5") {
+    WatchPreviewHost(nightVision: true, parkID: "whsa") { park, store in
+        TonightFace(night: store.tonight(park, at: .now), week: store.week(park, at: .now), now: .now, context: dangerContext(park))
+    }.dynamicTypeSize(.accessibility5)
 }
 #Preview("Tonight • danger alert • red • xxxLarge") {
     WatchPreviewHost(nightVision: true) { park, store in
@@ -1199,6 +1281,10 @@ private struct NyxTitle: ViewModifier {
     }
 }
 #endif
+/// A context whose park alerts covered the place and found nothing, the previews' ordinary night.
+private func checkedContext(_ park: Park) -> WatchContext {
+    WatchContext(sent: .now, savedParkIDs: [park.id], homeParkID: park.id, nightVision: false, forecasts: [:], checkedParkIDs: [park.id])
+}
 /// A context with one danger alert at the place (illustrative words), for the danger line's previews.
 private func dangerContext(_ park: Park) -> WatchContext {
     WatchContext(sent: .now, savedParkIDs: [park.id], homeParkID: park.id, nightVision: false, forecasts: [:],
@@ -1256,34 +1342,79 @@ private struct ModelsPreview<Content: View>: View {
 #Preview("Milestones • Denali in June: no true darkness, cap, Bortle") {
     WatchPreviewHost(nightVision: false) { _, store in
         if let dena = store.park("dena"), let june = dena.calendar.date(from: DateComponents(year: 2026, month: 6, day: 20, hour: 22)) {
-            MilestonesPage(night: store.tonight(dena, at: june), now: june, context: nil)
+            MilestonesPage(night: store.tonight(dena, at: june), now: june, context: checkedContext(dena))
         }
     }
 }
 #Preview("Milestones • AX5") {
-    WatchPreviewHost(nightVision: true) { park, store in MilestonesPage(night: store.tonight(park, at: .now), now: .now, context: nil) }
+    WatchPreviewHost(nightVision: true) { park, store in MilestonesPage(night: store.tonight(park, at: .now), now: .now, context: checkedContext(park)) }
         .dynamicTypeSize(.accessibility5)
 }
 #Preview("Milestones • Always-On") {
-    WatchPreviewHost(nightVision: false) { park, store in MilestonesPage(night: store.tonight(park, at: .now), now: .now, context: nil) }
+    WatchPreviewHost(nightVision: false) { park, store in MilestonesPage(night: store.tonight(park, at: .now), now: .now, context: checkedContext(park)) }
         .environment(\.isLuminanceReduced, true)
+}
+#if DEBUG
+#Preview("Week • usual clouds only, red") {
+    // Every mark hollow: the key names hollow marks (and the ring), not fills the week does not draw.
+    WatchPreviewHost(nightVision: true) { park, store in
+        WeekPage(park: park, nights: store.week(park, at: .now), now: .now, isHome: true)
+            .task { store.debugSet(context: checkedContext(park), pinned: park.id) }
+    }
+}
+#Preview("Week • park closes at night") {
+    // Said above the best night, which it outranks.
+    WatchPreviewHost(nightVision: false, parkID: "pefo") { park, store in
+        WeekPage(park: park, nights: store.week(park, at: .now), now: .now, isHome: true)
+            .task { store.debugSet(context: checkedContext(park), pinned: park.id) }
+    }
 }
 #Preview("Week • AX5") {
     // Rows of words: each night's basis written under it, and no legend for dots that are not drawn.
+    WatchPreviewHost(nightVision: false) { park, store in
+        WeekPage(park: park, nights: store.week(park, at: .now), now: .now, isHome: true)
+            .task { store.debugSet(context: checkedContext(park), pinned: park.id) }
+    }
+    .dynamicTypeSize(.accessibility5)
+}
+#endif
+#if DEBUG
+#Preview("Parks • with saved places") {
+    // Saved places first, then Night vision, then the 63 (the plain "Parks" has nothing saved: Night vision leads).
+    WatchPreviewHost(nightVision: false) { park, store in
+        NavigationStack { ParksList().watchRoutes() }.task { store.debugSet(context: checkedContext(park), pinned: nil) }
+    }
+}
+#Preview("Week • no cloud forecast for any night • AX5") {
+    // What every night rests on is said once, above them.
     WatchPreviewHost(nightVision: false) { park, store in WeekPage(park: park, nights: store.week(park, at: .now), now: .now, isHome: true) }
         .dynamicTypeSize(.accessibility5)
 }
+#endif
 #Preview("Parks") {
     WatchPreviewHost(nightVision: false) { _, _ in NavigationStack { ParksList().watchRoutes() } }
+}
+#Preview("Parks • red • AX5") {
+    WatchPreviewHost(nightVision: true) { _, _ in NavigationStack { ParksList().watchRoutes() } }.dynamicTypeSize(.accessibility5)
+}
+#Preview("Night vision") {
+    WatchPreviewHost(nightVision: false) { _, _ in NavigationStack { NightVisionPage() } }
+}
+#Preview("Night vision • red") {
+    WatchPreviewHost(nightVision: true) { _, _ in NavigationStack { NightVisionPage() } }
+}
+#Preview("Night vision • red • AX5") {
+    WatchPreviewHost(nightVision: true) { _, _ in NavigationStack { NightVisionPage() } }.dynamicTypeSize(.accessibility5)
 }
 
 /// Previews: Joshua Tree from the real engine, in either palette.
 struct WatchPreviewHost<Content: View>: View {
     @State private var store = WatchStore()
     let nightVision: Bool
+    var parkID = "jotr"
     @ViewBuilder let content: (Park, WatchStore) -> Content
     var body: some View {
-        if let park = store.park("jotr") {
+        if let park = store.park(parkID) {
             let palette = NyxPalette(nightVision: nightVision, highContrast: false)
             content(park, store).environment(store).environment(\.nyx, palette)
                 .foregroundStyle(palette.ink).tint(palette.ink).modifier(NightVisionFilter(enabled: nightVision)).background(Color.black)

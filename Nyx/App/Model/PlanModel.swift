@@ -114,10 +114,16 @@ import Observation
     var journalUnavailable=false
     /// The store could not be opened and the device is nearly full: the Journal tab asks for space.
     var journalNeedsSpace=false
-    /// A `.nyxjournal` opened from Files or another app, waiting for the Journal tab to import it.
-    var journalFile:URL?
-    /// The journal being read right now; the Inbox sweep leaves it alone until the import ends.
-    var importingJournal:URL?
+    /// A `.nyxjournal` opened from Files or another app, on its way to the Journal of the window it is asked about in.
+    var offeredJournal:JournalAsk?
+    /// Journals opened from Files while a page stood over the window: kept for the Journal tab until it has closed.
+    var waitingJournals:[URL]=[]
+    /// What each window's Journal is reading or asking about: one window's question never holds up another's.
+    var askedJournals:[JournalAsk]=[]
+    /// The nights of an import the person confirmed are being added, one import at a time (`beginJournalMerge`).
+    var mergingJournal=false
+    /// Files whose window closed before they were asked about, for the next window in front.
+    var strayJournals:[URL]=[]
     /// NPS is refusing requests right now (the shared key's quota, or a struggling service).
     var alertsBusy=false
     /// The Park Service did not accept the person's own key on the last alerts request (`NPSKeyField`).
@@ -213,11 +219,14 @@ import Observation
     }
     /// Saved spots' cloud forecasts (`SpotForecast`): a request with each spot's coordinates rounded
     /// to 0.1°, only while Cloud forecasts is on too. Off, spots keep what is cached, then their usual clouds.
-    /// Apple Watch says why a spot's clouds stopped (`CloudSource.spotsOff`), so it hears the switch at once.
+    /// Apple Watch says why a spot's clouds stopped (`CloudSource.spotsOff`), so it hears the switch at once, and the
+    /// widgets' snapshot is written again, so a widget stops asking to refresh (`SavedSkySnapshot.spotForecastsOff`).
     var spotForecastsEnabled: Bool {
         didSet {
             defaults.set(spotForecastsEnabled,forKey:SpotForecast.key)
-            if spotForecastsEnabled != oldValue, DebugScenario.screen == nil { savedSync.pushWatch(self) }
+            guard spotForecastsEnabled != oldValue, DebugScenario.screen == nil else { return }
+            savedSync.pushWatch(self)
+            Task { [weak self] in if let self { await savedSync.republish(self) } }
         }
     }
     /// NOAA's aurora forecast (services.swpc.noaa.gov): one global file, nothing about the person.
@@ -559,7 +568,7 @@ import Observation
     /// (`CatalogForecast.Regions`), never a place alone and never the device's position.
     func refreshForecasts(for places:[Park],force:Bool=false) async { await refreshForecasts(watching:places,force:force) }
     /// The trip planner's candidates: the places Tonight and Plan's best nights weigh from here
-    /// (`TonightReach.candidates`: from a US start with only US places in range, the national parks;
+    /// (`TonightReach.candidates`: from a US start with only US places in range, the national parks, where one is open at night;
     /// otherwise every place, catalogue and saved spots too), at most `TripPlanner.maxCandidates` of
     /// them (`TripPlanner.limited`), sorted by id.
     func tripCandidates(latitude:Double,longitude:Double,radiusMeters:Double,drivableOnly:Bool=false)->[Park] {
@@ -568,6 +577,14 @@ import Observation
                                           originInUS:USOutline.contains(latitude:latitude,longitude:longitude))
         return TripPlanner.limited(TripPlanner.candidates(reach,latitude:latitude,longitude:longitude,radiusMeters:radiusMeters,drivableOnly:drivableOnly),
                                    latitude:latitude,longitude:longitude)
+    }
+    /// Why a trip from here has no place to weigh (`tripCandidates` is empty): the drive-to filter left out every
+    /// one, every national park in reach closes at night, or nothing is in reach.
+    enum NoTripPlaces { case boatOrPlane, closesAtNight, nothing }
+    func noTripPlaces(latitude:Double,longitude:Double,radiusMeters:Double,drivableOnly:Bool)->NoTripPlaces {
+        if drivableOnly, !tripCandidates(latitude:latitude,longitude:longitude,radiusMeters:radiusMeters).isEmpty { return .boatOrPlane }
+        let parks=nearby(latitude:latitude,longitude:longitude,radiusMeters:radiusMeters)
+        return !parks.isEmpty && parks.allSatisfy(\.closesAtNight) ? .closesAtNight : .nothing
     }
     /// The saved spots, from the store (call it whenever they change). A spot new to this launch
     /// gets its cached forecast at once; a spot deleted is forgotten here, along with its forecast.
@@ -780,10 +797,11 @@ import Observation
         parks.min { place.distanceMeters(to:$0)<place.distanceMeters(to:$1) }
     }
     /// The park this iPhone is in or beside, for offering field mode: within 60 km of the park's
-    /// centre or 25 km of one of its viewing spots, nearest first. Straight-line, on this iPhone.
+    /// centre or 25 km of one of its viewing spots or of the point its forecast is asked for (`forecastPoint`:
+    /// Denali has no spot, and its visitor centre is 116 km from its centre), nearest first. Straight-line, on this iPhone.
     func fieldPark(latitude:Double,longitude:Double)->Park? {
         parks.map { park in (park,min(park.distanceMeters(latitude:latitude,longitude:longitude)/60_000,
-                                       park.viewingSpots.map { spot in Park.distance(spot.latitude,spot.longitude,latitude,longitude)/25_000 }.min() ?? .infinity)) }
+                                       (park.viewingSpots.map { ($0.latitude,$0.longitude) }+[park.forecastPoint]).map { Park.distance($0.0,$0.1,latitude,longitude)/25_000 }.min() ?? .infinity)) }
             .filter { $0.1<=1 }.min { $0.1<$1.1 }?.0
     }
     func ranked(_ candidates:[Park])->[Park] {

@@ -103,6 +103,42 @@ final class JournalDraftLinkUITests:XCTestCase {
         XCTAssertTrue(app.staticTexts["January 2027"].waitForExistence(timeout:5),"Plan is not on the month the link names")
     }
 
+    /// A park opened from Tonight's list, left for another tab: a link to Tonight still returns to its first screen.
+    func testATonightLinkFromAnotherTabLeavesTheParkTonightHadOpen() {
+        launch("tonight")
+        let rows=app.buttons.matching(NSPredicate(format:"label MATCHES %@",".*[0-9]+, (Pristine|Excellent|Good|Fair|Poor).*"))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout:30),"No park on Tonight")
+        // Scrolled first, whatever the day puts above the list, so the tab bar is always minimised (`RootView`'s
+        // `.onScrollDown`) when Plan is reached.
+        app.coordinate(withNormalizedOffset:CGVector(dx:0.96,dy:0.7)).press(forDuration:0.05,thenDragTo:app.coordinate(withNormalizedOffset:CGVector(dx:0.96,dy:0.4)),withVelocity:.default,thenHoldForDuration:0.2)
+        let row=rows.allElementsBoundByIndex.first { $0.isHittable } ?? rows.firstMatch
+        scrollDown(to:row)
+        row.tap()
+        XCTAssertTrue(app.navigationBars["Tonight"].waitForNonExistence(timeout:10),"The row did not open a park page")
+        // On iPhone a park page has no tab bar, so another link is how a person leaves it open for another tab.
+        openLink("nyx://calendar/deva?month=2027-01")
+        XCTAssertTrue(app.navigationBars["Plan"].waitForExistence(timeout:10),"Not on Plan")
+        // The minimised bar shows only Plan's tab, at the window's bottom leading corner; a tap on it opens the bar,
+        // as a person does. iOS 26.0 reports it as the tab bar's button; 27.3 leaves it out of the tree, so it is
+        // tapped where it is drawn (a 48-point button, 28 points in, 28 above the window's bottom).
+        let tonightTab=app.tabBars.buttons["Tonight"].firstMatch
+        if !tonightTab.waitForExistence(timeout:3) {
+            let collapsed=app.tabBars.buttons["Plan"].firstMatch
+            if collapsed.exists { collapsed.tap() } else {
+                let window=app.windows.firstMatch.frame
+                app.coordinate(withNormalizedOffset:.zero).withOffset(CGVector(dx:window.minX+52,dy:window.maxY-52)).tap()
+            }
+        }
+        XCTAssertTrue(tonightTab.waitForExistence(timeout:10),"The minimised tab bar did not open")
+        tonightTab.tap()
+        XCTAssertTrue(app.navigationBars["Plan"].waitForNonExistence(timeout:10),"Still on Plan")
+        XCTAssertFalse(app.navigationBars["Tonight"].waitForExistence(timeout:2),"The first link closed the park page, so this test proves nothing")
+        openLink("nyx://calendar/deva?month=2027-01")
+        XCTAssertTrue(app.navigationBars["Plan"].waitForExistence(timeout:10),"Not on Plan again")
+        openTonight()
+        XCTAssertTrue(app.navigationBars["Tonight"].waitForExistence(timeout:10),"The park page still covers Tonight")
+    }
+
     /// A draft over a park page pushed from Best nights keeps its words, its photo and that page, though the link
     /// asks Plan for another of its modes. The month is there when the page is left.
     func testADraftOverAPageFromBestNightsSurvivesACalendarLink() {
@@ -135,11 +171,74 @@ final class JournalDraftLinkUITests:XCTestCase {
         XCTAssertTrue(app.staticTexts["January 2027"].waitForExistence(timeout:10),"Plan is not on the month the link names")
     }
 
+    /// A link to a month that comes while the starting point is being chosen over Best nights is followed as
+    /// soon as the picker closes, not when Plan is next opened.
+    func testACalendarLinkIsFollowedWhenTheStartingPointPickerCloses() {
+        launch("best")
+        let from=app.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","From Joshua Tree")).firstMatch
+        XCTAssertTrue(from.waitForExistence(timeout:30),"Best nights does not say where it starts from")
+        scrollDown(to:from)
+        from.tap()
+        let picker=app.navigationBars["Starting point"]
+        XCTAssertTrue(picker.waitForExistence(timeout:10),"The picker did not open")
+        openLink("nyx://calendar/deva?month=2027-01")
+        XCTAssertTrue(picker.exists,"The link closed the picker")
+        picker.buttons.firstMatch.tap()
+        XCTAssertTrue(picker.waitForNonExistence(timeout:10),"The picker did not close")
+        XCTAssertTrue(app.staticTexts["January 2027"].waitForExistence(timeout:10),"Plan did not turn to the month the link named")
+    }
+    /// And while a night is being written from ⌘N over Plan.
+    func testACalendarLinkIsFollowedWhenACommandNEntryCloses() {
+        launch("best")
+        XCTAssertTrue(app.navigationBars["Plan"].waitForExistence(timeout:20),"No Plan")
+        app.connectKeyboard()
+        app.typeKey("n",modifierFlags:.command)
+        writeTheDraft()
+        openLink("nyx://calendar/deva?month=2027-01")
+        assertTheDraftIsWhole()
+        discard()
+        XCTAssertTrue(app.staticTexts["January 2027"].waitForExistence(timeout:10),"Plan did not turn to the month the link named")
+    }
+
+    /// A journal file opened from Files while a draft stands over a linked park page: the draft stays, and once it
+    /// closes the page under it gives way, so the Journal's answer is seen (B4-11).
+    func testAJournalFileBehindADraftIsAnsweredOnceItCloses() {
+        launch("journal",["-nyx-keep-night","-nyx-links","nyx://park/jotr above wait "+Self.noFile])
+        XCTAssertTrue(app.navigationBars["Joshua Tree"].waitForExistence(timeout:20),"The link did not open the park")
+        openKeepThisNight()
+        writeTheDraft()
+        XCTAssertFalse(app.alerts["Journal import"].waitForExistence(timeout:8),"The Journal answered over a draft")
+        assertTheDraftIsWhole()
+        discard()
+        XCTAssertTrue(app.alerts["Journal import"].waitForExistence(timeout:15),"The file waits unseen behind the park page")
+    }
+    /// And behind what Plan's night sheet opened: the explainer "I'm going" shows before iOS is asked.
+    func testAJournalFileBehindWhatTheNightSheetOpenedIsAnsweredOnceItCloses() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone,"On a wide iPad the breakdown stands beside the month")
+        launch("plan",["-nyx-night-sheet","-nyx-unasked","-goingRemindersOffered","NO","-notificationsEnabled","NO","-nyx-links","above wait "+Self.noFile])
+        let going=app.switches.matching(NSPredicate(format:"label BEGINSWITH %@","I'm going to")).firstMatch
+        let kept=app.switches.matching(NSPredicate(format:"label BEGINSWITH %@","Not going to")).firstMatch
+        XCTAssertTrue(app.navigationBars["Score breakdown"].waitForExistence(timeout:20),"Plan's night sheet did not open")
+        // Kept by an earlier run: let go first, so that the tap asks.
+        if kept.waitForExistence(timeout:2) { scrollDown(to:kept); kept.tap() }
+        XCTAssertTrue(going.waitForExistence(timeout:10),"The night sheet does not offer I'm going")
+        scrollDown(to:going)
+        going.tap()
+        let without=app.buttons["Continue without it"].firstMatch
+        XCTAssertTrue(without.waitForExistence(timeout:10),"The explainer did not open")
+        XCTAssertFalse(app.alerts["Journal import"].waitForExistence(timeout:8),"The Journal answered over the explainer")
+        XCTAssertTrue(without.isHittable,"The file closed the explainer")
+        without.tap()
+        XCTAssertTrue(app.alerts["Journal import"].waitForExistence(timeout:15),"The file waits unseen behind the night sheet")
+    }
+    /// A file that is not there, so the Journal says it could not be read.
+    private static let noFile="file:///private/tmp/nyx-not-there.nyxjournal"
+
     // MARK: Steps
 
     private func launch(_ screen:String,_ extra:[String]=[]) {
         let app=app
-        app.launchArguments=["-nyx-screen",screen,"-nyx-state","photo","-nyx-reduce-motion"]+extra
+        app.launchArguments=["-nyx-red-off","-nyx-screen",screen,"-nyx-state","photo","-nyx-reduce-motion"]+extra
         app.launch()
     }
     private func openKeepThisNight() {

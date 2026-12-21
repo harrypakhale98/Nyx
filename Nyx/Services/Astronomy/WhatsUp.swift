@@ -23,6 +23,9 @@ nonisolated struct WhatsUp: Sendable {
         var footnote: String?=nil
         /// True when the figure is a time the core or an event is up (drawn in amber), not a state.
         var timed=false
+        /// The figure a row shows beside the name: none for a planet, whose sentence already gives the
+        /// time ("Rises at 3:03 AM in the east…").
+        var figure: String? { kind == .planet ? nil : value }
     }
     let core: Item
     /// The core's night as computed, for the clear window and the light-dome note.
@@ -372,8 +375,8 @@ nonisolated struct WhatsUp: Sendable {
         if eclipse.type=="total", night.stage == .umbral {
             let range=String(localized: "\(park.time(visible.start)) – \(park.time(visible.end))")
             let rises=eclipse.u1.map { visible.start.timeIntervalSince($0)>120 } ?? false
-            let detail=rises ? String(localized: "Rises already in Earth's shadow; partial phase visible \(park.time(visible.start))–\(park.time(visible.end)). Totality is over before moonrise here.")
-                : String(localized: "Sets during the partial phase; visible \(park.time(visible.start))–\(park.time(visible.end)). Totality comes after moonset here.")
+            let detail=Sentences.oneStop(rises ? String(localized: "Rises already in Earth's shadow; partial phase visible \(park.time(visible.start))–\(park.time(visible.end)). Totality is over before moonrise here.")
+                : String(localized: "Sets during the partial phase; visible \(park.time(visible.start))–\(park.time(visible.end)). Totality comes after moonset here."))
             return Item(id: "eclipse", kind: .eclipse, title: title, note: String(localized: "partial phase here"), value: range, detail: detail, spoken: Phrase.sentences([title, detail]), timed: true)
         }
         let engine=AstronomyEngine()

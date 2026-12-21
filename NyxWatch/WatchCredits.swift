@@ -10,10 +10,12 @@ struct WatchCredits: View {
                 ForEach(Credits.Section.allCases, id: \.self) { section in
                     ForEach(section.lines(for: .watch), id: \.self) { line in Text(line).font(.footnote) }
                 }
+                Text("Nyx on Apple Watch makes no network requests. Clouds come from Nyx on your iPhone.").font(.caption2).foregroundStyle(palette.muted)
                 Text(Credits.notAffiliated).font(.caption2).foregroundStyle(palette.muted)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .scenePadding(.horizontal)
         }
         .nyxTitle(String(localized: "Credits"))
     }

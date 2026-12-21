@@ -71,8 +71,11 @@ struct ParkEntity:IndexedEntity {
         if nationalPark { local.append(String(localized:"national park")) }
         local+=[String(localized:"night sky"),String(localized:"Milky Way")]
         if darkSky { local.append(String(localized:"dark sky park")) }
+        // Beside a state's code, its name ("Arizona"), as every list finds it. Only in the US: a region abroad is
+        // never read as a code, nor a saved spot's (its country is not kept here, and it is never indexed).
+        let states=country.uppercased()=="US" || (country.isEmpty && !isSpot) ? USStates.fullNames(state) : []
         var words:[String]=[]
-        for word in english+local+[name,englishName,state]+countryName where !word.isEmpty && !words.contains(word) { words.append(word) }
+        for word in english+local+[name,englishName,state]+states+countryName where !word.isEmpty && !words.contains(word) { words.append(word) }
         attributes.keywords=words+(bortle>0 ? ["Bortle \(bortle)"] : [])
         return attributes
     }

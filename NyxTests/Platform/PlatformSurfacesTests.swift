@@ -239,26 +239,41 @@ import Testing
         #expect(empty.parkID == nil && empty.score == nil)
         // A control has no VoiceOver label of its own: a closure is said in its second line, beside the glyph.
         let closed=TonightControlValue(snapshot: snapshot, pinned: deva, now: now)
-        #expect(closed.symbol == ClosureLine.symbol && closed.closure == "Badwater Road closed")
+        #expect(closed.symbol == ClosureLine.symbol && closed.access == .closure("Badwater Road closed"))
         #expect(closed.subtitle == "\(deva.shortName) · Badwater Road closed")
         let open=TonightControlValue(snapshot: snapshot, pinned: jotr, now: now)
-        #expect(open.closure == nil && open.symbol != ClosureLine.symbol && open.subtitle == jotr.shortName)
-        #expect(empty.subtitle == "Save a place in Nyx")
+        // Never a phase symbol, which Control Center draws lit on the wrong side.
+        #expect(open.symbol == TonightControlValue.sky && !open.symbol.hasPrefix("moonphase"))
+        #expect(open.access == nil && open.symbol != ClosureLine.symbol && open.subtitle == jotr.shortName)
+        #expect(empty.subtitle == "Save a place")
         // Where none stands, the park's danger alert takes the closure's place, with its own glyph; never both.
         var alerted=snapshot
         alerted.dangers=["jotr": "Extreme heat", "deva": "Extreme heat"]
         let danger=TonightControlValue(snapshot: alerted, pinned: jotr, now: now)
         #expect(danger.symbol == DangerLine.symbol && danger.subtitle == "\(jotr.shortName) · Extreme heat" && danger.score == open.score)
         let shut=TonightControlValue(snapshot: alerted, pinned: deva, now: now)
-        #expect(shut.symbol == ClosureLine.symbol && shut.subtitle == closed.subtitle && shut.danger == nil)
+        #expect(shut.symbol == ClosureLine.symbol && shut.subtitle == closed.subtitle && shut.access == closed.access)
+        // A park that closes every night says that first, whatever else stands, with the mark for faces that show
+        // nothing else (the Lock Screen's corner, the small control).
+        var nightly=SavedSkySnapshot(parks: [try park("whsa")], forecasts: [:])
+        for closures in [[:],["whsa": "Dunes Drive closed"]] {
+            nightly.closures=closures
+            let gate=TonightControlValue(snapshot: nightly, pinned: nil, now: now)
+            #expect(gate.symbol == AccessLine.closesAtNight.ringSymbol && gate.subtitle == "\(nightly.parks[0].shortName) · Park closes at night")
+        }
         // The widget's default setting is no park (today's behaviour), so placed widgets keep it.
         #expect(TonightWidgetIntent().park == nil && MoonWidgetIntent().park == nil && TonightControlIntent().park == nil)
     }
     @Test func smartStackKnowsWhereTheParkIs() throws {
         let jotr=try park("jotr")
-        let region=TonightTimeline.region(jotr)
+        let region=AtPark.region(jotr)
         let spot=try #require(jotr.viewingSpots.first)
         #expect(region.radius == 25_000 && region.center.latitude == spot.latitude && region.center.longitude == spot.longitude)
+        // Denali and Kenai Fjords name no viewing spot, and their own points are wilderness: the visitor centre.
+        for id in ["dena","kefj"] {
+            let park=try park(id), site=try #require(park.forecastSite), around=AtPark.region(park)
+            #expect(park.viewingSpots.isEmpty && around.center.latitude == site.latitude && around.center.longitude == site.longitude,"\(id)")
+        }
     }
     /// The widget shows the picture of its own night only; a neighbouring night's picture would
     /// show another phase, so without one it draws the vector Moon.

@@ -83,7 +83,9 @@ struct NightVisionToggle: View {
     @State private var center:CGPoint?
     var body: some View {
         Toggle(isOn:Binding(get:{ shown },set:{ turn($0) })) {
-            Label("Night vision",systemImage:shown ? "flashlight.on.circle.fill" : "flashlight.off.circle")
+            // Outlined when on too: the button's tint fills behind it, and a filled disc in the tint's ink cut the
+            // flashlight out of it, so in night vision only the ring showed (1.01:1 inside).
+            Label("Night vision",systemImage:shown ? "flashlight.on.circle" : "flashlight.off.circle")
         }
         .toggleStyle(.button).labelStyle(.iconOnly)
         .onGeometryChange(for:CGPoint.self) { proxy in let frame=proxy.frame(in:.global); return CGPoint(x:frame.midX,y:frame.midY) } action:{ center=$0 }
@@ -97,7 +99,7 @@ struct NightVisionToggle: View {
         // Read at the tap, before the lamp's cover could move VoiceOver anywhere.
         let announce = !NightVisionLamp.voiceOverOnSwitch()
         // Under At dusk a turn by hand holds until the next dusk or dawn (`NightVisionMode`).
-        NightVisionMode.turnedByHand()
+        NightVisionMode.turnedByHand(on)
         if let commands, !(reduceMotion || access.crossFade) { commands.requestNightVision(on,announce:announce,origin:center); return }
         nightVision=on
         if announce { NightVisionLamp.announce(on) }

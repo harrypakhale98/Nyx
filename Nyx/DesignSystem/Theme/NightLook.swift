@@ -129,15 +129,20 @@ nonisolated enum NightMark: Equatable, Sendable {
     }
     /// One sentence for a legend, said only when the stars are drawn.
     static var legend: String { String(localized:"Star-shaped marks are Excellent or Pristine nights.") }
-    /// What a week's fills mean, one set of words on iPhone and the watch: a night that counts no clouds is
-    /// drawn hollow too, and named where the week has one; the ring only where one is drawn.
+    /// What a week's marks mean, one set of words on iPhone and the watch, each in its own sentence and
+    /// said only where the week draws it: solid, half-filled, hollow (a night that counts no clouds is drawn
+    /// hollow too, and named for what it counts), and the ring.
     static func weekLegend(_ nights:[Night],ringed:Bool)->String {
-        switch (ringed,nights.contains { $0.basis == .usual && $0.score.cloudPoints == nil }) {
-        case (true,false): String(localized:"Solid: forecast. Half-filled: an early look. Hollow: usual clouds. The ring marks the week's best night.")
-        case (false,false): String(localized:"Solid: forecast. Half-filled: an early look. Hollow: usual clouds.")
-        case (true,true): String(localized:"Solid: forecast. Half-filled: an early look. Hollow: usual clouds, or the Moon and darkness only. The ring marks the week's best night.")
-        case (false,true): String(localized:"Solid: forecast. Half-filled: an early look. Hollow: usual clouds, or the Moon and darkness only.")
-        }
+        let hollow=nights.filter { $0.basis.fill == .hollow }, bare=hollow.filter { $0.score.cloudPoints == nil }
+        var parts:[String]=[]
+        if nights.contains(where:{ $0.basis.fill == .full }) { parts.append(String(localized:"Solid: forecast.",comment:"Key under a week of dots, one sentence per kind of dot shown. A solid dot is a night with a cloud forecast.")) }
+        if nights.contains(where:{ $0.basis.fill == .half }) { parts.append(String(localized:"Half-filled: an early look.",comment:"Key under a week of dots. A half-filled dot is a night whose forecast is several days ahead.")) }
+        if !bare.isEmpty {
+            parts.append(bare.count == hollow.count ? String(localized:"Hollow: the Moon and darkness only.",comment:"Key under a week of dots. A hollow dot is a night whose score counts no clouds at all.")
+                : String(localized:"Hollow: usual clouds, or the Moon and darkness only.",comment:"Key under a week of dots. A hollow dot is a night with no forecast, scored with the place's usual clouds, or with no clouds at all."))
+        } else if !hollow.isEmpty { parts.append(String(localized:"Hollow: usual clouds.",comment:"Key under a week of dots. A hollow dot is a night with no forecast, scored with the place's usual clouds.")) }
+        if ringed { parts.append(String(localized:"The ring marks the week's best night.",comment:"Key under a week of dots. The best night's dot has a ring around it.")) }
+        return Sentences.join(parts)
     }
     /// A week's dot radius, `largest` being the surface's biggest: the week's lowest score at 0.32 of
     /// it, its highest at all of it, the rest between by score; a week of one score draws every dot

@@ -59,7 +59,7 @@ struct AssistiveHome: View {
             NavigationLink { AssistiveSaved() } label:{ Label("Saved places",systemImage:"star") }
             // Night vision, shared with the full app, widgets, the Live Activity and the watch. Reads
             // the palette, so what the switch says is what the screen shows.
-            Toggle(isOn:Binding(get:{ palette.nightVision },set:{ NightVisionMode.turnedByHand(); nightVision=$0 })) { Label("Night vision",systemImage:"flashlight.on.circle") }
+            Toggle(isOn:Binding(get:{ palette.nightVision },set:{ NightVisionMode.turnedByHand($0); nightVision=$0 })) { Label("Night vision",systemImage:"flashlight.on.circle") }
                 // A track that stays distinct from the white thumb once the screen is red.
                 .tint(palette.controlTint)
         }
@@ -124,7 +124,7 @@ struct AssistiveTonight: View {
         .task(id: TonightReach.key(model.placesInReach().places, night: model.today)) { await model.prepareReach(model.placesInReach().places) }
         .task(id: inReach.flatMap { Self.darkerKey(model, $0) }) {
             guard let from=model.reachOrigin, let reach=Self.inReach(model), Self.darkerKey(model, reach) != nil else { darker=nil; return }
-            let radius=model.radiusMeters, darkest=reach.map(\.bortleEstimate).min()
+            let radius=model.radiusMeters, darkest=DarkerSky.darkestInReach(reach)
             let offer=await Task.detached(priority: .utility) { DarkerSky.offer(from: from, radiusMeters: radius, darkestInReach: darkest) }.value
             if !Task.isCancelled { darker=offer }
         }
@@ -133,7 +133,7 @@ struct AssistiveTonight: View {
     /// the places in reach are known (`inReach`), so no offer shows under the spinner.
     static func darkerKey(_ model: PlanModel, _ reach: [Park]) -> String? {
         guard let from=model.reachOrigin else { return nil }
-        let darkest=reach.map(\.bortleEstimate).min()
+        let darkest=DarkerSky.darkestInReach(reach)
         guard DarkerSky.needed(darkestInReach: darkest) != nil else { return nil }
         return String(format: "%.3f,%.3f,%.0f,%d", from.latitude, from.longitude, model.radiusMeters, darkest ?? 0)
     }
@@ -180,13 +180,12 @@ struct AssistiveParkCard: View {
             Text(park.shortName).font(.system(.largeTitle, design: .serif).weight(.semibold)).fixedSize(horizontal: false, vertical: true)
             // A closure is the second thing said, before the night itself, as on every other surface:
             // the warning glyph in its red, the words in starlight, named in full here (`ClosureLabel`).
-            if let closure=model.closure(park) { ClosureLabel(closure, named: true, font: .title3.weight(.semibold)) }
-            else if let danger=model.danger(park) { DangerLabel(danger, named: true, font: .title3.weight(.semibold)) }
+            AccessLabels(lines: AccessLine.lines(park, closure: model.closure(park), danger: model.danger(park)), named: true, font: .title3.weight(.semibold))
             Text(Self.word(night)).font(.title.weight(.semibold)).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
             MoonView(geometry: AstronomyEngine().moon(for: night).geometry).frame(maxWidth: 200).frame(maxWidth: .infinity)
             Text(Self.darkLine(night)).font(.title2).fixedSize(horizontal: false, vertical: true)
             // Not offered when saved parks could not be opened: the park would not stay saved.
-            if reminder && !model.journalUnavailable {
+            if reminder && !model.journalUnavailable && NotificationScheduler.canRemind(park) {
                 if !(isSaved && reminders) {
                     Button { remind() } label:{ Label("Remind me", systemImage: "bell").frame(maxWidth: .infinity, minHeight: 56) }
                         .buttonStyle(.borderedProminent).foregroundStyle(Color.black)
@@ -233,4 +232,5 @@ struct AssistiveParkCard: View {
 }
 
 #Preview("Assistive Access", traits: .assistiveAccess) { AssistiveAccessRoot().environment(PlanModel()).modelContainer(for: [SavedPark.self, JournalEntry.self, SavedSpot.self], inMemory: true) }
+#Preview("Tonight card • closes at night") { let m=PlanModel(); if let p=m.park("pefo") { ScrollView { AssistiveParkCard(park: p, reminder: true).padding() }.environment(m).modelContainer(for: [SavedPark.self, JournalEntry.self], inMemory: true).background(Color.black) } }
 #Preview("Tonight card") { let m=PlanModel(); if let p=m.home { ScrollView { AssistiveParkCard(park: p, reminder: true).padding() }.environment(m).modelContainer(for: [SavedPark.self, JournalEntry.self], inMemory: true).background(.black).preferredColorScheme(.dark) } }

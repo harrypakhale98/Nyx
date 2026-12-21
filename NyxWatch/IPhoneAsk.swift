@@ -69,10 +69,12 @@ struct AskIPhoneRow: View {
     /// its answer leaves on time (`IPhoneAsk.changes`).
     @State private var tick = Date.distantPast
     let source: CloudSource
+    /// Centred under Tonight's dial, leading on the pages of text.
+    var alignment: HorizontalAlignment = .leading
     var body: some View {
         if source.isStale || source == .unsynced {
             let state = store.ask?.current(at: max(now, tick))
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: alignment, spacing: 4) {
                 if state == .asking {
                     HStack(spacing: 6) {
                         ProgressView().controlSize(.small).fixedSize().accessibilityHidden(true)
@@ -80,14 +82,15 @@ struct AskIPhoneRow: View {
                     }
                     .accessibilityElement(children: .combine)
                 } else if let state {
-                    Text(IPhoneAsk.line(state)).font(.caption2).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
+                    Text(IPhoneAsk.line(state)).font(.caption2).foregroundStyle(palette.muted)
+                        .multilineTextAlignment(alignment == .center ? .center : .leading).fixedSize(horizontal: false, vertical: true)
                 }
                 if state == nil || state.map(IPhoneAsk.retry) == true {
                     Button { store.askIPhone() } label: { Label("Update from iPhone", systemImage: "iphone") }
                         .accessibilityHint(Text("Asks Nyx on iPhone to refresh the cloud forecast and send it to this watch."))
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
             .task(id: store.ask) {
                 guard let ask = store.ask else { return }
                 for mark in ask.changes where mark > .now {

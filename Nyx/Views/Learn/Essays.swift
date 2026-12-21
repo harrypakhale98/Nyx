@@ -113,10 +113,10 @@ struct EssayView:View {
             if let figure, index==figure.afterParagraph { figure.view }
         };if let model,let link=essay.link(model:model) { Button { follow(link.url) } label:{ Label(link.label,systemImage:"arrow.up.right") }.secondaryAction().accessibilityHint("Leaves the essay and opens it in Nyx.") };if OnDeviceGuide.available { NavigationLink("Explain this another way") { GuideView(mode:.learn(essay)) }.secondaryAction() } }.padding(26).readableColumn(WideLayout.proseWidth) }.defaultScrollAnchor(DebugScenario.isEnabled("bottom") ? .bottom : .top).background(NightBackground(veil:0.6)).navigationTitle("Learn").navigationBarTitleDisplayMode(.inline)
     }
-    /// Settings closes first (Learn lives in it), then the link opens where the essay points.
+    /// Settings closes first (Learn lives in it); the link opens where the essay points once it has gone (`LinkQueue`).
     private func follow(_ url:URL) {
-        commands?.closeSettings+=1
-        Task { try? await Task.sleep(for:.milliseconds(450)); openURL(url) }
+        commands?.closeSettingsSheet()
+        openURL(url)
     }
 }
 #Preview("Learn") { NavigationStack { LearnView() }.preferredColorScheme(.dark) }

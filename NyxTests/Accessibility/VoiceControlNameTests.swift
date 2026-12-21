@@ -1,5 +1,7 @@
 import Foundation
+import SwiftUI
 import Testing
+@testable import Nyx
 
 /// Voice Control ("names it can say"): a person who drives the iPhone by voice says a
 /// control's name ("Tap Clear search"). A control whose only visible label is a glyph has no words on
@@ -50,6 +52,20 @@ struct VoiceControlNameTests {
         let listing = gaps.map { "\($0.path):\($0.line) \($0.kind) [\($0.verdict.rawValue)] \($0.excerpt)" }.joined(separator: "\n")
         #expect(Set(gaps.map(\.key)) == Set(Self.knownGaps.keys), "Controls without a sayable name:\n\(listing)")
         for (key, reason) in Self.knownGaps { #expect(!reason.isEmpty, "\(key) is listed without a reason") }
+    }
+
+    /// A menu that shows only its choice ("300 mi") answers to that and to its title, which the map writes nowhere.
+    /// No test can read input labels on screen, so the names are checked here, and the source for where they are set.
+    @MainActor @Test func aMenuShowingItsChoiceAnswersToBothNames() throws {
+        // The choice arrives as words already in the person's language, so it is a plain string, as in the app;
+        // a Text made from a string and one made from a literal (a key) never compare equal, whatever the words.
+        let choice = "300 mi"
+        let menu = WrappingMenuPicker(title: "Map area", selection: .constant(1), current: choice) { EmptyView() }
+        #expect(menu.inputNames == [Text("Map area"), Text(choice)])
+        #expect(menu.inputNames.count == 2)
+        let source = try String(contentsOf: Self.root.appending(path: "Nyx/Views/Tonight/TonightMapView.swift"), encoding: .utf8)
+        #expect(source.contains("control.accessibilityLabel(title).accessibilityValue(current).accessibilityInputLabels(inputNames)"),
+                "The menu's names are not set on both of its forms")
     }
 
     /// The scanner flags each shape of unnamed glyph control (a label closure, an action initialiser, a

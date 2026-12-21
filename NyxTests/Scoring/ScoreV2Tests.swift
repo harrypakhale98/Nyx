@@ -87,6 +87,41 @@ import Testing
         #expect(scoring.score(sky: s, bortle: 2, cloud: 0, basis: .forecast, aerosol: 0.2).value > 74)
         #expect(scoring.score(sky: s, bortle: 2, cloud: 0, basis: .forecast, aerosol: nil).limit == nil)
     }
+    /// Smoke at the same cap as the one named moves no score and is kept beside it (`smokeTie`); smoke that
+    /// caps higher, or that only equals the sum of the parts, does not hold the night down.
+    @Test func smokeThatTiesWithTheNamedCapIsKept() throws {
+        let dark = sky(moonlight: 0, dark: 12)
+        func score(_ s: SkyConditions, _ bortle: Int, cloud: Double = 0, _ aod: Double?) -> DarknessScore {
+            scoring.score(sky: s, bortle: bortle, cloud: cloud, basis: .forecast, aerosol: aod)
+        }
+        for (bortle, aod, cap) in [(6, 0.6, 59), (5, 0.3, 74)] {
+            let tied = score(dark, bortle, aod), clean = score(dark, bortle, nil)
+            #expect(tied.limit == .skyGlow(cap) && tied.smokeTie == cap && tied.smokeHold == cap && tied.isSmokeLimited)
+            #expect(tied.value == clean.value && clean.limit == .skyGlow(cap) && clean.smokeTie == nil && !clean.isSmokeLimited)
+        }
+        // With the clouds' cap, and with the Moon's.
+        let cloud = try #require((0...100).map(Double.init).first { ScoreEngine.cloudCap($0) == 59 })
+        let cloudy = score(dark, 2, cloud: cloud, 0.6)
+        #expect(cloudy.limit == .clouds(59) && cloudy.smokeHold == 59)
+        #expect(cloudy.limitSentence(tonight: true) == "Clouds limit tonight to 59. So does smoke or haze.")
+        let moonlit = try #require((0...1000).map { sky(moonlight: Double($0)/1000, dark: 12) }.first { score($0, 2, nil).limit == .moonlight(59) })
+        #expect(score(moonlit, 2, 0.6).limit == .moonlight(59) && score(moonlit, 2, 0.6).smokeHold == 59)
+        // Smoke named itself is not a tie, and a lower cap leaves smoke out.
+        #expect(score(dark, 2, 0.6).limit == .smoke(59) && score(dark, 2, 0.6).smokeTie == nil && score(dark, 2, 0.6).smokeHold == 59)
+        #expect(score(dark, 2, 0.6).limitSentence(tonight: true) == "Smoke or haze limits tonight to 59.")
+        #expect(score(dark, 7, 0.6).limit == .skyGlow(39) && score(dark, 7, 0.6).smokeHold == nil)
+        #expect(score(dark, 6, 0.3).limit == .skyGlow(59) && score(dark, 6, 0.3).smokeHold == nil)
+        // Parts that add to exactly smoke's cap: nothing holds the night down, so nothing is said to.
+        var exact = 0
+        for moonlight in stride(from: 0.0, through: 1, by: 0.05) { for cover in stride(from: 0.0, through: 100, by: 5) {
+            let s = sky(moonlight: moonlight, dark: 12), clean = score(s, 4, cloud: cover, nil), smoky = score(s, 4, cloud: cover, 0.6)
+            #expect(smoky.value == min(clean.value, 59))
+            guard clean.value == 59, clean.limit == nil else { continue }
+            exact += 1
+            #expect(smoky.limit == nil && smoky.smokeTie == nil && smoky.smokeHold == nil)
+        } }
+        #expect(exact > 0)
+    }
     /// Death Valley, December new moon, total overcast: version 1's 73 "Good" is now 10, and the
     /// breakdown says why in plain words.
     @Test func bindingCapIsNamed() throws {

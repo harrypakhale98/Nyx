@@ -108,6 +108,22 @@ struct ScienceTests {
         // Overcast all night: no window, and nothing is said.
         #expect(ClearWindow.find(park: jotr, sky: sky, hours: hours.map { ($0.time, 90.0) }) == nil)
     }
+    /// The best window is heard at the times written beside the dial: one rounding, to ten minutes.
+    @Test func theDialSpeaksTheBestWindowAsItIsWritten() throws {
+        let jotr = try park("jotr")
+        let sky = engine.conditions(for: jotr, on: try evening(jotr, "2026-12-08"))
+        let dark = try #require(sky.darkStart)
+        // Off the ten minutes at both ends, as a window worked out from the Moon and the Sun is.
+        let start = Date(timeIntervalSince1970: (dark.timeIntervalSince1970/600).rounded(.up)*600+177)
+        let window = ClearWindow(interval: DateInterval(start: start, duration: 2*3600+17*60), moonDown: false, core: nil)
+        let ring = try #require(NightRing(sky: sky, park: jotr, best: window.brightest))
+        let spoken = ring.spoken(sky: sky, park: jotr, best: window.brightest), line = window.line(park: jotr)
+        for end in [window.interval.start, window.interval.end] {
+            let written = WhatsUp.around(end, park: jotr)
+            #expect(line.contains(written) && spoken.contains(written), "\(written): \(line) | \(spoken)")
+            #expect(written != jotr.time(end) && !spoken.contains(jotr.time(end)))
+        }
+    }
     @Test func clearWindowNeedsTrueDarkness() throws {
         let dena = try park("dena")
         let summer = engine.conditions(for: dena, on: try evening(dena, "2026-06-21"))

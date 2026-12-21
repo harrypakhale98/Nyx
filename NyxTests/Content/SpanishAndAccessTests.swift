@@ -5,12 +5,12 @@ import Testing
 /// Spanish shipped in the bundle, data-backed names, access notes and the map outline.
 struct SpanishAndAccessTests {
     let parks=(try? ParkData.load()) ?? []
-    /// The compiled Spanish table, read directly so the test does not depend on the device language.
-    func spanish(_ key:String) throws -> String {
-        let path=try #require(Bundle.main.path(forResource:"es",ofType:"lproj"))
-        let bundle=try #require(Bundle(path:path))
-        return bundle.localizedString(forKey:key,value:"<missing>",table:nil)
+    /// A language's compiled table, read directly so the test does not depend on the device language.
+    func table(_ language:String) throws -> Bundle {
+        let path=try #require(Bundle.main.path(forResource:language,ofType:"lproj"))
+        return try #require(Bundle(path:path))
     }
+    func spanish(_ key:String) throws -> String { try table("es").localizedString(forKey:key,value:"<missing>",table:nil) }
 
     // MARK: Spanish
 
@@ -41,7 +41,7 @@ struct SpanishAndAccessTests {
     /// Every viewing spot's caveat is a catalog key, so Spanish never shows the bundled English note.
     @Test func viewingSpotNotesAreLocalized() throws {
         let spots=parks.flatMap(\.viewingSpots)
-        #expect(spots.count>=80)
+        #expect(spots.count==78)
         for spot in spots { #expect(spot.localizedNote==spot.note,"\(spot.name)") }
         #expect(try spanish("Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide.").hasPrefix("Coordenadas aproximadas"))
         #expect(try spanish("The North Unit keeps Central Time, one hour ahead of the times Nyx shows for this park.").hasPrefix("La Unidad Norte"))
@@ -60,11 +60,27 @@ struct SpanishAndAccessTests {
             guard let access=park.access else { #expect(park.drivable); continue }
             #expect(access.sourceURL.hasPrefix("https://www.nps.gov/\(park.nps ?? "")/"),"\(park.id)")
             #expect(access.note.count<=120 && !access.note.contains("!"),"\(park.id)")
-            #expect(try spanish("access.\(park.id)") != "<missing>","\(park.id)")
+            // Keyed by the exact English, so an edited note fails here until every language has it again.
+            for language in ["es","de","fr","ja"] {
+                let bundle=try table(language)
+                let shown=bundle.localizedString(forKey:"access.\(access.note)",value:"<missing>",table:nil)
+                #expect(shown != "<missing>" && shown != access.note,"\(park.id) \(language)")
+                #expect(access.shown(in:bundle)==shown,"\(park.id) \(language)")
+            }
         }
+        #expect(parks.filter { $0.access != nil }.count==17)
+        #expect(Set(parks.filter { $0.boatOrPlaneNote != nil }.map(\.id))==Set(boatOrPlane))
         // Parks with a note but a road in still count as drivable.
         #expect(try park("dena").drivable && park("dena").access != nil)
         #expect(try park("jotr").drivable && park("jotr").access == nil)
+    }
+    /// An edited note shows its new English, never the translation of the old one.
+    @Test func anEditedAccessNoteNeverKeepsItsOldTranslation() throws {
+        let es=try table("es"), chis=try park("chis")
+        let note=try #require(chis.access)
+        #expect(note.shown(in:es) != note.note)
+        let edited=Park.Access(note:note.note+" Boats run on weekends only.",road:false,sourceURL:note.sourceURL)
+        #expect(edited.shown(in:es)==edited.note)
     }
     @Test func tripPlannerCanLeaveOutBoatParks() {
         // From Ventura: Channel Islands is in reach as the crow flies, but only by boat.

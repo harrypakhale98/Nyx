@@ -19,8 +19,8 @@ struct MoonVolume: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openWindow) private var openWindow
     @State private var globe = MoonGlobe()
-    /// Nights after tonight, park-local. The volume keeps its own night, so scrubbing the Moon
-    /// does not move the planner.
+    /// Nights after tonight, park-local. The volume opens on the planner's night
+    /// (`MoonVolumeNight.opening`) and then keeps its own, so scrubbing the Moon does not move the planner.
     @State private var nights = 0
     @State private var view: MoonVolumeNight?
     var body: some View {
@@ -58,7 +58,9 @@ struct MoonVolume: View {
             guard !Task.isCancelled else { return }
             view = computed
         }
-        .onAppear { if let n = VisionDebug.moonNights { nights = n } }
+        .onAppear { nights = MoonVolumeNight.opening(planner: VisionDebug.moonNights ?? model.nightOffset) }
+        // Asked for again with the Moon already out, the window comes forward without appearing anew.
+        .onChange(of: model.moonAsked) { nights = MoonVolumeNight.opening(planner: model.nightOffset) }
         // When tonight turns over, a later night keeps its date, as the planner's does (`VisionModel.tick`).
         .onChange(of: model.now) { before, after in
             guard nights > 0, let park = model.park else { return }
@@ -84,6 +86,9 @@ struct MoonVolume: View {
 nonisolated struct MoonVolumeNight: Sendable, Equatable {
     /// A lunar month of nights from tonight.
     static let lastNight = 29
+    /// Where the volume opens for a planner that many nights after tonight: the same night, or the
+    /// volume's last when the planner looks further ahead.
+    static func opening(planner nights: Int) -> Int { min(lastNight, max(0, nights)) }
     let park: Park
     let night: Date
     let isTonight: Bool
@@ -302,6 +307,7 @@ struct MoonControls: View {
         VStack(spacing: typeSize.isAccessibilitySize ? 8 : 12) {
             HStack(spacing: 14) {
                 Button { nights -= 1 } label: { Image(systemName: "chevron.backward") }
+                    .quietAtNight(palette)
                     .disabled(nights == 0)
                     .accessibilityLabel(Text("Previous night"))
                 VStack(spacing: 2) {
@@ -311,6 +317,7 @@ struct MoonControls: View {
                 .frame(minWidth: 200)
                 .accessibilityElement(children: .combine)
                 Button { nights += 1 } label: { Image(systemName: "chevron.forward") }
+                    .quietAtNight(palette)
                     .disabled(nights >= MoonVolumeNight.lastNight)
                     .accessibilityLabel(Text("Next night"))
             }
@@ -347,17 +354,21 @@ struct MoonControls: View {
         // Wider at the accessibility sizes, where every line it saves keeps the ornament within view.
         .frame(width: typeSize.isAccessibilitySize ? 760 : 428)
         .padding(.horizontal, 26).padding(.vertical, typeSize.isAccessibilitySize ? 14 : 18)
-        .glassBackgroundEffect(displayMode: palette.nightVision || palette.solid ? .never : .always)
+        // The window's night over the glass (`VisionPalette.nightWash`), so the caption reads in a bright room.
+        .background { if !palette.nightVision, !palette.solid { Self.shape.fill(palette.nightWash) } }
+        .glassBackgroundEffect(in: Self.shape, displayMode: palette.nightVision || palette.solid ? .never : .always)
         .background {
-            if palette.nightVision { RoundedRectangle(cornerRadius: 32).fill(palette.nightPanel) }
-            else if palette.solid { RoundedRectangle(cornerRadius: 32).fill(palette.solidPanel) }
+            if palette.nightVision { Self.shape.fill(palette.nightPanel) }
+            else if palette.solid { Self.shape.fill(palette.solidPanel) }
         }
         .modifier(NightVisionFilter(enabled: palette.nightVision, red: palette.base.red))
     }
+    private static let shape = RoundedRectangle(cornerRadius: 32)
     @ViewBuilder private var actions: some View {
-        if nights > 0 { Button("Back to tonight") { nights = 0 } }
+        if nights > 0 { Button("Back to tonight") { nights = 0 }.quietAtNight(palette) }
         if offersPlanner {
             Button { openWindow(id: PlannerWindow.id) } label: { Label("Open planner", systemImage: "list.bullet") }
+                .quietAtNight(palette)
                 .accessibilityHint(Text("Opens the window with every park and the night's controls"))
         }
     }

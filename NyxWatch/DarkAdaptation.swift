@@ -379,6 +379,7 @@ private struct AdaptationInfo: View {
                 }
                 .font(.footnote).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .scenePadding(.horizontal)
             }
             .modifier(WatchDebug.ScrollEnd())
             .toolbar {

@@ -27,10 +27,8 @@ struct ShareCard:View {
     var closure:String?=nil
     /// Where none stands, its danger alert (`PlanModel.danger`), in the closure's place on the card and in its words.
     var danger:String?=nil
-    /// The closure with something to say; a blank headline is no closure (`ClosureLine.first` reads it the same way).
-    private var closureShown:String? { Self.said(closure) }
-    private var dangerShown:String? { Self.said(danger) }
-    private static func said(_ headline:String?)->String? { headline.map { $0.trimmingCharacters(in:.whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 } }
+    /// What the card says about getting in, every line in order; a blank headline is no line.
+    private var access:[AccessLine] { AccessLine.lines(night.park,closure:closure,danger:danger) }
     nonisolated static let numeralSize=120.0
     /// The Moon is drawn from 5% lit; thinner (`MoonPhase.negligible`), a 120 pt disc would read as a dark
     /// hole, so the date line names the Moon in words instead.
@@ -77,11 +75,7 @@ struct ShareCard:View {
                 }
                 // Right under the score, as on the park's page; held to three lines so the art keeps its frame
                 // (the words that travel with it carry the whole headline).
-                if let closure=closureShown {
-                    ClosureLabel(closure,centered:true,named:true).lineLimit(3).padding(.top,10)
-                } else if let danger=dangerShown {
-                    DangerLabel(danger,centered:true,named:true).lineLimit(3).padding(.top,10)
-                }
+                if !access.isEmpty { AccessLabels(lines:access,centered:true,named:true).lineLimit(3).padding(.top,10) }
                 VStack(spacing:6) {
                     Text(night.park.shortName).font(.system(.title,design:.serif)).foregroundStyle(palette.ink)
                     Text(dateLine).font(.subheadline).foregroundStyle(palette.ink)
@@ -128,7 +122,7 @@ struct ShareCard:View {
     }
     /// "Closure alert: Keys View Road closed. Joshua Tree, Fri, Oct 9, darkness score 94 out of 100. Pristine. Forecast models: 88 to 96.
     /// Waxing crescent, 12% lit. Moon-free all night. Cloud forecast included…"
-    var summary:String { ClosureLine.first(details,closure:closure,danger:danger) }
+    var summary:String { ClosureLine.first(details,park:night.park,closure:closure,danger:danger) }
     private var details:String {
         var parts=[String(localized:"\(night.park.shortName), \(night.park.dayLabel(night.id)), darkness score \(night.score.value) out of 100. \(night.score.band.label).")]
         if let range { parts.append(String(localized:"Score range across forecast models: \(range.lowerBound) to \(range.upperBound).")) }

@@ -90,6 +90,7 @@ struct ParksView: View {
         return model.spots.filter { spot in (!savedOnly || savedIDs.contains(spot.id)) && (query.isEmpty || spot.matches(folded:query)) }
     }
     /// Saved parks lead the list only when nothing narrows it.
+    private var searchInPage:Bool { SystemSearch.inPage(largeText:typeSize.isAccessibilitySize,nightVision:palette.nightVision) }
     private var narrowed:Bool { darkOnly || stepFreeOnly || savedOnly }
     private var showsSavedSection:Bool { !saved.isEmpty && !savedOnly && search.isEmpty && !darkOnly && !stepFreeOnly }
     /// The country that leads the world list: the starting point's, or before one is chosen this device's region.
@@ -143,7 +144,7 @@ struct ParksView: View {
             VStack(alignment:.leading,spacing:18) {
                 // Waiting for the world, no count yet: "63 places" would describe only the US parks.
                 if !waiting { Eyebrow(text:eyebrow) }
-                if typeSize.isAccessibilitySize { InlineSearchField(text:state.search,prompt:searchPrompt,focus:$searchFocused) }
+                if searchInPage { InlineSearchField(text:state.search,prompt:searchPrompt,focus:$searchFocused) }
                 // Only worth saying when a row actually reads "Estimate", in the rows' own words, and only once
                 // rows are drawn: over skeleton rows it said "unavailable" before anything was known. At
                 // accessibility sizes it follows the rows (`estimateLine`), as on Tonight, so the first screen holds places.
@@ -158,7 +159,7 @@ struct ParksView: View {
                     // "Saved places only" with nothing saved: no name or filter would find a park, so say how to save one.
                     if Self.empty(savedOnly:savedOnly,nothingSaved:saved.isEmpty) == .noneSaved {
                         CalmState(symbol:"bookmark",title:"No saved places yet",message:"Open a park and tap the bookmark at the top of its page. Saved places appear here.")
-                    } else { CalmState(symbol:"sparkle.magnifyingglass",title:"No parks in this sky",message:"Try another name or widen your filters.") }
+                    } else { CalmState(symbol:"sparkle.magnifyingglass",title:"No parks in this sky",message:narrowed ? "Try another name or widen your filters." : "Try another name.") }
                 }
                 else { sections(shown:shown,spots:spots,found:found,savedWorld:savedWorld,savedListed:savedListed,groups:groups,own:own,others:others,abroad:abroad) }
                 if typeSize.isAccessibilitySize, let note { estimateLine(note) }
@@ -188,7 +189,7 @@ struct ParksView: View {
         .onGeometryChange(for:Double.self) { ($0.size.width*2).rounded()/2 } action:{ old,new in keepRow(from:old,to:new) }
         .restsDecorationWhileScrolling()
         .background(NightBackground(veil:0.45)).navigationTitle("Parks").navigationBarTitleDisplayMode(.inline)
-            .modifier(SystemSearch(text:state.search,focused:$searchFocused,prompt:searchPrompt,enabled:!typeSize.isAccessibilitySize))
+            .modifier(SystemSearch(text:state.search,focused:$searchFocused,prompt:searchPrompt,enabled:!searchInPage))
     }
     /// Back at the top by the person's own scroll, and settled: the list is kept at its top edge. Not while
     /// a refresh runs: a pull begun mid-list reads as at the top, and settles to idle, with the spinner
@@ -292,9 +293,12 @@ struct ParksView: View {
         // Searching from abroad, the places that match come first; the US parks follow.
         if !fromUS, !found.isEmpty { foundSection(found,heading:!spots.isEmpty) }
         if !shown.isEmpty || (savedOnly && !savedWorld.isEmpty) {
+            let rows=shown.filter { p in !(showsSavedSection && saved.contains { $0.parkID==p.id }) }
+            // By score only, and not where saved places abroad follow the parks under the same heading.
+            let last=byScore && !(savedOnly && !savedWorld.isEmpty) ? NightPlanner.partedAtNight(rows) { $0 }.last.first?.id : nil
             if !spots.isEmpty || showsSavedSection || (!fromUS && !found.isEmpty) { Eyebrow(text:"US national parks") }
             LazyVStack(spacing:0) {
-                ForEach(shown.filter { p in !(showsSavedSection && saved.contains { $0.parkID==p.id }) }) { p in link(p); Divider().overlay(palette.rule) }
+                ForEach(rows) { p in if p.id==last { ListedLastHeading() }; link(p); Divider().overlay(palette.rule) }
                 if savedOnly { ForEach(savedWorld) { p in worldRow(p) } }
             }
             // The rows the list's position is kept by (`position`).

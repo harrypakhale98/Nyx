@@ -287,23 +287,37 @@ import simd
         defaults.removePersistentDomain(forName: suite)
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         defaults.set(false, forKey: NightLook.nightVisionKey)
-        OpenSkyPrior.store(now: now, defaults: defaults)
+        FieldPrior.tapped(now: now, defaults: defaults)
         defaults.set(true, forKey: NightLook.nightVisionKey)
         // A second tap while night vision is already on keeps the first tap's value.
-        OpenSkyPrior.store(now: now.addingTimeInterval(20), defaults: defaults)
-        #expect(OpenSkyPrior.take(now: now.addingTimeInterval(30), defaults: defaults) == false)
-        #expect(OpenSkyPrior.take(now: now.addingTimeInterval(31), defaults: defaults) == nil)
-        // An old value is never used.
-        OpenSkyPrior.store(now: now, defaults: defaults)
-        #expect(OpenSkyPrior.take(now: now.addingTimeInterval(OpenSkyPrior.lifetime+1), defaults: defaults) == nil)
+        FieldPrior.tapped(now: now.addingTimeInterval(20), defaults: defaults)
+        FieldPrior.begin(until: now.addingTimeInterval(3600), now: now.addingTimeInterval(30), defaults: defaults)
+        #expect(FieldPrior.take(defaults) == false)
+        #expect(FieldPrior.take(defaults) == nil)
+        // An old value is never used: field mode begins from the switch as it stands.
+        defaults.set(false, forKey: NightLook.nightVisionKey)
+        FieldPrior.tapped(now: now, defaults: defaults)
+        defaults.set(true, forKey: NightLook.nightVisionKey)
+        FieldPrior.begin(until: now.addingTimeInterval(3600), now: now.addingTimeInterval(FieldPrior.lifetime+1), defaults: defaults)
+        #expect(FieldPrior.take(defaults) == true)
         // Night vision already on before the tap stays on.
-        OpenSkyPrior.store(now: now, defaults: defaults)
-        #expect(OpenSkyPrior.take(now: now, defaults: defaults) == true)
+        FieldPrior.tapped(now: now, defaults: defaults)
+        #expect(FieldPrior.take(defaults) == true)
         defaults.removePersistentDomain(forName: suite)
     }
     @MainActor @Test func nearbyParkIsFoundOnlyWhenClose() {
         let model = PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
         #expect(model.fieldPark(latitude: 33.87, longitude: -115.90)?.id == "jotr")
         #expect(model.fieldPark(latitude: 39.10, longitude: -94.58) == nil)
+    }
+    /// Parks with no viewing spot: where people are is the visitor center, at Denali 116 km from the park's centre.
+    @MainActor @Test func aParkIsFoundAtItsVisitorCenter() throws {
+        let model = PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
+        let dena = try #require(model.park("dena"))
+        try #require(dena.viewingSpots.isEmpty && dena.distanceMeters(latitude: 63.73091, longitude: -148.91713) > 60_000)
+        #expect(model.fieldPark(latitude: 63.73091, longitude: -148.91713)?.id == "dena")
+        #expect(model.fieldPark(latitude: 60.18833, longitude: -149.63165)?.id == "kefj")
+        // Fairbanks, about 150 km up the road, is not in the park.
+        #expect(model.fieldPark(latitude: 64.84, longitude: -147.72) == nil)
     }
 }

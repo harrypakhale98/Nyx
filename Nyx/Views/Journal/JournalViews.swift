@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 
 struct JournalView: View {
     @Environment(PlanModel.self) private var model
+    @Environment(SceneCommands.self) private var commands: SceneCommands?
     @Environment(\.nyx) private var palette
     @Environment(\.modelContext) private var context
     @Query(sort:\JournalEntry.date,order:.reverse) private var entries:[JournalEntry]
@@ -105,14 +106,12 @@ struct JournalView: View {
                 Button("Import") { Task { await confirmImport(pending) } }
                 Button("Cancel",role:.cancel) { finishImport(pending.url) }
             } message:{ pending in Text(Self.importMessage(pending.summary)) }
-            .task(id:model.journalFile) {
+            .task(id:model.journalOffered(to:window)) {
                 // A journal opened from Files or another app.
-                guard let url=model.journalFile else { return }
-                model.importingJournal=url
-                model.journalFile=nil
+                guard let url=model.journalOffered(to:window) else { return }
+                model.takeJournal(url,in:window,gone:windowGone)
                 guard !model.journalUnavailable else {
-                    model.importingJournal=nil
-                    Task.detached(priority:.utility) { JournalInbox.remove(url) }
+                    finishImport(url)
                     importResult=String(localized:"Your journal could not be opened, so this file was not imported. Nothing was changed.")
                     return
                 }
@@ -143,7 +142,7 @@ struct JournalView: View {
     /// another app left in Documents/Inbox is removed then, or at once when it cannot be read.
     private func importJournal(_ url:URL) async {
         working="Importing your journal"
-        model.importingJournal=url
+        model.takeJournal(url,in:window,gone:windowGone)
         let read=await Task.detached(priority:.userInitiated) { () -> Result<JournalImport,any Error> in Result { try JournalImport.read(url) } }.value
         working=nil
         switch read {
@@ -161,7 +160,8 @@ struct JournalView: View {
     /// in a context of the merge's own, and one save makes it all or nothing.
     private func confirmImport(_ pending:PendingImport) async {
         working="Importing your journal"
-        defer { working=nil; finishImport(pending.url) }
+        await model.beginJournalMerge(pending.url,in:window)
+        defer { working=nil; model.mergingJournal=false; finishImport(pending.url) }
         do {
             let result=try await pending.prepared.merge(into:context,batch:JournalImport.mergeBatch)
             importResult=result.skipped==0 ? String(localized:"Nights added: \(result.added).") : String(localized:"Nights added: \(result.added). Already in your journal: \(result.skipped).")
@@ -169,10 +169,18 @@ struct JournalView: View {
             importResult=String(localized:"This file could not be read as a Nyx journal. Nothing was changed.")
         }
     }
+    /// This window, among those that may each be asking about a file.
+    private var window:ObjectIdentifier? { commands.map { ObjectIdentifier($0) } }
+    /// Whether this window has closed, with whatever it was asking unanswered (`PlanModel.releaseClosedJournals`).
+    private var windowGone:@MainActor ()->Bool {
+        guard let commands else { return { false } }
+        return { [weak commands] in commands?.windowGone ?? true }
+    }
     /// The import of `url` is over (merged, cancelled or unreadable): the file is no longer kept
-    /// from the Inbox sweep, and a copy another app left there is removed.
+    /// from the Inbox sweep, and a copy another app left there is removed, unless it is asked about again elsewhere.
     private func finishImport(_ url:URL) {
-        if model.importingJournal == url { model.importingJournal=nil }
+        model.finishJournal(url,in:window)
+        guard !model.heldJournals.contains(url) else { return }
         Task.detached(priority:.utility) { JournalInbox.remove(url) }
     }
     /// The confirmation's words: what the file holds, what is skipped, and how spots arrive.

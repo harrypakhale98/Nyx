@@ -63,6 +63,28 @@ struct OneVoiceTests {
         #expect(ScoreInputs().uncheckedNote(jotr, closure: nil) == String(localized: "Access not checked. Confirm closures with the park."))
         #expect(ScoreInputs().uncheckedNote(Self.spot, closure: nil) == nil)
     }
+    /// A park whose night sky takes a boat or a plane says how it is reached, in tonight's answer on every device and in the
+    /// best night's, full and voice-only, before what is unknown; a park you can drive into never does.
+    @Test func boatAndPlaneParksSayHowTheyAreReached() throws {
+        let chis = try park("chis"), dena = try park("dena")
+        let note = try #require(chis.accessNote), denaNote = try #require(dena.accessNote)
+        #expect(dena.boatOrPlaneNote == nil)
+        let alertsOff = String(localized: "Park alerts are off in Your privacy, so closures are not checked.")
+        for voiceOnly in [false, true] {
+            #expect(TonightAnswer(night: tonight(chis), unchecked: alertsOff).dialog(voiceOnly: voiceOnly).hasSuffix(Sentences.join([note, alertsOff])))
+            #expect(DarknessAnswer.dialog(tonight(chis), closure: nil, voiceOnly: voiceOnly).hasSuffix(note))
+            #expect(BestNightSearch.dialog(.init(nights: [tonight(chis)], count: 14), voiceOnly: voiceOnly).hasSuffix(note))
+            #expect(!TonightAnswer(night: tonight(dena)).dialog(voiceOnly: voiceOnly).contains(denaNote))
+            #expect(!BestNightSearch.dialog(.init(nights: [tonight(dena)], count: 14), voiceOnly: voiceOnly).contains(denaNote))
+        }
+        // With no true darkness in the nights searched too: the answer still names a park to go to.
+        let gaar = try park("gaar")
+        let gaarNote = try #require(gaar.accessNote)
+        let best = BestNightSearch.Answer(nights: [tonight(gaar)], count: 14)
+        #expect(best.best.spokenSummary(.siriBest(count: 14, voiceOnly: false, noDarkness: true)).hasSuffix(gaarNote))
+        // On the app's own screens, which show the note themselves, the sentences do not carry it.
+        #expect(!tonight(chis).spokenSummary(.river).contains(note))
+    }
     /// Voice-only keeps one caveat: the clouds without a forecast, else smoke; the closures line stays.
     @Test func voiceOnlyKeepsOneCaveat() throws {
         let jotr = try park("jotr")

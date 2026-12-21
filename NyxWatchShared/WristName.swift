@@ -26,3 +26,25 @@ struct WristParkName: View {
         .lineLimit(1)
     }
 }
+
+/// One line that may shrink to `scale` and no further, measured so: `ViewThatFits` asks a text for its
+/// full width, so a step that only fits shrunk is passed over. This asks for a little more than the width
+/// at `scale`, since small type is set wider for its size and would still be cut there.
+struct FitsFrom<Line: View>: View {
+    let scale: CGFloat
+    let line: Line
+    init(_ scale: CGFloat, @ViewBuilder line: () -> Line) { self.scale = scale; self.line = line() }
+    var body: some View { ScaledIdeal(scale: scale) { line.lineLimit(1).minimumScaleFactor(scale) } }
+}
+private struct ScaledIdeal: Layout {
+    let scale: CGFloat
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let line = subviews.first else { return .zero }
+        let full = line.sizeThatFits(.unspecified)
+        guard let width = proposal.width else { return CGSize(width: (full.width*min(1, scale+0.07)).rounded(.up), height: full.height) }
+        return CGSize(width: min(full.width, width), height: full.height)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(bounds.size))
+    }
+}

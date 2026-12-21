@@ -204,7 +204,7 @@ struct GuideView:View {
                 .accessibilityLabel("Ask").accessibilityInputLabels([Text("Ask"),Text("Send")])
         }
         .padding(.leading,18).padding(.trailing,8)
-        .nyxGlass(shape,role:.pill)
+        .nyxGlass(shape,role:.pill,holdsControls:true)
         .padding(.horizontal,16).padding(.bottom,8)
         .frame(maxWidth:WideLayout.readableWidth).frame(maxWidth:.infinity)
     }
@@ -494,13 +494,8 @@ struct GuideRecordRow: View {
         case .usual: night.basisLabel ?? String(localized:"No cloud forecast yet")
         }
     }
-    /// The Moon beside its percentage. Below 5% lit the phase symbol's crescent would read as a
-    /// third of the disc beside "2% lit", so the row draws the new Moon's outline there.
-    /// Turned for the southern sky, as `MoonSymbol` is.
-    static func moonGlyph(_ night:Night)->some View {
-        let moon=night.sky.moon
-        return Image(systemName:moon.negligible ? "moonphase.new.moon" : moon.symbolName(southern:night.park.latitude<0))
-    }
+    /// The Moon beside its percentage, drawn as lit as the number says, turned for the southern sky.
+    static func moonGlyph(_ night:Night)->some View { MoonGlyph(phase:night.sky.moon,southern:night.park.latitude<0) }
     /// The basis said once above the records: on the usual clouds, the longer line every surface
     /// uses (`Night.basisLine`), which also says what the score counts instead, when all the nights share it.
     static func sharedCaption(_ basis:String,nights:[Night])->String {
@@ -587,7 +582,8 @@ struct GuideRecordRow: View {
             .accessibilityElement(children:.ignore)
             .accessibilityLabel(showsBasis ? Phrase.sentences([moon.spoken,Self.basis(night)]) : moon.spoken)
         // Said as every closure is, on screen and to VoiceOver ("Closure alert: …").
-        if let closure { ClosureLabel(closure,centered:false,font:.subheadline.weight(.medium)) } else if let danger { DangerLabel(danger,font:.subheadline.weight(.medium)) }
+        // On the place's first record only, as its access note is; a closure or danger alert comes with that one alone.
+        AccessLabels(lines:AccessLine.lines(closesAtNight:showsAccess && night.park.closesAtNight,closure:closure,danger:danger),font:.subheadline.weight(.medium))
         if showsAccess, let park=record.park { AccessNoteLabel(park:park).environment(\.nyx,onFill ? NyxPalette(nightVision:true,highContrast:true,brighterRed:palette.brighterRed) : palette) }
     }
 }

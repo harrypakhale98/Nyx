@@ -2898,7 +2898,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Woche am besten: %@"
+            "value": "Beste der Woche: %@"
           }
         },
         "en": {
@@ -2933,7 +2933,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Woche am besten: %@ · %lld"
+            "value": "Beste der Woche: %@ · %lld"
           }
         },
         "en": {
@@ -2968,7 +2968,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Woche am besten: jede Nacht"
+            "value": "Beste der Woche: jede Nacht"
           }
         },
         "en": {
@@ -2980,13 +2980,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mejor de la semana: todas las noches"
+            "value": "Mejor de la semana: cada noche"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meilleure de la semaine : toutes les nuits"
+            "value": "Meilleure de la semaine : toutes"
           }
         },
         "ja": {
@@ -3003,7 +3003,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Woche am besten: heute Nacht"
+            "value": "Beste der Woche: heute Nacht"
           }
         },
         "en": {
@@ -3133,6 +3133,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "日にちが近づいたら、もう一度確認してください。"
+          }
+        }
+      }
+    },
+    "Check all park alerts before you go.": {
+      "comment": "The park's alerts line at a park that closes every night: the second half of the longer sentence, since the line above already says the park closes.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe vor der Fahrt alle Parkhinweise."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check all park alerts before you go."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa todas las alertas del parque antes de ir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consultez toutes les alertes du parc avant de partir."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出かける前に、公園のすべてのアラートを確認してください。"
           }
         }
       }
@@ -3308,6 +3344,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "出かける価値のある晴れた夜は、これより数度冷えることがよくあります。"
+          }
+        }
+      }
+    },
+    "Clear search": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche löschen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear search"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar búsqueda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer la recherche"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索をクリア"
           }
         }
       }
@@ -5657,6 +5728,76 @@
         }
       }
     },
+    "Getting there": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anreise"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting there"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo llegar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクセス"
+          }
+        }
+      }
+    },
+    "Getting there: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anreise: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting there: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo llegar: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès : %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクセス：%@"
+          }
+        }
+      }
+    },
     "Good": {
       "extractionState": "manual",
       "localizations": {
@@ -6738,6 +6879,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "弱い風"
+          }
+        }
+      }
+    },
+    "Listed last": {
+      "comment": "A small heading in a list sorted by score, over the parks that close at night, which stand at the end. It says the order only; each row gives the reason. Keep it short.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Ende der Liste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listed last"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al final de la lista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En fin de liste"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストの最後"
           }
         }
       }
@@ -9157,6 +9334,42 @@
         }
       }
     },
+    "Night sky by boat or plane": {
+      "comment": "A park's row in the Parks list, after a ferry symbol, and VoiceOver's value for Getting there: a boat or plane is needed to reach this park's night sky, even where a road reaches its visitor center.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachthimmel per Boot oder Flugzeug"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night sky by boat or plane"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cielo nocturno: en barco o avión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciel nocturne : en bateau ou en avion"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜空を見るには船か飛行機"
+          }
+        }
+      }
+    },
     "Night vision": {
       "extractionState": "manual",
       "localizations": {
@@ -10170,6 +10383,42 @@
         }
       }
     },
+    "No viewing spot listed. Ask a ranger about evening programs.": {
+      "comment": "A park that closes to the public every night, where its viewing spots would be listed.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Beobachtungsplatz verzeichnet. Frag einen Ranger nach Abendprogrammen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No viewing spot listed. Ask a ranger about evening programs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ningún punto de observación indicado. Pregunta a un guardaparques por los programas nocturnos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun point d’observation indiqué. Demandez à un ranger quels programmes ont lieu en soirée."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "観察スポットは載っていません。夜のプログラムについては、レンジャーに尋ねてください。"
+          }
+        }
+      }
+    },
     "None drawn: the forecast has no value for this hour": {
       "extractionState": "manual",
       "localizations": {
@@ -10446,6 +10695,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nyxには、この場所のアラートはありません。出かける前に、アクセス、現地のルール、閉鎖情報を確認してください。"
+          }
+        }
+      }
+    },
+    "Nyx has no viewing spot on Biscayne's islands yet. Ask a ranger where you can camp with an open horizon.": {
+      "comment": "Where Biscayne lists no viewing spot: the night sky there is seen from its islands.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyx hat auf den Inseln von Biscayne noch keinen Beobachtungsplatz. Frag einen Ranger, wo du mit freiem Horizont zelten kannst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyx has no viewing spot on Biscayne's islands yet. Ask a ranger where you can camp with an open horizon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyx aún no tiene un punto de observación en las islas de Biscayne. Pregunta a un guardaparques dónde puedes acampar con el horizonte despejado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyx n’a pas encore de point d’observation sur les îles de Biscayne. Demandez à un ranger où camper avec un horizon dégagé."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NyxにはBiscayneの島々の観察スポットがまだありません。視界の開けた場所でキャンプできるところを、レンジャーに尋ねてください。"
           }
         }
       }
@@ -10876,7 +11161,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus dem Nachthimmel"
+            "value": "Nicht am Nachthimmel"
           }
         },
         "en": {
@@ -13037,6 +13322,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "雪の可能性あり（最大%lld%%）"
+          }
+        }
+      }
+    },
+    "So does smoke or haze.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rauch oder Dunst ebenso."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So does smoke or haze."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El humo o la bruma también."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fumée ou la brume aussi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "煙やもやによる上限も同じ点数です。"
           }
         }
       }
@@ -16261,37 +16581,37 @@
         }
       }
     },
-    "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0.": {
+    "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Capitol Reef and Denali, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20).": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Übliche Nachttemperaturen: enthält veränderte Informationen des Copernicus Climate Change Service (2026): ERA5, 2015 bis 2024, CC BY 4.0."
+            "value": "Übliche Nachttemperaturen: enthält veränderte Informationen des Copernicus Climate Change Service (2026): ERA5, 2015 bis 2024, CC BY 4.0. In Capitol Reef und Denali aus dem Research Data Archive des NSF NCAR gelesen (DOI 10.5065/BH6N-5N20)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0."
+            "value": "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Capitol Reef and Denali, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temperaturas habituales de noche: contiene información modificada del Copernicus Climate Change Service (2026): ERA5, de 2015 a 2024, CC BY 4.0."
+            "value": "Temperaturas habituales de noche: contiene información modificada del Copernicus Climate Change Service (2026): ERA5, de 2015 a 2024, CC BY 4.0. En Capitol Reef y Denali, leído del Research Data Archive de NSF NCAR (DOI 10.5065/BH6N-5N20)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Températures nocturnes habituelles : contient des informations modifiées du Copernicus Climate Change Service (2026) : ERA5, de 2015 à 2024, CC BY 4.0."
+            "value": "Températures nocturnes habituelles : contient des informations modifiées du Copernicus Climate Change Service (2026) : ERA5, de 2015 à 2024, CC BY 4.0. À Capitol Reef et Denali, lu dans le Research Data Archive du NSF NCAR (DOI 10.5065/BH6N-5N20)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "夜のふだんの気温：Copernicus Climate Change Serviceの情報（2026）を加工して含みます。ERA5、2015〜2024年、CC BY 4.0。"
+            "value": "夜のふだんの気温：Copernicus Climate Change Serviceの情報（2026）を加工して含みます。ERA5、2015〜2024年、CC BY 4.0。Capitol ReefとDenaliでは、NSF NCARのResearch Data Archive（DOI 10.5065/BH6N-5N20）から読み取っています。"
           }
         }
       }
@@ -17377,6 +17697,601 @@
           "stringUnit": {
             "state": "translated",
             "value": "約%lld°離れて"
+          }
+        }
+      }
+    },
+    "access.Boat or seaplane only. Seeing the night sky means camping on Garden Key, reached by ferry or private boat.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur per Boot oder Wasserflugzeug. Den Nachthimmel siehst du beim Zelten auf Garden Key, erreichbar mit der Fähre oder dem eigenen Boot."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boat or seaplane only. Seeing the night sky means camping on Garden Key, reached by ferry or private boat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo en barco o hidroavión. Para ver el cielo nocturno hay que acampar en Garden Key, al que se llega en ferry o barco privado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uniquement en bateau ou en hydravion. Voir le ciel nocturne suppose de camper sur Garden Key, accessible en ferry ou en bateau privé."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボートか水上飛行機でしか行けません。夜空を見るには、フェリーか自家用ボートで渡るGarden Keyでキャンプする必要があります。"
+          }
+        }
+      }
+    },
+    "access.Driving into the summit between 3 and 7 a.m. needs a sunrise reservation. Overnight only in campgrounds.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die Fahrt zum Gipfel zwischen 3 und 7 Uhr brauchst du eine Sonnenaufgangsreservierung. Übernachten nur auf Campingplätzen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Driving into the summit between 3 and 7 a.m. needs a sunrise reservation. Overnight only in campgrounds."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para subir en auto a la cumbre entre las 3 y las 7 a. m. se necesita una reservación para el amanecer. Solo se pernocta en campamentos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monter en voiture au sommet entre 3 h et 7 h demande une réservation pour le lever du soleil. Nuitée uniquement en camping."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "午前3時から7時の間に山頂へ車で向かうには、日の出の予約が必要です。夜を過ごせるのはキャンプ場だけです。"
+          }
+        }
+      }
+    },
+    "access.Exit Glacier is reached by road from Seward. The fjords themselves are seen by boat or plane.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exit Glacier erreichst du über die Straße ab Seward. Die Fjorde selbst siehst du vom Boot oder Flugzeug aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exit Glacier is reached by road from Seward. The fjords themselves are seen by boat or plane."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Exit Glacier se llega por carretera desde Seward. Los fiordos solo se ven en barco o avión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exit Glacier est accessible par la route depuis Seward. Les fjords eux-mêmes se découvrent en bateau ou en avion."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exit GlacierへはSewardから道路で行けます。フィヨルドそのものは、ボートか飛行機から見ます。"
+          }
+        }
+      }
+    },
+    "access.Ferry or seaplane only, mid-May to September. Closed Nov 1 to Apr 15. Night skies mean staying on the island.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur per Fähre oder Wasserflugzeug, Mitte Mai bis September. Vom 1. November bis 15. April geschlossen. Nachthimmel heißt hier: auf der Insel übernachten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferry or seaplane only, mid-May to September. Closed Nov 1 to Apr 15. Night skies mean staying on the island."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo en ferry o hidroavión, de mediados de mayo a septiembre. Cerrado del 1 de noviembre al 15 de abril. Para ver el cielo nocturno hay que quedarse en la isla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uniquement en ferry ou en hydravion, de mi-mai à septembre. Fermé du 1er novembre au 15 avril. Le ciel nocturne suppose de rester sur l’île."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フェリーか水上飛行機でしか行けません。運航は5月中旬から9月までで、11月1日から4月15日までは閉鎖されます。夜空を見るには島に泊まる必要があります。"
+          }
+        }
+      }
+    },
+    "access.Mainland grounds close at 5:30 p.m. Seeing the night sky here means a boat and island camping.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Gelände auf dem Festland schließt um 17:30 Uhr. Den Nachthimmel siehst du hier nur mit Boot und beim Zelten auf einer Insel."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mainland grounds close at 5:30 p.m. Seeing the night sky here means a boat and island camping."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las áreas en tierra firme cierran a las 5:30 p. m. Para ver el cielo nocturno aquí hay que ir en barco y acampar en una isla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les zones sur la terre ferme ferment à 17 h 30. Voir le ciel nocturne ici suppose un bateau et un camping sur une île."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本土側の敷地は午後5時30分に閉まります。ここで夜空を見るには、ボートで渡って島でキャンプする必要があります。"
+          }
+        }
+      }
+    },
+    "access.No road leads to Glacier Bay. Fly or ferry to Gustavus, then camp or stay at the lodge in Bartlett Cove.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Straße führt zur Glacier Bay. Flieg oder nimm die Fähre nach Gustavus und zelte dann oder übernachte in der Lodge in Bartlett Cove."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No road leads to Glacier Bay. Fly or ferry to Gustavus, then camp or stay at the lodge in Bartlett Cove."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún camino llega a Glacier Bay. Viaja en avión o ferry a Gustavus y luego acampa o quédate en el albergue de Bartlett Cove."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune route ne mène à Glacier Bay. Rejoignez Gustavus en avion ou en ferry, puis campez ou logez au lodge de Bartlett Cove."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glacier Bayへ続く道路はありません。飛行機かフェリーでGustavusへ行き、Bartlett Coveでキャンプするか、ロッジに泊まります。"
+          }
+        }
+      }
+    },
+    "access.No roads enter the park. Fly in by air taxi, or hike in from the Dalton Highway, and camp in the backcountry.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Straße führt in den Park. Flieg mit einem Lufttaxi hinein oder wandere vom Dalton Highway aus und zelte im Hinterland."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No roads enter the park. Fly in by air taxi, or hike in from the Dalton Highway, and camp in the backcountry."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún camino entra al parque. Llega en taxi aéreo, o a pie desde la Dalton Highway, y acampa en zonas remotas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune route n’entre dans le parc. Venez en avion-taxi, ou à pied depuis la Dalton Highway, et campez en pleine nature."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公園に入る道路はありません。エアタクシーで飛ぶか、Dalton Highwayから歩いて入り、バックカントリーでキャンプします。"
+          }
+        }
+      }
+    },
+    "access.No roads reach the park. Fly from Kotzebue or Bettles by air taxi; the night sky means backcountry camping.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Straße erreicht den Park. Flieg mit einem Lufttaxi ab Kotzebue oder Bettles; Nachthimmel heißt hier: Zelten im Hinterland."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No roads reach the park. Fly from Kotzebue or Bettles by air taxi; the night sky means backcountry camping."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún camino llega al parque. Vuela en taxi aéreo desde Kotzebue o Bettles; para ver el cielo nocturno hay que acampar en zonas remotas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune route n’atteint le parc. Venez en avion-taxi depuis Kotzebue ou Bettles ; le ciel nocturne suppose de camper en pleine nature."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公園まで通じる道路はありません。KotzebueかBettlesからエアタクシーで飛びます。夜空を見るにはバックカントリーでのキャンプになります。"
+          }
+        }
+      }
+    },
+    "access.Not on the road system; most visitors arrive by small plane. Overnight means a lodge or backcountry camping.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht ans Straßennetz angebunden; die meisten kommen mit dem Kleinflugzeug. Übernachten heißt Lodge oder Zelten im Hinterland."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not on the road system; most visitors arrive by small plane. Overnight means a lodge or backcountry camping."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tiene acceso por carretera; la mayoría llega en avioneta. Pasar la noche significa un albergue o acampar en zonas remotas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors du réseau routier ; la plupart des visiteurs arrivent en petit avion. Passer la nuit suppose un lodge ou un camping en pleine nature."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "道路網から外れていて、ほとんどの人は小型機で訪れます。夜を過ごすには、ロッジかバックカントリーでのキャンプになります。"
+          }
+        }
+      }
+    },
+    "access.One road entrance. In summer, private cars may drive only to Savage River, Mile 15 of the park road.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Straßenzufahrt. Im Sommer dürfen Privatautos nur bis Savage River fahren, Meile 15 der Parkstraße."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One road entrance. In summer, private cars may drive only to Savage River, Mile 15 of the park road."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sola entrada por carretera. En verano, los autos particulares solo llegan hasta Savage River, en la milla 15 del camino del parque."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une seule entrée par la route. En été, les voitures particulières ne peuvent aller que jusqu’à Savage River, au mile 15 de la route du parc."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "道路の入口は1か所です。夏の間、自家用車で走れるのは公園道路の15マイル地点、Savage Riverまでです。"
+          }
+        }
+      }
+    },
+    "access.Reached by flights to Pago Pago on Tutuila; smaller flights continue to Ofu and Taʻū. Plan travel early.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreichbar mit Flügen nach Pago Pago auf Tutuila; kleinere Flüge gehen weiter nach Ofu und Taʻū. Plane die Reise früh."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reached by flights to Pago Pago on Tutuila; smaller flights continue to Ofu and Taʻū. Plan travel early."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se llega en vuelos a Pago Pago, en Tutuila; vuelos más pequeños continúan a Ofu y Taʻū. Planea el viaje con anticipación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessible par des vols vers Pago Pago, sur Tutuila ; de plus petits vols continuent vers Ofu et Taʻū. Organisez le voyage tôt."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TutuilaのPago Pagoへの便で行き、OfuとTaʻūへはさらに小さな便が続きます。早めに旅行の計画を立ててください。"
+          }
+        }
+      }
+    },
+    "access.Reached by passenger ferry or car barge from St. Thomas. Camping is only at Cinnamon Bay, by reservation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreichbar mit der Personenfähre oder der Autofähre ab St. Thomas. Zelten nur in Cinnamon Bay, mit Reservierung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reached by passenger ferry or car barge from St. Thomas. Camping is only at Cinnamon Bay, by reservation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se llega en ferry de pasajeros o en barcaza para autos desde St. Thomas. Solo se acampa en Cinnamon Bay, con reservación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessible par ferry pour passagers ou par barge à voitures depuis St. Thomas. Le camping n’est possible qu’à Cinnamon Bay, sur réservation."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "St. Thomasから旅客フェリーかカーフェリーで行きます。キャンプできるのはCinnamon Bayだけで、予約が必要です。"
+          }
+        }
+      }
+    },
+    "access.Reached by small plane or boat from King Salmon. Brooks Camp campground and lodge run June 1 to Sept 17.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreichbar per Kleinflugzeug oder Boot ab King Salmon. Campingplatz und Lodge in Brooks Camp sind vom 1. Juni bis 17. September geöffnet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reached by small plane or boat from King Salmon. Brooks Camp campground and lodge run June 1 to Sept 17."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se llega en avioneta o barco desde King Salmon. El campamento y el albergue de Brooks Camp abren del 1 de junio al 17 de septiembre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessible en petit avion ou en bateau depuis King Salmon. Le camping et le lodge de Brooks Camp sont ouverts du 1er juin au 17 septembre."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "King Salmonから小型機かボートで行きます。Brooks Campのキャンプ場とロッジの営業は6月1日から9月17日までです。"
+          }
+        }
+      }
+    },
+    "access.Reached only by boat from Ventura or Santa Barbara. Seeing the night sky means camping on an island.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur per Boot ab Ventura oder Santa Barbara erreichbar. Den Nachthimmel siehst du nur beim Zelten auf einer Insel."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reached only by boat from Ventura or Santa Barbara. Seeing the night sky means camping on an island."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se llega en barco desde Ventura o Santa Bárbara. Para ver el cielo nocturno hay que acampar en una isla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessible uniquement en bateau depuis Ventura ou Santa Barbara. Voir le ciel nocturne suppose de camper sur une île."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VenturaかSanta Barbaraからボートでしか行けません。夜空を見るには、島でキャンプする必要があります。"
+          }
+        }
+      }
+    },
+    "access.SR 20 crosses the park but usually closes past Ross Dam Trailhead, November to April. Stehekin has no road in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die SR 20 führt durch den Park, ist aber von November bis April hinter dem Ross Dam Trailhead meist gesperrt. Nach Stehekin führt keine Straße."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SR 20 crosses the park but usually closes past Ross Dam Trailhead, November to April. Stehekin has no road in."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La SR 20 cruza el parque, pero suele cerrar más allá de Ross Dam Trailhead de noviembre a abril. A Stehekin no llega ningún camino."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La SR 20 traverse le parc mais est en général fermée au-delà de Ross Dam Trailhead, de novembre à avril. Aucune route ne mène à Stehekin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SR 20が公園を横切っていますが、11月から4月はたいていRoss Dam Trailheadより先が閉鎖されます。Stehekinへ通じる道路はありません。"
+          }
+        }
+      }
+    },
+    "access.Two long gravel roads reach the park, McCarthy and Nabesna. There is no fuel along either.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei lange Schotterstraßen führen in den Park, nach McCarthy und nach Nabesna. An keiner gibt es eine Tankstelle."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two long gravel roads reach the park, McCarthy and Nabesna. There is no fuel along either."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos largos caminos de grava llegan al parque, McCarthy y Nabesna. No hay combustible en ninguno de los dos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deux longues routes de gravier mènent au parc, McCarthy et Nabesna. Aucune n’a de station-service."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公園へはMcCarthyとNabesnaへの2本の長い砂利道で行けます。どちらの道沿いにも給油所はありません。"
+          }
+        }
+      }
+    },
+    "access.Visitor centers are reachable by car. Nearly every campsite is reached by boat.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Besucherzentren sind mit dem Auto erreichbar. Fast jeder Zeltplatz ist nur per Boot erreichbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visitor centers are reachable by car. Nearly every campsite is reached by boat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los centros de visitantes tienen acceso en auto. Casi todos los campamentos se alcanzan en barco."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les centres d’accueil sont accessibles en voiture. Presque tous les emplacements de camping se rejoignent en bateau."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビジターセンターへは車で行けます。ほぼすべてのキャンプサイトへはボートで行きます。"
           }
         }
       }
@@ -20527,6 +21442,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "ほぼ天頂"
+          }
+        }
+      }
+    },
+    "night.Park closes at night": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Park schließt nachts"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Park closes at night"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El parque cierra de noche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le parc ferme la nuit"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公園は夜間に閉まります"
           }
         }
       }

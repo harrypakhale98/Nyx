@@ -84,11 +84,25 @@ nonisolated enum NightVisionSchedule {
     /// The three choices, as Settings sets them. At dusk takes effect at once.
     static func choose(_ mode: NightVisionMode, model: PlanModel, defaults: UserDefaults = SharedSettings.defaults) {
         defaults.removeObject(forKey: NightVisionMode.heldKey)
+        FieldPrior.drop(defaults)
         defaults.set(mode == .dusk, forKey: NightVisionMode.atDuskKey)
-        if mode == .dusk { apply(model, defaults: defaults) } else { defaults.set(mode == .on, forKey: NightLook.nightVisionKey) }
+        guard mode == .dusk else {
+            defaults.set(mode == .on, forKey: NightLook.nightVisionKey)
+            StargazingFocus.chosen(mode == .on, defaults)
+            return
+        }
+        if let plan = apply(model, defaults: defaults)?.plan { StargazingFocus.chosen(plan.on, letsGo: false, defaults) }
+    }
+    /// Puts night vision back where Nyx was closed with field mode open, once that night is over: at launch and
+    /// each time Nyx comes forward (opened and closed before sunset, at once). While the night runs the red stays, for eyes used to the dark. At dusk
+    /// decides by the Sun instead, where it has one; a Stargazing Focus holding red keeps it.
+    static func settle(_ model: PlanModel, defaults: UserDefaults = SharedSettings.defaults, now: Date = .now) {
+        guard !FieldPresenter.isOpen(in: nil), let earlier = FieldPrior.due(now: now, defaults), !StargazingFocus.holdsNightVision(defaults) else { return }
+        let dusk = plan(model, defaults: defaults, now: now).flatMap { $0.polar || $0.held ? nil : $0.on }
+        let on = dusk ?? earlier
+        if defaults.bool(forKey: NightLook.nightVisionKey) != on { NightVisionFollowers.write(on, byHand: false, defaults: defaults) }
     }
     private static func redHeldElsewhere(_ defaults: UserDefaults, now: Date) -> Bool {
-        let openSky = (defaults.dictionary(forKey: OpenSkyPrior.key)?["at"] as? Double).map { abs(now.timeIntervalSince1970-$0) < OpenSkyPrior.lifetime } ?? false
-        return openSky || FieldPresenter.isOpen(in: nil) || StargazingFocus.holdsNightVision(defaults)
+        FieldPrior.holds(now: now, defaults) || FieldPresenter.isOpen(in: nil) || StargazingFocus.holdsNightVision(defaults)
     }
 }

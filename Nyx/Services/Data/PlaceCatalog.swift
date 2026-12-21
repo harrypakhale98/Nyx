@@ -68,14 +68,17 @@ nonisolated struct PlaceCatalog: Sendable {
         return zip(places, terms).compactMap { place, terms in terms.rank(needle).map { (place,$0) } }
     }
     /// A place's name (and short name and aliases), region and country (in the reader's language), folded once.
-    /// A place shown in the app's language is found by its English name and region too (`Place.searchNames`).
+    /// A place shown in the app's language is found by its English name and region too (`Place.searchNames`),
+    /// and one in the US by its states' names, as the national parks are (`USStates.tier`).
     nonisolated struct Terms: Sendable {
         let names: [String]
         let others: [String]
+        let states: [String]
         init(_ place: Park, locale: Locale = .current) {
             names=Array(Set(place.searchNames+(Park.aliases[place.id] ?? [])).map(Park.folded).filter { !$0.isEmpty }).sorted()
             let country=place.countryCode.isEmpty ? nil : locale.localizedString(forRegionCode: place.countryCode)
-            others=(place.searchRegions+(country.map { [$0] } ?? [])).map(Park.folded).filter { !$0.isEmpty }
+            states=place.searchStates
+            others=((states.isEmpty ? place.searchRegions : [])+(country.map { [$0] } ?? [])).map(Park.folded).filter { !$0.isEmpty }
         }
         /// 0 the whole name, 1 a name beginning with the query, 2 a word of the name beginning with it,
         /// 3 the name containing it; 4 to 7 the same for the region or country; nil for no match.
@@ -87,7 +90,8 @@ nonisolated struct PlaceCatalog: Sendable {
                 if terms.contains(where: { $0.contains(needle) }) { return 3 }
                 return nil
             }
-            return tier(names) ?? tier(others).map { $0+4 }
+            let region=[USStates.tier(needle, in: states), tier(others)].compactMap { $0 }.min()
+            return tier(names) ?? region.map { $0+4 }
         }
     }
 }

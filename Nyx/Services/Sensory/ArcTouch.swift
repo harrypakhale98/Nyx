@@ -113,11 +113,15 @@ nonisolated enum ArcTouch {
     /// The time and the sky alone, for the label beside the finger.
     static func caption(_ column: Column, night: Night) -> String {
         let rounded=Date(timeIntervalSince1970: (column.date.timeIntervalSince1970/300).rounded()*300)
-        let time=night.park.time(rounded)
-        switch column.sky {
-        case .darkness: return column.moonUp ? String(localized: "\(time). True darkness. Moon up.") : String(localized: "\(time). True darkness. Moon down.")
-        case .twilight: return column.moonUp ? String(localized: "\(time). Twilight. Moon up.") : String(localized: "\(time). Twilight.")
-        case .sunUp: return String(localized: "\(time). Sun up.")
+        return caption(column, time: night.park.time(rounded))
+    }
+    /// With the time as the reader's region writes it, which may end in a full stop of its own ("2:14 a.m.").
+    static func caption(_ column: Column, time: String) -> String {
+        let said: String = switch column.sky {
+        case .darkness: column.moonUp ? String(localized: "\(time). True darkness. Moon up.") : String(localized: "\(time). True darkness. Moon down.")
+        case .twilight: column.moonUp ? String(localized: "\(time). Twilight. Moon up.") : String(localized: "\(time). Twilight.")
+        case .sunUp: String(localized: "\(time). Sun up.")
         }
+        return Sentences.oneStop(said)
     }
 }

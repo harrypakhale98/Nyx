@@ -345,9 +345,11 @@ struct ParksMapView: View {
                 } else if map.darkest.isEmpty {
                     Text("No places in this part of the map. Choose another area above.").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
                 }
+                let last=NightPlanner.partedAtNight(map.darkest.prefix(5).compactMap { byID[$0.id] }) { $0 }.last.first?.id
                 VStack(spacing:0) {
                     ForEach(Array(map.darkest.prefix(5))) { mark in
                         if let park=byID[mark.id] {
+                            if park.id==last { ListedLastHeading() }
                             // A real button around real text, so its words wrap and are measured as they read; it speaks the map's label.
                             Button { open(park) } label:{ row(mark,park:park) }.buttonStyle(.plain).hoverEffect(.highlight).draggable(park)
                                 .accessibilityLabel(mark.label)
@@ -432,7 +434,7 @@ struct ParksMapView: View {
                 if park.rowLocality.isEmpty { Text(verbatim:model.night(park).bandWithBasis) }
                 else { Text("\(park.rowLocality) · \(model.night(park).bandWithBasis)") }
             }.font(.subheadline).foregroundStyle(palette.muted)
-            if let closure=mark.closure { ClosureLabel(closure) }
+            AccessLabels(lines:AccessLine.lines(park,closure:mark.closure))
         }.multilineTextAlignment(.leading).frame(maxWidth:.infinity,alignment:.leading)
         return Group {
             if typeSize.isAccessibilitySize {
@@ -459,7 +461,12 @@ struct WrappingMenuPicker<Value: Hashable, Options: View>: View {
     /// The wrapping label at every size, for a choice whose words may be long.
     var wraps = false
     @ViewBuilder let options: () -> Options
+    /// What Voice Control answers to: the title, which may be written nowhere, and the choice the button shows.
+    var inputNames: [Text] { [Text(title),Text(current)] }
     var body: some View {
+        control.accessibilityLabel(title).accessibilityValue(current).accessibilityInputLabels(inputNames)
+    }
+    @ViewBuilder private var control: some View {
         if wraps || typeSize.isAccessibilitySize {
             Menu {
                 Picker(title,selection:selection) { options() }.pickerStyle(.inline)
@@ -470,10 +477,9 @@ struct WrappingMenuPicker<Value: Hashable, Options: View>: View {
                 }
                 .foregroundStyle(.tint).frame(minHeight:44,alignment:.leading).contentShape(Rectangle())
             }
-            .accessibilityLabel(title).accessibilityValue(current)
         } else {
-            Picker(title,selection:selection) { options() }.pickerStyle(.menu).labelsHidden().fixedSize()
-                .accessibilityLabel(title)
+            // No label of its own: a hidden one is still spoken, and the title was heard twice.
+            Picker(selection:selection) { options() } label:{ EmptyView() }.pickerStyle(.menu).labelsHidden().fixedSize()
         }
     }
 }

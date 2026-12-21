@@ -98,7 +98,7 @@ import Testing
     }
     /// "Best" never stands on a Poor night (Kenai Fjords, 2026-12-19: the best five in a row were 61, 53, 10,
     /// 13 and 14). The ring is two to five nights in a row, none under 40, with the highest total; the longer
-    /// run, then the earlier, on a tie.
+    /// run, then the earlier, on a tie. Where two nights in a row are Good or better, only such nights are ringed.
     struct Ringing:Sendable { let scores:[Int], ringed:[Int] }
     nonisolated static let ringings:[Ringing]=[
         Ringing(scores:[61,53,10,13,14,12,11,10,9,8],ringed:[0,1]),
@@ -111,6 +111,15 @@ import Testing
         // A forecast with fewer than five nights left still names its own.
         Ringing(scores:[90,90,90,90],ringed:[0,1,2,3]),
         Ringing(scores:[70,80],ringed:[0,1]),
+        // Two Good nights in a row: a Fair night at an end is left out, though it would raise the total.
+        Ringing(scores:[45,53,61,68,67],ringed:[2,3,4]),
+        Ringing(scores:[59,60,60,59],ringed:[1,2]),
+        // And they come before a longer run of Fair nights that totals more.
+        Ringing(scores:[58,58,58,58,58,20,61,60],ringed:[6,7]),
+        // A lone fine night beside Fair ones does not make a run of Good nights, so the Good pair carries the ring.
+        Ringing(scores:[42,89,43,20,25,37,36,61,60,51],ringed:[7,8]),
+        // With one Good night and no second beside it, the highest total with no Poor night, as before.
+        Ringing(scores:[45,50,72,50,45,41,30,20,10,9],ringed:[0,1,2,3,4]),
     ]
     @Test(arguments:ringings) func theBestStretchHoldsNoPoorNight(_ example:Ringing) throws {
         let kefj=try park("kefj"), first=TripDay(year:2026,month:12,day:1)
@@ -118,6 +127,34 @@ import Testing
         let stretch=CalendarView.stretch(nights,month:nights,after:nights[0].id)
         #expect(stretch.kind == .best && stretch.inMonth)
         #expect(stretch.nights.map(\.id)==example.ringed.map { nights[$0].id })
+    }
+    /// Two thousand made-up forecasts against the rule written out plainly: two to five nights in a row, never
+    /// Poor, no night below Good where two Good nights come in a row, and no such run totals more.
+    @Test func theBestStretchHoldsOnlyGoodNightsWhereTwoComeInARow() throws {
+        let kefj=try park("kefj"), first=TripDay(year:2026,month:12,day:1)
+        let base=(0..<10).map { night(kefj,first.adding($0),score:0,illumination:0.6,forecast:true) }
+        var seed:UInt64=20_261_219
+        func next()->Int { seed=seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407; return Int(seed>>33)%100 }
+        var good=0, fair=0, none=0
+        for _ in 0..<2_000 {
+            let scores=(0..<10).map { _ in next() }
+            let nights=zip(base,scores).map { Night(park:kefj,sky:$0.sky,score:DarknessScore(value:$1,moonPoints:40,cloudPoints:25,bortlePoints:20,lengthPoints:15),cloudCover:10,forecastUpdated:$0.id) }
+            func most(_ floor:Int)->Int? {
+                var top:Int?
+                for start in 0..<10 { for end in (start+1)..<min(10,start+5) where end>start {
+                    let run=scores[start...end]
+                    if run.allSatisfy({ $0>=floor }) { top=max(top ?? 0,run.reduce(0,+)) }
+                } }
+                return top
+            }
+            let ring=CalendarView.stretch(nights,month:nights,after:nights[0].id).nights.map(\.score.value)
+            let expected=most(60) ?? most(40)
+            #expect(ring.reduce(0,+)==(expected ?? 0),"\(scores)")
+            #expect(expected==nil ? ring.isEmpty : (2...5).contains(ring.count),"\(scores)")
+            #expect(ring.allSatisfy { $0>=(most(60)==nil ? 40 : 60) },"\(scores)")
+            if most(60) != nil { good+=1 } else if expected != nil { fair+=1 } else { none+=1 }
+        }
+        #expect(good>100 && fair>100 && none>10,"\(good) \(fair) \(none)")
     }
     /// The run keeps at least one night in the month shown, however fine the nights beyond it are.
     @Test func theBestStretchTouchesTheMonth() throws {
@@ -161,6 +198,17 @@ import Testing
         #expect(CalendarView.apart(best:tied[0],from:ring)==nil)
         let higher=month([90,20,85,85,85,85,85])
         #expect(CalendarView.apart(best:higher[0],from:CalendarView.stretch(higher,month:higher,after:higher[0].id)) != nil)
+        // A lone 89 beside Fair nights, left out for two modest Good ones, gets its reason too.
+        let alone="The stretch is the best run of nights; one night alone scores higher."
+        let lone=month([42,89,43,20,25,37,36,61,60,51]), pair=CalendarView.stretch(lone,month:lone,after:lone[0].id)
+        let best=try #require(NightPlanner.best(lone))
+        #expect(best.id==lone[1].id && pair.nights.map(\.score.value)==[61,60])
+        #expect(CalendarView.apart(best:best,from:pair,monthEnd:lone[9].id)==alone)
+        // At the month's end a finer run can sit just past it: the stretch is then only this month's best.
+        let end=month([61,60,45,90,90,90]), ours=CalendarView.stretch(end,month:Array(end[0..<3]),after:end[0].id)
+        #expect(ours.nights.map(\.score.value)==[61,60])
+        #expect(CalendarView.apart(best:end[3],from:ours,monthEnd:end[2].id)=="The stretch is this month's best run of nights; the best night is in the next month.")
+        #expect(CalendarView.apart(best:end[3],from:ours,monthEnd:end[5].id)==alone)
     }
     @Test func beyondTheForecastTheRingMarksTheDarkestMoon() throws {
         let jotr=try park("jotr"), first=TripDay(year:2026,month:11,day:1)
@@ -275,16 +323,42 @@ import Testing
         #expect(CalendarView.apart(best:night(jotr,first.adding(12),score:90,illumination:0.6,forecast:true),from:best)=="The stretch is the best run of nights; one night alone scores higher.")
     }
     /// The accessibility-size list draws no ring, dots, fills or streaks, so its key and stretch lines
-    /// never describe them; the grid's key still does.
+    /// never describe them.
     @Test func theListKeyDescribesOnlyWhatTheListShows() throws {
         let jotr=try park("jotr"), first=TripDay(year:2026,month:11,day:1)
         let nights=(0..<30).map { i in night(jotr,first.adding(i),score:70,illumination:(5...9).contains(i) ? 0.03 : 0.6,forecast:false) }
         let stretches=[CalendarView.stretch(nights,month:nights,after:nights[0].id),CalendarView.Stretch(kind:.best,nights:nights[0..<5],inMonth:true)]
-        let words=[CalendarView.legend(nights,list:true)]+stretches.compactMap { CalendarView.stretchNote($0,list:true) }
-        #expect(words.count==3)
+        let words=[CalendarView.listLegend(stretch:true),CalendarView.listLegend(stretch:false)]+stretches.compactMap { CalendarView.stretchNote($0) }
+        #expect(words.count==4)
         for line in words { for mark in ["ring","dot","streak","Half-filled","Hollow","Solid","shaded"] { #expect(!line.contains(mark),"\(line)") } }
-        #expect(stretches.compactMap { CalendarView.stretchNote($0) }.allSatisfy { $0.contains("the ring marks") || $0.hasPrefix("The ring marks") })
-        #expect(CalendarView.legend(nights).contains("the dot grows with it"))
+    }
+    /// The drawn key shows the marks the month draws and no others, each once, with what the marks cannot say under them.
+    @Test func theKeyDrawsOnlyTheMonthsOwnMarks() throws {
+        let jotr=try park("jotr"), first=TripDay(year:2026,month:11,day:1)
+        let clear=night(jotr,first,score:80,illumination:0.1,forecast:true), hollow=night(jotr,first.adding(20),score:40,illumination:0.6,forecast:false)
+        let overcast=Night(park:jotr,sky:clear.sky,score:clear.score,cloudCover:76,forecastUpdated:clear.forecastUpdated)
+        func marks(_ key:MarkKey)->[MarkKey.Mark] { key.rows.map(\.mark) }
+        let plain=MarkKey.make([clear],past:false,events:[],ring:nil,chosen:true,differentiate:false)
+        #expect(marks(plain)==[.score,.full] && plain.notes.isEmpty)
+        let all=MarkKey.make([clear,overcast,hollow,hollow],past:true,events:[.meteors,.eclipse],ring:.best,chosen:true,differentiate:true)
+        #expect(marks(all)==[.score,.full,.hollow,.star,.ring,.overcast,.shower,.eclipse])
+        #expect(all.rows.first { $0.mark == .ring }?.words==CalendarView.Stretch.Kind.best.title)
+        // How the stretch was chosen, in the list's words too; the list leaves it out where its panel says the stretch lies beyond the month.
+        #expect(all.notes.first==CalendarView.stretchNote(CalendarView.Stretch(kind:.best,nights:[clear],inMonth:true)))
+        #expect(CalendarView.stretchNote(CalendarView.Stretch(kind:.moon,nights:[clear],inMonth:false))==nil)
+        #expect(all.notes.count==4 && all.notes.contains("Past nights show their date alone."))
+        // How the ring was chosen is not said twice: the panel above may have said it.
+        #expect(MarkKey.make([clear],past:false,events:[],ring:.best,chosen:false,differentiate:false).notes.isEmpty)
+        // A month already past draws no marks of its own.
+        #expect(MarkKey.make([],past:true,events:[],ring:nil,chosen:true,differentiate:false)==MarkKey(rows:[],notes:["Past nights show their date alone."]))
+    }
+    /// With no stretch in the month no night says so, and the list's key does not send anyone looking for one.
+    @Test func theListKeyNamesAStretchOnlyWhenThereIsOne() throws {
+        let with=CalendarView.listLegend(stretch:true), without=CalendarView.listLegend(stretch:false)
+        #expect(with.contains("Nights in the stretch above say so."))
+        #expect(!without.contains("stretch"))
+        // Nothing else of the key goes with it.
+        #expect(without==with.replacingOccurrences(of:"Nights in the stretch above say so. ",with:""))
     }
     /// At accessibility sizes the month is a list: a basis caption is said in full on the first night that
     /// says it, and the nights after that would repeat it word for word give its short label instead.

@@ -20,7 +20,9 @@ nonisolated struct TonightMap: Sendable {
         let fill: NightFill
         /// The park's closure from the last park update, if any.
         let closure: String?
-        /// "Death Valley, 97, Pristine", then the cloud basis and any closure.
+        /// The park closes to the public every night (`Place.closesAtNight`).
+        let closesAtNight: Bool
+        /// "Death Valley, 97, Pristine", then the cloud basis, that the park closes every night, and any closure.
         let label: String
         /// The dot's radius in points before any scale, the night cell's own curve.
         var radius: Double { TonightMap.radius(score:score) }
@@ -31,7 +33,8 @@ nonisolated struct TonightMap: Sendable {
     /// Samoa, the Virgin Islands), each west to east, then everywhere else west to east.
     let marks: [Mark]
     /// The same marks ranked as every list ranks nights: score, then the darker measured sky. Darkest
-    /// means the sky alone, so a closure never moves a place down here; it is marked beside the score.
+    /// means the sky alone, so a closure never moves a place down here; it is marked beside the score. A
+    /// park that closes every night comes after every open one (`NightPlanner.openAtNightFirst`).
     let darkest: [Mark]
     /// How many places lay in view before a crowded map was thinned (`SkyMap.shown`).
     let inView: Int
@@ -49,9 +52,10 @@ nonisolated struct TonightMap: Sendable {
             guard let point=frame.point(park) else { return nil }
             var parts=[String(localized:"\(park.shortName), \(night.score.value), \(night.score.band.label)")]
             parts+=night.standaloneBasisLabels
+            if park.closesAtNight { parts.append(NightGate.line) }
             if let closure { parts.append(String(localized:"Closure: \(closure)")) }
             return (night,Mark(id:park.id,name:park.shortName,latitude:park.latitude,longitude:park.longitude,point:point,region:SkyMap.region(park) ?? .world,
-                               score:night.score.value,band:night.score.band,fill:night.basis.fill,closure:closure,label:Phrase.sentences(parts)))
+                               score:night.score.value,band:night.score.band,fill:night.basis.fill,closure:closure,closesAtNight:park.closesAtNight,label:Phrase.sentences(parts)))
         }
         marks=Self.geographic(built.map(\.1))
         darkest=built.sorted { NightPlanner.better($0.0,$1.0) }.map(\.1)
@@ -83,8 +87,13 @@ nonisolated struct TonightMap: Sendable {
     var summary: String {
         guard let best=darkest.first else { return String(localized:"No parks to show.") }
         let closed=marks.filter { $0.closure != nil }.count
-        var lines=[String(localized:"Map of \(marks.count) places by tonight's score. Darkest: \(best.name), \(best.score), \(best.band.label).")]
-        // The darkest place's closure is said with it, as beside every score.
+        // A national park in view is always drawn, however crowded the map (`SkyMap.pool`).
+        let outscored=TonightReach.outscoredByClosingPark((best.score,best.closesAtNight),places:marks.map { ($0.score,$0.closesAtNight) })
+        var lines=[outscored ? String(localized:"Map of \(marks.count) places by tonight's score. First choice: \(best.name), \(best.score), \(best.band.label).")
+            : String(localized:"Map of \(marks.count) places by tonight's score. Darkest: \(best.name), \(best.score), \(best.band.label).")]
+        // What stands in the way of the darkest place is said with it, as beside every score. One that
+        // closes every night leads only where no other place is in view.
+        if best.closesAtNight { lines.append(AccessLine.closesAtNight.spoken) }
         if let closure=best.closure { lines.append(Sentences.end(String(localized:"Closure: \(closure)"))) }
         if closed>0 { lines.append(String(localized:"\(closed) parks have a closure.")) }
         if inView>marks.count { lines.append(String(localized:"Showing \(marks.count) of \(inView) places in view, the darkest where they crowd together.")) }

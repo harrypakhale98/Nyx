@@ -50,21 +50,38 @@ nonisolated struct NightLookup: Sendable {
     private var tonightClock: Date { today ?? now }
     private var planner: NightPlanner { NightPlanner(forecasts: forecasts, details: details) }
 
-    /// A place by name: a curated park's exact short name, a spot's or catalogue place's exact name, then
-    /// the app's own park search (aliases included), then a spot or catalogue place whose name begins
-    /// with, or contains, the words asked. Never a place found only by its region or country.
+    /// A place by name: a curated park's exact short name, then, for a whole US state's name or code, only a
+    /// saved spot of exactly that name ("Georgia" is no Georgian Bay, "Maryland" no park in Australia, "UT" no
+    /// Utría; `inState` offers that state's places instead); a spot's or catalogue place's exact name, then
+    /// a park whose name or an alias contains the words asked, then a spot or catalogue place whose name
+    /// begins with, or contains, them. Never a place found only by its region, state or country.
     func park(named name: String) -> Park? {
         let folded=Park.folded(name)
         // An empty name matches every park in search; here it must match none.
         guard !folded.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
         func exact(_ park: Park) -> Bool { Park.folded(park.shortName)==folded || Park.folded(park.name)==folded }
         if let park=parks.first(where: exact) { return park }
+        if USStates.isState(folded: folded) { return others.first { $0.id.hasPrefix(Park.spotPrefix) && exact($0) } }
         // The cached search terms narrow the world first, so only a few names are folded per question.
-        let named=others.filter { $0.matches(folded: folded) }
+        let named=others.filter { $0.isNamed(folded: folded) }
         if let place=named.first(where: exact) { return place }
-        if let park=parks.first(where: { $0.matches(folded: folded) }) { return park }
+        if let park=parks.first(where: { $0.isNamed(folded: folded) }) { return park }
         return named.first { Park.folded($0.shortName).hasPrefix(folded) || Park.folded($0.name).hasPrefix(folded) }
             ?? named.first { Park.folded($0.name).contains(folded) }
+    }
+    /// The places to offer when the words are a whole US state's name, or its code in capitals ("ME" is Maine,
+    /// "me" the person asking), and no one place: Tonight's rule for a US starting point
+    /// (`TonightReach.candidates`), so its national parks where one is open at night, else every place there.
+    /// Every place there too where only one of its parks is open at night: asked about Idaho, Yellowstone would hide
+    /// Craters of the Moon, and in New Mexico Carlsbad Caverns, beside White Sands (closed every night), would hide
+    /// Chaco. Empty for anything else, and for a state with none.
+    func inState(named name: String) -> [Park] {
+        let folded=Park.folded(name), written=name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard USStates.isState(folded: folded), folded.count>2 || USStates.names[written] != nil, park(named: name)==nil else { return [] }
+        let curated=Set(parks.map(\.id)), near=parks.filter { $0.isIn(state: folded) }
+        let every=near+others.filter { !curated.contains($0.id) && $0.isIn(state: folded) }
+        let offered=TonightReach.candidates(parks: near, places: every, originInUS: true)
+        return offered.filter { !$0.closesAtNight }.count==1 ? every : offered
     }
     /// Where a place is, for a "parks near" record: a curated park's state as before ("Arches, UT"),
     /// a place abroad's region and country in the reader's language ("Eifel, North Rhine-Westphalia, Germany").
@@ -97,6 +114,7 @@ nonisolated struct NightLookup: Sendable {
     }
     /// A record with the place's closure flag, else its safety flag, in Nyx's fixed words.
     private func flagged(_ record: String, at park: Park) -> String {
+        let record=park.closesAtNight ? Phrase.sentences([record, NightGate.line]) : record
         if closed.contains(park.id) { return Phrase.sentences([record, OnDeviceGuide.closureRecord]) }
         return endangered.contains(park.id) ? Phrase.sentences([record, OnDeviceGuide.dangerRecord]) : record
     }
@@ -137,20 +155,34 @@ nonisolated struct NightLookup: Sendable {
     func bestNights(park name: String, from first: String, nights: Int, limit: Int = 5) -> [String] {
         bestNightFacts(park: name, from: first, nights: nights, limit: limit).map(\.text)
     }
+    /// For a US state, the best night at each of its places, best first, so the answer can offer them.
+    /// A closure counts against its park there, as wherever a best night is picked across parks (`NightPlanner.closurePenalty`).
     func bestNightFacts(park name: String, from first: String, nights: Int, limit: Int = 5) -> [GuideFact] {
-        guard let park=park(named: name) else { return [GuideFact(text: Self.noMatch(name))] }
+        if let park=park(named: name) { return best(park, from: first, nights: nights, limit: limit).map(fact) }
+        let each=inState(named: name).compactMap { best($0, from: first, nights: nights, limit: 1).first }
+        guard !each.isEmpty else { return [GuideFact(text: Self.noMatch(name))] }
+        return NightPlanner.ranked(each, closures: Dictionary(closed.map { ($0, "") }, uniquingKeysWith: { a, _ in a })).prefix(limit).map(fact)
+    }
+    private func best(_ park: Park, from first: String, nights: Int, limit: Int) -> [Night] {
         // A named day is that day's night (never one already past); anything else is tonight.
         // Tonight named by its date goes the tonight way, so just after sunrise it is still the Tonight tab's night.
         let tonight=TripDay(park.currentNight(at: tonightClock), calendar: park.calendar)
-        let ranked=day(first, at: park).flatMap { $0 == tonight ? nil : $0 }.map { planner.bestNights([park], day: DateComponents(year: $0.year, month: $0.month, day: $0.day), count: min(30, max(1, nights)), now: now, limit: limit) }
+        return day(first, at: park).flatMap { $0 == tonight ? nil : $0 }.map { planner.bestNights([park], day: DateComponents(year: $0.year, month: $0.month, day: $0.day), count: min(30, max(1, nights)), now: now, limit: limit) }
             ?? planner.bestNights([park], from: tonightClock, count: min(30, max(1, nights)), now: now, limit: limit)
-        return ranked.map(fact)
+    }
+    /// One night's record for each of a state's places, darkest first by the sky alone, as parks near a town are.
+    private func nightFacts(_ places: [Park], on day: String, limit: Int) -> [GuideFact] {
+        NightPlanner.ranked(places.map { planner.night($0, on: night(day, at: $0), now: now) }).prefix(limit).map(fact)
     }
     func whatsUp(park name: String, on day: String) -> [String] {
         whatsUpFacts(park: name, on: day).map(\.text)
     }
+    /// For a US state, that night's record at each of its places, so the answer can offer them.
     func whatsUpFacts(park name: String, on day: String) -> [GuideFact] {
-        guard let park=park(named: name) else { return [GuideFact(text: Self.noMatch(name))] }
+        guard let park=park(named: name) else {
+            let offered=inState(named: name)
+            return offered.isEmpty ? [GuideFact(text: Self.noMatch(name))] : nightFacts(offered, on: day, limit: 5)
+        }
         let night=planner.night(park, on: night(day, at: park), now: now)
         let sky=WhatsUp(park: park, sky: night.sky, isTonight: night.id==park.currentNight(at: tonightClock), table: table,
                         aurora: AuroraForecast.item(aurora, park: park, sky: night.sky, now: now))
@@ -158,13 +190,22 @@ nonisolated struct NightLookup: Sendable {
             GuideFact(text: String(localized: "\(park.shortName); \(park.dayLabel(night.id)); \(item.spoken)"), place: park, night: night.id, line: item.spoken)
         }
     }
-    /// Where "near" is measured from: a park by its exact name, then a city or town from the
-    /// bundled list ("Denver", "Denver, CO"), then any park the app's search finds.
+    /// Where "near" is measured from: a park by its exact name, then a saved spot by its own ("Cabin" is never
+    /// Cabinda), then a city or town from the bundled list ("Denver", "Denver, CO"), then any park the app's search
+    /// finds. A place whose whole name was asked for comes before a town that only begins with it ("Kruger", not
+    /// Krugersdorp). Never a town for a US state's name or code (Montana, Bulgaria; "CA" as Cairo), but for those that are
+    /// first a city (`USStates.cities`).
     func origin(named name: String) -> (label: String, latitude: Double, longitude: Double)? {
         let folded=Park.folded(name)
-        if let park=parks.first(where: { Park.folded($0.shortName)==folded || Park.folded($0.name)==folded }) { return (park.shortName, park.latitude, park.longitude) }
-        if let place=StartingPlaces.named(name, in: places) { return (place.label, place.latitude, place.longitude) }
-        return park(named: name).map { ($0.shortName, $0.latitude, $0.longitude) }
+        func exact(_ park: Park) -> Bool { Park.folded(park.shortName)==folded || Park.folded(park.name)==folded }
+        func at(_ park: Park) -> (label: String, latitude: Double, longitude: Double) { (park.shortName, park.latitude, park.longitude) }
+        if let place=parks.first(where: exact) ?? others.first(where: { $0.id.hasPrefix(Park.spotPrefix) && exact($0) }) { return at(place) }
+        let city=USStates.cities[folded]
+        if !USStates.isState(folded: folded) || city != nil, let town=StartingPlaces.match(city ?? name, in: places) {
+            if !town.whole, let place=others.first(where: { $0.isNamed(folded: folded) && exact($0) }) { return at(place) }
+            return (town.place.label, town.place.latitude, town.place.longitude)
+        }
+        return park(named: name).map(at)
     }
     /// Parks and places within a straight-line radius of a starting park or town, darkest tonight first,
     /// as on Tonight: a closure never moves a place down the list, its line says so. Never a drive time. The radius and distances are in `system`'s unit: miles, or kilometres.
@@ -172,7 +213,12 @@ nonisolated struct NightLookup: Sendable {
         parksNearFacts(park: name, radius: asked, system: system, limit: limit).map(\.text)
     }
     func parksNearFacts(park name: String, radius asked: Int, system: SearchRadius.System = .init(), limit: Int = 6) -> [GuideFact] {
-        guard let origin=origin(named: name) else { return [GuideFact(text: String(localized: "No park, dark-sky place or town matched \"\(name.prefix(60))\"."))] }
+        guard let origin=origin(named: name) else {
+            // A US state: tonight at each of its places, with no distance, since there is no one point to measure from.
+            let offered=inState(named: name)
+            return offered.isEmpty ? [GuideFact(text: String(localized: "No park, dark-sky place or town matched \"\(name.prefix(60))\"."))]
+                : nightFacts(offered, on: "tonight", limit: limit)
+        }
         let radius=Self.toolRadius(asked, system)
         func inReach(_ places: [Park]) -> [(Park, Double)] {
             places.compactMap { park -> (Park, Double)? in
@@ -181,7 +227,7 @@ nonisolated struct NightLookup: Sendable {
             }
         }
         // Tonight's rule (`TonightReach`): from a US starting point with only US places in range, the
-        // national parks; otherwise every place in range, the darkest skies weighed first when there are many.
+        // national parks, where one is open at night; otherwise every place in range, the darkest skies weighed first when there are many.
         var near=inReach(parks)
         var shortlisted:(ranked:Int,of:Int)?
         if !others.isEmpty {
@@ -196,7 +242,8 @@ nonisolated struct NightLookup: Sendable {
             near=pool.compactMap { park in distances[park.id].map { (park, $0) } }
         }
         let tonight=Dictionary(near.map { ($0.0.id, planner.night($0.0, on: $0.0.currentNight(at: tonightClock), now: now)) }, uniquingKeysWith: { a, _ in a })
-        // Darkest first, by the sky alone as on Tonight: a closed park keeps its place and its record says it is closed.
+        // Darkest first, by the sky alone as on Tonight: a closed park keeps its place and its record says it
+        // is closed; one that closes every night comes last (`NightPlanner.openAtNightFirst`).
         let ranked=near.sorted { a, b in
             guard let x=tonight[a.0.id], let y=tonight[b.0.id] else { return a.1<b.1 }
             return NightPlanner.better(x, y)
@@ -204,7 +251,7 @@ nonisolated struct NightLookup: Sendable {
         // The nearest dark sky on the light map when what is in reach is bright or absent (`DarkerSky`,
         // Tonight's rule and words), as one more record: no name, no score, said as an estimate.
         let darker=DarkerSky.offer(from: (origin.latitude, origin.longitude), radiusMeters: radius*system.meters,
-                                   darkestInReach: near.map(\.0.bortleEstimate).min(), system: system, grid: grid, onLand: onLand).map { DarkerSky.record($0, from: origin.label, system: system) }
+                                   darkestInReach: DarkerSky.darkestInReach(near.map(\.0)), system: system, grid: grid, onLand: onLand).map { DarkerSky.record($0, from: origin.label, system: system) }
         let partial=shortlisted.map { String(localized: "Ranked from the \($0.ranked) places with the darkest skies nearest \(origin.label), of \($0.of) in reach.") }
         let farther=[partial, darker].compactMap { $0 }.map { GuideFact(text: $0) }
         guard !ranked.isEmpty else {
@@ -305,8 +352,10 @@ nonisolated extension NightLookup {
         guard let date=lookupDay(day, at: park(named: name)) else { return String(localized: "What's up · \(place) · tonight") }
         return String(localized: "What's up · \(place) · \(date)")
     }
-    /// "Parks near · Joshua Tree · within 200 mi", in the tool's unit, straight-line as the tool is.
+    /// "Parks near · Joshua Tree · within 200 mi", in the tool's unit, straight-line as the tool is. A US
+    /// state is answered by its places tonight, with no radius, so its line is "What's up · Montana · tonight".
     func parksNearLookup(park name: String, radius asked: Int, system: SearchRadius.System = .init()) -> String {
+        if origin(named: name)==nil, !inState(named: name).isEmpty { return whatsUpLookup(park: name, on: "tonight") }
         let place=origin(named: name)?.label ?? lookupName(name)
         return String(localized: "Parks near · \(place) · within \(SearchRadius.format(Self.toolRadius(asked, system), system))")
     }

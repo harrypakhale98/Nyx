@@ -45,9 +45,11 @@ nonisolated struct ClearWindow: Sendable, Equatable {
     }
     /// A night's best window from the hourly forecast it was scored on: mid and high cloud only at a
     /// summit above the inversion, else the clouds. One rule for the iPhone and the watch, which
-    /// holds the same forecast the iPhone handed over. Nil without a full forecast.
+    /// holds the same forecast the iPhone handed over. Nil without a full forecast, and at a park that
+    /// closes to the public every night (`Place.closesAtNight`): "Best window: 3:30 AM – 5:50 AM" reads
+    /// as advice to stand there, so its line, its arc and its spoken words all go.
     static func find(_ night: Night, forecast: Forecast?, layers: HourlySeries?) -> ClearWindow? {
-        guard night.score.hasForecast else { return nil }
+        guard night.score.hasForecast, !night.park.closesAtNight else { return nil }
         let window = night.sky.cloudWindow
         // The summit's layers combined as the score combines them (`HourlySeries.upperCloud`), invalid hours left out.
         let clouds = night.upperCloudOnly ? layers?.upperCloud ?? forecast : forecast

@@ -621,7 +621,7 @@ struct FieldEntry: View {
     var body: some View {
         VStack(spacing:6) {
             if FieldPresenter.supported {
-                Button { FieldPresenter.present(park:park,model:model,from:commands?.topController ?? SceneCommands.top(in:nil)) } label:{
+                Button { FieldPresenter.present(park:park,model:model,in:commands) } label:{
                     Label("I'm here tonight",systemImage:"scope").font(.headline).padding(.horizontal,10).frame(minHeight:44)
                 }
                 .secondaryAction()

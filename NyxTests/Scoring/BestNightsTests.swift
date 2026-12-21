@@ -60,7 +60,31 @@ import Testing
         #expect(spoken.contains(String(localized: "\(night.score.value), \(night.score.band.label)")))
         // No clouds counted at all: said so, so an estimate never sounds like a clear forecast.
         #expect(night.score.cloudPoints == nil && spoken.contains("Moon and darkness only"))
-        for label in night.standaloneBasisLabels { #expect(spoken.contains(label)) }
+        // In the words the row shows, never another name for the same thing.
+        #expect(spoken.contains(night.score.withBasis(night.park.dayLabel(night.id))))
+        #expect(!spoken.contains("Cloud forecast unavailable") && !spoken.contains("No cloud forecast yet"))
         #expect(spoken.contains(ClosureLine.spoken("Keys View Road closed")))
+        #expect(!spoken.contains(BestNightsInReach.closureNote))
+        #expect(BestNightsInReach.spoken(night, closure: "Keys View Road closed", lowered: true).contains(BestNightsInReach.closureNote))
+        // The row's note about a boat or a plane is said as well as shown.
+        let island = try #require(months(["drto"], from: start, count: 1).first?.first)
+        let note = try #require(island.park.boatOrPlaneNote)
+        #expect(BestNightsInReach.spoken(island, closure: nil).contains(note))
+        #expect(!spoken.contains("Getting there"))
+    }
+    /// A higher number below a lower one is explained beside it, and only there: in order, nothing is.
+    @Test func aPlaceLoweredByItsClosureSaysWhy() throws {
+        let start = Date(timeIntervalSince1970: 1_792_500_000)
+        let input = months(["jotr", "shen", "cuva"], from: start, count: 30)
+        let open = BestNightsInReach.make(input)
+        #expect(open.loweredByClosure == nil)
+        let leader = try #require(open.best), second = open.rows[1].best
+        try #require(leader.score.value > second.score.value)
+        let closed = BestNightsInReach.make(input, closures: [leader.park.id: "Main road closed"])
+        try #require(closed.best?.park.id != leader.park.id)
+        #expect(closed.loweredByClosure == leader.park.id)
+        // A closure that moves nothing past a lower number needs no words beside it.
+        let last = try #require(open.rows.last)
+        #expect(BestNightsInReach.make(input, closures: [last.id: "Main road closed"]).loweredByClosure == nil)
     }
 }

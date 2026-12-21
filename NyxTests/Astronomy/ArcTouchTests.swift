@@ -176,4 +176,21 @@ import Testing
         #expect(SkyArc.steppedHour(from: hours.last, by: 1, hours: hours, now: before) == hours.last)
         #expect(SkyArc.steppedHour(from: nil, by: 1, hours: [], now: before) == nil)
     }
+
+    /// In Spanish set to the United States a time ends in "a.m.": the sentence after it adds no second full stop.
+    @Test func aTimeThatEndsInAFullStopLeavesOne() throws {
+        let jotr = try park("jotr"), night = try night(jotr, "2026-12-20")
+        var clock = Date.FormatStyle(date: .omitted, time: .shortened, locale: Locale(identifier: "es_US"))
+        clock.timeZone = jotr.timeZone
+        var skies = Set<String>()
+        for column in ArcTouch.columns(night: night, window: ArcTouch.window(night)) {
+            let time = column.date.formatted(clock)
+            try #require(time.hasSuffix("m."), "\(time)")
+            let line = ArcTouch.caption(column, time: time)
+            #expect(line.hasPrefix(time+" ") && !line.contains(".."), "\(line)")
+            skies.insert("\(column.sky)\(column.moonUp)")
+            #expect(ArcTouch.caption(column, time: "2:14 AM").hasPrefix("2:14 AM. "))
+        }
+        #expect(skies.count > 1, "One kind of sky proves one sentence")
+    }
 }

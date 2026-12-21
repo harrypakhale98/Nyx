@@ -27,8 +27,7 @@ struct LongViewPage: View {
                     Text(park.shortName).font(.system(.largeTitle,design:.serif)).foregroundStyle(palette.ink).accessibilityAddTraits(.isHeader)
                     // A closure first, under the place's name, before any weekend is planned around it: these
                     // nights go into a calendar in one tap (`ClosureLabel`, as under every score).
-                    if let closure { ClosureLabel(closure,prominence:.hero,centered:false).hangingScrim().padding(.vertical,4) }
-                    else if let danger { DangerLabel(danger).padding(.vertical,4) }
+                    AccessLabels(lines:AccessLine.lines(park,closure:closure,danger:danger),prominence:.hero,centered:false,hangs:true).padding(.vertical,4)
                     Text(DarkWeekends.header(weekends ?? []))
                         .font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
                 }

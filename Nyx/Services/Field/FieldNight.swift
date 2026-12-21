@@ -129,7 +129,10 @@ nonisolated struct FieldNight: Sendable {
     /// True once the night shown is over: after sunrise; under the polar night, once true darkness
     /// ends; under the midnight sun, at local noon.
     func isOver(at now: Date) -> Bool { Self.isOver(sky, at: now) }
-    static func isOver(_ sky: SkyConditions, at now: Date) -> Bool { now>=(sky.sunrise ?? sky.darkEnd ?? sky.end) }
+    static func isOver(_ sky: SkyConditions, at now: Date) -> Bool { now>=ends(sky) }
+    /// Sunset; nil where the Sun has been down all day. Where it never sets no night begins before it is over.
+    static func begins(_ sky: SkyConditions) -> Date? { sky.sunset ?? (sky.state == .polarDay ? ends(sky) : nil) }
+    static func ends(_ sky: SkyConditions) -> Date { sky.sunrise ?? sky.darkEnd ?? sky.end }
 
     // MARK: Now
 

@@ -1856,6 +1856,42 @@
         }
       }
     },
+    "%@ · First choice within %@": {
+      "comment": "Over Tonight's answer, instead of \"Darkest within %@\", only when a park that closes at night scores higher on the same page. The place named leads the list but is not the darkest, so this says only that Nyx lists it first. The last placeholder is a distance. Keep it short: one small line. The first placeholder is the night.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Erste Wahl im Umkreis von %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · First choice within %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Primera opción a menos de %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Premier choix jusqu’à %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@以内の第一候補"
+          }
+        }
+      }
+    },
     "%@ · International Dark Sky Park": {
       "extractionState": "manual",
       "localizations": {
@@ -9121,6 +9157,42 @@
         }
       }
     },
+    "A saved place that closes at night gets none of these reminders: %@.": {
+      "comment": "Settings, under the reminder switches. The placeholder is a list of place names.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für einen gespeicherten Ort, der nachts schließt, gibt es keine dieser Erinnerungen: %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A saved place that closes at night gets none of these reminders: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un lugar guardado que cierra de noche no recibe ninguno de estos recordatorios: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un lieu enregistré qui ferme la nuit ne reçoit aucun de ces rappels : %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜間に閉まる保存した場所については、ここにあるリマインダーはどれも届きません：%@。"
+          }
+        }
+      }
+    },
     "A sky worth protecting": {
       "extractionState": "manual",
       "localizations": {
@@ -9824,37 +9896,38 @@
         }
       }
     },
-    "Access notes for parks a car cannot simply reach, by boat, plane or a limited road, come from each park's Getting there and directions pages on nps.gov, retrieved October 6, 2026. The trip planner leaves out parks reached only by boat or plane unless you include them. Schedules and seasons change; check with the park.": {
+    "Access notes for parks a car cannot simply reach, by boat, plane or a limited road, come from each park's Getting there and directions pages on nps.gov, retrieved October 6, 2026. The trip planner leaves out U.S. parks where the night sky takes a boat or plane unless you include them. Schedules and seasons change; check with the park.": {
+      "comment": "About the data, under Getting there.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Zugangshinweise für Parks, die man nicht einfach mit dem Auto erreicht, sondern per Boot, Flugzeug oder über eine eingeschränkte Straße, stammen von den Anreiseseiten („Getting there“, „Directions“) der einzelnen Parks auf nps.gov, abgerufen am 6. Oktober 2026. Die Reiseplanung lässt Parks, die nur per Boot oder Flugzeug erreichbar sind, aus, sofern du sie nicht einbeziehst. Fahrpläne und Saisonzeiten ändern sich; frag beim Park nach."
+            "value": "Die Zugangshinweise für Parks, die man nicht einfach mit dem Auto erreicht, sondern per Boot, Flugzeug oder über eine eingeschränkte Straße, stammen von den Anreiseseiten („Getting there“, „Directions“) der einzelnen Parks auf nps.gov, abgerufen am 6. Oktober 2026. Die Reiseplanung lässt US-Parks weg, in denen du für den Nachthimmel ein Boot oder Flugzeug brauchst, sofern du sie nicht einbeziehst. Fahrpläne und Saisonzeiten ändern sich; frag beim Park nach."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Access notes for parks a car cannot simply reach, by boat, plane or a limited road, come from each park's Getting there and directions pages on nps.gov, retrieved October 6, 2026. The trip planner leaves out parks reached only by boat or plane unless you include them. Schedules and seasons change; check with the park."
+            "value": "Access notes for parks a car cannot simply reach, by boat, plane or a limited road, come from each park's Getting there and directions pages on nps.gov, retrieved October 6, 2026. The trip planner leaves out U.S. parks where the night sky takes a boat or plane unless you include them. Schedules and seasons change; check with the park."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las notas de acceso de los parques a los que no se llega simplemente en auto, porque requieren barco, avión o un camino limitado, vienen de las páginas de cómo llegar e indicaciones de cada parque en nps.gov, consultadas el 6 de octubre de 2026. El planificador de viajes deja fuera los parques a los que solo se llega en barco o avión, a menos que los incluyas. Los horarios y las temporadas cambian; consulta con el parque."
+            "value": "Las notas de acceso de los parques a los que no se llega simplemente en auto, porque requieren barco, avión o un camino limitado, vienen de las páginas de cómo llegar e indicaciones de cada parque en nps.gov, consultadas el 6 de octubre de 2026. El planificador de viajes deja fuera los parques de EE. UU. donde hace falta un barco o un avión para ver el cielo nocturno, a menos que los incluyas. Los horarios y las temporadas cambian; consulta con el parque."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les notes d’accès des parcs qu’on ne rejoint pas simplement en voiture, par bateau, en avion ou par une route limitée, proviennent des pages Getting there et Directions de chaque parc sur nps.gov, consultées le 6 octobre 2026. Le planificateur de voyage laisse de côté les parcs accessibles uniquement par bateau ou en avion, sauf si vous les incluez. Les horaires et les saisons changent ; renseignez-vous auprès du parc."
+            "value": "Les notes d’accès des parcs qu’on ne rejoint pas simplement en voiture, par bateau, en avion ou par une route limitée, proviennent des pages Getting there et Directions de chaque parc sur nps.gov, consultées le 6 octobre 2026. Le planificateur de voyage laisse de côté les parcs des États-Unis où il faut un bateau ou un avion pour voir le ciel nocturne, sauf si vous les incluez. Les horaires et les saisons changent ; renseignez-vous auprès du parc."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "船、飛行機、通行が限られた道路でしか行けない公園のアクセス情報は、nps.govにある各公園の「Getting there」と道順のページから、2026年10月6日に取得したものです。旅の計画では、船か飛行機でしか行けない公園は、含めるように選ばない限り除外されます。運航スケジュールや季節は変わります。公園に確認してください。"
+            "value": "船、飛行機、通行が限られた道路でしか行けない公園のアクセス情報は、nps.govにある各公園の「Getting there」と道順のページから、2026年10月6日に取得したものです。旅の計画では、夜空を見るのに船か飛行機が必要な米国の公園は、含めるように選ばない限り除外されます。運航スケジュールや季節は変わります。公園に確認してください。"
           }
         }
       }
@@ -15127,7 +15200,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Woche am besten"
+            "value": "Beste der Woche"
           }
         },
         "en": {
@@ -15162,7 +15235,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Woche am besten: %@"
+            "value": "Beste der Woche: %@"
           }
         },
         "en": {
@@ -15197,7 +15270,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Woche am besten: %@ · %lld"
+            "value": "Beste der Woche: %@ · %lld"
           }
         },
         "en": {
@@ -15232,7 +15305,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Woche am besten: jede Nacht"
+            "value": "Beste der Woche: jede Nacht"
           }
         },
         "en": {
@@ -15244,13 +15317,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mejor de la semana: todas las noches"
+            "value": "Mejor de la semana: cada noche"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meilleure de la semaine : toutes les nuits"
+            "value": "Meilleure de la semaine : toutes"
           }
         },
         "ja": {
@@ -15267,7 +15340,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Woche am besten: heute Nacht"
+            "value": "Beste der Woche: heute Nacht"
           }
         },
         "en": {
@@ -15541,37 +15614,37 @@
         }
       }
     },
-    "Beyond the forecast, Nyx knows how cloudy each park's nights usually are in each month: ten years (2015 to 2024) of ERA5, a record of past weather rebuilt from observations, averaged over each night's true darkness at the park's coordinates. At Denali, Kenai Fjords and Great Sand Dunes, the forecasts and usual clouds are for the visitor center where the forecast is asked for (Denali Visitor Center, Exit Glacier Nature Center, Great Sand Dunes Visitor Center), while the Moon, the Sun and true darkness are worked out for the park's center. A month's value stands on its 15th and moves gradually to the next month's, so scores do not jump on the 1st. A night reads it at the nearest new moon, so the nights around one new moon share the same usual clouds and the Moon decides between them. Nights without a forecast are scored with these usual clouds and say so (\"No cloud forecast yet\"), so a park whose winter nights are mostly overcast does not tie a desert and a night nobody can forecast is never treated as clear. They also say how often nights in the month of that new moon are mostly clear (under 30% cloud). It is a long-term average, never a forecast. Contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015 to 2024 (Hersbach et al. 2020; DOI 10.24381/cds.adbb2d47), read from its hourly time series (DOI 10.24381/1cf1ad76; at Denali and Kenai Fjords, its monthly averages by hour of day, DOI 10.24381/cds.f17050d7) and averaged over each night's true darkness by Nyx. Licensed under CC BY 4.0. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.": {
+    "Beyond the forecast, Nyx knows how cloudy each park's nights usually are in each month: ten years (2015 to 2024) of ERA5, a record of past weather rebuilt from observations, averaged over each night's true darkness at the park's coordinates. At some parks with no viewing spot, the forecast is asked for at a visitor center or another named place in the park, and the usual clouds are for that place too; the Moon, the Sun and true darkness are worked out for the park's center. A month's value stands on its 15th and moves gradually to the next month's, so scores do not jump on the 1st. A night reads it at the nearest new moon, so the nights around one new moon share the same usual clouds and the Moon decides between them. Nights without a forecast are scored with these usual clouds and say so (\"No cloud forecast yet\"), so a park whose winter nights are mostly overcast does not tie a desert and a night nobody can forecast is never treated as clear. They also say how often nights in the month of that new moon are mostly clear (under 30% cloud). It is a long-term average, never a forecast. Contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015 to 2024 (Hersbach et al. 2020; DOI 10.24381/cds.adbb2d47), read from its hourly time series (DOI 10.24381/1cf1ad76; at Denali and Kenai Fjords, its monthly averages by hour of day, DOI 10.24381/cds.f17050d7) and averaged over each night's true darkness by Nyx. Licensed under CC BY 4.0. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jenseits der Vorhersage weiß Nyx, wie bewölkt die Nächte jedes Parks in jedem Monat üblicherweise sind: zehn Jahre (2015 bis 2024) ERA5, eine aus Beobachtungen rekonstruierte Aufzeichnung des vergangenen Wetters, gemittelt über die echte Dunkelheit jeder Nacht an den Koordinaten des Parks. In Denali, Kenai Fjords und Great Sand Dunes gelten Vorhersage und übliche Bewölkung für das Besucherzentrum, für das die Vorhersage abgefragt wird (Denali Visitor Center, Exit Glacier Nature Center, Great Sand Dunes Visitor Center), Mond, Sonne und echte Dunkelheit dagegen für die Mitte des Parks. Der Wert eines Monats gilt an seinem 15. und nähert sich schrittweise dem des nächsten Monats, damit die Werte am 1. nicht springen. Eine Nacht liest ihn beim nächstgelegenen Neumond ab, sodass die Nächte um einen Neumond dieselbe übliche Bewölkung teilen und der Mond zwischen ihnen entscheidet. Nächte ohne Vorhersage werden mit dieser üblichen Bewölkung bewertet und sagen das auch („Noch keine Wolkenvorhersage“), damit ein Park mit meist bedeckten Winternächten nicht mit einer Wüste gleichzieht und eine Nacht, die niemand vorhersagen kann, nie als klar gilt. Sie sagen auch, wie oft die Nächte im Monat dieses Neumonds überwiegend klar sind (unter 30 % Bewölkung). Es ist ein langjähriger Mittelwert, nie eine Vorhersage. Enthält veränderte Informationen des Copernicus Climate Change Service (2026), aus ERA5, 2015 bis 2024 (Hersbach et al. 2020; DOI 10.24381/cds.adbb2d47), gelesen aus seiner stündlichen Zeitreihe (DOI 10.24381/1cf1ad76; in Denali und Kenai Fjords aus seinen Monatsmitteln nach Tageszeit, DOI 10.24381/cds.f17050d7) und von Nyx über die echte Dunkelheit jeder Nacht gemittelt. Lizenziert unter CC BY 4.0. Weder die Europäische Kommission noch das ECMWF haften für die Verwendung der Copernicus-Informationen oder der darin enthaltenen Daten."
+            "value": "Jenseits der Vorhersage weiß Nyx, wie bewölkt die Nächte jedes Parks in jedem Monat üblicherweise sind: zehn Jahre (2015 bis 2024) ERA5, eine aus Beobachtungen rekonstruierte Aufzeichnung des vergangenen Wetters, gemittelt über die echte Dunkelheit jeder Nacht an den Koordinaten des Parks. In einigen Parks ohne Beobachtungsplatz wird die Vorhersage für ein Besucherzentrum oder einen anderen benannten Ort im Park abgefragt, und auch die übliche Bewölkung gilt für diesen Ort; Mond, Sonne und echte Dunkelheit werden für die Mitte des Parks berechnet. Der Wert eines Monats gilt an seinem 15. und nähert sich schrittweise dem des nächsten Monats, damit die Werte am 1. nicht springen. Eine Nacht liest ihn beim nächstgelegenen Neumond ab, sodass die Nächte um einen Neumond dieselbe übliche Bewölkung teilen und der Mond zwischen ihnen entscheidet. Nächte ohne Vorhersage werden mit dieser üblichen Bewölkung bewertet und sagen das auch („Noch keine Wolkenvorhersage“), damit ein Park mit meist bedeckten Winternächten nicht mit einer Wüste gleichzieht und eine Nacht, die niemand vorhersagen kann, nie als klar gilt. Sie sagen auch, wie oft die Nächte im Monat dieses Neumonds überwiegend klar sind (unter 30 % Bewölkung). Es ist ein langjähriger Mittelwert, nie eine Vorhersage. Enthält veränderte Informationen des Copernicus Climate Change Service (2026), aus ERA5, 2015 bis 2024 (Hersbach et al. 2020; DOI 10.24381/cds.adbb2d47), gelesen aus seiner stündlichen Zeitreihe (DOI 10.24381/1cf1ad76; in Denali und Kenai Fjords aus seinen Monatsmitteln nach Tageszeit, DOI 10.24381/cds.f17050d7) und von Nyx über die echte Dunkelheit jeder Nacht gemittelt. Lizenziert unter CC BY 4.0. Weder die Europäische Kommission noch das ECMWF haften für die Verwendung der Copernicus-Informationen oder der darin enthaltenen Daten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beyond the forecast, Nyx knows how cloudy each park's nights usually are in each month: ten years (2015 to 2024) of ERA5, a record of past weather rebuilt from observations, averaged over each night's true darkness at the park's coordinates. At Denali, Kenai Fjords and Great Sand Dunes, the forecasts and usual clouds are for the visitor center where the forecast is asked for (Denali Visitor Center, Exit Glacier Nature Center, Great Sand Dunes Visitor Center), while the Moon, the Sun and true darkness are worked out for the park's center. A month's value stands on its 15th and moves gradually to the next month's, so scores do not jump on the 1st. A night reads it at the nearest new moon, so the nights around one new moon share the same usual clouds and the Moon decides between them. Nights without a forecast are scored with these usual clouds and say so (\"No cloud forecast yet\"), so a park whose winter nights are mostly overcast does not tie a desert and a night nobody can forecast is never treated as clear. They also say how often nights in the month of that new moon are mostly clear (under 30% cloud). It is a long-term average, never a forecast. Contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015 to 2024 (Hersbach et al. 2020; DOI 10.24381/cds.adbb2d47), read from its hourly time series (DOI 10.24381/1cf1ad76; at Denali and Kenai Fjords, its monthly averages by hour of day, DOI 10.24381/cds.f17050d7) and averaged over each night's true darkness by Nyx. Licensed under CC BY 4.0. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains."
+            "value": "Beyond the forecast, Nyx knows how cloudy each park's nights usually are in each month: ten years (2015 to 2024) of ERA5, a record of past weather rebuilt from observations, averaged over each night's true darkness at the park's coordinates. At some parks with no viewing spot, the forecast is asked for at a visitor center or another named place in the park, and the usual clouds are for that place too; the Moon, the Sun and true darkness are worked out for the park's center. A month's value stands on its 15th and moves gradually to the next month's, so scores do not jump on the 1st. A night reads it at the nearest new moon, so the nights around one new moon share the same usual clouds and the Moon decides between them. Nights without a forecast are scored with these usual clouds and say so (\"No cloud forecast yet\"), so a park whose winter nights are mostly overcast does not tie a desert and a night nobody can forecast is never treated as clear. They also say how often nights in the month of that new moon are mostly clear (under 30% cloud). It is a long-term average, never a forecast. Contains modified Copernicus Climate Change Service information (2026), from ERA5, 2015 to 2024 (Hersbach et al. 2020; DOI 10.24381/cds.adbb2d47), read from its hourly time series (DOI 10.24381/1cf1ad76; at Denali and Kenai Fjords, its monthly averages by hour of day, DOI 10.24381/cds.f17050d7) and averaged over each night's true darkness by Nyx. Licensed under CC BY 4.0. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Más allá del pronóstico, Nyx sabe cuán nubladas suelen ser las noches de cada parque en cada mes: diez años (2015 a 2024) de ERA5, un registro del clima pasado reconstruido a partir de observaciones, promediados sobre la oscuridad total de cada noche en las coordenadas del parque. En Denali, Kenai Fjords y Great Sand Dunes, los pronósticos y la nubosidad habitual corresponden al centro de visitantes para el que se pide el pronóstico (Denali Visitor Center, Exit Glacier Nature Center, Great Sand Dunes Visitor Center), mientras que la Luna, el Sol y la oscuridad total se calculan para el centro del parque. El valor de cada mes rige el día 15 y avanza poco a poco hacia el del mes siguiente, así que los índices no saltan el día 1. Cada noche lo lee en la luna nueva más cercana, así que las noches en torno a una misma luna nueva comparten la misma nubosidad habitual y la Luna decide entre ellas. Las noches sin pronóstico se calculan con esta nubosidad habitual y lo indican (“Aún sin pronóstico de nubes”), para que un parque cuyas noches de invierno suelen estar cubiertas no empate con un desierto y una noche que nadie puede pronosticar nunca se trate como despejada. También indican con qué frecuencia las noches del mes de esa luna nueva están mayormente despejadas (menos del 30% de nubes). Es un promedio a largo plazo, nunca un pronóstico. Contiene información modificada del Servicio de Cambio Climático de Copernicus (2026), de ERA5, 2015 a 2024 (Hersbach et al. 2020; DOI 10.24381/cds.adbb2d47), leída de su serie horaria (DOI 10.24381/1cf1ad76; en Denali y Kenai Fjords, de sus promedios mensuales por hora del día, DOI 10.24381/cds.f17050d7) y promediada por Nyx sobre la oscuridad total de cada noche. Con licencia CC BY 4.0. Ni la Comisión Europea ni el ECMWF son responsables del uso que pueda hacerse de la información o los datos de Copernicus que contiene."
+            "value": "Más allá del pronóstico, Nyx sabe cuán nubladas suelen ser las noches de cada parque en cada mes: diez años (2015 a 2024) de ERA5, un registro del clima pasado reconstruido a partir de observaciones, promediados sobre la oscuridad total de cada noche en las coordenadas del parque. En algunos parques sin punto de observación, el pronóstico se pide para un centro de visitantes u otro lugar con nombre dentro del parque, y la nubosidad habitual corresponde a ese mismo lugar; la Luna, el Sol y la oscuridad total se calculan para el centro del parque. El valor de cada mes rige el día 15 y avanza poco a poco hacia el del mes siguiente, así que los índices no saltan el día 1. Cada noche lo lee en la luna nueva más cercana, así que las noches en torno a una misma luna nueva comparten la misma nubosidad habitual y la Luna decide entre ellas. Las noches sin pronóstico se calculan con esta nubosidad habitual y lo indican (“Aún sin pronóstico de nubes”), para que un parque cuyas noches de invierno suelen estar cubiertas no empate con un desierto y una noche que nadie puede pronosticar nunca se trate como despejada. También indican con qué frecuencia las noches del mes de esa luna nueva están mayormente despejadas (menos del 30% de nubes). Es un promedio a largo plazo, nunca un pronóstico. Contiene información modificada del Servicio de Cambio Climático de Copernicus (2026), de ERA5, 2015 a 2024 (Hersbach et al. 2020; DOI 10.24381/cds.adbb2d47), leída de su serie horaria (DOI 10.24381/1cf1ad76; en Denali y Kenai Fjords, de sus promedios mensuales por hora del día, DOI 10.24381/cds.f17050d7) y promediada por Nyx sobre la oscuridad total de cada noche. Con licencia CC BY 4.0. Ni la Comisión Europea ni el ECMWF son responsables del uso que pueda hacerse de la información o los datos de Copernicus que contiene."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Au-delà de la prévision, Nyx sait à quel point les nuits de chaque parc sont habituellement nuageuses, mois par mois : dix ans (2015 à 2024) d’ERA5, une archive de la météo passée reconstituée à partir d’observations, moyennés sur l’obscurité totale de chaque nuit aux coordonnées du parc. À Denali, Kenai Fjords et Great Sand Dunes, les prévisions et la nébulosité habituelle valent pour le centre d’accueil pour lequel la prévision est demandée (Denali Visitor Center, Exit Glacier Nature Center, Great Sand Dunes Visitor Center), tandis que la Lune, le Soleil et l’obscurité totale sont calculés pour le centre du parc. La valeur d’un mois vaut pour son 15 et glisse peu à peu vers celle du mois suivant, si bien que les indices ne sautent pas le 1er. Une nuit la lit à la nouvelle lune la plus proche : les nuits autour d’une même nouvelle lune partagent ainsi la même nébulosité habituelle, et c’est la Lune qui les départage. Les nuits sans prévision sont notées avec cette nébulosité habituelle et le disent (« Pas encore de prévision de nuages »), afin qu’un parc dont les nuits d’hiver sont surtout couvertes ne fasse pas jeu égal avec un désert, et qu’une nuit que personne ne peut prévoir ne soit jamais traitée comme dégagée. Elles indiquent aussi à quelle fréquence les nuits du mois de cette nouvelle lune sont plutôt dégagées (moins de 30 % de nuages). C’est une moyenne à long terme, jamais une prévision. Contient des informations modifiées du Copernicus Climate Change Service (2026), issues d’ERA5, 2015 à 2024 (Hersbach et al. 2020 ; DOI 10.24381/cds.adbb2d47), lu dans sa série horaire (DOI 10.24381/1cf1ad76 ; à Denali et Kenai Fjords, dans ses moyennes mensuelles par heure du jour, DOI 10.24381/cds.f17050d7) et moyenné par Nyx sur l’obscurité totale de chaque nuit. Sous licence CC BY 4.0. Ni la Commission européenne ni l’ECMWF ne sont responsables de l’usage qui pourrait être fait des informations ou données Copernicus qu’elles contiennent."
+            "value": "Au-delà de la prévision, Nyx sait à quel point les nuits de chaque parc sont habituellement nuageuses, mois par mois : dix ans (2015 à 2024) d’ERA5, une archive de la météo passée reconstituée à partir d’observations, moyennés sur l’obscurité totale de chaque nuit aux coordonnées du parc. Dans certains parcs sans point d’observation, la prévision est demandée pour un centre d’accueil ou un autre lieu nommé du parc, et la nébulosité habituelle vaut aussi pour ce lieu ; la Lune, le Soleil et l’obscurité totale sont calculés pour le centre du parc. La valeur d’un mois vaut pour son 15 et glisse peu à peu vers celle du mois suivant, si bien que les indices ne sautent pas le 1er. Une nuit la lit à la nouvelle lune la plus proche : les nuits autour d’une même nouvelle lune partagent ainsi la même nébulosité habituelle, et c’est la Lune qui les départage. Les nuits sans prévision sont notées avec cette nébulosité habituelle et le disent (« Pas encore de prévision de nuages »), afin qu’un parc dont les nuits d’hiver sont surtout couvertes ne fasse pas jeu égal avec un désert, et qu’une nuit que personne ne peut prévoir ne soit jamais traitée comme dégagée. Elles indiquent aussi à quelle fréquence les nuits du mois de cette nouvelle lune sont plutôt dégagées (moins de 30 % de nuages). C’est une moyenne à long terme, jamais une prévision. Contient des informations modifiées du Copernicus Climate Change Service (2026), issues d’ERA5, 2015 à 2024 (Hersbach et al. 2020 ; DOI 10.24381/cds.adbb2d47), lu dans sa série horaire (DOI 10.24381/1cf1ad76 ; à Denali et Kenai Fjords, dans ses moyennes mensuelles par heure du jour, DOI 10.24381/cds.f17050d7) et moyenné par Nyx sur l’obscurité totale de chaque nuit. Sous licence CC BY 4.0. Ni la Commission européenne ni l’ECMWF ne sont responsables de l’usage qui pourrait être fait des informations ou données Copernicus qu’elles contiennent."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "予報の範囲を超えた夜については、各公園の夜が月ごとにどのくらい曇りやすいかをNyxは知っています。過去の観測から再構築された過去の天気の記録ERA5の10年分（2015〜2024年）を、公園の座標で各夜の完全に暗い時間について平均したものです。Denali、Kenai Fjords、Great Sand Dunesでは、予報と平年の雲量は予報を取得するビジターセンター（Denali Visitor Center、Exit Glacier Nature Center、Great Sand Dunes Visitor Center）のもので、月、太陽、完全に暗い時間は公園の中心で計算しています。各月の値は15日に当てはまり、翌月の値へ少しずつ移っていくため、1日にスコアが急に変わることはありません。各夜はこの値を最も近い新月の日で読むため、同じ新月の前後の夜は同じ平年の雲量になり、月の条件で優劣が決まります。予報のない夜はこの平年の雲量でスコアを出し、そのことを表示します（「雲予報はまだありません」）。そのため、冬の夜がほとんど曇っている公園が砂漠と同点になることはなく、誰にも予報できない夜が晴れとして扱われることもありません。その新月がある月の夜がおおむね晴れる（雲量30%未満）頻度も示します。これは長期の平均で、予報ではありません。Copernicus Climate Change Serviceの情報（2026）を加工して含みます。ERA5、2015〜2024年（Hersbach et al. 2020、DOI 10.24381/cds.adbb2d47）。毎時の時系列（DOI 10.24381/1cf1ad76。DenaliとKenai Fjordsでは時刻別の月平均、DOI 10.24381/cds.f17050d7）から読み取り、Nyxが各夜の完全に暗い時間で平均しています。CC BY 4.0でライセンスされています。欧州委員会およびECMWFは、Copernicusの情報やそこに含まれるデータの利用について一切の責任を負いません。"
+            "value": "予報の範囲を超えた夜については、各公園の夜が月ごとにどのくらい曇りやすいかをNyxは知っています。過去の観測から再構築された過去の天気の記録ERA5の10年分（2015〜2024年）を、公園の座標で各夜の完全に暗い時間について平均したものです。観察スポットのない一部の公園では、予報はビジターセンターなど園内の名前のある場所について取得し、平年の雲量も同じ場所のものです。月、太陽、完全に暗い時間は公園の中心で計算しています。各月の値は15日に当てはまり、翌月の値へ少しずつ移っていくため、1日にスコアが急に変わることはありません。各夜はこの値を最も近い新月の日で読むため、同じ新月の前後の夜は同じ平年の雲量になり、月の条件で優劣が決まります。予報のない夜はこの平年の雲量でスコアを出し、そのことを表示します（「雲予報はまだありません」）。そのため、冬の夜がほとんど曇っている公園が砂漠と同点になることはなく、誰にも予報できない夜が晴れとして扱われることもありません。その新月がある月の夜がおおむね晴れる（雲量30%未満）頻度も示します。これは長期の平均で、予報ではありません。Copernicus Climate Change Serviceの情報（2026）を加工して含みます。ERA5、2015〜2024年（Hersbach et al. 2020、DOI 10.24381/cds.adbb2d47）。毎時の時系列（DOI 10.24381/1cf1ad76。DenaliとKenai Fjordsでは時刻別の月平均、DOI 10.24381/cds.f17050d7）から読み取り、Nyxが各夜の完全に暗い時間で平均しています。CC BY 4.0でライセンスされています。欧州委員会およびECMWFは、Copernicusの情報やそこに含まれるデータの利用について一切の責任を負いません。"
           }
         }
       }
@@ -16656,6 +16729,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "日にちが近づいたら、もう一度確認してください。"
+          }
+        }
+      }
+    },
+    "Check all park alerts before you go.": {
+      "comment": "The park's alerts line at a park that closes every night: the second half of the longer sentence, since the line above already says the park closes.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe vor der Fahrt alle Parkhinweise."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check all park alerts before you go."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa todas las alertas del parque antes de ir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consultez toutes les alertes du parc avant de partir."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出かける前に、公園のすべてのアラートを確認してください。"
           }
         }
       }
@@ -17970,6 +18079,42 @@
         }
       }
     },
+    "Closes at night": {
+      "comment": "Short form of 'Park closes at night', drawn only under the park's own name where the full line does not fit. The park closes to the public every night; this is not an alert or a closure.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließt nachts"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closes at night"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cierra de noche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermé la nuit"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜間は閉園"
+          }
+        }
+      }
+    },
     "Closest around %@, %@. A fine sight by eye or in binoculars.": {
       "extractionState": "manual",
       "localizations": {
@@ -18221,7 +18366,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sperrungen nicht geprüft"
+            "value": "Sperrungen unklar"
           }
         },
         "en": {
@@ -18239,7 +18384,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fermetures non vérifiées"
+            "value": "Fermetures à vérifier"
           }
         },
         "ja": {
@@ -21506,7 +21651,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heute Nacht dunkelste zuerst"
+            "value": "Die dunkelsten heute Nacht zuerst"
           }
         },
         "en": {
@@ -21518,7 +21663,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Más oscuros primero"
+            "value": "Primero los más oscuros esta noche"
           }
         },
         "fr": {
@@ -21986,6 +22131,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "暗さスコア、%lld夜"
+          }
+        }
+      }
+    },
+    "Darkness score, 0 to 100. The dot grows with it": {
+      "comment": "Calendar key, beside a dot with a number under it. No final period.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dunkelheitswert, 0 bis 100. Der Punkt wächst mit ihm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darkness score, 0 to 100. The dot grows with it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Índice de oscuridad, de 0 a 100. El punto crece con él"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indice d’obscurité, de 0 à 100. Le point grandit avec lui"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗さスコア（0〜100）。点はスコアに合わせて大きくなります"
           }
         }
       }
@@ -23800,6 +23981,41 @@
         }
       }
     },
+    "Each night shows its darkness score, from 0 to 100, and what the score rests on. A meteor shower's peak or a lunar eclipse you can see is named under its night; neither changes the score.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jede Nacht zeigt ihren Dunkelheitswert, von 0 bis 100, und worauf er beruht. Das Maximum eines Meteorstroms oder eine sichtbare Mondfinsternis steht unter ihrer Nacht; beides ändert den Wert nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each night shows its darkness score, from 0 to 100, and what the score rests on. A meteor shower's peak or a lunar eclipse you can see is named under its night; neither changes the score."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada noche muestra su índice de oscuridad, de 0 a 100, y en qué se basa. El máximo de una lluvia de meteoros o un eclipse de Luna visible se nombra bajo su noche; ninguno cambia el índice."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque nuit montre son indice d’obscurité, de 0 à 100, et ce sur quoi il repose. Le maximum d’une pluie de météores ou une éclipse de Lune visible est nommé sous sa nuit ; ni l’un ni l’autre ne modifie l’indice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各夜には0〜100の暗さのスコアと、その根拠が表示されます。流星群の極大や見られる月食は、その夜の下に名前が出ます。どちらもスコアは変えません。"
+          }
+        }
+      }
+    },
     "Each night shows its darkness score, from 0 to 100, and what the score rests on. Nights in the stretch above say so. A meteor shower's peak or a lunar eclipse you can see is named under its night; neither changes the score.": {
       "extractionState": "manual",
       "localizations": {
@@ -24206,6 +24422,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "早めの見通し · 予報を平年の雲量に寄せています"
+          }
+        }
+      }
+    },
+    "Early look · forecast eased toward usual clouds, or counted as it stands": {
+      "comment": "Calendar key, under the month.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erste Einschätzung · Vorhersage an die übliche Bewölkung angenähert oder unverändert gezählt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Early look · forecast eased toward usual clouds, or counted as it stands"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista anticipada · pronóstico ajustado hacia la nubosidad habitual, o contado tal cual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tendance · prévision rapprochée de la nébulosité habituelle, ou comptée telle quelle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "早めの見通し · 予報を平年の雲量に寄せるか、そのまま計算しています"
           }
         }
       }
@@ -24840,6 +25092,42 @@
         }
       }
     },
+    "Every national park inside this radius closes at night. Widen the radius or choose a different starting point.": {
+      "comment": "Plan a trip, empty plan, under the title \"No nights to plan\". Often only one park is in the radius. The parks close to the public every night; this is not an alert or a closure.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Nationalpark in diesem Radius schließt nachts. Vergrößere den Radius oder wähle einen anderen Ausgangspunkt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every national park inside this radius closes at night. Widen the radius or choose a different starting point."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los parques nacionales dentro de este radio cierran de noche. Amplía el radio o elige otro punto de partida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les parcs nationaux dans ce rayon ferment la nuit. Élargissez le rayon ou choisissez un autre point de départ."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この範囲内の国立公園はすべて夜間に閉まります。範囲を広げるか、別の出発地を選んでください。"
+          }
+        }
+      }
+    },
     "Every night includes a cloud forecast.": {
       "extractionState": "manual",
       "localizations": {
@@ -25221,6 +25509,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "とても暗い空の場所"
+          }
+        }
+      }
+    },
+    "Excellent or Pristine": {
+      "comment": "Calendar key, beside a star-shaped mark. The two best score bands; a night is Excellent or Pristine.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Sehr gut“ oder „Makellos“"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excellent or Pristine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excelente o Prístina"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excellente ou Immaculée"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「上々」か「極上」"
           }
         }
       }
@@ -26765,6 +27089,42 @@
         }
       }
     },
+    "First choice within %@": {
+      "comment": "Over Tonight's answer, instead of \"Darkest within %@\", only when a park that closes at night scores higher on the same page. The place named leads the list but is not the darkest, so this says only that Nyx lists it first. The last placeholder is a distance. Keep it short: one small line.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erste Wahl im Umkreis von %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First choice within %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primera opción a menos de %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premier choix jusqu’à %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@以内の第一候補"
+          }
+        }
+      }
+    },
     "First come, first served. No reservations.": {
       "extractionState": "manual",
       "localizations": {
@@ -27900,72 +28260,108 @@
         }
       }
     },
-    "For the U.S. national parks' viewing spots, Nyx knows the real terrain horizon: the ground's height and the highest land in every 5° of compass direction out to 100 km, seen from eye level, with Earth's curvature and normal refraction. It comes from the U.S. Geological Survey's 3D Elevation Program (bare earth, 1 arc-second), checked against Copernicus's WorldDEM, and a spot where the two disagreed is left out. Each spot shows its elevation and how high the land stands; the Milky Way core's line in What's up says when the terrain at the park's main viewing spot hides it, to the nearest ten minutes, and Vision Pro draws that terrain as its skyline. Trees, buildings and anything within 300 m are not included, so a forest edge can stand higher than shown. The score does not use the terrain.": {
+    "For the U.S. national parks they are adjusted to the elevation of the place the forecast is asked for: the main viewing spot, or another point in the park where no spot is named. Elsewhere they come from a world grid half a degree across, at the average elevation of its cell. A place much higher or lower can be several degrees colder or warmer than said, and a winter night in Alaska several degrees colder. Kenai Fjords and Wrangell-St. Elias, and any place within %@, straight-line, of where their forecasts are asked for, show no usual temperatures: weather stations there show ERA5 to be several degrees too warm.": {
+      "comment": "About the data. The placeholder is a distance.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Für die Beobachtungsplätze der US-Nationalparks kennt Nyx den echten Geländehorizont: die Höhe des Bodens und das höchste Land in jeder 5°-Richtung bis 100 km Entfernung, in Augenhöhe gesehen, mit Erdkrümmung und normaler Refraktion. Er stammt aus dem 3D Elevation Program des US Geological Survey (Gelände ohne Bewuchs, 1 Bogensekunde), geprüft mit dem WorldDEM von Copernicus; ein Platz, an dem beide nicht übereinstimmten, ist ausgelassen. Jeder Platz zeigt seine Höhe und wie hoch das Gelände steht; die Zeile zum Milchstraßenzentrum unter „Am Himmel“ sagt auf zehn Minuten genau, wann das Gelände am wichtigsten Beobachtungsplatz des Parks es verdeckt, und Vision Pro zeichnet dieses Gelände als Horizont. Bäume, Gebäude und alles innerhalb von 300 m sind nicht enthalten, ein Waldrand kann also höher stehen als gezeigt. Der Wert nutzt das Gelände nicht."
+            "value": "Für die US-Nationalparks sind sie an die Höhe des Ortes angepasst, für den die Vorhersage abgefragt wird: den wichtigsten Beobachtungsplatz oder, wo keiner genannt ist, einen anderen Punkt im Park. Anderswo stammen sie aus einem weltweiten Raster von einem halben Grad und gelten für die mittlere Höhe der Rasterzelle. Ein viel höher oder tiefer gelegener Ort kann mehrere Grad kälter oder wärmer sein als angegeben, und eine Winternacht in Alaska mehrere Grad kälter. Kenai Fjords und Wrangell-St. Elias sowie alle Orte im Umkreis von %@ Luftlinie um den Punkt, für den deren Vorhersage abgefragt wird, zeigen keine üblichen Temperaturen: Wetterstationen dort belegen, dass ERA5 mehrere Grad zu warm ist."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "For the U.S. national parks' viewing spots, Nyx knows the real terrain horizon: the ground's height and the highest land in every 5° of compass direction out to 100 km, seen from eye level, with Earth's curvature and normal refraction. It comes from the U.S. Geological Survey's 3D Elevation Program (bare earth, 1 arc-second), checked against Copernicus's WorldDEM, and a spot where the two disagreed is left out. Each spot shows its elevation and how high the land stands; the Milky Way core's line in What's up says when the terrain at the park's main viewing spot hides it, to the nearest ten minutes, and Vision Pro draws that terrain as its skyline. Trees, buildings and anything within 300 m are not included, so a forest edge can stand higher than shown. The score does not use the terrain."
+            "value": "For the U.S. national parks they are adjusted to the elevation of the place the forecast is asked for: the main viewing spot, or another point in the park where no spot is named. Elsewhere they come from a world grid half a degree across, at the average elevation of its cell. A place much higher or lower can be several degrees colder or warmer than said, and a winter night in Alaska several degrees colder. Kenai Fjords and Wrangell-St. Elias, and any place within %@, straight-line, of where their forecasts are asked for, show no usual temperatures: weather stations there show ERA5 to be several degrees too warm."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En los puntos de observación de los parques nacionales de EE. UU., Nyx conoce el horizonte real del relieve: la altitud del terreno y la tierra más alta en cada 5° de dirección hasta 100 km, vista a la altura de los ojos, con la curvatura de la Tierra y la refracción normal. Procede del 3D Elevation Program del Servicio Geológico de EE. UU. (terreno desnudo, 1 segundo de arco), comprobado con el WorldDEM de Copernicus; un punto en el que ambos no coincidían se ha omitido. Cada punto muestra su altitud y la altura del relieve; la línea del núcleo de la Vía Láctea en En el cielo indica cuándo lo oculta el relieve del punto de observación principal del parque, con una precisión de diez minutos, y Vision Pro dibuja ese relieve como horizonte. No se incluyen árboles, edificios ni nada a menos de 300 m, así que el borde de un bosque puede quedar más alto de lo indicado. El índice no usa el relieve."
+            "value": "En los parques nacionales de EE. UU. se ajustan a la altitud del lugar para el que se pide el pronóstico: el punto de observación principal, u otro punto del parque donde no hay ninguno indicado. En el resto, proceden de una cuadrícula mundial de medio grado, a la altitud media de cada celda. Un lugar mucho más alto o más bajo puede estar varios grados más frío o más cálido de lo indicado, y una noche de invierno en Alaska puede ser varios grados más fría. Kenai Fjords y Wrangell-St. Elias, y cualquier lugar a menos de %@ en línea recta del punto para el que se pide su pronóstico, no muestran temperaturas habituales: las estaciones meteorológicas de la zona indican que ERA5 es allí varios grados demasiado cálido."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour les points d’observation des parcs nationaux des États-Unis, Nyx connaît le véritable horizon du relief : l’altitude du sol et la terre la plus haute dans chaque direction de 5° jusqu’à 100 km, vue à hauteur d’yeux, avec la courbure de la Terre et la réfraction normale. Il provient du 3D Elevation Program de l’US Geological Survey (terrain nu, 1 seconde d’arc), vérifié avec le WorldDEM de Copernicus ; un point où les deux ne concordaient pas est omis. Chaque point indique son altitude et la hauteur du relief ; la ligne du cœur de la Voie lactée dans « Dans le ciel » dit, à dix minutes près, quand le relief du principal point d’observation du parc le cache, et Vision Pro dessine ce relief comme ligne d’horizon. Les arbres, les bâtiments et tout ce qui se trouve à moins de 300 m ne sont pas inclus : une lisière de forêt peut donc être plus haute qu’indiqué. L’indice n’utilise pas le relief."
+            "value": "Pour les parcs nationaux des États-Unis, elles sont ajustées à l’altitude du lieu pour lequel la prévision est demandée : le principal point d’observation, ou un autre point du parc quand aucun n’est indiqué. Ailleurs, elles proviennent d’une grille mondiale d’un demi-degré, à l’altitude moyenne de la maille. Un lieu bien plus haut ou plus bas peut être plus froid ou plus doux qu’indiqué, de plusieurs degrés, et une nuit d’hiver en Alaska plus froide de plusieurs degrés. Kenai Fjords et Wrangell-St. Elias, ainsi que tout lieu à moins de %@ à vol d’oiseau du point pour lequel leur prévision est demandée, n’affichent pas de températures habituelles : les stations météo de ces secteurs montrent qu’ERA5 y est trop doux de plusieurs degrés."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "米国の国立公園の観察スポットについて、Nyxは実際の地形の地平線を把握しています。地面の標高と、5°ごとの方位で100 km先までの最も高い地形を、目の高さから地球の丸みと通常の大気差を考慮して求めたものです。米国地質調査所の3D Elevation Program（地表面、1秒角）を使い、CopernicusのWorldDEMで確認しています。両者が一致しなかったスポットは除いています。各スポットに標高と地形の高さを表示し、「空に見えるもの」の天の川中心部の項目では、公園の主な観察スポットの地形にいつ隠れるかを10分単位で示します。Vision Proではこの地形を地平線として描きます。樹木や建物、300 m以内のものは含まないため、森の縁は表示より高いことがあります。スコアには地形を使いません。"
+            "value": "米国の国立公園では、予報を取得する地点（主な観察スポット、スポットの記載がない公園では園内の別の地点）の標高に合わせて調整しています。それ以外の場所は、0.5度ごとの世界グリッドにより、各マスの平均標高での値です。標高がそれと大きく異なる場所では、表示より数度低いことも高いこともあり、アラスカの冬の夜は表示より数度冷えることがあります。Kenai FjordsとWrangell-St. Elias、およびそれぞれの予報を取得する地点から直線距離で%@以内の場所では、ふだんの気温を表示しません。その一帯の観測所の記録から、ERA5の値が数度以上高すぎるとわかっているためです。"
           }
         }
       }
     },
-    "For the U.S. national parks, the After dark panel lists what the National Park Service says about reaching the dark skies at night and through the year: gates and roads closed at night, seasonal road closures that cut off a viewing spot, and reservations that bear on arriving after dark. Each rule was read on its nps.gov page on October 15, 2026, with the sentence it rests on checked against the page, and links to that page. A rule usually in effect in the month of the night shown says so. These are usual patterns, not live road status: closures in force tonight come from the park's alerts. Busy and quiet months are the Park Service's recreation visits, averaged month by month over 2021 to 2025; counting changed at a few parks in those years, so only the pattern is shown.": {
+    "For the U.S. national parks' viewing spots, Nyx knows the real terrain horizon: the ground's height and the highest land in every 5° of compass direction out to 100 km, seen from eye level, with Earth's curvature and normal refraction. It comes from the U.S. Geological Survey's 3D Elevation Program (bare earth, 1 arc-second; at two cliff-edge overlooks, the height of the ground comes from its 1-meter laser survey), checked against Copernicus's WorldDEM, and a spot where the two disagreed is left out. Each spot shows its elevation and how high the land stands; the Milky Way core's line in What's up says when the terrain at the park's main viewing spot hides it, to the nearest ten minutes, and Vision Pro draws that terrain as its skyline. Trees, buildings and anything within 300 m are not included, so a forest edge can stand higher than shown. The score does not use the terrain.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Für die US-Nationalparks listet das Feld „Nach Einbruch der Dunkelheit“, was der National Park Service über den Weg zum dunklen Himmel bei Nacht und im Lauf des Jahres sagt: nachts geschlossene Tore und Straßen, saisonale Straßensperrungen, die einen Beobachtungsplatz abschneiden, und Reservierungen, die eine Ankunft nach Einbruch der Dunkelheit betreffen. Jede Regel wurde am 15. Oktober 2026 auf ihrer nps.gov-Seite gelesen, der zugrunde liegende Satz auf der Seite geprüft, und sie verlinkt diese Seite. Gilt eine Regel üblicherweise im Monat der gezeigten Nacht, steht das dabei. Es sind übliche Regelungen, kein aktueller Straßenzustand: Sperrungen, die heute Nacht gelten, kommen aus den Hinweisen des Parks. Besuchsstarke und ruhige Monate sind die vom National Park Service gezählten Freizeitbesuche, Monat für Monat gemittelt über 2021 bis 2025; in einigen Parks änderte sich in diesen Jahren die Zählweise, daher wird nur das Muster gezeigt."
+            "value": "Für die Beobachtungsplätze der US-Nationalparks kennt Nyx den echten Geländehorizont: die Höhe des Bodens und das höchste Land in jeder 5°-Richtung bis 100 km Entfernung, in Augenhöhe gesehen, mit Erdkrümmung und normaler Refraktion. Er stammt aus dem 3D Elevation Program des US Geological Survey (Gelände ohne Bewuchs, 1 Bogensekunde; an zwei Aussichtspunkten an Felskanten stammt die Höhe des Bodens aus seiner Laservermessung mit 1 Meter Auflösung), geprüft mit dem WorldDEM von Copernicus; ein Platz, an dem beide nicht übereinstimmten, ist ausgelassen. Jeder Platz zeigt seine Höhe und wie hoch das Gelände steht; die Zeile zum Milchstraßenzentrum unter „Am Himmel“ sagt auf zehn Minuten genau, wann das Gelände am wichtigsten Beobachtungsplatz des Parks es verdeckt, und Vision Pro zeichnet dieses Gelände als Horizont. Bäume, Gebäude und alles innerhalb von 300 m sind nicht enthalten, ein Waldrand kann also höher stehen als gezeigt. Der Wert nutzt das Gelände nicht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "For the U.S. national parks, the After dark panel lists what the National Park Service says about reaching the dark skies at night and through the year: gates and roads closed at night, seasonal road closures that cut off a viewing spot, and reservations that bear on arriving after dark. Each rule was read on its nps.gov page on October 15, 2026, with the sentence it rests on checked against the page, and links to that page. A rule usually in effect in the month of the night shown says so. These are usual patterns, not live road status: closures in force tonight come from the park's alerts. Busy and quiet months are the Park Service's recreation visits, averaged month by month over 2021 to 2025; counting changed at a few parks in those years, so only the pattern is shown."
+            "value": "For the U.S. national parks' viewing spots, Nyx knows the real terrain horizon: the ground's height and the highest land in every 5° of compass direction out to 100 km, seen from eye level, with Earth's curvature and normal refraction. It comes from the U.S. Geological Survey's 3D Elevation Program (bare earth, 1 arc-second; at two cliff-edge overlooks, the height of the ground comes from its 1-meter laser survey), checked against Copernicus's WorldDEM, and a spot where the two disagreed is left out. Each spot shows its elevation and how high the land stands; the Milky Way core's line in What's up says when the terrain at the park's main viewing spot hides it, to the nearest ten minutes, and Vision Pro draws that terrain as its skyline. Trees, buildings and anything within 300 m are not included, so a forest edge can stand higher than shown. The score does not use the terrain."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para los parques nacionales de EE. UU., el panel De noche recoge lo que dice el National Park Service sobre cómo llegar a los cielos oscuros de noche y a lo largo del año: puertas y carreteras cerradas de noche, cierres de carreteras por temporada que dejan sin acceso un punto de observación y reservas que afectan a la llegada de noche. Cada norma se leyó en su página de nps.gov el 15 de octubre de 2026, comprobando en la página la frase en que se basa, y enlaza a esa página. Una norma que suele estar vigente en el mes de la noche mostrada lo indica. Son pautas habituales, no el estado de las carreteras en tiempo real: los cierres vigentes esta noche vienen de las alertas del parque. Los meses con más y menos visitantes son las visitas recreativas del National Park Service, promediadas mes a mes entre 2021 y 2025; en algunos parques cambió el conteo en esos años, así que solo se muestra el patrón."
+            "value": "En los puntos de observación de los parques nacionales de EE. UU., Nyx conoce el horizonte real del relieve: la altitud del terreno y la tierra más alta en cada 5° de dirección hasta 100 km, vista a la altura de los ojos, con la curvatura de la Tierra y la refracción normal. Procede del 3D Elevation Program del Servicio Geológico de EE. UU. (terreno desnudo, 1 segundo de arco; en dos miradores al borde de un acantilado, la altitud del suelo procede de su levantamiento láser de 1 metro), comprobado con el WorldDEM de Copernicus; un punto en el que ambos no coincidían se ha omitido. Cada punto muestra su altitud y la altura del relieve; la línea del núcleo de la Vía Láctea en En el cielo indica cuándo lo oculta el relieve del punto de observación principal del parque, con una precisión de diez minutos, y Vision Pro dibuja ese relieve como horizonte. No se incluyen árboles, edificios ni nada a menos de 300 m, así que el borde de un bosque puede quedar más alto de lo indicado. El índice no usa el relieve."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour les parcs nationaux des États-Unis, le panneau « Après la tombée de la nuit » reprend ce que dit le National Park Service sur l’accès aux ciels noirs la nuit et au fil de l’année : portails et routes fermés la nuit, fermetures saisonnières de routes qui coupent l’accès à un point d’observation, et réservations qui concernent une arrivée de nuit. Chaque règle a été lue sur sa page nps.gov le 15 octobre 2026, la phrase sur laquelle elle repose vérifiée sur la page, et renvoie à cette page. Une règle habituellement en vigueur le mois de la nuit affichée le signale. Ce sont des habitudes, pas l’état des routes en direct : les fermetures en vigueur ce soir viennent des alertes du parc. Les mois fréquentés et calmes sont les visites de loisirs comptées par le National Park Service, moyennées mois par mois de 2021 à 2025 ; le comptage a changé dans quelques parcs pendant ces années, seul le profil est donc montré."
+            "value": "Pour les points d’observation des parcs nationaux des États-Unis, Nyx connaît le véritable horizon du relief : l’altitude du sol et la terre la plus haute dans chaque direction de 5° jusqu’à 100 km, vue à hauteur d’yeux, avec la courbure de la Terre et la réfraction normale. Il provient du 3D Elevation Program de l’US Geological Survey (terrain nu, 1 seconde d’arc ; à deux belvédères en bord de falaise, l’altitude du sol vient de son relevé laser à 1 mètre), vérifié avec le WorldDEM de Copernicus ; un point où les deux ne concordaient pas est omis. Chaque point indique son altitude et la hauteur du relief ; la ligne du cœur de la Voie lactée dans « Dans le ciel » dit, à dix minutes près, quand le relief du principal point d’observation du parc le cache, et Vision Pro dessine ce relief comme ligne d’horizon. Les arbres, les bâtiments et tout ce qui se trouve à moins de 300 m ne sont pas inclus : une lisière de forêt peut donc être plus haute qu’indiqué. L’indice n’utilise pas le relief."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "米国の国立公園について、「夜間の通行」パネルには、夜間や季節ごとに暗い空へたどり着く方法についてNational Park Serviceが示していることをまとめています。夜間に閉まるゲートや道路、観察スポットへ行けなくなる季節ごとの道路閉鎖、夜の到着に関わる予約制度です。各項目は2026年10月15日にnps.govの該当ページで読み、根拠となる一文をページ上で確認しており、そのページにリンクしています。表示中の夜の月にふだん適用される項目には、その旨を示します。これはふだんの状況で、リアルタイムの道路情報ではありません。今夜有効な閉鎖情報は公園のアラートによります。混み合う月と空いている月は、National Park Serviceが数えたレクリエーション目的の来訪者数を、2021〜2025年について月ごとに平均したものです。この期間に数え方が変わった公園もあるため、傾向だけを示しています。"
+            "value": "米国の国立公園の観察スポットについて、Nyxは実際の地形の地平線を把握しています。地面の標高と、5°ごとの方位で100 km先までの最も高い地形を、目の高さから地球の丸みと通常の大気差を考慮して求めたものです。米国地質調査所の3D Elevation Program（地表面、1秒角。崖の縁にある2か所の展望地点では、地面の標高に同プログラムの1メートル間隔のレーザー測量を使用）を使い、CopernicusのWorldDEMで確認しています。両者が一致しなかったスポットは除いています。各スポットに標高と地形の高さを表示し、「空に見えるもの」の天の川中心部の項目では、公園の主な観察スポットの地形にいつ隠れるかを10分単位で示します。Vision Proではこの地形を地平線として描きます。樹木や建物、300 m以内のものは含まないため、森の縁は表示より高いことがあります。スコアには地形を使いません。"
+          }
+        }
+      }
+    },
+    "For the U.S. national parks, the After dark panel lists what the National Park Service says about reaching the dark skies at night and through the year: gates and roads closed at night, seasonal road closures that cut off a viewing spot, and reservations that bear on arriving after dark. Each rule was read on its nps.gov page in December 2026, with the sentence it rests on checked against the page, and links to that page. A rule usually in effect in the month of the night shown says so. These are usual patterns, not live road status: closures in force tonight come from the park's alerts. Busy and quiet months are the Park Service's recreation visits, averaged month by month over 2021 to 2025; counting changed at a few parks in those years, so only the pattern is shown.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die US-Nationalparks listet das Feld „Nach Einbruch der Dunkelheit“, was der National Park Service über den Weg zum dunklen Himmel bei Nacht und im Lauf des Jahres sagt: nachts geschlossene Tore und Straßen, saisonale Straßensperrungen, die einen Beobachtungsplatz abschneiden, und Reservierungen, die eine Ankunft nach Einbruch der Dunkelheit betreffen. Jede Regel wurde im Dezember 2026 auf ihrer nps.gov-Seite gelesen, der zugrunde liegende Satz auf der Seite geprüft, und sie verlinkt diese Seite. Gilt eine Regel üblicherweise im Monat der gezeigten Nacht, steht das dabei. Es sind übliche Regelungen, kein aktueller Straßenzustand: Sperrungen, die heute Nacht gelten, kommen aus den Hinweisen des Parks. Besuchsstarke und ruhige Monate sind die vom National Park Service gezählten Freizeitbesuche, Monat für Monat gemittelt über 2021 bis 2025; in einigen Parks änderte sich in diesen Jahren die Zählweise, daher wird nur das Muster gezeigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For the U.S. national parks, the After dark panel lists what the National Park Service says about reaching the dark skies at night and through the year: gates and roads closed at night, seasonal road closures that cut off a viewing spot, and reservations that bear on arriving after dark. Each rule was read on its nps.gov page in December 2026, with the sentence it rests on checked against the page, and links to that page. A rule usually in effect in the month of the night shown says so. These are usual patterns, not live road status: closures in force tonight come from the park's alerts. Busy and quiet months are the Park Service's recreation visits, averaged month by month over 2021 to 2025; counting changed at a few parks in those years, so only the pattern is shown."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para los parques nacionales de EE. UU., el panel De noche recoge lo que dice el National Park Service sobre cómo llegar a los cielos oscuros de noche y a lo largo del año: puertas y carreteras cerradas de noche, cierres de carreteras por temporada que dejan sin acceso un punto de observación y reservas que afectan a la llegada de noche. Cada norma se leyó en su página de nps.gov en diciembre de 2026, comprobando en la página la frase en que se basa, y enlaza a esa página. Una norma que suele estar vigente en el mes de la noche mostrada lo indica. Son pautas habituales, no el estado de las carreteras en tiempo real: los cierres vigentes esta noche vienen de las alertas del parque. Los meses con más y menos visitantes son las visitas recreativas del National Park Service, promediadas mes a mes entre 2021 y 2025; en algunos parques cambió el conteo en esos años, así que solo se muestra el patrón."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les parcs nationaux des États-Unis, le panneau « Après la tombée de la nuit » reprend ce que dit le National Park Service sur l’accès aux ciels noirs la nuit et au fil de l’année : portails et routes fermés la nuit, fermetures saisonnières de routes qui coupent l’accès à un point d’observation, et réservations qui concernent une arrivée de nuit. Chaque règle a été lue sur sa page nps.gov en décembre 2026, la phrase sur laquelle elle repose vérifiée sur la page, et renvoie à cette page. Une règle habituellement en vigueur le mois de la nuit affichée le signale. Ce sont des habitudes, pas l’état des routes en direct : les fermetures en vigueur ce soir viennent des alertes du parc. Les mois fréquentés et calmes sont les visites de loisirs comptées par le National Park Service, moyennées mois par mois de 2021 à 2025 ; le comptage a changé dans quelques parcs pendant ces années, seul le profil est donc montré."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "米国の国立公園について、「夜間の通行」パネルには、夜間や季節ごとに暗い空へたどり着く方法についてNational Park Serviceが示していることをまとめています。夜間に閉まるゲートや道路、観察スポットへ行けなくなる季節ごとの道路閉鎖、夜の到着に関わる予約制度です。各項目は2026年12月にnps.govの該当ページで読み、根拠となる一文をページ上で確認しており、そのページにリンクしています。表示中の夜の月にふだん適用される項目には、その旨を示します。これはふだんの状況で、リアルタイムの道路情報ではありません。今夜有効な閉鎖情報は公園のアラートによります。混み合う月と空いている月は、National Park Serviceが数えたレクリエーション目的の来訪者数を、2021〜2025年について月ごとに平均したものです。この期間に数え方が変わった公園もあるため、傾向だけを示しています。"
           }
         }
       }
@@ -29400,6 +29796,42 @@
         }
       }
     },
+    "Full forecast": {
+      "comment": "Calendar key, beside a solid dot: a night whose whole cloud forecast counts.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vollständige Vorhersage"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full forecast"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronóstico completo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévision complète"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予報がそろった夜"
+          }
+        }
+      }
+    },
     "Full moon": {
       "extractionState": "manual",
       "localizations": {
@@ -29781,6 +30213,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "半分塗りの夜は早めの見通しです。数日先の予報を平年の雲量と混ぜています。やわらかな光は、3つの予報モデルによるスコアの幅を示します。"
+          }
+        }
+      }
+    },
+    "Half-filled: an early look.": {
+      "comment": "Key under a week of dots. A half-filled dot is a night whose forecast is several days ahead.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halb gefüllt: erste Einschätzung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half-filled: an early look."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medio relleno: vista anticipada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À moitié plein : tendance."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半分塗り：早めの見通し。"
           }
         }
       }
@@ -30681,6 +31149,114 @@
           "stringUnit": {
             "state": "translated",
             "value": "白抜き：%@。Nyxは公園の平年の雲量を使っています。"
+          }
+        }
+      }
+    },
+    "Hollow: the Moon and darkness only.": {
+      "comment": "Key under a week of dots. A hollow dot is a night whose score counts no clouds at all.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer: nur Mond und Dunkelheit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hollow: the Moon and darkness only."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin relleno: solo la Luna y la oscuridad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vide : seulement la Lune et l’obscurité."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白抜き：月と暗さだけ。"
+          }
+        }
+      }
+    },
+    "Hollow: usual clouds, or the Moon and darkness only.": {
+      "comment": "Key under a week of dots. A hollow dot is a night with no forecast, scored with the place's usual clouds, or with no clouds at all.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer: übliche Bewölkung oder nur Mond und Dunkelheit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hollow: usual clouds, or the Moon and darkness only."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin relleno: nubosidad habitual, o solo la Luna y la oscuridad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vide : nébulosité habituelle, ou seulement la Lune et l’obscurité."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白抜き：平年の雲量、または月と暗さだけ。"
+          }
+        }
+      }
+    },
+    "Hollow: usual clouds.": {
+      "comment": "Key under a week of dots. A hollow dot is a night with no forecast, scored with the place's usual clouds.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer: übliche Bewölkung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hollow: usual clouds."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin relleno: nubosidad habitual."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vide : nébulosité habituelle."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白抜き：平年の雲量。"
           }
         }
       }
@@ -34000,37 +34576,38 @@
         }
       }
     },
-    "Leaves out parks reached only by boat or plane": {
+    "Leaves out U.S. parks where the night sky takes a boat or plane": {
+      "comment": "Under the trip planner's switch Parks you can drive to. Places outside the U.S. are never left out by it.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lässt Parks aus, die nur per Boot oder Flugzeug erreichbar sind"
+            "value": "Lässt US-Parks weg, in denen du für den Nachthimmel ein Boot oder Flugzeug brauchst"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leaves out parks reached only by boat or plane"
+            "value": "Leaves out U.S. parks where the night sky takes a boat or plane"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deja fuera los parques a los que solo se llega en barco o avión"
+            "value": "Deja fuera los parques de EE. UU. donde hace falta un barco o un avión para ver el cielo nocturno"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Laisse de côté les parcs accessibles uniquement par bateau ou en avion"
+            "value": "Laisse de côté les parcs des États-Unis où il faut un bateau ou un avion pour voir le ciel nocturne"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "船か飛行機でしか行けない公園を除く"
+            "value": "夜空を見るのに船か飛行機が必要な米国の公園を除きます"
           }
         }
       }
@@ -34416,6 +34993,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "リスト"
+          }
+        }
+      }
+    },
+    "Listed last": {
+      "comment": "A small heading in a list sorted by score, over the parks that close at night, which stand at the end. It says the order only; each row gives the reason. Keep it short.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Ende der Liste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listed last"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al final de la lista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En fin de liste"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リストの最後"
           }
         }
       }
@@ -35285,6 +35898,42 @@
         }
       }
     },
+    "Lunar eclipse you can see": {
+      "comment": "Calendar key, beside a small shaded Moon.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichtbare Mondfinsternis"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lunar eclipse you can see"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eclipse de Luna visible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éclipse de Lune visible"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見られる月食"
+          }
+        }
+      }
+    },
     "Lunar eclipses: NASA eclipse predictions by Fred Espenak (NASA/GSFC).": {
       "extractionState": "manual",
       "localizations": {
@@ -35614,6 +36263,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "今夜のスコアで示した%#@places@か所の地図。いちばん暗い場所：%2$@、%3$lld点、%4$@。"
+          },
+          "substitutions": {
+            "places": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Map of %lld places by tonight's score. First choice: %@, %lld, %@.": {
+      "comment": "VoiceOver's sentence for the map, instead of the one with \"Darkest:\", only when a park on the map that closes at night scores higher than the place named.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karte von %#@places@ nach dem Wert für heute Nacht. Erste Wahl: %2$@, %3$lld, %4$@."
+          },
+          "substitutions": {
+            "places": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Ort"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Orten"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map of %#@places@ by tonight's score. First choice: %2$@, %3$lld, %4$@."
+          },
+          "substitutions": {
+            "places": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg place"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg places"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa de %#@places@ según el índice de esta noche. Primera opción: %2$@, %3$lld, %4$@."
+          },
+          "substitutions": {
+            "places": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lugar"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lugares"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte de %#@places@ selon l’indice de ce soir. Premier choix : %2$@, %3$lld, %4$@."
+          },
+          "substitutions": {
+            "places": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lieu"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lieux"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜のスコアで示した%#@places@か所の地図。第一候補：%2$@、%3$lld点、%4$@。"
           },
           "substitutions": {
             "places": {
@@ -41180,6 +41969,42 @@
         }
       }
     },
+    "Night sky by boat or plane": {
+      "comment": "A park's row in the Parks list, after a ferry symbol, and VoiceOver's value for Getting there: a boat or plane is needed to reach this park's night sky, even where a road reaches its visitor center.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachthimmel per Boot oder Flugzeug"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night sky by boat or plane"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cielo nocturno: en barco o avión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciel nocturne : en bateau ou en avion"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜空を見るには船か飛行機"
+          }
+        }
+      }
+    },
     "Night vision": {
       "extractionState": "manual",
       "localizations": {
@@ -43870,41 +44695,6 @@
         }
       }
     },
-    "No road access": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kein Straßenzugang"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No road access"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin acceso por carretera"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas d’accès par la route"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "道路でのアクセスなし"
-          }
-        }
-      }
-    },
     "No saved places yet": {
       "extractionState": "manual",
       "localizations": {
@@ -44705,6 +45495,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "最新情報に予定されているプログラムはありません。ビジターセンターで尋ねてください。"
+          }
+        }
+      }
+    },
+    "No viewing spot listed. Ask a ranger about evening programs.": {
+      "comment": "A park that closes to the public every night, where its viewing spots would be listed.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Beobachtungsplatz verzeichnet. Frag einen Ranger nach Abendprogrammen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No viewing spot listed. Ask a ranger about evening programs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay ningún punto de observación indicado. Pregunta a un guardaparques por los programas nocturnos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun point d’observation indiqué. Demandez à un ranger quels programmes ont lieu en soirée."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "観察スポットは載っていません。夜のプログラムについては、レンジャーに尋ねてください。"
           }
         }
       }
@@ -46138,6 +46964,42 @@
         }
       }
     },
+    "Nyx checked them against NOAA's 1991–2020 normals at 39 stations, 31 of them near parks. Allowing for the gap between before dawn and the nightly low, the typical error is about %@, and the largest in any month was about %@. A valley floor can be %@ to %@ colder than said on clear winter nights. Clear nights, the ones worth going out on, are often several degrees colder than the usual night, and the app says so. Dew is mentioned when the air is usually within %@ of its dew point before dawn.": {
+      "comment": "About the data. The placeholders are temperature differences: the typical error, the largest error, the low and high end of a range, the gap to the dew point. Each has its unit.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyx hat sie mit den NOAA-Normalwerten 1991–2020 an 39 Stationen geprüft, 31 davon nahe bei Parks. Rechnet man den Abstand zwischen der Zeit vor der Morgendämmerung und dem nächtlichen Tiefstwert heraus, liegt der typische Fehler bei etwa %1$@, der größte in einem Monat bei etwa %2$@. Ein Talboden kann in klaren Winternächten %3$@ bis %4$@ kälter sein als angegeben. Klare Nächte, also die, für die sich der Weg lohnt, sind oft mehrere Grad kälter als die übliche Nacht, und die App sagt das. Tau wird erwähnt, wenn die Luft vor der Morgendämmerung meist weniger als %5$@ über ihrem Taupunkt liegt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyx checked them against NOAA's 1991–2020 normals at 39 stations, 31 of them near parks. Allowing for the gap between before dawn and the nightly low, the typical error is about %@, and the largest in any month was about %@. A valley floor can be %@ to %@ colder than said on clear winter nights. Clear nights, the ones worth going out on, are often several degrees colder than the usual night, and the app says so. Dew is mentioned when the air is usually within %@ of its dew point before dawn."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyx las comprobó con las normales de la NOAA de 1991–2020 en 39 estaciones, 31 de ellas cerca de parques. Descontada la diferencia entre antes del amanecer y la mínima de la noche, el error típico es de unos %1$@, y el mayor de cualquier mes fue de unos %2$@. El fondo de un valle puede estar entre %3$@ y %4$@ más frío de lo indicado en noches despejadas de invierno. Las noches despejadas, las que merecen la salida, suelen ser varios grados más frías que la noche habitual, y la app lo dice. Se menciona el rocío cuando el aire suele estar a menos de %5$@ de su punto de rocío antes del amanecer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyx les a vérifiées avec les normales 1991–2020 de la NOAA dans 39 stations, dont 31 proches de parcs. Une fois déduit l’écart entre l’avant-aube et le minimum de la nuit, l’erreur typique est d’environ %1$@, et la plus grande, tous mois confondus, d’environ %2$@. Par nuit claire d’hiver, un fond de vallée peut être plus froid qu’indiqué de %3$@ à %4$@. Les nuits claires, celles qui valent la sortie, sont souvent plus froides de plusieurs degrés que la nuit habituelle, et l’app le dit. La rosée est mentionnée quand l’air est d’habitude à moins de %5$@ de son point de rosée avant l’aube."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOAAの1991〜2020年の平年値と、39観測所（うち31か所は公園の近く）で照合しました。夜明け前と夜の最低気温との差を除くと、典型的な誤差は約%1$@、月ごとで最大の誤差は約%2$@です。晴れた冬の夜の谷底は、表示より%3$@〜%4$@低いことがあります。出かける価値のある晴れた夜は、ふだんの夜より数度冷えることが多く、アプリでもそう伝えます。夜明け前の気温と露点の差がふだん%5$@以内のときは、露について触れます。"
+          }
+        }
+      }
+    },
     "Nyx checks this night's forecast and tells you if it gets clearly worse.": {
       "extractionState": "manual",
       "localizations": {
@@ -46709,6 +47571,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nyxには住宅地の光の地図はありません。街灯があると暗い星は見えなくなりますが、月や惑星、最も明るい星は見えます。"
+          }
+        }
+      }
+    },
+    "Nyx has no viewing spot on Biscayne's islands yet. Ask a ranger where you can camp with an open horizon.": {
+      "comment": "Where Biscayne lists no viewing spot: the night sky there is seen from its islands.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyx hat auf den Inseln von Biscayne noch keinen Beobachtungsplatz. Frag einen Ranger, wo du mit freiem Horizont zelten kannst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyx has no viewing spot on Biscayne's islands yet. Ask a ranger where you can camp with an open horizon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyx aún no tiene un punto de observación en las islas de Biscayne. Pregunta a un guardaparques dónde puedes acampar con el horizonte despejado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyx n’a pas encore de point d’observation sur les îles de Biscayne. Demandez à un ranger où camper avec un horizon dégagé."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NyxにはBiscayneの島々の観察スポットがまだありません。視界の開けた場所でキャンプできるところを、レンジャーに尋ねてください。"
           }
         }
       }
@@ -50689,7 +51587,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus dem Nachthimmel"
+            "value": "Nicht am Nachthimmel"
           }
         },
         "en": {
@@ -50784,6 +51682,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "公園の外、Bakerの北にある土地管理局（BLM）の管理地です。"
+          }
+        }
+      }
+    },
+    "Overcast": {
+      "comment": "Calendar key, beside a small cloud: a night forecast to be overcast.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedeckter Himmel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overcast"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cielo cubierto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciel couvert"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曇り空"
           }
         }
       }
@@ -51634,7 +52568,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Parks, die du mit dem Auto erreichst“ schließt jeden Park in diesem Umkreis aus. Schalte es aus oder vergrößere den Umkreis."
+            "value": "„Parks, die du mit dem Auto erreichst“ schließt jeden Park in diesem Radius aus. Schalte es aus oder vergrößere den Radius."
           }
         },
         "en": {
@@ -51978,6 +52912,42 @@
         }
       }
     },
+    "Past nights show their date alone.": {
+      "comment": "Calendar key, under the month.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergangene Nächte zeigen nur ihr Datum."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past nights show their date alone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las noches pasadas muestran solo su fecha."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nuits passées n’affichent que leur date."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過ぎた夜は日付だけを表示します。"
+          }
+        }
+      }
+    },
     "Past the forecasts, the darkest moon stretch is the five nights near the new moon with the least moonlight. Their clouds are not known yet.": {
       "extractionState": "manual",
       "localizations": {
@@ -52009,41 +52979,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "予報の範囲より先では、月明かりのいちばん少ない連夜は、新月に近い夜のうち月明かりの最も少ない5夜です。それらの夜の雲はまだわかりません。"
-          }
-        }
-      }
-    },
-    "Past the forecasts, the ring marks the five nights near the new moon with the least moonlight. Their clouds are not known yet.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jenseits der Vorhersagen markiert der Ring die fünf Nächte nahe dem Neumond mit dem wenigsten Mondlicht. Ihre Wolken sind noch nicht bekannt."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Past the forecasts, the ring marks the five nights near the new moon with the least moonlight. Their clouds are not known yet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Más allá de los pronósticos, el anillo marca las cinco noches cercanas a la luna nueva con menos luz de luna. Aún no se conocen sus nubes."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Au-delà des prévisions, l’anneau marque les cinq nuits proches de la nouvelle lune avec le moins de clair de lune. Leurs nuages ne sont pas encore connus."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "予報の範囲より先では、リングは新月に近い夜のうち月明かりの最も少ない5夜を示します。それらの夜の雲はまだわかりません。"
           }
         }
       }
@@ -52153,37 +53088,38 @@
         }
       }
     },
-    "Past the seven days of hourly forecast detail, the night's temperatures are the month's usual ones: ERA5, a record of past weather rebuilt from observations, averaged hour by hour over 2015 to 2024. \"Before dawn\" is the coldest of the two hours before sunrise, a usual value about 1 to 3 °C warmer than the average nightly low, so Nyx never calls it the low. For the U.S. national parks it stands for the main viewing spot's own elevation, or the park's own point where no spot is named, moved there at 6.5 °C a kilometer; elsewhere it comes from a world grid half a degree across. At Denali and Kenai Fjords the hourly forecast is the visitor center's, while the usual temperatures are the park center's; at Great Sand Dunes both are the visitor center's. Checked against NOAA's 1991–2020 normals at 31 stations near parks, it agrees to about 1.4 °C on the same definition, but a valley floor can be 2 to 4 °C colder on clear winter nights than said. Clear nights, the ones worth going out on, are often several degrees colder than the usual night, and the app says so. Dew is mentioned when the air is usually within 2 °C of its dew point before dawn.": {
+    "Past the seven days of hourly forecast detail, the night's temperatures are the month's usual ones. They come from ERA5, a record of past weather rebuilt from observations, averaged hour by hour over 2015 to 2024. \"Before dawn\" is the coldest of the two hours before sunrise. It is usually about %@ to %@ warmer than the average nightly low, so Nyx never calls it the low.": {
+      "comment": "About the data. The placeholders are the two ends of a temperature difference, each with its unit (1 °C, 3 °C).",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jenseits der sieben Tage stündlicher Vorhersage sind die Temperaturen der Nacht die üblichen des Monats: ERA5, eine aus Beobachtungen rekonstruierte Aufzeichnung des vergangenen Wetters, Stunde für Stunde gemittelt über 2015 bis 2024. „Vor der Morgendämmerung“ ist die kälteste der zwei Stunden vor Sonnenaufgang, ein üblicher Wert, 1 bis 3 °C wärmer als das mittlere nächtliche Minimum, daher nennt Nyx ihn nie Tiefstwert. Für die US-Nationalparks gilt er für die Höhe des wichtigsten Beobachtungsplatzes oder, wo keiner benannt ist, für den Punkt des Parks selbst, mit 6,5 °C pro Kilometer dorthin verschoben; anderswo stammt er aus einem weltweiten Raster von einem halben Grad. In Denali und Kenai Fjords ist die stündliche Vorhersage die des Besucherzentrums, die üblichen Temperaturen dagegen sind die der Parkmitte; in Great Sand Dunes gilt beides für das Besucherzentrum. Geprüft mit den NOAA-Normalwerten 1991–2020 an 31 Stationen nahe Parks, stimmt er bei gleicher Definition auf etwa 1,4 °C, doch ein Talboden kann in klaren Winternächten 2 bis 4 °C kälter sein als angegeben. Klare Nächte, die sich für einen Ausflug lohnen, sind oft einige Grad kälter als die übliche Nacht, und die App sagt das. Tau wird erwähnt, wenn die Luft vor der Morgendämmerung meist weniger als 2 °C über ihrem Taupunkt liegt."
+            "value": "Jenseits der sieben Tage mit stündlicher Vorhersage sind die Nachttemperaturen die üblichen des Monats. Sie stammen aus ERA5, einer aus Beobachtungen rekonstruierten Aufzeichnung des vergangenen Wetters, Stunde für Stunde gemittelt über 2015 bis 2024. „Vor der Morgendämmerung“ ist die kältere der beiden Stunden vor Sonnenaufgang. Dieser Wert liegt meist etwa %1$@ bis %2$@ über dem mittleren nächtlichen Tiefstwert, deshalb nennt Nyx ihn nie so."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Past the seven days of hourly forecast detail, the night's temperatures are the month's usual ones: ERA5, a record of past weather rebuilt from observations, averaged hour by hour over 2015 to 2024. \"Before dawn\" is the coldest of the two hours before sunrise, a usual value about 1 to 3 °C warmer than the average nightly low, so Nyx never calls it the low. For the U.S. national parks it stands for the main viewing spot's own elevation, or the park's own point where no spot is named, moved there at 6.5 °C a kilometer; elsewhere it comes from a world grid half a degree across. At Denali and Kenai Fjords the hourly forecast is the visitor center's, while the usual temperatures are the park center's; at Great Sand Dunes both are the visitor center's. Checked against NOAA's 1991–2020 normals at 31 stations near parks, it agrees to about 1.4 °C on the same definition, but a valley floor can be 2 to 4 °C colder on clear winter nights than said. Clear nights, the ones worth going out on, are often several degrees colder than the usual night, and the app says so. Dew is mentioned when the air is usually within 2 °C of its dew point before dawn."
+            "value": "Past the seven days of hourly forecast detail, the night's temperatures are the month's usual ones. They come from ERA5, a record of past weather rebuilt from observations, averaged hour by hour over 2015 to 2024. \"Before dawn\" is the coldest of the two hours before sunrise. It is usually about %@ to %@ warmer than the average nightly low, so Nyx never calls it the low."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Más allá de los siete días de pronóstico por horas, las temperaturas de la noche son las habituales del mes: ERA5, un registro del tiempo pasado reconstruido a partir de observaciones, promediado hora a hora entre 2015 y 2024. \"Antes del amanecer\" es la más fría de las dos horas previas a la salida del Sol, un valor habitual entre 1 y 3 °C más cálido que la mínima nocturna media, así que Nyx nunca la llama mínima. En los parques nacionales de EE. UU. corresponde a la altitud del punto de observación principal, o a la del propio punto del parque donde no hay uno con nombre, ajustada a 6.5 °C por kilómetro; en el resto, procede de una cuadrícula mundial de medio grado. En Denali y Kenai Fjords, el pronóstico por horas es el del centro de visitantes, mientras que las temperaturas habituales son las del centro del parque; en Great Sand Dunes, ambos son los del centro de visitantes. Comprobada con las normales 1991–2020 de la NOAA en 31 estaciones cercanas a parques, coincide en unos 1.4 °C con la misma definición, pero el fondo de un valle puede estar de 2 a 4 °C más frío en noches despejadas de invierno. Las noches despejadas, las que merecen la salida, suelen ser varios grados más frías que la noche habitual, y la app lo indica. Se menciona el rocío cuando el aire suele estar a menos de 2 °C de su punto de rocío antes del amanecer."
+            "value": "Pasados los siete días de pronóstico detallado por hora, las temperaturas de la noche son las habituales del mes. Proceden de ERA5, un registro del tiempo pasado reconstruido a partir de observaciones, promediado hora por hora de 2015 a 2024. \"Antes del amanecer\" es la más fría de las dos horas previas a la salida del sol. Suele ser entre %1$@ y %2$@ más cálida que la mínima media de la noche, así que Nyx nunca la llama mínima."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Au-delà des sept jours de prévision horaire, les températures de la nuit sont les températures habituelles du mois : ERA5, un historique du temps passé reconstitué à partir d’observations, moyenné heure par heure de 2015 à 2024. « Avant l’aube » est la plus froide des deux heures précédant le lever du Soleil, une valeur habituelle plus douce de 1 à 3 °C que la minimale nocturne moyenne : Nyx ne l’appelle donc jamais minimale. Pour les parcs nationaux des États-Unis, elle correspond à l’altitude du principal point d’observation, ou à celle du point du parc lui-même là où aucun n’est nommé, ramenée à 6,5 °C par kilomètre ; ailleurs, elle provient d’une grille mondiale d’un demi-degré. À Denali et Kenai Fjords, la prévision horaire est celle du centre d’accueil, tandis que les températures habituelles sont celles du centre du parc ; à Great Sand Dunes, les deux sont celles du centre d’accueil. Vérifiée avec les normales 1991–2020 de la NOAA à 31 stations proches des parcs, elle concorde à environ 1,4 °C pour la même définition, mais un fond de vallée peut être 2 à 4 °C plus froid par nuit claire d’hiver. Les nuits claires, celles qui valent la sortie, sont souvent plus froides de plusieurs degrés que la nuit habituelle, et l’app le dit. La rosée est mentionnée quand l’air est en général à moins de 2 °C de son point de rosée avant l’aube."
+            "value": "Au-delà des sept jours de prévision heure par heure, les températures de la nuit sont les valeurs habituelles du mois. Elles proviennent d’ERA5, un historique de la météo reconstitué à partir d’observations, en moyenne heure par heure de 2015 à 2024. « Avant l’aube » désigne la plus froide des deux heures qui précèdent le lever du Soleil. Elle est en général plus douce que le minimum nocturne moyen, d’environ %1$@ à %2$@ ; Nyx ne l’appelle donc jamais le minimum."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "時間ごとの予報がある7日間より先の夜の気温は、その月のふだんの値です。観測から再構成した過去の気象記録ERA5を、2015〜2024年について1時間ごとに平均しています。「夜明け前」は日の出前2時間のうち最も冷える時刻のふだんの値で、夜の最低気温の平均より1〜3 °C高いため、Nyxは最低気温とは呼びません。米国の国立公園では、主な観察スポットの標高（名前のあるスポットがない公園では公園自体の地点の標高）に1 kmあたり6.5 °Cで補正した値です。それ以外の場所は、0.5度ごとの世界グリッドによります。DenaliとKenai Fjordsでは、時間ごとの予報はビジターセンターのもので、ふだんの気温は公園の中心のものです。Great Sand Dunesでは、どちらもビジターセンターのものです。公園近くの31観測所でNOAAの1991〜2020年平年値と比べると、同じ定義で約1.4 °Cの精度ですが、晴れた冬の夜の谷底は表示より2〜4 °C冷えることがあります。出かける価値のある晴れた夜は、ふだんの夜より数度冷えることがよくあり、アプリでもそう伝えます。夜明け前の気温と露点の差がふだん2 °C以内のときは、夜露について触れます。"
+            "value": "1時間ごとの予報がある7日間より先では、夜の気温はその月のふだんの値です。観測から過去の天気を再構成した記録ERA5を、2015〜2024年について時刻ごとに平均しています。「夜明け前」は、日の出前の2時間のうち寒いほうの値です。夜の最低気温の平均より、ふつう約%1$@〜%2$@高いため、Nyxはこれを最低気温とは呼びません。"
           }
         }
       }
@@ -57129,6 +58065,42 @@
         }
       }
     },
+    "Save a place": {
+      "comment": "Control Center's Tonight control, second line, when nothing is saved yet. The control already names Nyx. Keep it under about 17 characters, or it is cut.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ort speichern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save a place"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda un lugar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrez un lieu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "場所を保存"
+          }
+        }
+      }
+    },
     "Save a place in Nyx": {
       "extractionState": "manual",
       "localizations": {
@@ -60403,6 +61375,42 @@
         }
       }
     },
+    "Shower peaks and eclipses do not change the score.": {
+      "comment": "Calendar key, under the month.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maxima von Meteorströmen und Mondfinsternisse ändern den Wert nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shower peaks and eclipses do not change the score."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los máximos de lluvias de meteoros y los eclipses no cambian el índice."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les maximums de pluies de météores et les éclipses ne changent pas l’indice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流星群の極大と月食は、スコアを変えません。"
+          }
+        }
+      }
+    },
     "Showing %@, %lld of %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -62047,6 +63055,42 @@
         }
       }
     },
+    "So does smoke or haze.": {
+      "comment": "Follows the sentence naming another limit, when smoke sets the same one: \"Sky glow limits tonight to 59. So does smoke or haze.\" The first sentence may name sky glow, moonlight, clouds or short hours of true darkness.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rauch oder Dunst ebenso."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So does smoke or haze."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El humo o la bruma también."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fumée ou la brume aussi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "煙やもやによる上限も同じ点数です。"
+          }
+        }
+      }
+    },
     "Solar timing uses NOAA approximations. Moonrise and moonset use a low-precision Meeus-style position. Checked against the U.S. Naval Observatory at parks from Alaska to American Samoa, they agree to within about a minute. When the Moon only skims the horizon in the far north, a brief set and rise can be off or missing. Sunrise, sunset and twilight agree to within a minute. Moon illumination corrects the mean 29.53-day cycle with the Moon's calculated position and is approximate. Terrain and atmospheric conditions can shift visible rise and set times. The Moon is drawn from NASA's lunar color map, lit from the Sun's real direction and tilted as it appears from the park at its highest point that night. Moon imagery: NASA's Scientific Visualization Studio (CGI Moon Kit); LRO LROC and LOLA teams.": {
       "extractionState": "manual",
       "localizations": {
@@ -62082,247 +63126,38 @@
         }
       }
     },
-    "Solid: forecast. Half-filled: an early look. Hollow: usual clouds, or the Moon and darkness only.": {
+    "Solid: forecast.": {
+      "comment": "Key under a week of dots, one sentence per kind of dot shown. A solid dot is a night with a cloud forecast.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gefüllt: Vorhersage. Halb gefüllt: erste Einschätzung. Leer: übliche Bewölkung oder nur Mond und Dunkelheit."
+            "value": "Gefüllt: Vorhersage."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solid: forecast. Half-filled: an early look. Hollow: usual clouds, or the Moon and darkness only."
+            "value": "Solid: forecast."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Relleno: pronóstico. Medio relleno: vista anticipada. Sin relleno: nubosidad habitual, o solo la Luna y la oscuridad."
+            "value": "Relleno: pronóstico."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plein : prévision. À moitié plein : tendance. Vide : nébulosité habituelle, ou seulement la Lune et l’obscurité."
+            "value": "Plein : prévision."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "塗りつぶし：予報。半分塗り：早めの見通し。白抜き：平年の雲量、または月と暗さだけ。"
-          }
-        }
-      }
-    },
-    "Solid: forecast. Half-filled: an early look. Hollow: usual clouds, or the Moon and darkness only. The ring marks the week's best night.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gefüllt: Vorhersage. Halb gefüllt: erste Einschätzung. Leer: übliche Bewölkung oder nur Mond und Dunkelheit. Der Ring markiert die beste Nacht der Woche."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solid: forecast. Half-filled: an early look. Hollow: usual clouds, or the Moon and darkness only. The ring marks the week's best night."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relleno: pronóstico. Medio relleno: vista anticipada. Sin relleno: nubosidad habitual, o solo la Luna y la oscuridad. El anillo marca la mejor noche de la semana."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plein : prévision. À moitié plein : tendance. Vide : nébulosité habituelle, ou seulement la Lune et l’obscurité. L’anneau marque la meilleure nuit de la semaine."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "塗りつぶし：予報。半分塗り：早めの見通し。白抜き：平年の雲量、または月と暗さだけ。リングはその週でいちばんよい夜を示します。"
-          }
-        }
-      }
-    },
-    "Solid: forecast. Half-filled: an early look. Hollow: usual clouds.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gefüllt: Vorhersage. Halb gefüllt: erste Einschätzung. Leer: übliche Bewölkung."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solid: forecast. Half-filled: an early look. Hollow: usual clouds."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relleno: pronóstico. Medio relleno: vista anticipada. Sin relleno: nubosidad habitual."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plein : prévision. À moitié plein : tendance. Vide : nébulosité habituelle."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "塗りつぶし：予報。半分塗り：早めの見通し。白抜き：平年の雲量。"
-          }
-        }
-      }
-    },
-    "Solid: forecast. Half-filled: an early look. Hollow: usual clouds. The ring marks the week's best night.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gefüllt: Vorhersage. Halb gefüllt: erste Einschätzung. Leer: übliche Bewölkung. Der Ring markiert die beste Nacht der Woche."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solid: forecast. Half-filled: an early look. Hollow: usual clouds. The ring marks the week's best night."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relleno: pronóstico. Medio relleno: vista anticipada. Sin relleno: nubosidad habitual. El anillo marca la mejor noche de la semana."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plein : prévision. À moitié plein : tendance. Vide : nébulosité habituelle. L’anneau marque la meilleure nuit de la semaine."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "塗りつぶし：予報。半分塗り：早めの見通し。白抜き：平年の雲量。リングはその週でいちばんよい夜を示します。"
-          }
-        }
-      }
-    },
-    "Solid: full forecast. Half-filled: an early look, the forecast counted as it stands.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gefüllt: vollständige Vorhersage. Halb gefüllt: erste Einschätzung, die Vorhersage unverändert gezählt."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solid: full forecast. Half-filled: an early look, the forecast counted as it stands."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relleno: pronóstico completo. Medio relleno: vista anticipada, el pronóstico contado tal cual."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plein : prévision complète. À moitié plein : tendance, la prévision comptée telle quelle."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "塗りつぶし：予報がそろっています。半分塗り：早めの見通しで、予報をそのまま計算しています。"
-          }
-        }
-      }
-    },
-    "Solid: full forecast. Half-filled: an early look, the forecast eased toward the usual clouds, or counted as it stands where those are not known.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gefüllt: vollständige Vorhersage. Halb gefüllt: erste Einschätzung, die Vorhersage an die übliche Bewölkung angenähert oder, wo diese unbekannt ist, unverändert gezählt."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solid: full forecast. Half-filled: an early look, the forecast eased toward the usual clouds, or counted as it stands where those are not known."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relleno: pronóstico completo. Medio relleno: vista anticipada, el pronóstico ajustado hacia la nubosidad habitual, o contado tal cual donde no se conoce."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plein : prévision complète. À moitié plein : tendance, la prévision rapprochée de la nébulosité habituelle, ou comptée telle quelle là où elle n’est pas connue."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "塗りつぶし：予報がそろっています。半分塗り：早めの見通しで、予報を平年の雲量に寄せています。平年の雲量がわからない場所では、予報をそのまま計算しています。"
-          }
-        }
-      }
-    },
-    "Solid: full forecast. Half-filled: an early look, the forecast eased toward the usual clouds.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gefüllt: vollständige Vorhersage. Halb gefüllt: erste Einschätzung, die Vorhersage an die übliche Bewölkung angenähert."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solid: full forecast. Half-filled: an early look, the forecast eased toward the usual clouds."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relleno: pronóstico completo. Medio relleno: vista anticipada, el pronóstico ajustado hacia la nubosidad habitual."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plein : prévision complète. À moitié plein : tendance, la prévision rapprochée de la nébulosité habituelle."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "塗りつぶし：予報がそろっています。半分塗り：早めの見通しで、予報を平年の雲量に寄せています。"
+            "value": "塗りつぶし：予報。"
           }
         }
       }
@@ -63657,37 +64492,38 @@
         }
       }
     },
-    "Step through the next two weeks. Each night shows the darkest place in reach.": {
+    "Step through the next two weeks. Each night shows its first choice in reach.": {
+      "comment": "A tip on Tonight's dial. First choice: the place Nyx lists first that night, not always the darkest.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geh die nächsten zwei Wochen durch. Jede Nacht zeigt den dunkelsten Ort in Reichweite."
+            "value": "Geh die nächsten zwei Wochen durch. Jede Nacht zeigt ihre erste Wahl in Reichweite."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Step through the next two weeks. Each night shows the darkest place in reach."
+            "value": "Step through the next two weeks. Each night shows its first choice in reach."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recorre las próximas dos semanas. Cada noche muestra el lugar más oscuro a tu alcance."
+            "value": "Recorre las próximas dos semanas. Cada noche muestra su primera opción a tu alcance."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parcourez les deux prochaines semaines. Chaque nuit montre le lieu le plus sombre à portée."
+            "value": "Parcourez les deux prochaines semaines. Chaque nuit montre son premier choix à portée."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この先2週間を1夜ずつ見られます。夜ごとに、行ける範囲でいちばん暗い場所を表示します。"
+            "value": "この先2週間を1夜ずつ見られます。夜ごとに、行ける範囲の第一候補を表示します。"
           }
         }
       }
@@ -63867,37 +64703,38 @@
         }
       }
     },
-    "Steps through the next two weeks of nights, each with the darkest place in reach.": {
+    "Steps through the next two weeks of nights, each with its first choice in reach.": {
+      "comment": "VoiceOver hint for Tonight's dial. First choice: the place Nyx lists first that night, not always the darkest.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geht die Nächte der nächsten zwei Wochen durch, jede mit dem dunkelsten Ort in Reichweite."
+            "value": "Geht die Nächte der nächsten zwei Wochen durch, jede mit ihrer ersten Wahl in Reichweite."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Steps through the next two weeks of nights, each with the darkest place in reach."
+            "value": "Steps through the next two weeks of nights, each with its first choice in reach."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recorre las noches de las próximas dos semanas, cada una con el lugar más oscuro a tu alcance."
+            "value": "Recorre las noches de las próximas dos semanas, cada una con su primera opción a tu alcance."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parcourt les nuits des deux prochaines semaines, chacune avec le lieu le plus sombre à portée."
+            "value": "Parcourt les nuits des deux prochaines semaines, chacune avec son premier choix à portée."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この先2週間の夜を1夜ずつ移動し、夜ごとに行ける範囲でいちばん暗い場所を示します。"
+            "value": "この先2週間の夜を1夜ずつ移動し、夜ごとに行ける範囲の第一候補を示します。"
           }
         }
       }
@@ -68052,37 +68889,38 @@
         }
       }
     },
-    "The best stretch is the nights in a row with the highest total score, up to five and none of them Poor, while forecasts reach them. A closure can still change the best choice.": {
+    "The best stretch is two to five forecast nights in a row with the highest total score: Good or better where two such nights come in a row, and never Poor. A closure can still change the best choice.": {
+      "comment": "Calendar key, under the month.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die beste Serie sind bis zu fünf aufeinanderfolgende Nächte mit der höchsten Summe der Werte, keine davon „Schlecht“, soweit die Vorhersagen reichen. Eine Sperrung kann die beste Wahl trotzdem ändern."
+            "value": "Die beste Serie sind zwei bis fünf aufeinanderfolgende Nächte mit Vorhersage und der höchsten Summe der Werte: „Gut“ oder besser, wo zwei solche Nächte aufeinanderfolgen, und nie „Schlecht“. Eine Sperrung kann die beste Wahl trotzdem ändern."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The best stretch is the nights in a row with the highest total score, up to five and none of them Poor, while forecasts reach them. A closure can still change the best choice."
+            "value": "The best stretch is two to five forecast nights in a row with the highest total score: Good or better where two such nights come in a row, and never Poor. A closure can still change the best choice."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La mejor racha son hasta cinco noches seguidas con la suma de índices más alta, ninguna de ellas Mala, mientras los pronósticos las alcanzan. Un cierre aún puede cambiar la mejor opción."
+            "value": "La mejor racha son de dos a cinco noches seguidas con pronóstico cuya suma de índices es la más alta: Buenas o mejores donde hay dos así seguidas, y nunca Malas. Un cierre aún puede cambiar la mejor opción."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La meilleure série, ce sont jusqu’à cinq nuits d’affilée dont la somme des indices est la plus élevée, aucune n’étant Médiocre, tant que les prévisions les couvrent. Une fermeture peut encore changer le meilleur choix."
+            "value": "La meilleure série compte deux à cinq nuits d’affilée avec prévision, à la somme d’indices la plus élevée : Bonnes ou mieux là où deux nuits de ce type se suivent, et jamais Médiocres. Une fermeture peut encore changer le meilleur choix."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "いちばんよい連夜は、予報が届く範囲で、スコアの合計が最も高い連続した夜（最長5夜）です。「不向き」の夜は含みません。閉鎖によって、いちばんよい選択が変わることもあります。"
+            "value": "いちばんよい連夜は、予報のある連続した2〜5夜のうち、スコアの合計が最も高い並びです。「好条件」以上の夜が2夜続くところがあればそうした夜だけから選び、「不向き」の夜は含めません。閉鎖によって、いちばんよい選択が変わることもあります。"
           }
         }
       }
@@ -69922,41 +70760,6 @@
         }
       }
     },
-    "The number under each night is its darkness score, from 0 to 100, and the dot grows with it. A cloud marks overcast skies. Past nights show their date alone. A small streak marks a meteor shower's peak, a shaded Moon a lunar eclipse you can see; neither changes the score.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Zahl unter jeder Nacht ist ihr Dunkelheitswert, von 0 bis 100, und der Punkt wächst mit ihm. Eine Wolke markiert bedeckten Himmel. Vergangene Nächte zeigen nur ihr Datum. Ein kleiner Strich markiert das Maximum eines Meteorstroms, ein schattierter Mond eine sichtbare Mondfinsternis; beides ändert den Wert nicht."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The number under each night is its darkness score, from 0 to 100, and the dot grows with it. A cloud marks overcast skies. Past nights show their date alone. A small streak marks a meteor shower's peak, a shaded Moon a lunar eclipse you can see; neither changes the score."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El número bajo cada noche es su índice de oscuridad, de 0 a 100, y el punto crece con él. Una nube indica cielo cubierto. Las noches pasadas muestran solo su fecha. Un pequeño trazo marca el máximo de una lluvia de meteoros, y una Luna sombreada, un eclipse de Luna visible; ninguno cambia el índice."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le nombre sous chaque nuit est son indice d’obscurité, de 0 à 100, et le point grandit avec lui. Un nuage marque un ciel couvert. Les nuits passées n’affichent que leur date. Un petit trait marque le maximum d’une pluie de météores, une Lune ombrée une éclipse de Lune visible ; ni l’un ni l’autre ne modifie l’indice."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "各夜の下の数字は0〜100の暗さのスコアで、点はスコアに合わせて大きくなります。雲の印は全天曇りを示します。過ぎた夜は日付だけを表示します。小さな流れの印は流星群の極大を、影のある月は見られる月食を示します。どちらもスコアは変えません。"
-          }
-        }
-      }
-    },
     "The original. A waxing Moon over the score's dial.": {
       "extractionState": "manual",
       "localizations": {
@@ -70307,37 +71110,38 @@
         }
       }
     },
-    "The ring marks the nights in a row with the highest total score, up to five and none of them Poor, while forecasts reach them. A closure can still change the best choice.": {
+    "The ring marks the week's best night.": {
+      "comment": "Key under a week of dots. The best night's dot has a ring around it.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Ring markiert bis zu fünf aufeinanderfolgende Nächte mit der höchsten Summe der Werte, keine davon „Schlecht“, soweit die Vorhersagen reichen. Eine Sperrung kann die beste Wahl trotzdem ändern."
+            "value": "Der Ring markiert die beste Nacht der Woche."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The ring marks the nights in a row with the highest total score, up to five and none of them Poor, while forecasts reach them. A closure can still change the best choice."
+            "value": "The ring marks the week's best night."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El anillo marca hasta cinco noches seguidas con la suma de índices más alta, ninguna de ellas Mala, mientras los pronósticos las alcanzan. Un cierre aún puede cambiar la mejor opción."
+            "value": "El anillo marca la mejor noche de la semana."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’anneau marque jusqu’à cinq nuits d’affilée dont la somme des indices est la plus élevée, aucune n’étant Médiocre, tant que les prévisions les couvrent. Une fermeture peut encore changer le meilleur choix."
+            "value": "L’anneau marque la meilleure nuit de la semaine."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リングは、予報が届く範囲で、スコアの合計が最も高い連続した夜（最長5夜）を示します。「不向き」の夜は含みません。閉鎖によって、いちばんよい選択が変わることもあります。"
+            "value": "リングはその週でいちばんよい夜を示します。"
           }
         }
       }
@@ -70898,6 +71702,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "連夜は、連続した夜の中でいちばんよい並びです。1夜だけなら、もっとスコアの高い夜があります。"
+          }
+        }
+      }
+    },
+    "The stretch is this month's best run of nights; the best night is in the next month.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Serie sind die besten Nächte am Stück in diesem Monat; die beste Nacht liegt im nächsten Monat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stretch is this month's best run of nights; the best night is in the next month."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La racha son las mejores noches seguidas de este mes; la mejor noche cae en el próximo mes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La série regroupe les meilleures nuits d’affilée de ce mois ; la meilleure nuit tombe le mois prochain."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連夜は、今月の連続した夜の中でいちばんよい並びです。いちばんよい夜は来月にあります。"
           }
         }
       }
@@ -74489,6 +75328,42 @@
         }
       }
     },
+    "Try another name.": {
+      "comment": "Parks, a search that finds nothing while no filter is on.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versuch einen anderen Namen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try another name."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba otro nombre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayez un autre nom."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別の名前を試してください。"
+          }
+        }
+      }
+    },
     "Try asking": {
       "extractionState": "manual",
       "localizations": {
@@ -76500,37 +77375,37 @@
         }
       }
     },
-    "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0.": {
+    "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Capitol Reef and Denali, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20).": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Übliche Nachttemperaturen: enthält veränderte Informationen des Copernicus Climate Change Service (2026): ERA5, 2015 bis 2024, CC BY 4.0."
+            "value": "Übliche Nachttemperaturen: enthält veränderte Informationen des Copernicus Climate Change Service (2026): ERA5, 2015 bis 2024, CC BY 4.0. In Capitol Reef und Denali aus dem Research Data Archive des NSF NCAR gelesen (DOI 10.5065/BH6N-5N20)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0."
+            "value": "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Capitol Reef and Denali, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temperaturas habituales de noche: contiene información modificada del Copernicus Climate Change Service (2026): ERA5, de 2015 a 2024, CC BY 4.0."
+            "value": "Temperaturas habituales de noche: contiene información modificada del Copernicus Climate Change Service (2026): ERA5, de 2015 a 2024, CC BY 4.0. En Capitol Reef y Denali, leído del Research Data Archive de NSF NCAR (DOI 10.5065/BH6N-5N20)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Températures nocturnes habituelles : contient des informations modifiées du Copernicus Climate Change Service (2026) : ERA5, de 2015 à 2024, CC BY 4.0."
+            "value": "Températures nocturnes habituelles : contient des informations modifiées du Copernicus Climate Change Service (2026) : ERA5, de 2015 à 2024, CC BY 4.0. À Capitol Reef et Denali, lu dans le Research Data Archive du NSF NCAR (DOI 10.5065/BH6N-5N20)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "夜のふだんの気温：Copernicus Climate Change Serviceの情報（2026）を加工して含みます。ERA5、2015〜2024年、CC BY 4.0。"
+            "value": "夜のふだんの気温：Copernicus Climate Change Serviceの情報（2026）を加工して含みます。ERA5、2015〜2024年、CC BY 4.0。Capitol ReefとDenaliでは、NSF NCARのResearch Data Archive（DOI 10.5065/BH6N-5N20）から読み取っています。"
           }
         }
       }
@@ -78321,37 +79196,38 @@
         }
       }
     },
-    "When nothing is in reach, or the darkest place in reach has a suburban or brighter sky (Bortle 5 or more), Tonight points to the nearest land that the same sky-brightness grid puts at Bortle 4 or darker and at least two classes darker than what is in reach, within your radius or 500 miles (800 km), whichever is farther. It shows the darkest such stretch a little beyond the first one found, about 5 km inland by Natural Earth's coastline. It has no name and no score, and nobody has checked it for roads, access or safety. Saved as a spot, it gets nights like any other place.": {
+    "When nothing is in reach, or the darkest place in reach has a suburban or brighter sky (Bortle 5 or more), Tonight points to the nearest land that the same sky-brightness grid puts at Bortle 4 or darker and at least two classes darker than what is in reach, within your radius or 500 miles (800 km), whichever is farther. It shows the darkest such stretch a little beyond the first one found, about 5 km inland by Natural Earth's coastline. It has no name and no score, and nobody has checked it for roads, access or safety. Saved as a spot, it gets nights like any other place. Parks that close at night do not count as in reach here.": {
+      "comment": "About the data. In reach: inside the search radius. Only parks known to close to the public every night are left out.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn nichts in Reichweite ist oder der dunkelste Ort in Reichweite einen Vorstadthimmel oder helleren Himmel hat (Bortle 5 oder mehr), zeigt Heute Nacht auf das nächste Land, das dasselbe Himmelshelligkeitsraster bei Bortle 4 oder dunkler einordnet und mindestens zwei Klassen dunkler als das, was in Reichweite ist, innerhalb deines Umkreises oder 800 km (500 Meilen), je nachdem, was weiter ist. Gezeigt wird der dunkelste solche Bereich ein wenig hinter dem ersten gefundenen, etwa 5 km landeinwärts nach der Küstenlinie von Natural Earth. Er hat keinen Namen und keinen Wert, und niemand hat Wege, Zugang oder Sicherheit dort geprüft. Als Platz gespeichert, bekommt er Nächte wie jeder andere Ort."
+            "value": "Wenn nichts in Reichweite ist oder der dunkelste Ort in Reichweite einen Vorstadthimmel oder helleren Himmel hat (Bortle 5 oder mehr), zeigt Heute Nacht auf das nächste Land, das dasselbe Himmelshelligkeitsraster bei Bortle 4 oder dunkler einordnet und mindestens zwei Klassen dunkler als das, was in Reichweite ist, innerhalb deines Radius oder 800 km (500 Meilen), je nachdem, was weiter ist. Gezeigt wird der dunkelste solche Bereich ein wenig hinter dem ersten gefundenen, etwa 5 km landeinwärts nach der Küstenlinie von Natural Earth. Er hat keinen Namen und keinen Wert, und niemand hat Wege, Zugang oder Sicherheit dort geprüft. Als Platz gespeichert, bekommt er Nächte wie jeder andere Ort. Parks, die nachts schließen, zählen hier nicht als in Reichweite."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When nothing is in reach, or the darkest place in reach has a suburban or brighter sky (Bortle 5 or more), Tonight points to the nearest land that the same sky-brightness grid puts at Bortle 4 or darker and at least two classes darker than what is in reach, within your radius or 500 miles (800 km), whichever is farther. It shows the darkest such stretch a little beyond the first one found, about 5 km inland by Natural Earth's coastline. It has no name and no score, and nobody has checked it for roads, access or safety. Saved as a spot, it gets nights like any other place."
+            "value": "When nothing is in reach, or the darkest place in reach has a suburban or brighter sky (Bortle 5 or more), Tonight points to the nearest land that the same sky-brightness grid puts at Bortle 4 or darker and at least two classes darker than what is in reach, within your radius or 500 miles (800 km), whichever is farther. It shows the darkest such stretch a little beyond the first one found, about 5 km inland by Natural Earth's coastline. It has no name and no score, and nobody has checked it for roads, access or safety. Saved as a spot, it gets nights like any other place. Parks that close at night do not count as in reach here."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuando no hay nada a tu alcance, o el lugar más oscuro a tu alcance tiene un cielo suburbano o más brillante (Bortle 5 o más), Esta noche señala la tierra más cercana que la misma cuadrícula de brillo del cielo sitúa en Bortle 4 o más oscuro, y al menos dos clases más oscura que lo que está a tu alcance, dentro de tu radio o de 800 km (500 millas), lo que sea mayor. Muestra la extensión más oscura un poco más allá de la primera encontrada, a unos 5 km tierra adentro según la costa de Natural Earth. No tiene nombre ni índice, y nadie ha comprobado sus caminos, su acceso ni su seguridad. Guardada como sitio, tiene noches como cualquier otro lugar."
+            "value": "Cuando no hay nada a tu alcance, o el lugar más oscuro a tu alcance tiene un cielo suburbano o más brillante (Bortle 5 o más), Esta noche señala la tierra más cercana que la misma cuadrícula de brillo del cielo sitúa en Bortle 4 o más oscuro, y al menos dos clases más oscura que lo que está a tu alcance, dentro de tu radio o de 800 km (500 millas), lo que sea mayor. Muestra la extensión más oscura un poco más allá de la primera encontrada, a unos 5 km tierra adentro según la costa de Natural Earth. No tiene nombre ni índice, y nadie ha comprobado sus caminos, su acceso ni su seguridad. Guardada como sitio, tiene noches como cualquier otro lugar. Los parques que cierran de noche no cuentan aquí como lugares a tu alcance."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quand rien n’est à portée, ou que le lieu le plus sombre à portée a un ciel de banlieue ou plus lumineux (Bortle 5 ou plus), Ce soir indique la terre la plus proche que la même grille de luminosité du ciel place en Bortle 4 ou plus sombre, et d’au moins deux classes plus sombre que ce qui est à portée, dans votre rayon ou à 800 km (500 milles), selon la plus grande distance. Il montre la zone la plus sombre un peu au-delà de la première trouvée, à environ 5 km à l’intérieur des terres selon le trait de côte de Natural Earth. Elle n’a ni nom ni indice, et personne n’en a vérifié les routes, l’accès ou la sécurité. Enregistrée comme endroit, elle a des nuits comme tout autre lieu."
+            "value": "Quand rien n’est à portée, ou que le lieu le plus sombre à portée a un ciel de banlieue ou plus lumineux (Bortle 5 ou plus), Ce soir indique la terre la plus proche que la même grille de luminosité du ciel place en Bortle 4 ou plus sombre, et d’au moins deux classes plus sombre que ce qui est à portée, dans votre rayon ou à 800 km (500 milles), selon la plus grande distance. Il montre la zone la plus sombre un peu au-delà de la première trouvée, à environ 5 km à l’intérieur des terres selon le trait de côte de Natural Earth. Elle n’a ni nom ni indice, et personne n’en a vérifié les routes, l’accès ou la sécurité. Enregistrée comme endroit, elle a des nuits comme tout autre lieu. Les parcs qui ferment la nuit ne comptent pas ici comme étant à portée."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "範囲内に何もないとき、または範囲内で最も暗い場所の空が郊外並みかそれより明るい（ボートル5以上）とき、「今夜」は、同じ空の明るさのグリッドでボートル4以下、かつ範囲内の場所より2クラス以上暗いとされる最も近い陸地を示します。探す範囲は、設定した半径か800 km（500マイル）の広いほうです。最初に見つかった地点の少し先にある、そうした場所のうち最も暗いところを、Natural Earthの海岸線から約5 km内陸で示します。名前もスコアもなく、道や立ち入り、安全は誰も確かめていません。スポットとして保存すると、ほかの場所と同じように夜ごとの情報が付きます。"
+            "value": "範囲内に何もないとき、または範囲内で最も暗い場所の空が郊外並みかそれより明るい（ボートル5以上）とき、「今夜」は、同じ空の明るさのグリッドでボートル4以下、かつ範囲内の場所より2クラス以上暗いとされる最も近い陸地を示します。探す範囲は、設定した半径か800 km（500マイル）の広いほうです。最初に見つかった地点の少し先にある、そうした場所のうち最も暗いところを、Natural Earthの海岸線から約5 km内陸で示します。名前もスコアもなく、道や立ち入り、安全は誰も確かめていません。スポットとして保存すると、ほかの場所と同じように夜ごとの情報が付きます。夜間に閉まる公園は、ここでは範囲内の場所に数えません。"
           }
         }
       }
@@ -83012,112 +83888,7 @@
         }
       }
     },
-    "access.bisc": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Gelände auf dem Festland schließt um 17:30 Uhr. Den Nachthimmel siehst du hier nur mit Boot und beim Zelten auf einer Insel."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mainland grounds close at 5:30 p.m. Seeing the night sky here means a boat and island camping."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las áreas en tierra firme cierran a las 5:30 p. m. Para ver el cielo nocturno aquí hay que ir en barco y acampar en una isla."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les zones sur la terre ferme ferment à 17 h 30. Voir le ciel nocturne ici suppose un bateau et un camping sur une île."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本土側の敷地は午後5時30分に閉まります。ここで夜空を見るには、ボートで渡って島でキャンプする必要があります。"
-          }
-        }
-      }
-    },
-    "access.chis": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur per Boot ab Ventura oder Santa Barbara erreichbar. Den Nachthimmel siehst du nur beim Zelten auf einer Insel."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reached only by boat from Ventura or Santa Barbara. Seeing the night sky means camping on an island."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo se llega en barco desde Ventura o Santa Bárbara. Para ver el cielo nocturno hay que acampar en una isla."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accessible uniquement en bateau depuis Ventura ou Santa Barbara. Voir le ciel nocturne suppose de camper sur une île."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VenturaかSanta Barbaraからボートでしか行けません。夜空を見るには、島でキャンプする必要があります。"
-          }
-        }
-      }
-    },
-    "access.dena": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine Straßenzufahrt. Im Sommer dürfen Privatautos nur bis Savage River fahren, Meile 15 der Parkstraße."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One road entrance. In summer, private cars may drive only to Savage River, Mile 15 of the park road."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una sola entrada por carretera. En verano, los autos particulares solo llegan hasta Savage River, en la milla 15 del camino del parque."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une seule entrée par la route. En été, les voitures particulières ne peuvent aller que jusqu’à Savage River, au mile 15 de la route du parc."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "道路の入口は1か所です。夏の間、自家用車で走れるのは公園道路の15マイル地点、Savage Riverまでです。"
-          }
-        }
-      }
-    },
-    "access.drto": {
+    "access.Boat or seaplane only. Seeing the night sky means camping on Garden Key, reached by ferry or private boat.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -83152,77 +83923,7 @@
         }
       }
     },
-    "access.gaar": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Straße führt in den Park. Flieg mit einem Lufttaxi hinein oder wandere vom Dalton Highway aus und zelte im Hinterland."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No roads enter the park. Fly in by air taxi, or hike in from the Dalton Highway, and camp in the backcountry."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ningún camino entra al parque. Llega en taxi aéreo, o a pie desde la Dalton Highway, y acampa en zonas remotas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune route n’entre dans le parc. Venez en avion-taxi, ou à pied depuis la Dalton Highway, et campez en pleine nature."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公園に入る道路はありません。エアタクシーで飛ぶか、Dalton Highwayから歩いて入り、バックカントリーでキャンプします。"
-          }
-        }
-      }
-    },
-    "access.glba": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Straße führt zur Glacier Bay. Flieg oder nimm die Fähre nach Gustavus und zelte dann oder übernachte in der Lodge in Bartlett Cove."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No road leads to Glacier Bay. Fly or ferry to Gustavus, then camp or stay at the lodge in Bartlett Cove."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ningún camino llega a Glacier Bay. Viaja en avión o ferry a Gustavus y luego acampa o quédate en el albergue de Bartlett Cove."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune route ne mène à Glacier Bay. Rejoignez Gustavus en avion ou en ferry, puis campez ou logez au lodge de Bartlett Cove."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Glacier Bayへ続く道路はありません。飛行機かフェリーでGustavusへ行き、Bartlett Coveでキャンプするか、ロッジに泊まります。"
-          }
-        }
-      }
-    },
-    "access.hale": {
+    "access.Driving into the summit between 3 and 7 a.m. needs a sunrise reservation. Overnight only in campgrounds.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -83257,77 +83958,7 @@
         }
       }
     },
-    "access.isro": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur per Fähre oder Wasserflugzeug, Mitte Mai bis September. Vom 1. November bis 15. April geschlossen. Nachthimmel heißt hier: auf der Insel übernachten."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ferry or seaplane only, mid-May to September. Closed Nov 1 to Apr 15. Night skies mean staying on the island."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo en ferry o hidroavión, de mediados de mayo a septiembre. Cerrado del 1 de noviembre al 15 de abril. Para ver el cielo nocturno hay que quedarse en la isla."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uniquement en ferry ou en hydravion, de mi-mai à septembre. Fermé du 1er novembre au 15 avril. Le ciel nocturne suppose de rester sur l’île."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フェリーか水上飛行機でしか行けません。運航は5月中旬から9月までで、11月1日から4月15日までは閉鎖されます。夜空を見るには島に泊まる必要があります。"
-          }
-        }
-      }
-    },
-    "access.katm": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erreichbar per Kleinflugzeug oder Boot ab King Salmon. Campingplatz und Lodge in Brooks Camp sind vom 1. Juni bis 17. September geöffnet."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reached by small plane or boat from King Salmon. Brooks Camp campground and lodge run June 1 to Sept 17."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se llega en avioneta o barco desde King Salmon. El campamento y el albergue de Brooks Camp abren del 1 de junio al 17 de septiembre."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accessible en petit avion ou en bateau depuis King Salmon. Le camping et le lodge de Brooks Camp sont ouverts du 1er juin au 17 septembre."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "King Salmonから小型機かボートで行きます。Brooks Campのキャンプ場とロッジの営業は6月1日から9月17日までです。"
-          }
-        }
-      }
-    },
-    "access.kefj": {
+    "access.Exit Glacier is reached by road from Seward. The fjords themselves are seen by boat or plane.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -83362,7 +83993,147 @@
         }
       }
     },
-    "access.kova": {
+    "access.Ferry or seaplane only, mid-May to September. Closed Nov 1 to Apr 15. Night skies mean staying on the island.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur per Fähre oder Wasserflugzeug, Mitte Mai bis September. Vom 1. November bis 15. April geschlossen. Nachthimmel heißt hier: auf der Insel übernachten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferry or seaplane only, mid-May to September. Closed Nov 1 to Apr 15. Night skies mean staying on the island."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo en ferry o hidroavión, de mediados de mayo a septiembre. Cerrado del 1 de noviembre al 15 de abril. Para ver el cielo nocturno hay que quedarse en la isla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uniquement en ferry ou en hydravion, de mi-mai à septembre. Fermé du 1er novembre au 15 avril. Le ciel nocturne suppose de rester sur l’île."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フェリーか水上飛行機でしか行けません。運航は5月中旬から9月までで、11月1日から4月15日までは閉鎖されます。夜空を見るには島に泊まる必要があります。"
+          }
+        }
+      }
+    },
+    "access.Mainland grounds close at 5:30 p.m. Seeing the night sky here means a boat and island camping.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Gelände auf dem Festland schließt um 17:30 Uhr. Den Nachthimmel siehst du hier nur mit Boot und beim Zelten auf einer Insel."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mainland grounds close at 5:30 p.m. Seeing the night sky here means a boat and island camping."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las áreas en tierra firme cierran a las 5:30 p. m. Para ver el cielo nocturno aquí hay que ir en barco y acampar en una isla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les zones sur la terre ferme ferment à 17 h 30. Voir le ciel nocturne ici suppose un bateau et un camping sur une île."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本土側の敷地は午後5時30分に閉まります。ここで夜空を見るには、ボートで渡って島でキャンプする必要があります。"
+          }
+        }
+      }
+    },
+    "access.No road leads to Glacier Bay. Fly or ferry to Gustavus, then camp or stay at the lodge in Bartlett Cove.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Straße führt zur Glacier Bay. Flieg oder nimm die Fähre nach Gustavus und zelte dann oder übernachte in der Lodge in Bartlett Cove."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No road leads to Glacier Bay. Fly or ferry to Gustavus, then camp or stay at the lodge in Bartlett Cove."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún camino llega a Glacier Bay. Viaja en avión o ferry a Gustavus y luego acampa o quédate en el albergue de Bartlett Cove."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune route ne mène à Glacier Bay. Rejoignez Gustavus en avion ou en ferry, puis campez ou logez au lodge de Bartlett Cove."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glacier Bayへ続く道路はありません。飛行機かフェリーでGustavusへ行き、Bartlett Coveでキャンプするか、ロッジに泊まります。"
+          }
+        }
+      }
+    },
+    "access.No roads enter the park. Fly in by air taxi, or hike in from the Dalton Highway, and camp in the backcountry.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Straße führt in den Park. Flieg mit einem Lufttaxi hinein oder wandere vom Dalton Highway aus und zelte im Hinterland."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No roads enter the park. Fly in by air taxi, or hike in from the Dalton Highway, and camp in the backcountry."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ningún camino entra al parque. Llega en taxi aéreo, o a pie desde la Dalton Highway, y acampa en zonas remotas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune route n’entre dans le parc. Venez en avion-taxi, ou à pied depuis la Dalton Highway, et campez en pleine nature."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公園に入る道路はありません。エアタクシーで飛ぶか、Dalton Highwayから歩いて入り、バックカントリーでキャンプします。"
+          }
+        }
+      }
+    },
+    "access.No roads reach the park. Fly from Kotzebue or Bettles by air taxi; the night sky means backcountry camping.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -83397,7 +84168,7 @@
         }
       }
     },
-    "access.lacl": {
+    "access.Not on the road system; most visitors arrive by small plane. Overnight means a lodge or backcountry camping.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -83432,42 +84203,42 @@
         }
       }
     },
-    "access.noca": {
+    "access.One road entrance. In summer, private cars may drive only to Savage River, Mile 15 of the park road.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die SR 20 führt durch den Park, ist aber von November bis April hinter dem Ross Dam Trailhead meist gesperrt. Nach Stehekin führt keine Straße."
+            "value": "Eine Straßenzufahrt. Im Sommer dürfen Privatautos nur bis Savage River fahren, Meile 15 der Parkstraße."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "SR 20 crosses the park but usually closes past Ross Dam Trailhead, November to April. Stehekin has no road in."
+            "value": "One road entrance. In summer, private cars may drive only to Savage River, Mile 15 of the park road."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La SR 20 cruza el parque, pero suele cerrar más allá de Ross Dam Trailhead de noviembre a abril. A Stehekin no llega ningún camino."
+            "value": "Una sola entrada por carretera. En verano, los autos particulares solo llegan hasta Savage River, en la milla 15 del camino del parque."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La SR 20 traverse le parc mais est en général fermée au-delà de Ross Dam Trailhead, de novembre à avril. Aucune route ne mène à Stehekin."
+            "value": "Une seule entrée par la route. En été, les voitures particulières ne peuvent aller que jusqu’à Savage River, au mile 15 de la route du parc."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "SR 20が公園を横切っていますが、11月から4月はたいていRoss Dam Trailheadより先が閉鎖されます。Stehekinへ通じる道路はありません。"
+            "value": "道路の入口は1か所です。夏の間、自家用車で走れるのは公園道路の15マイル地点、Savage Riverまでです。"
           }
         }
       }
     },
-    "access.npsa": {
+    "access.Reached by flights to Pago Pago on Tutuila; smaller flights continue to Ofu and Taʻū. Plan travel early.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -83502,7 +84273,7 @@
         }
       }
     },
-    "access.viis": {
+    "access.Reached by passenger ferry or car barge from St. Thomas. Camping is only at Cinnamon Bay, by reservation.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -83537,42 +84308,112 @@
         }
       }
     },
-    "access.voya": {
+    "access.Reached by small plane or boat from King Salmon. Brooks Camp campground and lodge run June 1 to Sept 17.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Besucherzentren sind mit dem Auto erreichbar. Fast jeder Zeltplatz ist nur per Boot erreichbar."
+            "value": "Erreichbar per Kleinflugzeug oder Boot ab King Salmon. Campingplatz und Lodge in Brooks Camp sind vom 1. Juni bis 17. September geöffnet."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Visitor centers are reachable by car. Nearly every campsite is reached by boat."
+            "value": "Reached by small plane or boat from King Salmon. Brooks Camp campground and lodge run June 1 to Sept 17."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los centros de visitantes tienen acceso en auto. Casi todos los campamentos se alcanzan en barco."
+            "value": "Se llega en avioneta o barco desde King Salmon. El campamento y el albergue de Brooks Camp abren del 1 de junio al 17 de septiembre."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les centres d’accueil sont accessibles en voiture. Presque tous les emplacements de camping se rejoignent en bateau."
+            "value": "Accessible en petit avion ou en bateau depuis King Salmon. Le camping et le lodge de Brooks Camp sont ouverts du 1er juin au 17 septembre."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ビジターセンターへは車で行けます。ほぼすべてのキャンプサイトへはボートで行きます。"
+            "value": "King Salmonから小型機かボートで行きます。Brooks Campのキャンプ場とロッジの営業は6月1日から9月17日までです。"
           }
         }
       }
     },
-    "access.wrst": {
+    "access.Reached only by boat from Ventura or Santa Barbara. Seeing the night sky means camping on an island.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur per Boot ab Ventura oder Santa Barbara erreichbar. Den Nachthimmel siehst du nur beim Zelten auf einer Insel."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reached only by boat from Ventura or Santa Barbara. Seeing the night sky means camping on an island."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se llega en barco desde Ventura o Santa Bárbara. Para ver el cielo nocturno hay que acampar en una isla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessible uniquement en bateau depuis Ventura ou Santa Barbara. Voir le ciel nocturne suppose de camper sur une île."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VenturaかSanta Barbaraからボートでしか行けません。夜空を見るには、島でキャンプする必要があります。"
+          }
+        }
+      }
+    },
+    "access.SR 20 crosses the park but usually closes past Ross Dam Trailhead, November to April. Stehekin has no road in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die SR 20 führt durch den Park, ist aber von November bis April hinter dem Ross Dam Trailhead meist gesperrt. Nach Stehekin führt keine Straße."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SR 20 crosses the park but usually closes past Ross Dam Trailhead, November to April. Stehekin has no road in."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La SR 20 cruza el parque, pero suele cerrar más allá de Ross Dam Trailhead de noviembre a abril. A Stehekin no llega ningún camino."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La SR 20 traverse le parc mais est en général fermée au-delà de Ross Dam Trailhead, de novembre à avril. Aucune route ne mène à Stehekin."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SR 20が公園を横切っていますが、11月から4月はたいていRoss Dam Trailheadより先が閉鎖されます。Stehekinへ通じる道路はありません。"
+          }
+        }
+      }
+    },
+    "access.Two long gravel roads reach the park, McCarthy and Nabesna. There is no fuel along either.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -83603,6 +84444,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "公園へはMcCarthyとNabesnaへの2本の長い砂利道で行けます。どちらの道沿いにも給油所はありません。"
+          }
+        }
+      }
+    },
+    "access.Visitor centers are reachable by car. Nearly every campsite is reached by boat.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Besucherzentren sind mit dem Auto erreichbar. Fast jeder Zeltplatz ist nur per Boot erreichbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visitor centers are reachable by car. Nearly every campsite is reached by boat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los centros de visitantes tienen acceso en auto. Casi todos los campamentos se alcanzan en barco."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les centres d’accueil sont accessibles en voiture. Presque tous les emplacements de camping se rejoignent en bateau."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビジターセンターへは車で行けます。ほぼすべてのキャンプサイトへはボートで行きます。"
           }
         }
       }
@@ -88144,6 +89020,41 @@
         }
       }
     },
+    "night.Brandywine Falls, the Ledges, the Octagon, Kendall Lake, the Happy Days South parking area and the Kendall Hills area on Quick Road close at dusk and reopen in the morning. The remaining areas are open 24 hours.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brandywine Falls, Ledges, Octagon, Kendall Lake, der Parkplatz Happy Days South und der Bereich Kendall Hills an der Quick Road schließen in der Abenddämmerung und öffnen am Morgen wieder. Die übrigen Bereiche sind rund um die Uhr offen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brandywine Falls, the Ledges, the Octagon, Kendall Lake, the Happy Days South parking area and the Kendall Hills area on Quick Road close at dusk and reopen in the morning. The remaining areas are open 24 hours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brandywine Falls, Ledges, Octagon, Kendall Lake, el estacionamiento Happy Days South y la zona de Kendall Hills en Quick Road cierran al anochecer y vuelven a abrir por la mañana. Las demás áreas están abiertas las 24 horas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brandywine Falls, Ledges, Octagon, Kendall Lake, le parking Happy Days South et le secteur de Kendall Hills sur Quick Road ferment au crépuscule et rouvrent le matin. Les autres secteurs sont ouverts 24 heures sur 24."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brandywine Falls、Ledges、Octagon、Kendall Lake、Happy Days Southの駐車場、Quick Road沿いのKendall Hills周辺は、夕暮れに閉まり、朝にまた開きます。そのほかの区域は24時間開いています。"
+          }
+        }
+      }
+    },
     "night.Cactus Forest Loop Drive closes at 8:30 p.m.": {
       "extractionState": "manual",
       "localizations": {
@@ -88249,6 +89160,41 @@
         }
       }
     },
+    "night.Campground open only to registered campers, 10 p.m. to 6 a.m.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campingplatz von 22 bis 6 Uhr nur für angemeldete Camper"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campground open only to registered campers, 10 p.m. to 6 a.m."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Campamento solo para campistas registrados, de 10 p. m. a 6 a. m."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camping réservé aux campeurs enregistrés de 22 h à 6 h"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンプ場は午後10時〜午前6時、登録した宿泊者のみ"
+          }
+        }
+      }
+    },
     "night.Daytime timed entry; none needed after 6 p.m.": {
       "extractionState": "manual",
       "localizations": {
@@ -88280,6 +89226,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "日中は時間指定の入場予約が必要、午後6時以降は不要"
+          }
+        }
+      }
+    },
+    "night.From 10 p.m. to 6 a.m., only registered campers may be in Elk Mountain Campground. The park itself is open 24 hours.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von 22 bis 6 Uhr dürfen sich nur angemeldete Camper auf dem Elk Mountain Campground aufhalten. Der Park selbst ist rund um die Uhr offen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From 10 p.m. to 6 a.m., only registered campers may be in Elk Mountain Campground. The park itself is open 24 hours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De 10 p. m. a 6 a. m., solo los campistas registrados pueden estar en Elk Mountain Campground. El parque en sí está abierto las 24 horas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De 22 h à 6 h, seuls les campeurs enregistrés peuvent se trouver dans Elk Mountain Campground. Le parc lui-même est ouvert 24 heures sur 24."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "午後10時から午前6時まで、Elk Mountain Campgroundに入れるのは、宿泊の登録をした人だけです。公園そのものは24時間開いています。"
           }
         }
       }
@@ -88525,6 +89506,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "Going-to-the-Sun RoadがLogan Passを越えて開通するのは、ふだん6月下旬か7月上旬です。条件が許せば、10月の第3月曜日まで全線が開いています。West GlacierからLake McDonald Lodgeまでの区間は、ふだん一年中開いています。"
+          }
+        }
+      }
+    },
+    "night.Hot Springs Mountain, North Mountain and the West Mountain summit are closed from 10 p.m. to 5 a.m. Their roads are closed to cars from 10 p.m. to 8 a.m.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hot Springs Mountain, North Mountain und der Gipfel des West Mountain sind von 22 bis 5 Uhr geschlossen. Die Straßen dort sind von 22 bis 8 Uhr für Autos gesperrt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hot Springs Mountain, North Mountain and the West Mountain summit are closed from 10 p.m. to 5 a.m. Their roads are closed to cars from 10 p.m. to 8 a.m."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hot Springs Mountain, North Mountain y la cumbre de West Mountain cierran de 10 p. m. a 5 a. m. Sus carreteras están cerradas a los autos de 10 p. m. a 8 a. m."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hot Springs Mountain, North Mountain et le sommet de West Mountain sont fermés de 22 h à 5 h. Leurs routes sont fermées aux voitures de 22 h à 8 h."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hot Springs Mountain、North Mountain、West Mountainの山頂は、午後10時から午前5時まで閉まります。そこへの道路は、午後10時から午前8時まで車が通れません。"
           }
         }
       }
@@ -88844,6 +89860,76 @@
         }
       }
     },
+    "night.Most areas close at night, but not Kemil Beach": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die meisten Bereiche schließen nachts, Kemil Beach nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most areas close at night, but not Kemil Beach"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mayoría de las áreas cierran de noche, pero no Kemil Beach"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La plupart des secteurs ferment la nuit, mais pas Kemil Beach"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほとんどの区域は夜間閉鎖、Kemil Beachは24時間"
+          }
+        }
+      }
+    },
+    "night.Mountain areas closed 10 p.m. to 5 a.m.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bergbereiche von 22 bis 5 Uhr geschlossen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mountain areas closed 10 p.m. to 5 a.m."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zonas de montaña cerradas de 10 p. m. a 5 a. m."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secteurs de montagne fermés de 22 h à 5 h"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "山の区域は午後10時〜午前5時に閉鎖"
+          }
+        }
+      }
+    },
     "night.Paradise closed overnight in winter": {
       "extractionState": "manual",
       "localizations": {
@@ -88914,6 +90000,41 @@
         }
       }
     },
+    "night.Park closes at night": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Park schließt nachts"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Park closes at night"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El parque cierra de noche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le parc ferme la nuit"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公園は夜間に閉まります"
+          }
+        }
+      }
+    },
     "night.Park highway closed by snow in winter and spring": {
       "extractionState": "manual",
       "localizations": {
@@ -88945,41 +90066,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "公園内の幹線道路は冬と春に雪で閉鎖"
-          }
-        }
-      }
-    },
-    "night.Park road open 8 a.m. to 5 p.m.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parkstraße von 8 bis 17 Uhr offen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Park road open 8 a.m. to 5 p.m."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carretera del parque abierta de 8 a. m. a 5 p. m."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Route du parc ouverte de 8 h à 17 h"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公園道路は午前8時〜午後5時に開放"
           }
         }
       }
@@ -89054,6 +90140,41 @@
         }
       }
     },
+    "night.Road to Hetch Hetchy closed after sunset": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Straße nach Hetch Hetchy nach Sonnenuntergang gesperrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Road to Hetch Hetchy closed after sunset"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carretera a Hetch Hetchy cerrada tras la puesta del sol"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route de Hetch Hetchy fermée après le coucher du soleil"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hetch Hetchyへの道路は日の入り後に閉鎖"
+          }
+        }
+      }
+    },
     "night.Shark Valley closed to cars after 6 p.m.": {
       "extractionState": "manual",
       "localizations": {
@@ -89124,6 +90245,41 @@
         }
       }
     },
+    "night.Some areas close at dusk": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige Bereiche schließen in der Abenddämmerung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some areas close at dusk"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunas áreas cierran al anochecer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains secteurs ferment au crépuscule"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一部の区域は夕暮れに閉鎖"
+          }
+        }
+      }
+    },
     "night.South Rim Road beyond the visitor center closed in winter": {
       "extractionState": "manual",
       "localizations": {
@@ -89155,6 +90311,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "South Rim Roadはビジターセンターより先が冬季閉鎖"
+          }
+        }
+      }
+    },
+    "night.Staying after closing takes a permit, such as one to camp in the wilderness. Check the park's current hours.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer nach der Schließung bleiben will, braucht eine Genehmigung, etwa zum Zelten in der Wildnis. Prüf die aktuellen Öffnungszeiten des Parks."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staying after closing takes a permit, such as one to camp in the wilderness. Check the park's current hours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para quedarte después del cierre necesitas un permiso, como el de acampar en la zona silvestre. Consulta el horario actual del parque."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rester après la fermeture demande un permis, par exemple pour camper dans la zone sauvage. Vérifiez les horaires actuels du parc."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉園後も園内にいるには、原生地域でのキャンプ許可などの許可が必要です。公園の現在の開園時間を確認してください。"
           }
         }
       }
@@ -89474,37 +90665,72 @@
         }
       }
     },
-    "night.The park road is open 8 a.m. to 5 p.m. daily.": {
+    "night.The park may stay open later for special programs, such as Full Moon Nights.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Parkstraße ist täglich von 8 bis 17 Uhr offen."
+            "value": "Bei besonderen Programmen wie den Full Moon Nights (Vollmondnächten) kann der Park länger offen bleiben."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The park road is open 8 a.m. to 5 p.m. daily."
+            "value": "The park may stay open later for special programs, such as Full Moon Nights."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La carretera del parque está abierta todos los días de 8 a. m. a 5 p. m."
+            "value": "El parque puede cerrar más tarde cuando hay programas especiales, como las Full Moon Nights (noches de luna llena)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La route du parc est ouverte tous les jours de 8 h à 17 h."
+            "value": "Le parc peut rester ouvert plus tard lors de programmes spéciaux, comme les Full Moon Nights (nuits de pleine lune)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "公園道路は毎日、午前8時から午後5時まで開いています。"
+            "value": "Full Moon Nights（満月の夜の催し）などの特別プログラムの日は、閉園が遅くなることがあります。"
+          }
+        }
+      }
+    },
+    "night.The road to Hetch Hetchy opens at sunrise and closes at sunset, unlike other areas of Yosemite.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anders als andere Bereiche von Yosemite ist die Straße nach Hetch Hetchy nur von Sonnenaufgang bis Sonnenuntergang offen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The road to Hetch Hetchy opens at sunrise and closes at sunset, unlike other areas of Yosemite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A diferencia de otras áreas de Yosemite, la carretera a Hetch Hetchy abre al salir el sol y cierra al ponerse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrairement à d’autres secteurs de Yosemite, la route de Hetch Hetchy ouvre au lever du soleil et ferme au coucher du soleil."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yosemiteのほかの区域とは違い、Hetch Hetchyへの道路が開いているのは、日の出から日の入りまでです。"
           }
         }
       }
@@ -89645,6 +90871,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "公園の標高の高い場所を走り、星空観察に向くTioga Roadは、およそ5月下旬か6月から11月まで開いています。"
+          }
+        }
+      }
+    },
+    "night.Unless posted otherwise, areas are open from 6 a.m. to 11 p.m. West Beach and Porter Beach close at 9 p.m. Kemil Beach is open 24 hours.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo nichts anderes angegeben ist, sind die Bereiche von 6 bis 23 Uhr offen. West Beach und Porter Beach schließen um 21 Uhr. Kemil Beach ist rund um die Uhr offen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unless posted otherwise, areas are open from 6 a.m. to 11 p.m. West Beach and Porter Beach close at 9 p.m. Kemil Beach is open 24 hours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvo que se indique otra cosa, las áreas abren de 6 a. m. a 11 p. m. West Beach y Porter Beach cierran a las 9 p. m. Kemil Beach está abierta las 24 horas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauf indication contraire, les secteurs sont ouverts de 6 h à 23 h. West Beach et Porter Beach ferment à 21 h. Kemil Beach est ouverte 24 heures sur 24."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "特に案内がないかぎり、各区域が開いているのは午前6時から午後11時までです。West BeachとPorter Beachは午後9時に閉まります。Kemil Beachは24時間開いています。"
           }
         }
       }

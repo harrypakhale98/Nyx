@@ -79,13 +79,6 @@ nonisolated enum WristTimeline {
     }
 }
 
-/// The Moon's phase as a symbol, turned for the southern sky (American Samoa sees it upside down).
-struct MoonPhaseGlyph: View {
-    let phase: MoonPhase
-    let southern: Bool
-    var body: some View { Image(systemName: phase.symbolName(southern: southern)) }
-}
-
 struct MoonComplicationView: View {
     @Environment(\.widgetFamily) private var systemFamily
     @Environment(\.widgetRenderingMode) private var renderingMode
@@ -94,7 +87,7 @@ struct MoonComplicationView: View {
     let entry: MoonEntry
     private var family: WidgetFamily { previewFamily ?? systemFamily }
     private var colors: WristInk { WristInk(nightVision: entry.nightVision, mode: renderingMode, contrast: contrast) }
-    private var glyph: MoonPhaseGlyph { MoonPhaseGlyph(phase: entry.moon.phase, southern: (entry.park?.latitude ?? 0) < 0) }
+    private var glyph: MoonGlyph { MoonGlyph(phase: entry.moon.phase, southern: (entry.park?.latitude ?? 0) < 0) }
     var body: some View {
         Group {
             switch family {
@@ -122,13 +115,19 @@ struct MoonComplicationView: View {
                 HStack(spacing: 8) {
                     glyph.font(.title).foregroundStyle(colors.accent).widgetAccentable()
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(entry.moon.phase.name).font(.system(.headline, design: .serif)).lineLimit(1).minimumScaleFactor(0.8)
-                        Text(text.litNow).font(.caption2).foregroundStyle(colors.muted).lineLimit(1).minimumScaleFactor(0.8)
-                        // The park's name goes before the time is shrunk or cut ("Sets 11:00 PM CST · Bi…").
+                        Text(entry.moon.phase.name).font(.system(.headline, design: .serif)).lineLimit(1).minimumScaleFactor(0.7)
+                        // Short of room, "up now" goes whole rather than cut ("72 % beleuchtet · jetzt…").
+                        ViewThatFits(in: .horizontal) {
+                            FitsFrom(0.8) { Text(text.litNow) }
+                            FitsFrom(0.8) { Text(text.lit) }
+                        }.font(.caption2).foregroundStyle(colors.muted)
+                        // The park's name goes before the time is shrunk or cut ("Sets 11:00 PM CST · Bi…"),
+                        // then the word gives way to its mark, as on the Tonight card.
                         if let event = text.event {
                             ViewThatFits(in: .horizontal) {
                                 Text(event).lineLimit(1)
-                                Text(text.shortEvent ?? event).lineLimit(1).minimumScaleFactor(0.8)
+                                if let short = text.shortEvent { FitsFrom(0.8) { Text(short) } }
+                                if let time = text.eventTime { Text("\(Image(systemName: text.eventSymbol)) \(time)").lineLimit(1).minimumScaleFactor(0.8) }
                             }
                             .font(.caption2)
                         }
@@ -305,11 +304,12 @@ struct NextDarkComplicationView: View {
         let zone = entry.moment.target(at: entry.date).flatMap { park.spokenZone(at: $0) }
         return Sentences.join([spoken(park), zone ?? ""])
     }
-    private func spoken(_ park: Park) -> String {
+    func spoken(_ park: Park) -> String {
         switch entry.moment {
         // A sentence that ends in a time is closed here, not in the catalog: "p.m." takes no second period.
         case .darkNow(let until, _): return Sentences.end(String(localized: "\(park.shortName). Truly dark now, until \(park.time(until))"))
-        case .begins(let date, true): return String(localized: "\(park.shortName). The Moon sets at \(park.time(date)); truly dark from then.")
+        // Spanish ends its first sentence with the time, so "2:14 a.m." there would take a second period.
+        case .begins(let date, true): return Sentences.oneStop(String(localized: "\(park.shortName). The Moon sets at \(park.time(date)); truly dark from then."))
         case .begins(let date, false): return Sentences.end(String(localized: "\(park.shortName). True darkness at \(park.time(date))"))
         case .moonlit(let from, let to): return String(localized: "\(park.shortName). True darkness from \(park.time(from)) to \(park.time(to)), with the Moon up all through it.")
         case .none: return String(localized: "\(park.shortName). No true darkness tonight at this latitude.")

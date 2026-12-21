@@ -88,7 +88,7 @@ final class VoiceControlNameUITests: XCTestCase {
     /// for before the walk starts, where the screen opens something over itself after it appears.
     private func walk(_ screen:String,state:String="offline",scroll:Bool=true,extra:[String]=[],ready:String?=nil,file:StaticString=#filePath,line:UInt=#line) throws {
         let app=XCUIApplication()
-        app.launchArguments=["-nyx-screen",screen,"-nyx-state",state,"-nyx-reduce-motion","-nyx-date",Self.date]+extra
+        app.launchArguments=["-nyx-red-off","-nyx-screen",screen,"-nyx-state",state,"-nyx-reduce-motion","-nyx-date",Self.date]+extra
         app.launch()
         XCTAssertTrue(app.wait(for:.runningForeground,timeout:30),"\(screen) did not open",file:file,line:line)
         if let ready {

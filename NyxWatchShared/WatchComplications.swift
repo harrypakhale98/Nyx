@@ -29,14 +29,21 @@ nonisolated struct WatchSkyEntry: TimelineEntry, Sendable {
     /// "Cloud forecasts" is off on the iPhone (`WatchContext.forecastsOff`): an old forecast names the
     /// switch rather than asking to refresh.
     var forecastsOff = false
+    /// The face's place is a saved spot whose clouds the iPhone does not fetch (`WatchContext.spotCloudsOff`):
+    /// its old forecast asks for nothing.
+    var spotCloudsOff = false
     /// What the face says beneath the score, in the iPhone widgets' order (`FaceNote`): a danger alert,
-    /// no true darkness, closures not checked, then the data. Never a danger alert beside a closure.
+    /// closures not checked, then the data. Never a danger alert beside a closure.
     var notes: [FaceNote] {
-        FaceNote.notes(cloudsOld: cloudsOld, dataDiffers: dataDiffers, forecastsOff: forecastsOff, noDarkness: night.map { $0.sky.darkHours == 0 } ?? false,
+        FaceNote.notes(cloudsOld: cloudsOld, dataDiffers: dataDiffers, forecastsOff: forecastsOff, spotCloudsOff: spotCloudsOff,
                        danger: shownDanger, unchecked: closure == nil && unchecked)
     }
     /// The danger alert the face draws where a closure would stand (`DangerLine`): only where none does.
     var shownDanger: String? { closure == nil ? danger : nil }
+    /// What stands beside the score about getting in, in the order every device uses (`AccessLine`): that the park
+    /// closes every night, then its closure or danger alert. A face with one line draws the first, one with two the
+    /// first two. "Closures not checked", last in that order, is the first of the notes after it.
+    var access: [AccessLine] { night.map { AccessLine.lines($0.park, closure: closure, danger: shownDanger) } ?? [] }
     var relevance: TimelineEntryRelevance? { rank.map { TimelineEntryRelevance(score: $0.score, duration: $0.duration) } }
 }
 
@@ -120,21 +127,24 @@ nonisolated enum WatchTimeline {
         return NightPlanner.best(nights)
     }
     /// `alerts`: the context the iPhone last sent, for the shown park's danger alert and whether its
-    /// closures are known (the closure itself is the snapshot's).
+    /// closures are known (the closure itself is the snapshot's). `live`: a face someone wears, where no
+    /// context at all means the iPhone has never sent one, so a national park's closures are not checked
+    /// (`WatchContext.closuresUnchecked(_:from:)`); false in the gallery, placeholders and previews, whose
+    /// sample sky says nothing of closures.
     static func entry(at date: Date, snapshot: SavedSkySnapshot?, look: WristLook, dataDiffers: Bool = false, forecastsOff: Bool = false,
-                      alerts: WatchContext? = nil, cache: inout [String: SkyConditions]) -> WatchSkyEntry {
+                      alerts: WatchContext? = nil, live: Bool = false, cache: inout [String: SkyConditions]) -> WatchSkyEntry {
         var scored: [String: Night] = [:]
-        return entry(at: date, snapshot: snapshot, look: look, dataDiffers: dataDiffers, forecastsOff: forecastsOff, alerts: alerts, cache: &cache, scored: &scored)
+        return entry(at: date, snapshot: snapshot, look: look, dataDiffers: dataDiffers, forecastsOff: forecastsOff, alerts: alerts, live: live, cache: &cache, scored: &scored)
     }
     static func entry(at date: Date, snapshot: SavedSkySnapshot?, look: WristLook, dataDiffers: Bool = false, forecastsOff: Bool = false,
-                      alerts: WatchContext? = nil, cache: inout [String: SkyConditions], scored: inout [String: Night]) -> WatchSkyEntry {
+                      alerts: WatchContext? = nil, live: Bool = false, cache: inout [String: SkyConditions], scored: inout [String: Night]) -> WatchSkyEntry {
         let best = best(at: date, snapshot: snapshot, cache: &cache, scored: &scored)
         let next = best.flatMap { NightMilestone.next(after: date, in: $0.sky) }
         return WatchSkyEntry(date: date, night: best, next: next, nightVision: look.nightVision(park: best?.park, at: date), rank: best.map { rank(for: $0, at: date) },
                              closure: best.flatMap { snapshot?.closures[$0.park.id] },
-                             danger: best.flatMap { alerts?.danger($0.park) }, unchecked: best.map { alerts?.closuresUnchecked($0.park) ?? false } ?? false,
+                             danger: best.flatMap { alerts?.danger($0.park) }, unchecked: best.map { (live || alerts != nil) && WatchContext.closuresUnchecked($0.park, from: alerts) } ?? false,
                              cloudsOld: best.map { cloudsOld($0.park, forecast: snapshot?.forecasts[$0.park.id], detail: snapshot?.details?[$0.park.id], at: date) } ?? false,
-                             dataDiffers: dataDiffers, forecastsOff: forecastsOff)
+                             dataDiffers: dataDiffers, forecastsOff: forecastsOff, spotCloudsOff: best.map { alerts?.spotCloudsOff($0.park) ?? false } ?? false)
     }
     /// The face's "No recent forecast", when the watch app's line says it (`CloudSource.faceOld`).
     static func cloudsOld(_ park: Park, forecast: Forecast?, detail: ForecastDetail?, at date: Date) -> Bool {
@@ -182,9 +192,9 @@ nonisolated enum WatchTimeline {
     /// Entries now, at every milestone of the next day (so "next" turns over on time), whenever the
     /// followed park may change (`followMoments`), and hourly. Countdown text updates itself in between.
     static func entries(from now: Date, snapshot: SavedSkySnapshot?, look: WristLook, dataDiffers: Bool = false, forecastsOff: Bool = false,
-                        alerts: WatchContext? = nil) -> [WatchSkyEntry] {
+                        alerts: WatchContext? = nil, live: Bool = false) -> [WatchSkyEntry] {
         var cache: [String: SkyConditions] = [:], scored: [String: Night] = [:]
-        let first = entry(at: now, snapshot: snapshot, look: look, dataDiffers: dataDiffers, forecastsOff: forecastsOff, alerts: alerts, cache: &cache, scored: &scored)
+        let first = entry(at: now, snapshot: snapshot, look: look, dataDiffers: dataDiffers, forecastsOff: forecastsOff, alerts: alerts, live: live, cache: &cache, scored: &scored)
         var moments = followMoments(from: now, snapshot: snapshot)
         moments.formUnion(paletteMoments(from: now, snapshot: snapshot, look: look))
         moments.formUnion(ageMoments(from: now, snapshot: snapshot))
@@ -197,7 +207,7 @@ nonisolated enum WatchTimeline {
                 if let start = duskWindow(sky: sky)?.start, start > now, start < now.addingTimeInterval(86400) { moments.insert(start) }
             }
         }
-        return [first] + moments.sorted().map { entry(at: $0, snapshot: snapshot, look: look, dataDiffers: dataDiffers, forecastsOff: forecastsOff, alerts: alerts, cache: &cache, scored: &scored) }
+        return [first] + moments.sorted().map { entry(at: $0, snapshot: snapshot, look: look, dataDiffers: dataDiffers, forecastsOff: forecastsOff, alerts: alerts, live: live, cache: &cache, scored: &scored) }
     }
     /// From 45 minutes before sunset to the end of true darkness: when a stargazer wants Nyx on the wrist.
     /// Deliberately not `NightPlanner.duskWindow` (the iPhone's: 90 minutes before sunset to an hour
@@ -257,9 +267,15 @@ struct WatchComplicationView: View {
     let entry: WatchSkyEntry
     /// Next moment as a clock time instead of a self-updating countdown, for cards built once.
     var clockTimes = false
+    /// "Closes at night", where the whole line does not fit under the park's name; named here so a test can see where it stands.
+    var closingShort = NightGate.shortLine
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.fontResolutionContext) private var fonts
+    /// The least a closure, danger alert or closing line shrinks to: 9 pt of the caption 2 it is set in. Where even
+    /// that does not fit, the line wraps or is cut.
+    private var least: CGFloat { 9/max(9, Font.caption2.resolve(in: fonts).pointSize) }
     private var family: WidgetFamily { previewFamily ?? systemFamily }
     private var colors: WristInk { WristInk(nightVision: entry.nightVision, mode: renderingMode, contrast: contrast) }
     private var ink: Color { colors.ink }
@@ -288,10 +304,9 @@ struct WatchComplicationView: View {
         // The system's open ring echoes the app's celestial gauge; the Moon sits in its opening.
         Gauge(value: Double(night.score.value), in: 0...100) {
             // Coloured explicitly: the label otherwise renders white, the one bright thing on a red face.
-            // A closure takes the Moon's place, in the warning's red: it stands beside the score on every surface.
-            // Where none stands, a danger alert does, its outline glyph in ink (`DangerLine`).
-            if entry.closure != nil { Image(systemName: ClosureLine.symbol).foregroundStyle(caution) }
-            else if entry.shownDanger != nil { Image(systemName: DangerLine.symbol).foregroundStyle(ink) }
+            // The first line about getting in takes the Moon's place: it stands beside the score on every surface.
+            // A closure's mark is in the warning's red, a danger alert's and the nightly closing's in ink.
+            if let line = entry.access.first { Image(systemName: line.ringSymbol).foregroundStyle(tone(line)) }
             else { MoonSymbol(night: night).foregroundStyle(muted) }
         } currentValueLabel: {
             // Two digits inside a fixed ring: shrink rather than spill over the arc, as on the iPhone's Lock Screen.
@@ -305,13 +320,10 @@ struct WatchComplicationView: View {
         Text(night.score.value, format: .number).scoreNumeral(.title2, accent: accent).widgetAccentable()
                 .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(night.score.value)))
             .widgetLabel {
-                // A closure takes the curved label from the gauge: the numeral stays, the warning is read first.
-                if let closure = entry.closure {
-                    // The park's own words, cut by the curve: "Closure alert" alone read as the whole park closed.
-                    Text("\(Text(Image(systemName: ClosureLine.symbol)).foregroundStyle(caution)) \(Text(closure))").foregroundStyle(ink).widgetAccentable()
-                } else if let danger = entry.shownDanger {
-                    // A danger alert the same way, its outline glyph in ink: safety outranks the gauge here too.
-                    Text("\(Image(systemName: DangerLine.symbol)) \(Text(DangerLine.shown(danger)))").foregroundStyle(ink).widgetAccentable()
+                // The first line about getting in takes the curved label from the gauge: the numeral stays, the
+                // line is read first, in its own words, cut by the curve ("Closure alert" alone read as the whole park closed).
+                if let line = entry.access.first {
+                    Text("\(mark(line)) \(Text(line.text))").foregroundStyle(ink).widgetAccentable()
                 } else {
                     Gauge(value: Double(night.score.value), in: 0...100) { Text(night.score.band.label) }.tint(accent).widgetAccentable()
                 }
@@ -319,11 +331,9 @@ struct WatchComplicationView: View {
     }
     private func inline(_ night: Night) -> some View {
         // Inline is one short line: the next moment's clock time reads at a glance and never goes stale.
-        // A closure outranks it.
+        // The first line about getting in outranks it, in one short form with its own mark.
         Group {
-            if let closure = entry.closure { Text("\(Image(systemName: ClosureLine.symbol)) \(ClosureLine.inline(score: night.score.value, closure: closure))") }
-            // Where none stands, a danger alert, in the same short form with its own outline glyph.
-            else if let danger = entry.shownDanger { Text("\(Image(systemName: DangerLine.symbol)) \(ClosureLine.inline(score: night.score.value, closure: DangerLine.shown(danger)))") }
+            if let line = entry.access.first { Text("\(Image(systemName: line.symbol)) \(ClosureLine.inline(score: night.score.value, closure: line.text))") }
             // The park's clock, with its zone where it is not this watch's (`zonedTime`).
             // Where a face has less room than the words (a park's zone, a longer language), the moment's mark
             // stands for its word, then the score and band alone: never a time cut short.
@@ -337,86 +347,158 @@ struct WatchComplicationView: View {
             else { Text("\(night.score.value) \(night.score.band.label) · \(night.park.shortName)") }
         }.foregroundStyle(ink)
     }
-    /// How much of a closure (or, where none stands, a danger alert) the rectangular complication has room for.
-    private enum ClosureFit { case whole(String), firstLine(String), mark }
-    /// Park, score and band, then the next moment; at large text sizes the moment line drops first.
-    /// A closure comes before the moment: its own words wrapped whole, else their first line (what is
-    /// closed, never a bare "Closure alert", which reads as the whole park), else the warning mark beside
-    /// the numeral (the spoken label always has it all).
-    /// A note beneath the score ("No true darkness", "Nyx versions differ", "No recent forecast") says so in a
-    /// line of its own, which gives way after the next moment and before the closure is shortened;
-    /// with two or more, all but the first go first.
-    /// A danger alert where no closure stands is laid out as a closure is, with its own outline glyph
-    /// in ink (`DangerLine`): it is never the note that gives way.
+    /// The score large at the left, the size of the Moon on the Moon's card, and up to three short lines
+    /// beside it: the place, the band with what the clouds rest on, then what the face most needs to say.
+    /// Each line shrinks, to three quarters at the least, and the band with its basis gives way to its one
+    /// word ("Schlecht, übliche Bewölkung", "Schätzung"). The score gives up a size only to a note that would
+    /// still be cut beside it ("Closures not checked" beside 100 on the narrowest card), or where even "Closes at
+    /// night" would shrink too far.
     private func rectangular(_ night: Night) -> some View {
-        let notes = entry.notes.filter { $0.danger == nil }, first = Array(notes.prefix(1))
-        return Group {
-            if let closure = entry.closure ?? entry.shownDanger.map(DangerLine.shown) {
-                ViewThatFits(in: .vertical) {
-                    rectangular(night, closure: .whole(closure), notes: notes, showsNext: true)
-                    rectangular(night, closure: .whole(closure), notes: notes, showsNext: false)
-                    rectangular(night, closure: .whole(closure), notes: first, showsNext: false)
-                    rectangular(night, closure: .whole(closure), notes: [], showsNext: false)
-                    rectangular(night, closure: .firstLine(closure), notes: first, showsNext: false)
-                    rectangular(night, closure: .firstLine(closure), notes: [], showsNext: false)
-                    rectangular(night, closure: .mark, notes: [], showsNext: false)
-                }
-            } else {
-                ViewThatFits(in: .vertical) {
-                    rectangular(night, closure: nil, notes: notes, showsNext: true)
-                    rectangular(night, closure: nil, notes: notes, showsNext: false)
-                    rectangular(night, closure: nil, notes: first, showsNext: false)
-                    rectangular(night, closure: nil, notes: [], showsNext: false)
-                }
-            }
+        ViewThatFits(in: .horizontal) {
+            card(night, numeral: .title)
+            // Short of room, "Closes at night" keeps the score its size.
+            if entry.access.first == .closesAtNight { card(night, numeral: .title, shortClosing: true) }
+            card(night, numeral: .title2, shortClosing: true)
+            if entry.access.isEmpty || entry.access.first == .closesAtNight { card(night, numeral: .title3, shortClosing: true) }
         }
         .foregroundStyle(ink).frame(maxWidth: .infinity, alignment: .leading)
     }
-    private func rectangular(_ night: Night, closure: ClosureFit?, notes: [FaceNote], showsNext: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 4) {
-                MoonSymbol(night: night).font(.caption2).foregroundStyle(muted)
-                WristParkName(park: night.park).font(.system(.headline, design: .serif))
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Text(night.score.value, format: .number).scoreNumeral(.title2, accent: accent).widgetAccentable()
-                .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(night.score.value)))
-                if case .mark = closure { accessMark.font(.caption2).widgetAccentable() }
-                // Whole or the one word: a basis or smoke note cut mid-word would say less than the
-                // word under the score (VoiceOver hears it all in the summary).
-                ViewThatFits(in: .horizontal) {
-                    Text(night.bandWithBasis).lineLimit(1)
-                    Text(night.bandWithBasis).lineLimit(1).minimumScaleFactor(0.8)
-                    Text(night.compactBandLabel).lineLimit(1).minimumScaleFactor(0.8)
-                }.font(.caption2).foregroundStyle(muted)
-            }
-            // Measured at full height, so a closure that would need cutting gives way to a shorter form instead.
-            switch closure {
-            case .whole(let text): closureLine(Text(text))
-            case .firstLine(let text): closureLine(Text(text), lines: 1)
-            case .mark, nil: EmptyView()
-            }
-            ForEach(notes, id: \.self) { note in
-                Label { Text(note.short) } icon: { Image(systemName: note.symbol) }
-                    .font(.caption2).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            if showsNext, let next = entry.next {
-                Group {
-                    if clockTimes { Text("\(next.title) at \(night.park.zonedTime(next.date))") } else { countdownText(next) }
-                }.font(.caption2).lineLimit(1).minimumScaleFactor(0.8)
+    private func card(_ night: Night, numeral: Font.TextStyle, shortClosing: Bool = false) -> some View {
+        HStack(spacing: 7) {
+            Text(night.score.value, format: .number).scoreNumeral(numeral, accent: accent).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                .widgetAccentable().contentTransition(reduceMotion ? .opacity : .numericText(value: Double(night.score.value)))
+            ZStack(alignment: .leading) {
+                // Unseen: the note alone decides the score's size; the lines below take what width is left.
+                if entry.access.first == .closesAtNight {
+                    nightlyEdge(FitsFrom(0.75) { nightlyWords(shortClosing) }).font(.caption2).hidden().frame(height: 0)
+                } else if entry.access.isEmpty, let note = extraNotes.first {
+                    FitsFrom(0.75) { Text(note.short) }.font(.caption2).hidden().frame(height: 0)
+                }
+                lines(night).frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
-    private func closureLine(_ text: Text, lines: Int? = nil) -> some View {
-        Label { text.foregroundStyle(ink).lineLimit(lines) } icon: { accessMark }
-            .font(.caption2.weight(.medium)).widgetAccentable()
-            .fixedSize(horizontal: false, vertical: true)
+    /// The notes with a line of their own: never the danger alert, drawn where a closure would stand.
+    private var extraNotes: [FaceNote] { entry.notes.filter { $0.danger == nil } }
+    private func bandLine(_ night: Night) -> some View {
+        ViewThatFits(in: .horizontal) {
+            FitsFrom(0.75) { Text(night.faceBand) }
+            FitsFrom(0.75) { Text(night.faceShortBand) }
+        }
     }
-    /// The closure's filled glyph in the caution colour, or, for a danger alert where none stands, the outline glyph in ink.
-    private var accessMark: some View {
-        entry.closure == nil && entry.shownDanger != nil ? Image(systemName: DangerLine.symbol).foregroundStyle(ink) : Image(systemName: ClosureLine.symbol).foregroundStyle(caution)
+    /// What fits of the lines, dropped in this order: the next moment, the second note, the first. The first two
+    /// lines about getting in (`AccessLine`: the nightly closing, a closure, a danger alert) outlast them all:
+    /// their words, whole, are kept before the band, then one line of each, then as many lines of the first as
+    /// there is room for (what is closed, never a bare mark or "Closure alert", which reads as the whole park;
+    /// VoiceOver has it all).
+    @ViewBuilder private func lines(_ night: Night) -> some View {
+        let notes = extraNotes, first = Array(notes.prefix(1))
+        let two = Array(entry.access.prefix(2)), one = Array(two.prefix(1)), closes = one == [.closesAtNight]
+        if !two.isEmpty {
+            ViewThatFits(in: .vertical) {
+                column(night, access: two, notes: notes, showsNext: true)
+                column(night, access: two, notes: notes)
+                if !closes {
+                    column(night, access: two, notes: first)
+                    column(night, access: two)
+                }
+                // "Closes at night" under the park's name says what the whole line says, so it keeps the notes and then
+                // what the score rests on; the whole line stands where it costs neither, though it may cost the next moment.
+                if closes {
+                    column(night, access: two, notes: notes, shortClosing: true, showsNext: true)
+                    column(night, access: two, notes: notes, shortClosing: true)
+                    column(night, access: two, notes: first)
+                    column(night, access: two, notes: first, shortClosing: true)
+                    column(night, access: two)
+                    column(night, access: two, shortClosing: true)
+                    column(night, access: two, shortClosing: true, tight: 1)
+                    column(night, access: two, shortClosing: true, tight: 2)
+                }
+                column(night, band: false, access: two)
+                if closes { column(night, band: false, access: two, shortClosing: true) }
+                if two.count > 1 {
+                    // The closure or the danger alert takes a second line where there is room for it, and one line always.
+                    column(night, band: false, access: two, accessLines: 2)
+                    if closes { column(night, band: false, access: two, accessLines: 2, shortClosing: true) }
+                    column(night, band: false, access: two, accessLines: 1)
+                    if closes { column(night, band: false, access: two, accessLines: 1, shortClosing: true) }
+                    column(night, band: false, access: two, accessLines: 1, shortClosing: true, tight: 1)
+                    column(night, band: false, access: two, accessLines: 1, shortClosing: true, tight: 2)
+                }
+                if closes && two.count > 1 {
+                    // A closure or danger alert never gives way to the closing line: where both cannot stand, the closing
+                    // line goes (the spoken summary and the other faces still say it).
+                    column(night, band: false, access: Array(two.dropFirst()), accessLines: 2)
+                    column(night, band: false, access: Array(two.dropFirst()), accessLines: 1)
+                    column(night, band: false, access: Array(two.dropFirst()), accessLines: 1, tight: 1)
+                    column(night, band: false, access: Array(two.dropFirst()), accessLines: 1, tight: 2)
+                }
+                column(night, band: false, access: one)
+                if closes { column(night, band: false, access: one, shortClosing: true) }
+                column(night, band: false, access: one, accessLines: 2)
+                column(night, band: false, access: one, accessLines: 1)
+            }
+        } else {
+            ViewThatFits(in: .vertical) {
+                column(night, notes: notes, showsNext: true)
+                column(night, notes: notes)
+                column(night, notes: first)
+                if !first.isEmpty {
+                    column(night, notes: first, tight: 1)
+                    column(night, notes: first, tight: 2)
+                }
+                column(night)
+            }
+        }
     }
+    private func column(_ night: Night, band: Bool = true, access: [AccessLine] = [], accessLines: Int? = nil, notes: [FaceNote] = [], shortClosing: Bool = false, tight: CGFloat? = nil, showsNext: Bool = false) -> some View {
+        // `tight`: three lines on the lowest card, a 40 mm watch's, about 49 points high inside its margins: the name at the
+        // size of the lines under it, and the lines that much closer.
+        VStack(alignment: .leading, spacing: -(tight ?? 0)) {
+            WristParkName(park: night.park).font(.system(tight == nil ? .headline : .caption2, design: .serif))
+            if band { bandLine(night).foregroundStyle(muted) }
+            // Measured at full height, so a closure that would need cutting takes the band's line first.
+            ForEach(access, id: \.self) { line in
+                if line == .closesAtNight {
+                    nightlyLine(short: shortClosing).widgetAccentable()
+                } else {
+                    // The mark stands in the line, so the words below it have the whole width.
+                    Text("\(mark(line)) \(Text(line.text).foregroundStyle(ink))").lineLimit(accessLines).minimumScaleFactor(accessLines == 1 ? max(0.8, least) : 1)
+                        .fontWeight(.medium).widgetAccentable().fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            ForEach(notes, id: \.self) { Text($0.short).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.75) }
+            if showsNext, let next = entry.next {
+                // Short of room, the moment's mark stands for its word, as inline: never a time cut short.
+                ViewThatFits(in: .horizontal) {
+                    FitsFrom(0.8) { if clockTimes { Text("\(next.title) at \(night.park.zonedTime(next.date))") } else { countdownText(next) } }
+                    FitsFrom(0.8) { Text("\(Image(systemName: next.symbol)) \(night.park.zonedTime(next.date))") }
+                }
+            }
+        }
+        .font(.caption2).frame(maxWidth: .infinity, alignment: .leading)
+    }
+    /// A closure's mark takes the caution colour; a danger alert's, and that of a park that closes every night, are in ink.
+    private func tone(_ line: AccessLine) -> Color { if case .closure = line { caution } else { ink } }
+    /// "Park closes at night" under the park's name: whole on one line, shrunk to three quarters at the least, else whole
+    /// and full size on as many lines as it takes. `short`: "Closes at night" on one line whatever its size.
+    @ViewBuilder private func nightlyLine(short: Bool) -> some View {
+        let words = nightlyWords(short)
+        // In steps, since text left to shrink by itself goes straight to its least.
+        nightlyEdge(ViewThatFits(in: .horizontal) {
+            FitsFrom(1) { words }
+            FitsFrom(0.9) { words }
+            FitsFrom(max(0.82, least)) { words }
+            FitsFrom(max(0.75, least)) { words }
+            if short { words.lineLimit(1).minimumScaleFactor(least) } else { words.fixedSize(horizontal: false, vertical: true) }
+        })
+    }
+    /// It stops short of the trailing edge, where the longest would stand against the face's frame.
+    private func nightlyEdge(_ line: some View) -> some View { line.fontWeight(.medium).padding(.trailing, 3) }
+    private func nightlyWords(_ short: Bool) -> Text {
+        Text("\(mark(.closesAtNight)) \(Text(short ? closingShort : AccessLine.closesAtNight.text).foregroundStyle(ink))")
+    }
+    private func mark(_ line: AccessLine) -> Text { Text(Image(systemName: line.symbol)).foregroundStyle(tone(line)) }
     private var empty: some View {
         Group {
             switch family {
@@ -448,12 +530,12 @@ struct WatchComplicationView: View {
             }
         }.foregroundStyle(ink)
     }
-    private func summary(_ night: Night) -> String {
+    func summary(_ night: Night) -> String {
         // The iPhone widget's words (`Night.widgetSummary`): the closure in every family, right after
         // the score it stands beside, then what the clouds rest on and smoke that holds the score down.
-        var parts = [night.widgetSummary(closure: entry.closure, danger: entry.shownDanger)]
-        // In every family, though only the rectangular one has room to show them; a danger alert and no
-        // true darkness are already in the night's own words.
+        var parts = [night.widgetSummary(closure: entry.closure, danger: entry.shownDanger, reasonFollows: night.cloudReason(entry.notes) != nil)]
+        // In every family, though only the rectangular one has room to show them; a danger alert
+        // is already in the night's own words.
         parts += entry.notes.filter(\.spokenAfterSummary).map { $0.spoken(wrist: true) }
         if let next = entry.next {
             // Closed here, not in the catalog: a time that ends in "p.m." takes no second period.
@@ -477,7 +559,12 @@ struct WatchComplicationView: View {
 #Preview("Tonight • danger alert") { OldForecastPreview(danger: OldForecastPreview.heat, old: false) }
 #Preview("Tonight • danger alert, old forecast • xxxLarge") { OldForecastPreview(danger: OldForecastPreview.heat).dynamicTypeSize(.xxxLarge) }
 #Preview("Tonight • danger alert, every family") { DangerFamiliesPreview() }
+#Preview("Tonight • park closes at night, every family") { DangerFamiliesPreview(park: "whsa", danger: nil) }
+#Preview("Tonight • park closes at night, closures not checked") { OldForecastPreview(old: false, unchecked: true, park: "whsa") }
+#Preview("Tonight • park closes at night, closure") { OldForecastPreview(closure: "Dunes Drive closed for missile testing", old: false, park: "whsa") }
 #Preview("Tonight • closures not checked") { OldForecastPreview(old: false, unchecked: true) }
+#Preview("Tonight • closures not checked, German") { OldForecastPreview(old: false, unchecked: true).environment(\.locale, Locale(identifier: "de")) }
+#Preview("Tonight • closure on a short card") { OldForecastPreview(closure: "Keys View Road closed at night", old: false, height: 44) }
 /// The rectangular face with a forecast 36 hours old (or an iPhone on another version of Nyx), in
 /// full colour and tinted, from the real engine.
 private struct OldForecastPreview: View {
@@ -492,6 +579,7 @@ private struct OldForecastPreview: View {
     /// Another bundled park, and a month to draw it in (Denali in June has no true darkness).
     var park: String? = nil
     var month: Int? = nil
+    var height: CGFloat = 60
     private var entry: WatchSkyEntry {
         var cache: [String: SkyConditions] = [:]
         let place = park.flatMap { id in (try? ParkData.load())?.first { $0.id == id } }
@@ -503,18 +591,23 @@ private struct OldForecastPreview: View {
     }
     var body: some View {
         VStack(spacing: 8) {
-            WatchComplicationView(previewFamily: .accessoryRectangular, entry: entry).frame(height: 60)
-            WatchComplicationView(previewFamily: .accessoryRectangular, entry: entry).frame(height: 60).environment(\.widgetRenderingMode, .accented)
+            WatchComplicationView(previewFamily: .accessoryRectangular, entry: entry).frame(height: height)
+            WatchComplicationView(previewFamily: .accessoryRectangular, entry: entry).frame(height: height).environment(\.widgetRenderingMode, .accented)
         }
         .padding(.horizontal, 6)
     }
 }
-/// A danger alert in the circular, corner and inline families, in full colour and in night vision.
+/// A danger alert, or a park that closes every night, in the circular, corner and inline families,
+/// in full colour and in night vision.
 private struct DangerFamiliesPreview: View {
+    /// Another bundled park than the sample's.
+    var park: String? = nil
+    var danger: String? = OldForecastPreview.heat
     private func entry(red: Bool) -> WatchSkyEntry {
         var cache: [String: SkyConditions] = [:]
-        let entry = WatchTimeline.entry(at: .now, snapshot: SavedSkySnapshot.sample, look: .red, cache: &cache)
-        return WatchSkyEntry(date: entry.date, night: entry.night, next: entry.next, nightVision: red, danger: OldForecastPreview.heat)
+        let place = park.flatMap { id in (try? ParkData.load())?.first { $0.id == id } }
+        let entry = WatchTimeline.entry(at: .now, snapshot: place.map { SavedSkySnapshot(parks: [$0], forecasts: [:]) } ?? SavedSkySnapshot.sample, look: .red, cache: &cache)
+        return WatchSkyEntry(date: entry.date, night: entry.night, next: entry.next, nightVision: red, danger: danger)
     }
     var body: some View {
         VStack(spacing: 8) {

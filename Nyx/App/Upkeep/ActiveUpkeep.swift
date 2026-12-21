@@ -31,6 +31,8 @@ struct ActiveUpkeep: ViewModifier {
         content
             .onChange(of:scenePhase,initial:true) { _,phase in
                 guard ActiveWindows.shared.update(id,active:phase == .active) else { return }
+                // Red left on by a field mode that Nyx was closed in. Captures leave the switch alone.
+                if DebugScenario.screen == nil { NightVisionDusk.settle(model) }
                 // The only window active, so the keeper: its palette first, before anything is published.
                 model.savedSync.palette=palette
                 model.tick()

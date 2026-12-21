@@ -84,7 +84,7 @@ struct FieldActivityLockView: View {
                     VStack(alignment:.leading,spacing:2) { headingMarks(symbols:false) }
                 }.font(.caption).foregroundStyle(colors.muted)
                 // VoiceOver hears it with the score, first (`FieldActivityAttributes.spokenScore(_:heading:)`).
-                FieldActivityAccess(attributes:attributes,state:state,colors:colors).lineLimit(2)
+                FieldActivityAccess(attributes:attributes,state:state,colors:colors,lines:2)
                     .font(.caption.weight(.medium)).accessibilityHidden(true)
             } else if !state.finished {
                 FieldNightLine(attributes:attributes,colors:colors).frame(height:isStale ? 10 : 16)
@@ -429,20 +429,27 @@ struct FieldIslandTitle: View {
         if mark.namedByCountdown { title.accessibilityHidden(true) } else { title }
     }
 }
-/// Before arrival, the one line that decides whether to go: the park's closure, its filled glyph in the
-/// caution colour and its words in ink, as in the app (amber is the score's and light's), else its
-/// danger alert, the outline glyph and the words both in ink (`DangerLine`). Nothing with neither.
+/// Before arrival, what decides whether to go, in the order every device uses (`AccessLine`): that the park closes
+/// every night, then its closure or danger alert, each with its mark and its words in ink (only a closure's mark is
+/// in the caution colour; amber is the score's and light's). One line wraps to `lines`; two take one each.
 struct FieldActivityAccess: View {
     let attributes: FieldActivityAttributes
     let state: FieldActivityAttributes.ContentState
     let colors: FieldActivityColors
+    var lines=1
     var body: some View {
-        if let closure=attributes.closure(state) {
-            Label { Text(closure).foregroundStyle(colors.ink) } icon:{ Image(systemName:ClosureLine.symbol).foregroundStyle(colors.caution) }
-        } else if let danger=attributes.danger(state) {
-            Label { Text(DangerLine.shown(danger)) } icon:{ Image(systemName:DangerLine.symbol) }.foregroundStyle(colors.ink)
+        let access=Array(attributes.access(state).prefix(lines))
+        // A grid, so the words of both start on one edge though their signs differ in width.
+        Grid(alignment:.leadingFirstTextBaseline,horizontalSpacing:6,verticalSpacing:1) {
+            ForEach(access,id:\.self) { line in
+                GridRow {
+                    Image(systemName:line.symbol).foregroundStyle(tone(line)).gridColumnAlignment(.center)
+                    Text(line.text).foregroundStyle(colors.ink).lineLimit(access.count>1 ? 1 : lines)
+                }
+            }
         }
     }
+    private func tone(_ line:AccessLine)->Color { if case .closure=line { colors.caution } else { colors.ink } }
 }
 /// The expanded island's bottom: the night's line, then the park and its score, or when Nyx last
 /// updated it once stale. Heading out with a closure or a danger alert, as on the Lock Screen, that takes
@@ -455,10 +462,11 @@ struct FieldIslandBottom: View {
     var body: some View {
         let colors=FieldActivityColors(nightVision:state.nightVision,contrast:contrast)
         VStack(alignment:.leading,spacing:6) {
-            if let access=ClosureLine.sentence(closure:attributes.closure(state),danger:attributes.danger(state)), state.heading == true, !isStale, !state.finished {
-                FieldActivityAccess(attributes:attributes,state:state,colors:colors).lineLimit(1)
+            let access=attributes.access(state)
+            if !access.isEmpty, state.heading == true, !isStale, !state.finished {
+                FieldActivityAccess(attributes:attributes,state:state,colors:colors)
                     .font(.caption2.weight(.medium))
-                    .accessibilityElement(children:.ignore).accessibilityLabel(access)
+                    .accessibilityElement(children:.ignore).accessibilityLabel(Sentences.join(access.map(\.spoken)))
             } else {
                 FieldNightLine(attributes:attributes,colors:colors).frame(height:14)
             }
@@ -723,6 +731,8 @@ extension FieldActivityAttributes {
         // A danger alert, where no closure stands.
         FieldActivityLockView(attributes:a,state:FieldActivityAttributes.rescored(a.state(at:a.dusk.addingTimeInterval(-1200),nightVision:false,heading:true),
             score:94,band:"Pristine",closure:nil,danger:"Extreme heat. Carry water and avoid hiking after 10 a.m.",at:a.dusk.addingTimeInterval(-3600)),isStale:false)
+        // A park that closes every night, with a closure too: one line each.
+        FieldActivityLockView(attributes:{ var shut=a; shut.closesAtNight=true; return shut }(),state:a.state(at:a.dusk.addingTimeInterval(-1200),nightVision:false,heading:true),isStale:false)
         FieldActivityLockView(attributes:a,state:a.state(at:a.dusk.addingTimeInterval(3000),nightVision:false),isStale:false)
         FieldActivityLockView(attributes:a,state:a.state(at:a.dusk.addingTimeInterval(3000),nightVision:true),isStale:false)
         FieldActivityLockView(attributes:a,state:a.state(at:a.dusk.addingTimeInterval(3000),nightVision:false),isStale:true)

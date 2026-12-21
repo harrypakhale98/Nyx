@@ -54,7 +54,7 @@ struct ScoreBreakdownView: View {
             .accessibilityElement(children:.combine)
             // The closure right under the score it stands beside, read from the leading edge like the page,
             // its glyph on the column the eyebrow and numeral start on (the scrim hangs into the margin).
-            if let closure { ClosureLabel(closure,prominence:.hero,centered:false).hangingScrim() } else if let danger { DangerLabel(danger,font:.subheadline.weight(.medium)) }
+            AccessLabels(lines:AccessLine.lines(night.park,closure:closure,danger:danger),prominence:.hero,centered:false,hangs:true,inkFont:.subheadline.weight(.medium))
             // The weakest link, said beside the number it sets, before the parts that add up to more.
             // In the readout's words (`ScoreReadout.limitLine`), by one rule on every surface.
             if let limit=ScoreReadout.limitLine(night.score,tonight:isTonight) { figures(limit) }

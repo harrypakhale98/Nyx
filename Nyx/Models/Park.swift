@@ -37,6 +37,14 @@ nonisolated struct Place: Codable, Identifiable, Hashable, Sendable {
     /// whose centre lies in wilderness far from where visitors stand (Denali's entrance, Exit Glacier).
     /// Never listed as a viewing spot; astronomy and the usual clouds stay at the park's centre.
     var forecastSite: ForecastSite? = nil
+    /// True where the whole park closes to the public every night (Petrified Forest, White Sands: nps.gov,
+    /// `wholePark` in `night-access.json`). Never for a park with one road or area closed at night, or
+    /// one open part of the evening (Gateway Arch). The sky is as dark, so the score is unchanged; but such
+    /// a park is no answer to "where should I go tonight", so it comes after every open place wherever
+    /// nights are ranked (`NightPlanner.openAtNightFirst`), is left out of trips, reminders and Smart
+    /// Stacks, names no best window (`ClearWindow.find`), and says so beside its score (`AccessLine`).
+    /// Nyx does not know the hours: some programs and permits reach past closing. False when absent.
+    var closesAtNight = false
     /// The place's own website (a catalogue place's official site, Wikidata P856), for the line that
     /// asks people to check closures there. HTTPS only: a site offered only over plain HTTP is not
     /// linked. Nil for the curated parks, whose closures come from the NPS.
@@ -91,12 +99,20 @@ nonisolated struct Place: Codable, Identifiable, Hashable, Sendable {
         /// False when the night sky here needs a boat or a plane from the road network you drove on.
         let road: Bool
         let sourceURL: String
+        /// The note in the reader's language. The catalog key is the exact English (`access.<English>`,
+        /// as the night-access notes have theirs), so an edited note shows its new English, never a
+        /// translation of the old one. `bundle` is for tests: another language's catalog.
+        func shown(in bundle: Bundle = .main) -> String { bundle.localizedString(forKey: "access.\(note)", value: note, table: nil) }
     }
-    /// The access note in the reader's language (catalog `access.<id>`), falling back to the
-    /// bundled English.
-    var accessNote: String? { access.map { Bundle.main.localizedString(forKey: "access.\(id)", value: $0.note, table: nil) } }
-    /// Whether a car reaches somewhere in the park to watch the sky. Parks without a note are.
+    /// How a visitor reaches the park's night sky, in the reader's language; nil where a car simply drives in.
+    var accessNote: String? { access?.shown() }
+    /// Whether a car reaches somewhere in the park to watch the sky. False does not mean the park has no
+    /// road: Biscayne, Virgin Islands and American Samoa have roads, but their night sky, or the island
+    /// itself, takes a boat or a plane. Parks without a note are drivable.
     var drivable: Bool { access?.road ?? true }
+    /// The access note of a park whose night sky takes a boat or a plane, for an answer that names one
+    /// park to go to (Siri): "Confirm park access" alone never says so. Nil where a car gets you there.
+    var boatOrPlaneNote: String? { drivable ? nil : accessNote }
     var shortName: String { localShortName ?? Self.shortened(name) }
     /// An English name without its designation: "Etosha National Park" is "Etosha", and "National Park
     /// of American Samoa" is "American Samoa" on every device. A name that would end in a number keeps
@@ -116,22 +132,34 @@ nonisolated struct Place: Codable, Identifiable, Hashable, Sendable {
     /// The regions search matches, likewise.
     var searchRegions: [String] { [region]+(englishRegion.map { [$0] } ?? []) }
     var timeZone: TimeZone { TimeZone(identifier: timeZoneID) ?? .gmt }
-    /// Search should forgive spelling: "Hawaii Volcanoes" finds Hawaiʻi, "Wrangell St Elias" finds the en dash.
+    /// What US states a place lies in can be typed as (`USStates.terms`): "AZ", "Arizona". Empty outside the US.
+    var searchStates: [String] { countryCode.uppercased() == "US" ? USStates.terms(region) : [] }
+    /// For lists and choices: by name, alias, region, or a US state's name. Search should forgive spelling:
+    /// "Hawaii Volcanoes" finds Hawaiʻi, "Wrangell St Elias" finds the en dash.
     func matches(_ query: String) -> Bool { matches(folded: Self.folded(query)) }
     /// With the query already `folded`: the list folds it once for all 63 parks.
     func matches(folded needle: String) -> Bool {
         guard !needle.isEmpty else { return true }
-        return searchTerms.contains { $0.contains(needle) }
+        let terms = searchTerms
+        return terms.names.contains { $0.contains(needle) } || terms.regions.contains { $0.contains(needle) } || USStates.tier(needle, in: terms.states) != nil
     }
-    /// The name, region and aliases, folded once per park and kept.
-    private var searchTerms: [String] {
-        let key = id+"|"+name+"|"+region
+    /// Whether a US place lies in the state whose whole name or code, already `folded`, this is.
+    func isIn(state folded: String) -> Bool { searchTerms.states.contains(folded) }
+    /// By name or alias alone, for an answer that takes the first match as the one place meant (Ask Nyx):
+    /// "Arizona" is three parks, never the first of them.
+    func isNamed(folded needle: String) -> Bool { !needle.isEmpty && searchTerms.names.contains { $0.contains(needle) } }
+    /// What search matches, folded once per place and kept. A US place's region is its states.
+    private struct SearchTerms { let names: [String], regions: [String], states: [String] }
+    private var searchTerms: SearchTerms {
+        let key = id+"|"+name+"|"+countryCode+"|"+region
         if let kept = Self.foldedTerms.withLock({ $0[key] }) { return kept }
-        let terms = ([name, region] + [englishName, englishName.map(Self.shortened), englishRegion].compactMap { $0 } + (Self.aliases[id] ?? [])).map(Self.folded)
+        let states = searchStates
+        let terms = SearchTerms(names: ([name, englishName, englishName.map(Self.shortened)].compactMap { $0 } + (Self.aliases[id] ?? [])).map(Self.folded),
+                                regions: states.isEmpty ? searchRegions.map(Self.folded) : [], states: states)
         Self.foldedTerms.withLock { $0[key] = terms }
         return terms
     }
-    private static let foldedTerms = Mutex<[String: [String]]>([:])
+    private static let foldedTerms = Mutex<[String: SearchTerms]>([:])
     /// Marks that join the parts of one name, dropped rather than read as a space so a name is found
     /// typed with or without them: "サン・ディエゴ" as "サンディエゴ", "ラ＝ロシェル", Catalan "l·l".
     nonisolated static let joiners: Set<Unicode.Scalar> = ["・", "･", "゠", "＝", "·"]
@@ -301,6 +329,17 @@ nonisolated struct Place: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
+extension Park {
+    /// Where the forecast is asked for: the park's first named viewing spot (where people actually
+    /// stand under the sky, often far higher or lower than the park's centre point), else its
+    /// forecast-only point (`forecastSite`, a visitor centre: the park's centre is wilderness, or high
+    /// above where people stand, as at Great Sand Dunes), else the
+    /// park's own coordinates. Open-Meteo corrects for the terrain height at the point it is given.
+    /// Moving a point drops the forecasts kept for the old one (`ForecastPoints.reconcile`).
+    nonisolated var forecastPoint: (latitude: Double, longitude: Double) {
+        viewingSpots.first.map { ($0.latitude, $0.longitude) } ?? forecastSite.map { ($0.latitude, $0.longitude) } ?? (latitude, longitude)
+    }
+}
 /// A point the cloud forecast is asked for that is not a viewing spot (`Place.forecastSite`).
 nonisolated struct ForecastSite: Codable, Hashable, Sendable {
     let name: String
@@ -402,7 +441,7 @@ nonisolated struct RangerProgram: Codable, Identifiable, Sendable, Equatable {
 nonisolated extension Place {
     fileprivate enum CodingKeys: String, CodingKey {
         case id, nps, name, countryCode, region, kind, curated, latitude, longitude, timeZoneID, darkSkyDesignated,
-             bortleEstimate, description, sourceURL, sourceNote, viewingSpots, access, aboveInversion, forecastSite, website
+             bortleEstimate, description, sourceURL, sourceNote, viewingSpots, access, aboveInversion, forecastSite, closesAtNight, website
         case englishName, englishRegion, localShortName
         // 1.4.1 and earlier: kept so a shared snapshot written by an older build still reads.
         case apiCode, state, hemisphere
@@ -430,6 +469,7 @@ nonisolated extension Place {
         aboveInversion = try c.decodeIfPresent(Bool.self, forKey: .aboveInversion)
         // An unreadable point is no point: the forecast falls back to the park's own coordinates.
         forecastSite = (try? c.decodeIfPresent(ForecastSite.self, forKey: .forecastSite)) ?? nil
+        closesAtNight = ((try? c.decodeIfPresent(Bool.self, forKey: .closesAtNight)) ?? nil) ?? false
         website = Self.website((try? c.decodeIfPresent(String.self, forKey: .website)) ?? nil)
         englishName = try c.decodeIfPresent(String.self, forKey: .englishName)
         englishRegion = try c.decodeIfPresent(String.self, forKey: .englishRegion)
@@ -450,6 +490,7 @@ nonisolated extension Place {
         try c.encode(sourceURL, forKey: .sourceURL); try c.encode(sourceNote, forKey: .sourceNote)
         try c.encode(viewingSpots, forKey: .viewingSpots); try c.encodeIfPresent(access, forKey: .access)
         try c.encodeIfPresent(aboveInversion, forKey: .aboveInversion); try c.encodeIfPresent(forecastSite, forKey: .forecastSite)
+        if closesAtNight { try c.encode(true, forKey: .closesAtNight) }
         try c.encodeIfPresent(website?.absoluteString, forKey: .website)
         try c.encodeIfPresent(englishName, forKey: .englishName); try c.encodeIfPresent(englishRegion, forKey: .englishRegion)
         try c.encodeIfPresent(localShortName, forKey: .localShortName)
@@ -458,6 +499,45 @@ nonisolated extension Place {
         try c.encode(southern ? "south" : "north", forKey: .hemisphere)
     }
 }
+/// The US states, and the two territories with a national park, by postal code: the one table, for labels
+/// (`StartingPlaces.regionName`) and for search on every device.
+nonisolated enum USStates {
+    static let names: [String: String] = [
+        "AL":"Alabama","AK":"Alaska","AZ":"Arizona","AR":"Arkansas","CA":"California","CO":"Colorado","CT":"Connecticut","DE":"Delaware",
+        "DC":"District of Columbia","FL":"Florida","GA":"Georgia","HI":"Hawaii","ID":"Idaho","IL":"Illinois","IN":"Indiana","IA":"Iowa",
+        "KS":"Kansas","KY":"Kentucky","LA":"Louisiana","ME":"Maine","MD":"Maryland","MA":"Massachusetts","MI":"Michigan","MN":"Minnesota",
+        "MS":"Mississippi","MO":"Missouri","MT":"Montana","NE":"Nebraska","NV":"Nevada","NH":"New Hampshire","NJ":"New Jersey",
+        "NM":"New Mexico","NY":"New York","NC":"North Carolina","ND":"North Dakota","OH":"Ohio","OK":"Oklahoma","OR":"Oregon",
+        "PA":"Pennsylvania","RI":"Rhode Island","SC":"South Carolina","SD":"South Dakota","TN":"Tennessee","TX":"Texas","UT":"Utah",
+        "VT":"Vermont","VA":"Virginia","WA":"Washington","WV":"West Virginia","WI":"Wisconsin","WY":"Wyoming",
+        "AS":"American Samoa","VI":"Virgin Islands",
+    ]
+    /// Whether a folded query is a whole state's name or its code: a state, never one place, wherever an answer takes one.
+    static func isState(folded: String) -> Bool { folds.contains(folded) }
+    private static let folds = Set((names.flatMap { [$0.key, $0.value] }+["D.C."]).map(Place.folded))
+    /// Those that are first a city, folded, and the town each means: "near New York" is the city, "near
+    /// Washington", "near DC" and "near D.C." the capital.
+    static let cities = ["new york": "New York, NY", "washington": "Washington, DC", "dc": "Washington, DC", "d c": "Washington, DC", "district of columbia": "Washington, DC"]
+    /// The names of a US place's states, in its region's order: "ID,MT,WY" is Idaho, Montana, Wyoming.
+    static func fullNames(_ region: String) -> [String] {
+        region.split(separator: ",").compactMap { names[$0.trimmingCharacters(in: .whitespaces).uppercased()] }
+    }
+    /// What a US place's region can be typed as, folded: as bundled, then each state's code and name
+    /// ("ID,MT,WY": "id mt wy", "id", "idaho", "mt", …).
+    static func terms(_ region: String) -> [String] {
+        let codes = region.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+        return ([region]+codes.flatMap { [$0, names[$0.uppercased()] ?? ""] }).map(Place.folded).filter { !$0.isEmpty }
+    }
+    /// How a folded query meets `terms`: 0 one of them whole, 1 the start of one, 2 the start of a later
+    /// word; nil otherwise, so "kansas" never finds Arkansas while "virginia" finds West Virginia too.
+    /// "mexico" is the country: New Mexico is found from its start, or as "NM".
+    static func tier(_ needle: String, in terms: [String]) -> Int? {
+        if terms.contains(needle) { return 0 }
+        if terms.contains(where: { $0.hasPrefix(needle) }) { return 1 }
+        return !"mexico".hasPrefix(needle) && terms.contains(where: { $0.contains(" "+needle) }) ? 2 : nil
+    }
+}
+
 nonisolated enum ParkData {
     /// The main bundle's parks, decoded once per process: widgets, intents and views all ask, and
     /// the bundled file never changes while Nyx runs. Another bundle is read each time; a failed
@@ -590,7 +670,7 @@ nonisolated extension Place {
         return Place(id: id, nps: nps, name: local?.name ?? name, countryCode: countryCode, region: area ?? region, kind: kind, curated: curated,
                      latitude: latitude, longitude: longitude, timeZoneID: timeZoneID, darkSkyDesignated: darkSkyDesignated,
                      bortleEstimate: bortleEstimate, description: description, sourceURL: sourceURL, sourceNote: sourceNote,
-                     viewingSpots: viewingSpots, access: access, aboveInversion: aboveInversion, forecastSite: forecastSite, website: website,
+                     viewingSpots: viewingSpots, access: access, aboveInversion: aboveInversion, forecastSite: forecastSite, closesAtNight: closesAtNight, website: website,
                      englishName: local == nil ? nil : name, englishRegion: area == nil ? nil : region, localShortName: local?.short ?? localShortName)
     }
 }
@@ -625,6 +705,16 @@ nonisolated enum HomeRegion {
     static func isUS(_ region: String?) -> Bool { ["US", "PR", "VI", "GU", "AS", "MP", "UM"].contains(region?.uppercased() ?? "") }
 }
 
+/// A park that closes to the public every night (`Place.closesAtNight`), said and marked one way on
+/// every device. Its line comes first beside the score (`AccessLine`).
+nonisolated enum NightGate {
+    /// A closed lock: the mark that keeps its shape at a row's size on every device. Drawn in plain ink, never
+    /// the closure's caution colour (a usual pattern, not an alert) or the score's amber.
+    static let symbol = "lock.fill"
+    /// "Park closes at night". The key is the one the After dark panel's rule already has in five languages.
+    static var line: String { String(localized: "night.Park closes at night", defaultValue: "Park closes at night") }
+}
+
 /// Fixed sentences every device says the same way (the iPhone and iPad app, Apple Watch, Vision
 /// Pro): one copy here, never one per screen, under the String Catalog keys they always had, so
 /// their translations carry over.
@@ -636,6 +726,15 @@ nonisolated extension Place {
     var bortleValue: String { String(localized: "Class \(bortleEstimate) of 9") }
     /// What the class is and is not, said under it wherever the score's sky glow is explained.
     static var bortleNote: String { String(localized: "Artificial light in the sky, as a conservative Bortle estimate. It is not a measurement.") }
-    /// A park with no viewing spot named for the night sky on nps.gov: where to ask instead.
-    static var noViewingSpot: String { String(localized: "Ask a ranger for a permitted viewing area with an open horizon. Nyx has no verified viewing spot for this park yet.") }
+    /// Said where the park lists no viewing spot: where to ask instead, and, where it is known, why there
+    /// is none. A park that closes to the public every night (`closesAtNight`) will have none, and says the
+    /// closing beside its score (`NightGate.line`), not again here; at Biscayne the mainland grounds close and
+    /// the night sky is the islands'.
+    var noViewingSpot: String {
+        if closesAtNight { return String(localized: "No viewing spot listed. Ask a ranger about evening programs.") }
+        return switch id {
+        case "bisc": String(localized: "Nyx has no viewing spot on Biscayne's islands yet. Ask a ranger where you can camp with an open horizon.")
+        default: String(localized: "Ask a ranger for a permitted viewing area with an open horizon. Nyx has no verified viewing spot for this park yet.")
+        }
+    }
 }

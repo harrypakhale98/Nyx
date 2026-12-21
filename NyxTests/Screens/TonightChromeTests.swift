@@ -59,10 +59,17 @@ import Testing
         #expect(CaveatLine.sentence("")=="")
     }
 
-    @Test func listedAlertsKeepTheSafetyCue() {
+    @Test func listedAlertsKeepTheSafetyCue() throws {
         let model=PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
         guard let park=model.home else { Issue.record("No starting park"); return }
         model.enrichments[park.id]=ParkEnrichment(updated:.now,alerts:[],programs:[],description:nil,programsUpdated:nil)
         #expect(model.alertFacts(park)==["No alerts listed","confirm access before you go"])
+        // A park that closes every night says the shared sentence instead, never "No closures listed".
+        let closing=try #require(model.parks.first { $0.closesAtNight })
+        let notice=ParkAlert(id:"1",title:"Visitor center hours",description:"",category:"Information")
+        for place in [park,closing] { model.enrichments[place.id]=ParkEnrichment(updated:.now,alerts:[notice],programs:[],description:nil,programsUpdated:nil) }
+        #expect(model.alertFacts(park)==["No closures listed","check alerts before you go"])
+        #expect(model.alertFacts(closing) == nil && !model.alertSummary(closing).contains("No closures"))
+        for place in [park,closing] { #expect(model.guideAccess(place)==AlertRanking.nothingListed([notice],park:place) && model.alertSummary(place)==model.guideAccess(place)) }
     }
 }

@@ -32,7 +32,10 @@ extension ParkDetailView {
                 if large && underName { Eyebrow(text:"\(eyebrow)",meta:true).multilineTextAlignment(align).padding(.top,2) }
             }
             gauge(range:range)
-            if let closure=model.closure(park) { closureLine(closure,proxy) }
+            // Every line about getting in, in the order every device keeps; a danger alert leads the park's alerts below.
+            ForEach(AccessLine.lines(park,closure:model.closure(park),danger:model.danger(park)).underScore,id:\.self) { line in
+                if case .closure(let closure)=line { closureLine(closure,proxy) } else { AccessLabel(line:line,prominence:.hero) }
+            }
             NightNotes(night:night,isTonight:isTonight,range:range,align:align,typicalClouds:true,partialWindowsOnly:false) { alertsLine(proxy) }
             if large && !underName { Eyebrow(text:"\(eyebrow)",meta:true).multilineTextAlignment(align) }
             darkerCapsule

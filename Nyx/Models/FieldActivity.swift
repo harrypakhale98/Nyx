@@ -76,6 +76,13 @@ nonisolated struct FieldActivityAttributes: ActivityAttributes {
     /// The park's danger alert when the night was followed, where no closure stood. Optional, so an
     /// activity started by an earlier build still decodes.
     var danger: String?=nil
+    /// True where the park closes to the public every night (`Place.closesAtNight`). Nil from an earlier build.
+    var closesAtNight: Bool?=nil
+    /// What the faces say about getting in before arrival, in `AccessLine`'s order: that the park closes every
+    /// night, then the closure or the danger alert.
+    func access(_ state: ContentState) -> [AccessLine] {
+        AccessLine.lines(closesAtNight: closesAtNight == true, closure: closure(state), danger: danger(state))
+    }
     /// The score, band, closure and danger alert the faces show: the state's, once it carries them, else the
     /// copies made when the night was followed (a state written by build 8).
     func score(_ state: ContentState) -> Int { state.score ?? score }
@@ -110,11 +117,11 @@ nonisolated struct FieldActivityAttributes: ActivityAttributes {
     /// What a state's face shows of its night, for deciding whether a refresh changes anything:
     /// the score line (score, band and the "as of" day in park time), the closure and the danger alert.
     func shows(_ state: ContentState) -> [String?] { [scoreLine(state), closure(state), danger(state)] }
-    /// The score as VoiceOver hears it on the Lock Screen, and before arrival (`heading`) the closure,
-    /// else the danger alert, first, as everywhere ("Closure alert: Keys View Road closed at night.
+    /// The score as VoiceOver hears it on the Lock Screen, and before arrival (`heading`) that the park
+    /// closes every night, then the closure, else the danger alert, first, as everywhere ("Closure alert: Keys View Road closed at night.
     /// Darkness score 78, Excellent."): the warning glyph is silent.
     func spokenScore(_ state: ContentState, heading: Bool, locale: Locale = .current) -> String {
-        ClosureLine.first(spokenScore(state, locale: locale), closure: heading ? closure(state) : nil, danger: heading ? danger(state) : nil)
+        Sentences.join((heading ? access(state) : []).map(\.spoken)+[spokenScore(state, locale: locale)])
     }
     /// What VoiceOver hears for the score: "Darkness score 94, Pristine, as of Wednesday.", or
     /// "…, as of 1:10 AM." on the night's own day.

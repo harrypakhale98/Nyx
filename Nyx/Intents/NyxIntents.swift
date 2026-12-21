@@ -126,7 +126,7 @@ nonisolated struct DarknessAnswer:Sendable {
     init(park:Park,forecast:Forecast?,detail:ForecastDetail?,closure:String?=nil,danger:String?=nil,inputs:ScoreInputs?=nil,forecastsOn:Bool=true,now:Date,voiceOnly:Bool=false) {
         let sky=AstronomyEngine().conditions(for:park,on:park.currentNight(at:now))
         night=NightPlanner.night(park:park,sky:sky,forecast:forecast,detail:detail,now:now)
-        self.closure=closure; self.danger=closure == nil ? danger : nil
+        self.closure=closure; self.danger=danger
         var inputs=inputs
         if detail?.air != nil { inputs?.smokeKnown.insert(park.id) }
         dialog=Self.dialog(night,closure:closure,danger:danger,inputs:inputs,forecastsOn:forecastsOn,voiceOnly:voiceOnly)
@@ -155,8 +155,7 @@ struct DarknessSnippetView:View {
                 Text(night.park.shortName).font(.system(.title3,design:.serif)).fixedSize(horizontal:false,vertical:true)
                 Text(night.score.band.label).bandWord(.headline,ink:palette.ink)
                 // The one line that must never be lost: beside the score, as on the park's page.
-                if let closure { Label(closure,systemImage:ClosureLine.symbol).font(.caption).labelStyle(.caution).fixedSize(horizontal:false,vertical:true) }
-                else if let danger { Label(DangerLine.shown(danger),systemImage:DangerLine.symbol).font(.caption).fixedSize(horizontal:false,vertical:true) }
+                SnippetAccessLines(lines:AccessLine.lines(night.park,closure:closure,danger:danger),font:.caption)
                 HStack(spacing:8) {
                     MoonDisc(illumination:night.sky.moon.illumination,waxing:night.sky.moon.waxing,southern:night.park.latitude<0)
                         .frame(width:22,height:22).accessibilityIgnoresInvertColors()
@@ -180,6 +179,19 @@ struct DarknessSnippetView:View {
     /// What VoiceOver reads for the card: the closure first, as the dialog says it.
     static func spoken(_ night:Night,closure:String?,danger:String?=nil)->String {
         ClosureLine.around(night.spokenSummary(.snippet),park:night.park,closure:closure,danger:danger)
+    }
+}
+/// The lines about getting in on Siri's cards, in the order every device keeps (`AccessLine.lines`): only a
+/// closure takes the caution colour.
+struct SnippetAccessLines:View {
+    let lines:[AccessLine]
+    let font:Font
+    var body:some View {
+        ForEach(lines,id:\.self) { line in
+            let label=Label(line.text,systemImage:line.symbol)
+            Group { if line.isClosure { label.labelStyle(.caution) } else { label } }
+                .font(font).fixedSize(horizontal:false,vertical:true).accessibilityLabel(line.spoken)
+        }
     }
 }
 /// The celestial gauge's arc and numeral, drawn once: for snapshots (Siri) where nothing animates.

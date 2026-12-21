@@ -23,7 +23,7 @@ extension FieldActivityAttributes {
                   dusk: night.sky.sunset ?? window.start, dawn: night.sky.sunrise ?? window.end,
                   darkStart: night.sky.darkStart, darkEnd: night.sky.darkEnd,
                   milestones: kept.map { Milestone(title: $0.title, date: $0.date, symbol: $0.symbol) }, timeZoneID: night.park.timeZoneID,
-                  nightID: night.sky.evening, closure: closure, danger: danger)
+                  nightID: night.sky.evening, closure: closure, danger: danger, closesAtNight: night.park.closesAtNight ? true : nil)
     }
     /// About eight hours: how long iOS keeps a Live Activity running before it ends it (Apple's
     /// documentation; the SDK says only "the maximum duration for Live Activities"). It then stays

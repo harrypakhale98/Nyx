@@ -133,15 +133,13 @@
     "description": "Within sight of Miami, yet worlds away, Biscayne protects a rare combination of aquamarine waters, emerald islands, and fish-bejeweled coral reefs. Evidence of 10,000 years of human history is here too; from prehistoric tribes to shipwrecks, and pineapple farmers to presidents. For many, the park is a boating, fishing, and diving destination, while others enjoy a warm breeze and peaceful scenery.",
     "sourceURL": "https://www.nps.gov/bisc/index.htm",
     "sourceNote": "NPS park inventory, retrieved 2026-10-02. Bortle is a conservative planning estimate, not a measurement; park lighting, terrain, smoke and skyglow vary. Certification cross-checked against NPS International Dark Sky Places list (2025-04-16).",
-    "viewingSpots": [
-      {
-        "name": "Dante Fascell Visitor Center (Convoy Point)",
-        "latitude": 25.4645,
-        "longitude": -80.33478,
-        "sourceURL": "https://www.nps.gov/planyourvisit/event-details.htm?id=DE30BE1E-FDF7-0433-7CC1BE9D5DAE87E3",
-        "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
-      }
-    ],
+    "viewingSpots": [],
+    "forecastSite": {
+      "name": "Dante Fascell Visitor Center",
+      "latitude": 25.46444,
+      "longitude": -80.33482,
+      "sourceURL": "https://www.nps.gov/bisc/planyourvisit/convoypoint.htm"
+    },
     "access": {
       "note": "Mainland grounds close at 5:30 p.m. Seeing the night sky here means a boat and island camping.",
       "road": false,
@@ -384,13 +382,6 @@
     "sourceURL": "https://www.nps.gov/cuva/index.htm",
     "sourceNote": "NPS park inventory, retrieved 2026-10-02. Bortle is a conservative planning estimate, not a measurement; park lighting, terrain, smoke and skyglow vary. Certification cross-checked against NPS International Dark Sky Places list (2025-04-16).",
     "viewingSpots": [
-      {
-        "name": "Pine Hollow Trailhead (Quick Road)",
-        "latitude": 41.21399,
-        "longitude": -81.53088,
-        "sourceURL": "https://www.nps.gov/cuva/learn/nature/lightscape.htm",
-        "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
-      },
       {
         "name": "Oak Hill Trailhead (Oak Hill Road)",
         "latitude": 41.21919,
@@ -830,13 +821,6 @@
         "latitude": 31.8969,
         "longitude": -104.82621,
         "sourceURL": "https://www.nps.gov/planyourvisit/event-details.htm?id=F5A2FAAF-E521-4A75-9409FBC270B3202D",
-        "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
-      },
-      {
-        "name": "Salt Basin Dunes Trailhead",
-        "latitude": 31.92359,
-        "longitude": -105.00616,
-        "sourceURL": "https://www.nps.gov/gumo/learn/news/under-the-stars-at-the-salt-basin-dunes.htm",
         "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
       }
     ]
@@ -1390,22 +1374,14 @@
     "description": "A landscape where deep time lies fully on display, Petrified Forest National Park blends colorful badlands, vast grasslands, and one of the world’s largest and most vivid collections of petrified wood. Spanning more than 200 million years of geologic history, the park protects ancient fossils, ancestral Puebloan sites, habitat for desert animals, and a sweeping stretch of historic Route 66.",
     "sourceURL": "https://www.nps.gov/pefo/index.htm",
     "sourceNote": "NPS park inventory, retrieved 2026-10-02. Bortle is a conservative planning estimate, not a measurement; park lighting, terrain, smoke and skyglow vary. Certification cross-checked against NPS International Dark Sky Places list (2025-04-16).",
-    "viewingSpots": [
-      {
-        "name": "Kachina Point",
-        "latitude": 35.08447,
-        "longitude": -109.78817,
-        "sourceURL": "https://www.nps.gov/pefo/learn/news/stargazing-at-petrified-forest-national-park.htm",
-        "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
-      },
-      {
-        "name": "Hózhó Point Picnic Area",
-        "latitude": 35.08695,
-        "longitude": -109.79603,
-        "sourceURL": "https://www.nps.gov/pefo/learn/news/nightsky101915.htm",
-        "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
-      }
-    ]
+    "viewingSpots": [],
+    "forecastSite": {
+      "name": "Painted Desert Inn",
+      "latitude": 35.08383,
+      "longitude": -109.78882,
+      "sourceURL": "https://www.nps.gov/pefo/learn/historyculture/pdi.htm"
+    },
+    "closesAtNight": true
   },
   {
     "id": "pinn",
@@ -1737,15 +1713,14 @@
     "description": "Rising from the heart of the Tularosa Basin is one of the world's great natural wonders - the glistening white sands of New Mexico. Great wave-like dunes of gypsum sand have engulfed 275 square miles of desert, creating the world's largest gypsum dunefield. White Sands National Park preserves a major portion of this unique dunefield, along with the plants and animals that live here.",
     "sourceURL": "https://www.nps.gov/whsa/index.htm",
     "sourceNote": "NPS park inventory, retrieved 2026-10-02. Bortle is a conservative planning estimate, not a measurement; park lighting, terrain, smoke and skyglow vary. Certification cross-checked against NPS International Dark Sky Places list (2025-04-16).",
-    "viewingSpots": [
-      {
-        "name": "Dunes Drive Amphitheater (Evening Program Area)",
-        "latitude": 32.82043,
-        "longitude": -106.26375,
-        "sourceURL": "https://www.nps.gov/whsa/planyourvisit/full-moon-night.htm",
-        "note": "Approximate coordinates. Check current access, opening hours and closures with a ranger. This is not a navigation guide."
-      }
-    ]
+    "viewingSpots": [],
+    "forecastSite": {
+      "name": "White Sands Amphitheater",
+      "latitude": 32.82043,
+      "longitude": -106.26375,
+      "sourceURL": "https://www.nps.gov/places/white-sands-amphitheater.htm"
+    },
+    "closesAtNight": true
   },
   {
     "id": "wica",

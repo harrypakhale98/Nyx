@@ -91,8 +91,8 @@ struct ParksTab: View {
                     NavigationStack {
                         if let park=shown.flatMap({ model.park($0) }) { ParkDetailView(park:park).id(park.id) }
                         // A place abroad restored with the window (or the starting place), before the world catalogue is read.
-                        else if let shown, model.awaitsCatalog(shown) { ConstellationLoader().frame(maxWidth:.infinity,maxHeight:.infinity).background(NightBackground()) }
-                        else { CalmState(symbol:"mountain.2",title:"Choose a park",message:"Its sky tonight, and the nights ahead, will open here.").frame(maxHeight:.infinity).background(NightBackground()) }
+                        else if let shown, model.awaitsCatalog(shown) { ConstellationLoader().frame(maxWidth:.infinity,maxHeight:.infinity).background(NightBackground()).nightBehindBars() }
+                        else { CalmState(symbol:"mountain.2",title:"Choose a park",message:"Its sky tonight, and the nights ahead, will open here.").frame(maxHeight:.infinity).background(NightBackground()).nightBehindBars() }
                     }
                     // The list ends at the fold's near edge; the park starts past its far edge, so its margin,
                     // its index and its bar (Back among it) sit on the other half rather than on the crease.

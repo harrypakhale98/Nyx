@@ -109,7 +109,12 @@ struct ParkRow: View {
             } else {
                 HStack(alignment:.center,spacing:16) { VStack(alignment:.leading,spacing:6) { name; details }.layoutPriority(1); Spacer(minLength:8); number }
             }
-            if let closure { ClosureLabel(closure) }
+            ForEach(ParkRow.below(night.park),id:\.self) { part in
+                switch part {
+                case .access: AccessLabels(lines:AccessLine.lines(night.park,closure:closure))
+                case .week: strip
+                }
+            }
         }.padding(.vertical,14)
             // The whole row takes the tap, the blank between the name and the score too, not only what is drawn.
             .contentShape(.interaction,Rectangle())
@@ -119,6 +124,11 @@ struct ParkRow: View {
             .accessibilityLabel(night.spokenRow(closure:closure))
             .modifier(ParkRowContent(items:ParkRow.moreContent(night:night,closure:closure,week:week,stepFree:stepFree)))
     }
+    enum Part { case access, week }
+    /// What stands under the name and the score, across the row. A park that closes every night says so, with any
+    /// closure, above its week: "Best this week: tonight" never comes before "Park closes at night". Every other row
+    /// keeps its week beside the score.
+    static func below(_ park:Park)->[Part] { park.closesAtNight ? [.access,.week] : [.access] }
     /// The row's custom content, most important first.
     static func moreContent(night:Night,closure:String?,week:[Night],stepFree:Bool)->[ParkRowContent.Item] {
         var items:[ParkRowContent.Item]=[]
@@ -127,7 +137,7 @@ struct ParkRow: View {
         if let dipper=LittleDipper.reading(night) { items.append(.init(label:String(localized:"Little Dipper"),value:dipper.label,high:false)) }
         if let summary=WeekStrip.summary(week) { items.append(.init(label:String(localized:"This week"),value:summary,high:false)) }
         if stepFree { items.append(.init(label:String(localized:"Step-free viewing"),value:String(localized:"Yes"),high:false)) }
-        if !night.park.drivable { items.append(.init(label:String(localized:"Getting there"),value:String(localized:"No road access"),high:false)) }
+        if !night.park.drivable { items.append(.init(label:String(localized:"Getting there"),value:String(localized:"Night sky by boat or plane"),high:false)) }
         if night.park.isSavedSpot {
             // A spot says where it is in words; far from every town on the list, it says nothing.
             if !night.park.spotLocality.isEmpty { items.append(.init(label:String(localized:"Region"),value:night.park.spotLocality,high:false)) }
@@ -145,10 +155,11 @@ struct ParkRow: View {
         VStack(alignment:.leading,spacing:6) {
             Text("\(night.park.rowLocality)\(night.park.darkSkyDesignated ? " · "+String(localized:"Dark Sky designated") : "")").font(.caption).foregroundStyle(palette.muted)
             if stepFree { Label("Step-free viewing",systemImage:"figure.roll").font(.caption).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) }
-            if !night.park.drivable { Label("No road access",systemImage:"ferry").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
-            if week.count>1 { WeekStrip(nights:week).padding(.top,4) }
+            if !night.park.drivable { Label("Night sky by boat or plane",systemImage:"ferry").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+            if !ParkRow.below(night.park).contains(.week) { strip }
         }
     }
+    @ViewBuilder private var strip: some View { if week.count>1 { WeekStrip(nights:week).padding(.top,4) } }
     private var number: some View {
         // The score never wraps, whatever the column width; the name beside it does. A step above the
         // name, not three: the list is sixty-three answers, and none of them should shout.
@@ -257,7 +268,25 @@ struct SoundAndTouchRow: View {
     }
     private func feel() { MoonHaptics.shared.play(.moon(illumination:night.sky.moon.illumination,waxing:night.sky.moon.waxing)) }
 }
+#Preview("Park row • closes at night") {
+    let model=PlanModel()
+    VStack(alignment:.leading,spacing:0) {
+        ForEach(["whsa","jotr"],id:\.self) { id in if let park=model.park(id) { ParkRow(night:model.night(park),closure:"Dunes Drive closed for missile testing",week:model.nights(park,from:model.tonight(park),count:7)) } }
+    }.padding().background(.black).preferredColorScheme(.dark)
+}
+#Preview("Park row • closes at night, AX5") {
+    let model=PlanModel()
+    ScrollView { if let park=model.park("whsa") { ParkRow(night:model.night(park),week:model.nights(park,from:model.tonight(park),count:7)).padding() } }
+        .background(.black).dynamicTypeSize(.accessibility5).preferredColorScheme(.dark)
+}
 #Preview("Park row") { if let p=PlanModel().home { ParkRow(night:PlanModel().night(p)).padding().background(.black) } }
+/// Dry Tortugas, whose night sky takes a boat or a plane.
+@MainActor private func previewBoatRow()->some View {
+    let model=PlanModel()
+    return ScrollView { if let park=model.park("drto") { ParkRow(night:model.night(park)).padding() } }.background(.black).preferredColorScheme(.dark)
+}
+#Preview("Park row • by boat or plane") { previewBoatRow() }
+#Preview("Park row • by boat or plane, AX5") { previewBoatRow().dynamicTypeSize(.accessibility5) }
 #Preview("Park row • a place abroad") {
     let model=PlanModel()
     VStack(spacing:0) { ForEach(WorldPreview.places) { place in ParkRow(night:model.night(place)); Divider() } }.padding().background(.black).preferredColorScheme(.dark)

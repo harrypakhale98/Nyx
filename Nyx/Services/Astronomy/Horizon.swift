@@ -4,7 +4,8 @@ import Foundation
 /// `horizons.json`: for each, the ground elevation and the highest terrain in each 5° of azimuth,
 /// out to 100 km, seen from 1.7 m above the ground, with Earth's curvature and standard refraction.
 /// From USGS 3DEP (bare earth, public domain), checked against Copernicus WorldDEM-30/90, which also
-/// fills the few samples over water. Terrain only: trees and buildings, and anything within 300 m,
+/// fills the few samples over water. At two cliff-edge overlooks (Dragon Point at Black Canyon of the Gunnison,
+/// Glacier Point at Yosemite) the ground elevation is 3DEP's 1 m lidar's. Terrain only: trees and buildings, and anything within 300 m,
 /// are not in it, and a place where the two elevation models disagreed is left out (no profile, so
 /// nothing is said about its horizon).
 nonisolated struct Horizon: Sendable, Equatable {

@@ -98,7 +98,7 @@ struct TimeRiver: View {
     private let loupeHeadroom=24.0
     /// The loupe is up: a horizontal scrub is under way (or a DEBUG capture holds it up).
     private var lifted:Bool { scrubbing==true || DebugScenario.isEnabled("loupe") }
-    private var tip:RiverTip { RiverTip(hollow:UsualCloudsNote(nights)?.hollow) }
+    private var tip:RiverTip { RiverTip(hollow:UsualCloudsNote(nights)?.hollow,palette:palette) }
     private var tipShown:Bool { showsTip && !nights.isEmpty && !typeSize.isAccessibilitySize }
     /// While the tip is above the river the loupe may not rise into its arrow.
     private var tipHeadroom:Double? { tipShown && tip.shouldDisplay ? 0 : nil }
@@ -704,8 +704,10 @@ private struct LoupePreview: View {
 struct RiverTip: Tip {
     /// What the river's hollow nights rest on (`UsualCloudsNote.hollow`); nil when none is hollow.
     var hollow: String?=nil
-    var title: Text { Text("Drag along the nights") }
-    var message: Text? { Text(Self.message(hollow:hollow)) }
+    /// Its words take the palette's colours: TipKit's own grey fell under 3:1 in night vision.
+    var palette=NyxPalette(nightVision:false,highContrast:false)
+    var title: Text { Text("Drag along the nights").foregroundStyle(palette.ink) }
+    var message: Text? { Text(Self.message(hollow:hollow)).foregroundStyle(palette.muted) }
     nonisolated static func message(hollow:String?)->String {
         Sentences.join([hollow ?? "",String(localized:"Half-filled nights are an early look: a forecast several days ahead, mixed with the usual clouds. The soft glow shows the range of scores from three forecast models.")])
     }

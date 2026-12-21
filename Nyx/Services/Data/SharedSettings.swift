@@ -126,6 +126,9 @@ nonisolated struct SavedSkySnapshot:Codable,Sendable {
     /// "Cloud forecasts" is off in Your privacy, so an old forecast's note names the switch rather than
     /// asking to refresh. Nil before 2.17 (read as on).
     var forecastsOff:Bool?=nil
+    /// "Clouds at your saved spots" is off in Your privacy, so a spot's old forecast asks for nothing:
+    /// opening Nyx would fetch none. Nil from an app that does not say (read as on).
+    var spotForecastsOff:Bool?=nil
     /// Each park's danger alert where no closure stands (`AlertRanking.danger`), worded as beside the
     /// score, for a widget's note (`FaceNote.danger`). Nil from an older app: no danger shown, as before.
     var dangers:[String:String]?=nil
@@ -138,6 +141,8 @@ nonisolated struct SavedSkySnapshot:Codable,Sendable {
         if let checkedParkIDs { return !checkedParkIDs.contains(park.id) }
         return closuresUpdated == nil
     }
+    /// Whether the place is a saved spot whose clouds Nyx does not fetch (`spotForecastsOff`).
+    func spotCloudsOff(_ park:Park)->Bool { spotForecastsOff == true && park.id.hasPrefix(Park.spotPrefix) }
     /// The climate every night here is scored with: the bundled one plus the carried months.
     var climate:CloudClimate { CloudClimate.shared.carrying(usualClouds) }
     /// Bulk reminder planning is safe to run off the main actor. It never reads
@@ -162,6 +167,7 @@ nonisolated extension SavedSkySnapshot {
         closuresUpdated=(try? container.decodeIfPresent(Date.self,forKey:.closuresUpdated)) ?? nil
         checkedParkIDs=(try? container.decodeIfPresent([String].self,forKey:.checkedParkIDs)) ?? nil
         forecastsOff=(try? container.decodeIfPresent(Bool.self,forKey:.forecastsOff)) ?? nil
+        spotForecastsOff=(try? container.decodeIfPresent(Bool.self,forKey:.spotForecastsOff)) ?? nil
         dangers=(try? container.decodeIfPresent([String:String].self,forKey:.dangers)) ?? nil
     }
 }

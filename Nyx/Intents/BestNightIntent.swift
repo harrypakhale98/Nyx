@@ -34,8 +34,8 @@ struct FindBestNightIntent: AppIntent {
         BestNightBrowse.reset()
         var voiceOnly=false
         if #available(iOS 27.0,*) { voiceOnly=systemContext.isVoiceOnly }
-        return .result(value:BestNightSearch.value(answer),dialog:IntentDialog(stringLiteral:BestNightSearch.dialog(answer,voiceOnly:voiceOnly,closure:sky.closures[answer.best.park.id],danger:sky.danger(answer.best.park))),
-                       snippetIntent:BestNightSnippetIntent(parkIDs:sky.parks.map(\.id),start:start,nights:answer.count))
+        return .result(value:BestNightSearch.value(answer),dialog:IntentDialog(stringLiteral:BestNightSearch.dialog(answer,voiceOnly:voiceOnly,named:park != nil,closure:sky.closures[answer.best.park.id],danger:sky.danger(answer.best.park))),
+                       snippetIntent:BestNightSnippetIntent(parkIDs:sky.parks.map(\.id),start:start,nights:answer.count,named:park != nil))
     }
 }
 
@@ -101,12 +101,15 @@ nonisolated enum BestNightSearch {
         let sky=answer.best.sky
         return sky.darkStart ?? sky.sunset ?? sky.evening
     }
+    /// Whether the answer is called the best. Not where the person named no place (`named`) and every place searched
+    /// closes to the public every night, which is the only time such a park leads: then the day, the place and the score stand alone.
+    static func recommends(_ answer: Answer, named: Bool) -> Bool { named || BestNightsInReach.isRecommended(answer.best) }
     /// The full answer names the night, the score and what it rests on. Voice-only (iOS 27, no
     /// screen in view) keeps the night, the score and the one caveat that matters. At a place the Park
     /// Service does not run, it ends by saying Nyx cannot check closures there. `closure`: the best
     /// night's park's closure, said first.
-    static func dialog(_ answer: Answer, voiceOnly: Bool, closure: String? = nil, danger: String? = nil) -> String {
-        ClosureLine.around(answer.best.spokenSummary(.siriBest(count:answer.count,voiceOnly:voiceOnly,noDarkness:answer.noDarkness)),park:answer.best.park,closure:closure,danger:danger)
+    static func dialog(_ answer: Answer, voiceOnly: Bool, named: Bool = true, closure: String? = nil, danger: String? = nil) -> String {
+        ClosureLine.around(answer.best.spokenSummary(.siriBest(count:answer.count,voiceOnly:voiceOnly,noDarkness:answer.noDarkness,recommended:recommends(answer,named:named))),park:answer.best.park,closure:closure,danger:danger)
     }
 }
 
@@ -126,8 +129,10 @@ struct BestNightSnippetIntent: SnippetIntent {
     @Parameter(title:"Parks") var parkIDs: [String]
     @Parameter(title:"Starting") var start: Date?
     @Parameter(title:"Nights") var nights: Int
+    /// The person named the place asked about (`BestNightSearch.recommends`); else it came from the saved ones.
+    @Parameter(title:"Place",default:true) var named: Bool
     init() {}
-    init(parkIDs: [String], start: Date?, nights: Int) { self.parkIDs=parkIDs; self.start=start; self.nights=nights }
+    init(parkIDs: [String], start: Date?, nights: Int, named: Bool) { self.parkIDs=parkIDs; self.start=start; self.nights=nights; self.named=named }
     func perform() async throws -> some IntentResult & ShowsSnippetView {
         // The places the answer was about, resolved as they were for it.
         let sky=try await IntentSky.load(parkIDs)
@@ -142,7 +147,7 @@ struct BestNightSnippetIntent: SnippetIntent {
         // "Follow this night" where Live Activities are on and the night is still ahead.
         let follow: Bool?=FieldActivities.enabled && !FieldNight.isOver(night.sky,at:now) ? FieldActivities.isFollowing(park:night.park,night:night.id) : nil
         return .result(view:BestNightSnippetView(night:night,rank:rank,total:answer.ranked.count,nights:answer.count,following:follow,
-                                                 closure:sky.closures[night.park.id],danger:sky.danger(night.park)))
+                                                 closure:sky.closures[night.park.id],danger:sky.danger(night.park),recommended:BestNightSearch.recommends(answer,named:named)))
     }
 }
 /// "Next best": steps the snippet to the next of the ranked nights, then back to the best.
@@ -170,17 +175,47 @@ struct BestNightSnippetView: View {
     var closure: String?=nil
     /// That park's danger alert, where no closure stands.
     var danger: String?=nil
+    /// The heading calls these the best nights; false leaves it out (`BestNightSearch.recommends`).
+    var recommended=true
     @Environment(\.colorSchemeContrast) private var contrast
     /// The hero numeral follows Dynamic Type, held to a size the card can carry.
     @ScaledMetric(relativeTo:.largeTitle) private var numeral=56.0
     /// The app's night look, so a night-vision evening is not lit up by a white card.
     private var palette: NyxPalette { NightLook(contrast:contrast).palette }
+    /// How much the card holds. It stays within `SnippetHeight.limit`, so what matters least gives way first:
+    /// following the night and its usual clouds, then the Moon's line and the runners-up. A closure or danger
+    /// alert, the score with what it rests on, that a park takes a boat or plane and the way into Nyx stay;
+    /// beside a long closure, the numeral gives up its size before the words give up theirs.
+    private enum Detail { case full, brief, spare, tight }
     var body: some View {
-        VStack(alignment:.leading,spacing:14) {
+        SnippetHeight {
+            // Only where even that is too tall does the text itself step down, whole rather than cut off; Siri
+            // says it all, and Nyx shows it at the reader's own size.
+            ViewThatFits(in:.vertical) {
+                card(.full); card(.brief); card(.spare)
+                card(.tight)
+                card(.tight).dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                card(.tight).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                card(.tight).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                card(.tight).dynamicTypeSize(...DynamicTypeSize.large)
+            }
+            .frame(maxWidth:.infinity,alignment:.leading)
+            .foregroundStyle(palette.ink)
+            .padding(18)
+        }
+        .background(palette.snippetBackground,in:RoundedRectangle(cornerRadius:NyxMetrics.controlRadius))
+        .environment(\.nyx,palette)
+        .modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red))
+        .environment(\.colorScheme,.dark)
+    }
+    private func card(_ detail:Detail)->some View {
+        VStack(alignment:.leading,spacing:detail == .full ? 14 : detail == .tight ? 8 : 10) {
             HStack(alignment:.top) {
                 VStack(alignment:.leading,spacing:3) {
-                    Text(rank==0 ? "Best of the next \(nights) nights" : "Number \(rank+1) of the next \(nights) nights")
-                        .textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.medium)).tracking(Lettering.spaced ? 1.4 : 0).foregroundStyle(palette.muted)
+                    if recommended {
+                        Text(rank==0 ? "Best of the next \(nights) nights" : "Number \(rank+1) of the next \(nights) nights")
+                            .textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.medium)).tracking(Lettering.spaced ? 1.4 : 0).foregroundStyle(palette.muted)
+                    }
                     Text(night.park.shortName).font(.system(.title3,design:.serif))
                     Text(night.park.programDate(night.park.isoDay(night.id))).font(.subheadline).foregroundStyle(palette.muted)
                 }
@@ -189,33 +224,31 @@ struct BestNightSnippetView: View {
                     .frame(width:44,height:44).accessibilityIgnoresInvertColors()
             }
             // A closure is the one line that must never be lost: beside the score, as on the park's page.
-            if let closure {
-                Label(closure,systemImage:ClosureLine.symbol).font(.subheadline).labelStyle(.caution)
-                    .fixedSize(horizontal:false,vertical:true)
-                    .accessibilityLabel(ClosureLine.spoken(closure))
-            } else if let danger {
-                Label(DangerLine.shown(danger),systemImage:DangerLine.symbol).font(.subheadline)
-                    .fixedSize(horizontal:false,vertical:true)
-                    .accessibilityLabel(DangerLine.spoken(danger))
-            }
+            SnippetAccessLines(lines:AccessLine.lines(night.park,closure:closure,danger:danger),font:.subheadline)
             HStack(alignment:.firstTextBaseline,spacing:10) {
-                Text("\(night.score.value)").scoreNumeral(size:min(numeral,76),accent:palette.accent)
+                Text("\(night.score.value)").scoreNumeral(size:detail == .tight ? 40 : min(numeral,76),accent:palette.accent)
                 VStack(alignment:.leading,spacing:2) {
                     Text(night.score.band.label).bandWord(.headline,ink:palette.ink)
                     Text(night.standaloneBasisLabel ?? String(localized:"Cloud forecast included")).font(.caption).foregroundStyle(palette.muted)
                 }
             }
             .accessibilityElement(children:.combine)
-            if let typical=night.typicalClouds { Text(typical).font(.caption).foregroundStyle(palette.muted) }
-            // A place the Park Service does not run: Nyx cannot see its closures, and says so instead.
-            if let unknown=ClosureLine.unknown(night.park) {
-                Text("\(night.sky.moon.name), \(Percent.text(night.sky.moon.percentLit)) lit").font(.caption).foregroundStyle(palette.muted)
-                Text(unknown).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
-            } else {
-                Text("\(night.sky.moon.name), \(Percent.text(night.sky.moon.percentLit)) lit. Confirm conditions and park access before traveling.").font(.caption).foregroundStyle(palette.muted)
-            }
+            VStack(alignment:.leading,spacing:6) {
+                if detail == .full, let typical=night.typicalClouds { Text(typical).fixedSize(horizontal:false,vertical:true) }
+                // A place the Park Service does not run: Nyx cannot see its closures, and says so instead.
+                if let unknown=ClosureLine.unknown(night.park) {
+                    if detail == .full || detail == .brief { Text("\(night.sky.moon.name), \(Percent.text(night.sky.moon.percentLit)) lit") }
+                    Text(unknown).fixedSize(horizontal:false,vertical:true)
+                } else if detail == .full || detail == .brief {
+                    Text("\(night.sky.moon.name), \(Percent.text(night.sky.moon.percentLit)) lit. Confirm conditions and park access before traveling.").fixedSize(horizontal:false,vertical:true)
+                }
+                // In the words of its row in Parks; Siri says how it is reached in full.
+                if night.park.boatOrPlaneNote != nil {
+                    Label("Night sky by boat or plane",systemImage:"ferry").foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
+                }
+            }.font(.caption).foregroundStyle(palette.muted)
             HStack(spacing:10) {
-                if total>1 {
+                if total>1, detail == .full || detail == .brief {
                     Button(intent:NextBestNightIntent(count:total)) { Label("Next best",systemImage:"arrow.forward") }
                         .accessibilityInputLabels([Text("Next best"),Text("Next")])
                 }
@@ -223,7 +256,7 @@ struct BestNightSnippetView: View {
                 Button(intent:OpenParkNightIntent(park:night.park,night:night.id)) { Label("Open in Nyx",systemImage:"arrow.up.forward.app") }
             }
             .buttonStyle(.bordered).tint(palette.ink).font(.subheadline)
-            if let following {
+            if detail == .full, let following {
                 // Puts the night on the Lock Screen before its sunset, with no need to open Nyx; the
                 // same place stops following. Two intents, so a repeated tap never undoes itself.
                 Group {
@@ -240,12 +273,16 @@ struct BestNightSnippetView: View {
                 .buttonStyle(.bordered).tint(palette.ink).font(.subheadline)
             }
         }
-        .foregroundStyle(palette.ink)
-        .padding(18)
-        .background(palette.snippetBackground,in:RoundedRectangle(cornerRadius:NyxMetrics.controlRadius))
-        .environment(\.nyx,palette)
-        .modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red))
-        .environment(\.colorScheme,.dark)
+    }
+}
+/// Holds a Siri card to one height, whatever it is offered, so the system never cuts it off.
+nonisolated struct SnippetHeight: Layout {
+    static let limit=340.0
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        subviews.first?.sizeThatFits(ProposedViewSize(width:proposal.width,height:Self.limit)) ?? .zero
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at:bounds.origin,proposal:ProposedViewSize(width:bounds.width,height:Self.limit))
     }
 }
 
@@ -275,6 +312,16 @@ struct BestNightEmptySnippetView: View {
         .environment(\.colorScheme,.dark)
     }
 }
+/// Siri's card for a park's best night in the next thirty, with no forecast.
+@MainActor @ViewBuilder private func previewBestNight(_ id:String,danger:String?=nil,named:Bool=true)->some View {
+    if let park=try? ParkData.load().first(where:{ $0.id==id }), let answer=BestNightSearch.answer(parks:[park],planner:NightPlanner(forecasts:[:],details:[:]),from:.now,nights:30,now:.now) {
+        ScrollView { BestNightSnippetView(night:answer.best,rank:0,total:answer.ranked.count,nights:answer.count,following:false,danger:danger,recommended:BestNightSearch.recommends(answer,named:named)).padding() }
+    }
+}
+#Preview("Best night") { previewBestNight("jotr") }
+#Preview("Best night, only a park that closes at night saved") { previewBestNight("whsa",named:false) }
+#Preview("Best night, by boat or plane") { previewBestNight("drto") }
+#Preview("Best night, by boat or plane, AX5") { previewBestNight("drto",danger:"Extreme Heat Warning").dynamicTypeSize(.accessibility5) }
 #Preview("Best night, nothing to show") {
     BestNightEmptySnippetView().padding()
 }

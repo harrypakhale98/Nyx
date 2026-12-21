@@ -249,6 +249,34 @@ struct ForecastPointsTests {
         try keep(["weather-grba"],in:dir)
         #expect(ForecastPoints.reconcile(parks:parks,folders:[dir]).isEmpty && kept("weather-grba",in:dir))
     }
+    /// Every park whose forecast point is no longer where version 2.16 had it is named in `movedBeforeLedger`:
+    /// left out, Siri would score it on that version's forecast for the old point.
+    @Test func everyParkMovedSinceTheLastReleaseIsNamed() throws {
+        let released=Self.pointsIn216.split(separator:",").map { $0.split(whereSeparator:\.isWhitespace) }
+        #expect(released.count==63)
+        let parks=Dictionary(uniqueKeysWithValues:try ParkData.load().map { ($0.id,$0.forecastPoint) })
+        for row in released {
+            let now=try #require(parks[String(row[0])]), latitude=try #require(Double(row[1])), longitude=try #require(Double(row[2]))
+            let moved=Park.distance(latitude,longitude,now.latitude,now.longitude)
+            #expect(moved<=ForecastPoints.tolerance || ForecastPoints.movedBeforeLedger.contains(String(row[0])),"\(row[0]) moved \(Int(moved)) m")
+        }
+    }
+    /// Each park's forecast point in the released version 2.16 (tag v2.16, `parks.json`), to four decimals.
+    static let pointsIn216="""
+        acad 44.2390 -68.3040, arch 38.7220 -109.5650, badl 43.7490 -101.9410, bibe 29.4189 -103.1371, bisc 25.4645 -80.3348,
+        blca 38.5814 -107.7144, brca 37.6230 -112.1670, cany 38.3123 -109.8577, care 38.2930 -111.2620, cave 32.1751 -104.4426,
+        chis 33.9868 -119.9113, cong 33.8297 -80.8234, crla 42.9115 -122.1466, cuva 41.2140 -81.5314, deva 36.4800 -116.8750,
+        dena 63.7309 -148.9171, drto 24.6271 -82.8730, ever 25.1412 -80.9240, gaar 67.7596 -153.2918, jeff 38.6250 -90.1866,
+        glba 58.8009 -136.8408, glac 48.6953 -113.7180, grca 36.0610 -112.1080, grte 43.6533 -110.7187, grba 39.0087 -114.2182,
+        grsa 37.7330 -105.5120, grsm 35.6065 -83.7765, gumo 31.8969 -104.8262, hale 20.7151 -156.2498, havo 19.4239 -155.2846,
+        hosp 34.5241 -93.0633, indu 41.6774 -87.0095, isro 48.0115 -88.8278, jotr 33.9540 -116.1630, katm 58.6224 -155.0127,
+        kefj 60.1883 -149.6317, kica 36.8870 -118.5550, kova 67.3563 -159.2002, lacl 60.5741 -153.5554, lavo 40.4658 -121.5145,
+        maca 37.1870 -86.1012, meve 37.3053 -108.4183, mora 46.7859 -121.7367, npsa -14.2287 -169.8504, neri 38.0700 -81.0784,
+        noca 48.7098 -121.0972, olym 47.9691 -123.4990, pefo 35.0845 -109.7881, pinn 36.4957 -121.1425, redw 41.1514 -123.8830,
+        romo 40.3298 -105.6014, sagu 32.2545 -111.1973, sequ 36.5441 -118.7651, shen 38.5265 -78.4397, thro 46.9589 -103.5036,
+        viis 18.3523 -64.7541, voya 48.5848 -93.1611, whsa 32.8200 -106.2645, wica 43.5665 -103.4925, wrst 61.4182 -142.6028,
+        yell 44.6429 -110.8605, yose 37.7280 -119.5740, zion 37.2240 -112.8820
+        """
     /// After an update moved a park's point, Siri leaves out the forecast the widgets' copy still holds for
     /// the old one, and keeps it where the point is the same.
     @Test func siriLeavesOutASharedForecastForAnOldPoint() throws {

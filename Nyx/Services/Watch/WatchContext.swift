@@ -140,9 +140,9 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
     /// switch, its red and At dusk's place, the data version, the places sent whole with their usual
     /// clouds, every place's clouds, smoke and summit layers, closure and danger alert (a face can be
     /// set to any place), the park alerts switch and which parks the alerts covered ("Closures not
-    /// checked", `closuresUnchecked`), and the cloud forecasts switch (an old forecast's spoken note).
-    /// Only the app reads the rest: the models' ranges, aurora, the places asked for or left out, the
-    /// saved spots' cloud and smoke switches, why the alerts were refused or late, and the sequence.
+    /// checked", `closuresUnchecked`), and the cloud forecasts and saved spots' clouds switches (an old
+    /// forecast's spoken note). Only the app reads the rest: the models' ranges, aurora, the places asked
+    /// for or left out, the smoke switch, why the alerts were refused or late, and the sequence.
     func readsSameOnFaces(as other: WatchContext) -> Bool {
         let stands = tonightParkID != nil && tonightNight == nil, otherStands = other.tonightParkID != nil && other.tonightNight == nil
         return savedParkIDs == other.savedParkIDs && homeParkID == other.homeParkID && tonightParkID == other.tonightParkID && tonightNight == other.tonightNight
@@ -150,7 +150,7 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
             && nightVision == other.nightVision && brighterRed == other.brighterRed && dusk == other.dusk && dataVersion == other.dataVersion
             && places == other.places && usualClouds == other.usualClouds && forecasts == other.forecasts && details == other.details
             && closures == other.closures && dangers == other.dangers && alertsOff == other.alertsOff && checkedParkIDs == other.checkedParkIDs
-            && forecastsOff == other.forecastsOff
+            && forecastsOff == other.forecastsOff && spotForecastsOff == other.spotForecastsOff
     }
 
     init(sent: Date, savedParkIDs: [String], homeParkID: String, nightVision: Bool, brighterRed: Bool = false, forecasts: [String: CompactForecast],
@@ -349,6 +349,17 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
         guard checkedParkIDs != nil else { return nil }
         return MissingInput.unchecked(busy: busy, refused: alertsRefusal)
     }
+    /// The same where the iPhone may never have sent anything (`context` nil): no park update has reached
+    /// this watch, so a national park's closures are not checked, as the iPhone's widget says before any snapshot.
+    static func alertsNote(_ park: Park, from context: WatchContext?) -> String? {
+        guard let context else { return park.nps == nil ? nil : MissingInput.unchecked(busy: false) }
+        return context.alertsNote(park)
+    }
+    /// Whether a face says "Closures not checked", with or without a context (`alertsNote(_:from:)`).
+    static func closuresUnchecked(_ park: Park, from context: WatchContext?) -> Bool { context?.closuresUnchecked(park) ?? (park.nps != nil) }
+    /// Whether the place is a saved spot whose clouds the iPhone does not fetch ("Clouds at your saved
+    /// spots" off), so asking for a newer forecast would not help.
+    func spotCloudsOff(_ park: Park) -> Bool { spotForecastsOff && park.id.hasPrefix(Park.spotPrefix) }
     /// The park's danger alert from the last park update, where no closure stands beside its score.
     func danger(_ park: Park) -> String? { closures[park.id] == nil ? dangers[park.id] : nil }
     /// Whether the faces say "Closures not checked" for a national park (`FaceNote.unchecked`), from
@@ -392,6 +403,13 @@ nonisolated struct WatchContext: Codable, Sendable, Equatable {
         guard let previous else { return true }
         if let next = context.sequence, let last = previous.sequence { return next > last }
         return context.sent > previous.sent
+    }
+    /// Whether `context` is the hand-over the watch already holds, read more fully: the same number and
+    /// moment, saying something else. A watch app that did not know a field (a park's danger alert) kept
+    /// the rest; once it updates, activation hands over the same data again, and what it left out is taken.
+    static func completes(_ context: WatchContext, held previous: WatchContext?) -> Bool {
+        guard let previous, let next = context.sequence, next == previous.sequence, context.sent == previous.sent else { return false }
+        return context != previous
     }
     /// The bundled data and rules every score rests on, as a short fingerprint: each park's id,
     /// coordinates, time zone, Bortle estimate and summit flag, each park's usual clouds month by

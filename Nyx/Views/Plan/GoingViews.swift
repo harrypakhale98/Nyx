@@ -67,7 +67,9 @@ struct GoingButton: View {
 /// Whether iOS has yet to ask about notifications.
 enum UNUserNotificationCenterStatus {
     static func undecided() async -> Bool {
-        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined
+        // `-nyx-unasked` (DEBUG): as if iOS had never asked, for the explainer on a simulator that has.
+        if DebugScenario.isEnabled("unasked") { return true }
+        return await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined
     }
 }
 /// The in-context explainer before iOS asks: what a going night's alerts are, and that the same
@@ -153,7 +155,7 @@ struct GoingPanel: View {
             }
             .font(.subheadline).foregroundStyle(palette.ink)
             if hero?.park.id != park.id {
-                if let closure { ClosureLabel(closure) } else if let danger=model.danger(park) { DangerLabel(danger) }
+                AccessLabels(lines:AccessLine.lines(park,closure:closure,danger:model.danger(park)))
             }
             // The time to leave is also the way to the drive time: one row, no extra button.
             if night.sky.sunset != nil {
