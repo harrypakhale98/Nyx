@@ -620,6 +620,8 @@ struct TonightWidgetView:View {
     }
     /// The least a line about getting in shrinks to: 9 pt of caption 2's 11, the smallest text style these lines are
     /// set in, which iOS draws no smaller at any text size. Where even that does not fit, the line wraps or is cut.
+    /// A closure or danger alert is drawn under 11 pt only where it would else be cut: every face first tries the
+    /// layouts that keep it whole at its own size, in more lines (`whole`).
     static let leastAccessScale:CGFloat=0.82
     /// A closure is never cut where a layout further on keeps it whole.
     private static func whole(_ line:AccessLine)->Bool { if case .closure = line { true } else { false } }
@@ -927,8 +929,11 @@ struct TonightWidgetView:View {
             }.accessibilityHidden(true).overSky()
             // A line about getting in takes this line's room below; the ring already marks the best night.
             if !tight, entry.access.isEmpty, let line=WeekBest.label(week) {
-                Text(line).font(.caption2).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.8)
-                    .accessibilityHidden(true).overSky()
+                // Whole where it fits, else its short form ("Meilleure de la semaine : ven. · 85" was cut before its score).
+                ViewThatFits(in:.horizontal) {
+                    Text(line).lineLimit(1)
+                    Text(WeekBest.short(week) ?? line).lineLimit(1).minimumScaleFactor(0.8)
+                }.font(.caption2).foregroundStyle(ink).accessibilityHidden(true).overSky()
             }
         }.dynamicTypeSize(...DynamicTypeSize.large) // Seven fixed columns: 11 pt text that always fits.
     }
@@ -984,11 +989,23 @@ struct TonightWidgetView:View {
     /// Its gaps close up before anything leaves the widget's margins (`largeGap`); on the smallest iPhone's large
     /// widget the rows of the month close up too, and the best night's line goes, since the ring marks that night.
     private func largeContent(_ night:Night,month:NightPlanner.Month)->some View {
-        ViewThatFits(in:.vertical) { largeContent(night,month:month,tight:false); largeContent(night,month:month,tight:true) }
-            .dynamicTypeSize(.small ... .xLarge)
+        ViewThatFits(in:.vertical) {
+            // A closure or danger alert whole, in as many lines as it needs, before one cut or set smaller (`accessWords`).
+            if alerted {
+                largeContent(night,month:month,tight:false,whole:true)
+                largeContent(night,month:month,tight:true,whole:true)
+            }
+            largeContent(night,month:month,tight:false)
+            largeContent(night,month:month,tight:true)
+        }.dynamicTypeSize(.small ... .xLarge)
     }
+    /// A closure or danger alert is among the face's lines about getting in.
+    private var alerted:Bool { entry.access.contains { $0 != .closesAtNight } }
+    /// No night is called the best at a park that closes every night, drawn or spoken: under "Park closes at night",
+    /// "Best: tonight" reads as an invitation. The ring stays (DECISIONS 2026-12-21).
+    private var closesAtNight:Bool { entry.access.contains(.closesAtNight) }
     private var largeGap:some View { Color.clear.frame(width:1).frame(minHeight:3,idealHeight:3,maxHeight:10) }
-    private func largeContent(_ night:Night,month:NightPlanner.Month,tight:Bool)->some View {
+    private func largeContent(_ night:Night,month:NightPlanner.Month,tight:Bool,whole:Bool=false)->some View {
         VStack(alignment:.leading,spacing:0) {
             HStack(spacing:0) {
                 // The lines about getting in take the eyebrow's place, so the month keeps its room. On another
@@ -996,7 +1013,7 @@ struct TonightWidgetView:View {
                 // (all of them are in the spoken summary, and back on tonight's face).
                 Group {
                     if !isTonight(night) { largeEyebrow(Text(verbatim:night.park.dayLabel(night.id))) }
-                    else if !entry.access.isEmpty { accessLines(.caption2) }
+                    else if !entry.access.isEmpty { accessLines(.caption2,second:whole,whole:whole) }
                     else { largeEyebrow(Text("Tonight's sky")) }
                 }.accessibilityHidden(true)
                 Spacer(minLength:6)
@@ -1009,19 +1026,22 @@ struct TonightWidgetView:View {
                 VStack(alignment:.leading,spacing:2) {
                     HStack(alignment:.center,spacing:12) {
                         VStack(alignment:.leading,spacing:0) {
-                            Text(night.park.shortName).font(.system(.headline,design:.serif)).lineLimit(1).minimumScaleFactor(0.8).overSky()
+                            // The longest park names on the narrowest faces: never under 11 pt ("Great Smoky Mountains" was cut).
+                            Text(night.park.shortName).font(.system(.headline,design:.serif)).lineLimit(1).minimumScaleFactor(typeSize < .large ? 0.75 : 0.65).overSky()
                             HStack(alignment:.firstTextBaseline,spacing:8) {
                                 Text("\(night.score.value)").scoreNumeral(size:44,accent:accent).widgetAccentable().overSky()
                                     .modifier(NightTurn(value:night.score.value,reduceMotion:reduceMotion))
                                 band(night,.subheadline)
                             }
-                        }
+                        }.layoutPriority(1)
                         Spacer(minLength:4)
                         VStack(alignment:.trailing,spacing:3) {
-                            moon(night).frame(width:34,height:34).overSky().id(night.id)
-                            Text(night.sky.moon.name).font(.caption2).overSky()
+                            // A name on two lines takes its second from the disc, so the row stays as tall.
+                            let name=moonName(night), side=name.contains("\n") ? 24.0 : 34
+                            moon(night).frame(width:side,height:side).overSky().id(night.id)
+                            Text(name).font(.caption2).multilineTextAlignment(.trailing).fixedSize().overSky()
                             Text(night.sky.moon.litText).font(.caption2).foregroundStyle(muted).overSky()
-                        }
+                        }.fixedSize(horizontal:true,vertical:false)
                     }
                     // Across the whole width, under the score and the Moon: beside the score "Prévision de nuages
                     // indisponible" took three lines and pushed the month out of the margins.
@@ -1029,13 +1049,13 @@ struct TonightWidgetView:View {
                 }.invalidatableContent(entry.stepScope != nil)
                 largeGap
                 monthGrid(night.park,month:month,gap:tight ? 1 : 4,shown:entry.marks(night) ? night.id : nil)
-                let best=tight ? nil : month.best, shower=tight ? nil : entry.shower, hollow=hollowKey(month,night:night), noted = !isTonight(night) && !entry.access.isEmpty || !sharedNotes(night).isEmpty
+                let best=tight || closesAtNight ? nil : month.best, shower=tight ? nil : entry.shower, hollow=hollowKey(month,night:night), noted = !isTonight(night) && !entry.access.isEmpty || !sharedNotes(night).isEmpty
                 if best != nil || shower != nil || hollow != nil || noted {
                     largeGap
                     HStack(spacing:6) {
                         // The ring already marks the best night; a line about getting in that the header cannot hold
                         // takes its place, and so does a note (`FaceNote`).
-                        if !isTonight(night), !entry.access.isEmpty { accessLines(.caption2,limit:1,wrap:false) }
+                        if !isTonight(night), !entry.access.isEmpty { accessLines(.caption2,limit:1,wrap:whole,whole:whole) }
                         else if !sharedNotes(night).isEmpty { sharedNoteLine(night) }
                         // In the next meteor shower's peak week, its place and rate take the best night's line (the ring still marks
                         // that night): whole where it fits, else its short form, which keeps the place and the night.
@@ -1058,6 +1078,13 @@ struct TonightWidgetView:View {
             }.summarized(summary(night))
         }
     }
+    /// The Moon's name on two lines where it and the park's are both long ("Gibbeuse décroissante" beside "Great Smoky Mountains"):
+    /// the column keeps its width, so the park's name was the one cut.
+    private func moonName(_ night:Night)->String {
+        let name=night.sky.moon.name
+        guard name.count+night.park.shortName.count>36, let space=name.lastIndex(of:" ") else { return name }
+        return name[..<space]+"\n"+name[name.index(after:space)...]
+    }
     private func largeEyebrow(_ text:Text)->some View {
         text.textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.medium)).tracking(Lettering.spaced ? 1.2 : 0).foregroundStyle(muted)
             .lineLimit(1).minimumScaleFactor(0.8).accessibilityHidden(true).modifier(NightTurn(reduceMotion:reduceMotion)).overSky()
@@ -1065,23 +1092,39 @@ struct TonightWidgetView:View {
     /// iPad's extra-large widget: tonight on the left, large enough to read across a room, and the
     /// coming nights as the same calendar of small skies on the right.
     private func extraLargeContent(_ night:Night,month:NightPlanner.Month)->some View {
+        // Short of height (273 pt inside on the smaller iPads), the month's best goes first, since the ring marks that night, then
+        // the Moon's row, both still spoken; then some of the score's size; then the larger text; only then is a closure cut.
+        ViewThatFits(in:.vertical) {
+            if alerted {
+                ForEach([2,1,0,-1],id:\.self) { extraLargeContent(night,month:month,whole:true,extras:$0) }
+                extraLargeContent(night,month:month,whole:true,extras:-1).dynamicTypeSize(.small ... .large)
+            }
+            ForEach([12,11,10],id:\.self) { extraLargeContent(night,month:month,whole:false,extras:$0-10) }
+            extraLargeContent(night,month:month,whole:false,extras:0).dynamicTypeSize(.small ... .large)
+        }.frame(maxHeight:.infinity,alignment:.top)
+    }
+    /// `extras`: 2 draws the Moon's row and the month's best, 1 the Moon's row alone, 0 neither; -1 closes up too, with a smaller score.
+    private func extraLargeContent(_ night:Night,month:NightPlanner.Month,whole:Bool,extras:Int)->some View {
         HStack(alignment:.top,spacing:28) {
-            VStack(alignment:.leading,spacing:8) {
+            VStack(alignment:.leading,spacing:extras<0 ? 3 : 8) {
                 Text("Tonight's sky").textCase(Lettering.spaced ? .uppercase : nil).font(.caption.weight(.medium)).tracking(Lettering.spaced ? 1.4 : 0).foregroundStyle(muted).overSky()
                 WholeWords(night.park.shortName,refuses:false) { $0.font(.system(.title3,design:.serif)) }.lineLimit(2).minimumScaleFactor(0.8).overSky()
-                Text("\(night.score.value)").scoreNumeral(size:72,accent:accent).widgetAccentable().overSky().modifier(NightTurn(value:night.score.value,reduceMotion:reduceMotion))
-                VStack(alignment:.leading,spacing:0) { band(night,.title3); basisNote(night,.subheadline,keyed:keysHollow(night,month)) }
+                Text("\(night.score.value)").scoreNumeral(size:extras<0 ? 56 : 72,accent:accent).widgetAccentable().overSky().modifier(NightTurn(value:night.score.value,reduceMotion:reduceMotion))
+                // What the clouds rest on is never larger than the closure or danger alert under it.
+                VStack(alignment:.leading,spacing:0) { band(night,.title3); basisNote(night,alerted ? .caption : .subheadline,keyed:keysHollow(night,month)) }
                 // Directly under the score, before the Moon and the month's best, as the spoken summary says it.
-                accessLines(.caption).padding(.top,4)
+                accessLines(.caption,second:whole,whole:whole).padding(.top,4)
                 noteLines(night,.caption).padding(.top,4)
-                HStack(alignment:.center,spacing:10) {
-                    moon(night).frame(width:34,height:34).overSky()
-                    VStack(alignment:.leading,spacing:2) {
-                        Text(night.sky.moon.name).font(.caption).overSky()
-                        Text(night.sky.moon.litText).font(.caption2).foregroundStyle(muted).overSky()
-                    }
-                }.padding(.top,10)
-                if let best=month.best, let top=month.nights.compactMap({ $0 }).first(where:{ $0.id==best }) {
+                if extras>0 {
+                    HStack(alignment:.center,spacing:10) {
+                        moon(night).frame(width:34,height:34).overSky()
+                        VStack(alignment:.leading,spacing:2) {
+                            Text(night.sky.moon.name).font(.caption).overSky()
+                            Text(night.sky.moon.litText).font(.caption2).foregroundStyle(muted).overSky()
+                        }
+                    }.padding(.top,10)
+                }
+                if extras>1, !closesAtNight, let best=month.best, let top=month.nights.compactMap({ $0 }).first(where:{ $0.id==best }) {
                     Text(Self.bestLine(top,shown:night,tonightShown:isTonight(night))).font(.caption).lineLimit(1).minimumScaleFactor(0.8).overSky()
                 }
             }.frame(width:200,alignment:.leading)
@@ -1098,6 +1141,12 @@ struct TonightWidgetView:View {
     /// iPad's portrait extra-large widget (iOS 27): tonight above, large enough to read across a
     /// room, then the coming nights as the calendar of small skies, then what the marks mean.
     private func portraitContent(_ night:Night,month:NightPlanner.Month)->some View {
+        ViewThatFits(in:.vertical) {
+            if alerted { portraitContent(night,month:month,whole:true) }
+            portraitContent(night,month:month,whole:false)
+        }
+    }
+    private func portraitContent(_ night:Night,month:NightPlanner.Month,whole:Bool)->some View {
         VStack(alignment:.leading,spacing:14) {
             HStack(spacing:0) {
                 Text("Tonight's sky").textCase(Lettering.spaced ? .uppercase : nil).font(.caption.weight(.medium)).tracking(Lettering.spaced ? 1.4 : 0).foregroundStyle(muted).overSky()
@@ -1118,13 +1167,13 @@ struct TonightWidgetView:View {
                     Text(night.sky.moon.litText).font(.caption2).foregroundStyle(muted).overSky()
                 }
             }
-            accessLines(.subheadline)
+            accessLines(.subheadline,second:whole,whole:whole)
             noteLines(night,.subheadline)
             Spacer(minLength:0)
             monthGrid(night.park,month:month,scale:1.4)
             Spacer(minLength:0)
             HStack(spacing:6) {
-                if let best=month.best, let top=month.nights.compactMap({ $0 }).first(where:{ $0.id==best }) {
+                if !closesAtNight, let best=month.best, let top=month.nights.compactMap({ $0 }).first(where:{ $0.id==best }) {
                     Text(Self.bestLine(top,shown:night,tonightShown:isTonight(night))).font(.caption).lineLimit(1).minimumScaleFactor(0.8).overSky()
                 }
                 Spacer(minLength:4)
@@ -1208,13 +1257,14 @@ struct TonightWidgetView:View {
             let events=month.nights.compactMap { $0 }.filter { month.events[$0.id] != nil && !(month.events[$0.id] != .eclipse && $0.id == showerPeak) }
                 .map { night in String(localized:"\(month.events[night.id] == .eclipse ? String(localized:"Lunar eclipse") : String(localized:"Meteor shower peak")), \(night.park.dayLabel(night.id))") }
             // Each event closed here: a day that ends in "Okt." takes no second period. Then the coming week's scores, short.
-            let lead=shower.map { Sentences.join([Sentences.end($0.spokenSentence),entry.savedCount>0 ? Sentences.end(ShowerPlan.amongSaved) : ""]) } ?? bestSpoken(top,shown:night,ahead:ahead,count:count)
+            let lead=shower.map { Sentences.join([Sentences.end($0.spokenSentence),entry.savedCount>0 ? Sentences.end(ShowerPlan.amongSaved) : ""]) } ?? (night.park.closesAtNight ? "" : bestSpoken(top,shown:night,ahead:ahead,count:count))
             return Sentences.join([tonight,Sentences.end(night.sky.moon.spoken),lead]+events.map(Sentences.end)+[weekSpoken(entry.week)].compactMap { $0 })
         }
         if ahead { tonight=Sentences.join([tonight,Sentences.end(night.sky.moon.spoken)]) }
         // The week's best as the strip shows it (`WeekBest`), "every night" included, then each of its nights.
+        // At a park that closes every night no night is called the best, as on the face (`closesAtNight`).
         guard family == .systemMedium,let week=WeekBest.label(entry.week) else { return tonight }
-        return Sentences.join([tonight,Sentences.end(week)]+[weekSpoken(entry.week)].compactMap { $0 })
+        return Sentences.join([tonight,night.park.closesAtNight ? "" : Sentences.end(week)]+[weekSpoken(entry.week)].compactMap { $0 })
     }
     /// The week's nights as the strip draws them, each day with its score, in one short sentence: "Next seven nights:
     /// tonight 62, Saturday 70, Sunday 81, …". A day's name stands before every score, so no two numbers are read
@@ -1514,5 +1564,16 @@ private struct EyebrowLine:View {
             brief.textCase(caps ? .uppercase : nil).tracking(caps ? 0.8 : 0).font(smaller).lineLimit(1)
             text.textCase(caps ? .uppercase : nil).font(smaller).lineLimit(2).minimumScaleFactor(0.8)
         }
+    }
+}
+
+/// Here and not beside `WeekBest.label`: only a widget needs it, and Vision Pro, which compiles that file, would carry its words unused.
+nonisolated extension WeekBest {
+    /// The same in fewer words, where the whole does not fit ("Best: Sat · 85").
+    static func short(_ week: [Night]) -> String? {
+        guard let best = NightPlanner.best(week), let first = week.first else { return nil }
+        if everyNight(week, best: best) { return String(localized: "Best: every night", comment: "Short form of \"Best this week: every night\", under a widget's seven nights: they all score the same.") }
+        if best.id == first.id { return String(localized: "Best: tonight") }
+        return String(localized: "Best: \(best.id.formatted(best.park.nightStyle().weekday(.abbreviated))) · \(best.score.value)")
     }
 }

@@ -16,8 +16,9 @@ struct NextMeteorShowerIntent: AppIntent {
         let sky=IntentSky(shared:shared,parks:reach.places)
         let dangers=Dictionary(reach.places.compactMap { park in sky.danger(park).map { (park.id,$0) } },uniquingKeysWith:{ first,_ in first })
         guard let plan=sky.planner.nextShower(among:reach.places,now:.now,closures:sky.closures,dangers:dangers,only:shower?.id) else { throw ShowerIntentError.showerNotFound }
+        let later=sky.planner.laterShower(after:plan,among:reach.places,closures:sky.closures,dangers:dangers)
         var voiceOnly=false
         if #available(iOS 27.0,*) { voiceOnly=systemContext.isVoiceOnly }
-        return .result(dialog:IntentDialog(stringLiteral:NextShowerAnswer.dialog(plan,scope:reach.scope(voiceOnly:voiceOnly),unchecked:{ sky.inputs($0.park).uncheckedNote($0.park,closure:$0.closure) },voiceOnly:voiceOnly,forecastsOn:NetworkService.forecasts.isOn())))
+        return .result(dialog:IntentDialog(stringLiteral:NextShowerAnswer.dialog(plan,later:later,scope:reach.scope(),unchecked:{ sky.inputs($0.park).uncheckedNote($0.park,closure:$0.closure) },voiceOnly:voiceOnly,forecastsOn:NetworkService.forecasts.isOn())))
     }
 }

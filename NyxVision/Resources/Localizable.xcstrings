@@ -72,6 +72,42 @@
       },
       "comment": "A body in the sky and where it is: Jupiter 32° up in the southeast"
     },
+    "%@ %@ are the next to go out for: %@ at %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste Gelegenheit zum Hinausfahren: %1$@ %2$@, %3$@ in %4$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ are the next to go out for: %@ at %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La próxima ocasión para salir son las %1$@, %2$@: %3$@ en %4$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prochaine occasion de sortir, ce sont les %1$@, %2$@ : %3$@ à %4$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次に出かけるなら%1$@（%2$@）：%4$@で%3$@"
+          }
+        }
+      },
+      "comment": "After an answer that no place is worth the drive for the next meteor shower: the first later shower that has one. The shower, \"on\" and a date, the meteors an hour, the park: \"Perseids on Thu, Aug 12 are the next to go out for: 40–90 an hour at Big Bend\". Not a promise of a good night: its darkness score and band follow."
+    },
     "%@ %@ at %@": {
       "extractionState": "manual",
       "localizations": {
@@ -2619,6 +2655,42 @@
           }
         }
       }
+    },
+    "Among the US national parks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter den US-Nationalparks."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Among the US national parks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre los parques nacionales de EE. UU."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parmi les parcs nationaux des États-Unis."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "米国の国立公園の中での結果です。"
+          }
+        }
+      },
+      "comment": "After the next meteor shower, in Ask Nyx and from Siri on Vision Pro: which places Nyx chose from."
     },
     "Among your saved places": {
       "extractionState": "manual",
@@ -15969,6 +16041,41 @@
         }
       },
       "comment": "Under the immersive sky on Vision Pro, where drawn meteors fall faster than real ones. The number is always 6."
+    },
+    "The next one to go out for": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die nächste Gelegenheit zum Hinausfahren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next one to go out for"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La próxima ocasión para salir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prochaine occasion de sortir"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次に出かけるなら"
+          }
+        }
+      }
     },
     "The next seven nights": {
       "extractionState": "manual",

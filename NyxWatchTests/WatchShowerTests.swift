@@ -35,9 +35,24 @@ struct WatchShowerTests {
         let words = try answer(context(["jotr", "acad"]), pinned: "bibe")
         #expect(words.contains("Big Bend") && !words.contains("Among your saved places"))
     }
-    /// With nothing to plan for, the next one's date and nothing about places.
+    /// With nothing to plan for, and somewhere to go for the shower named by date, that date and nothing about places.
     @Test(.enabled(if: inEnglish, "Reads the English words")) func withNoShowerNearItGivesADate() throws {
-        #expect(try answer(context(["jotr"]), at: try instant("2027-02-10T20:00:00Z")) == "No notable meteor shower peaks in the next 45 days. Next: April Lyrids on Thu, Apr 22.")
+        #expect(try answer(context(["jotr"]), at: try instant("2027-05-20T20:00:00Z")) == "No notable meteor shower peaks in the next 45 days. Next: Southern Delta Aquariids on Sat, Jul 31.")
+    }
+    /// Where the next shower has nowhere to go, or the one named by date has not, the first later one that has, as on the iPhone: its closure after it, then the places weighed.
+    @Test(.enabled(if: inEnglish, "Reads the English words"), arguments: ["2027-04-15T20:00:00Z", "2027-02-10T20:00:00Z"]) func theLaterShowerIsNamedWhereTheNextHasNowhere(_ day: String) throws {
+        let now = try instant(day), saved = ["bibe", "jotr"], places = try saved.map(watchPark), planner = NightPlanner(forecasts: [:])
+        let plan = try #require(planner.nextShower(among: places, now: now)), later = try #require(planner.laterShower(after: plan, among: places)), row = try #require(later.recommended)
+        for voiceOnly in [true, false] {
+            let expected = try Sentences.join([plan.answer(voiceOnly: voiceOnly), #require(later.laterAnswer()), "Closure alert: Road closed.", "Among your saved places."])
+            #expect(try answer(context(saved, closures: Dictionary(uniqueKeysWithValues: saved.map { ($0, "Road closed") })), at: now, voiceOnly: voiceOnly) == expected)
+        }
+        #expect(later.shower.code == "ETA" && saved.contains(row.id))
+    }
+    /// With nothing saved, why it weighed the one place it did is said with no screen in view too.
+    @Test func whyThatPlaceIsSaidWithoutAScreen() throws {
+        let caption = try #require(WristShowerAnswer.scope(.start))
+        for voiceOnly in [true, false] { #expect(try answer(context([]), voiceOnly: voiceOnly).contains(caption)) }
     }
     /// A shower named answers however far off; one Nyx plans no night for has no answer.
     @Test(.enabled(if: inEnglish, "Reads the English words")) func aNamedShowerAnswersFarOff() throws {

@@ -1004,7 +1004,7 @@ struct WeekPage: View {
     /// Which places the row weighed: "Among your saved places", always, where those are the saved ones. With one place,
     /// Tonight's pick or starting park on iPhone, named where the page does not already (`WatchSky.caption`, on Tonight's own week).
     nonisolated static func showerScope(_ rule: WatchSky.Rule?, isHome: Bool) -> String? {
-        rule == .saved || !isHome ? WristShowerAnswer.scope(rule, voiceOnly: false) : nil
+        rule == .saved || !isHome ? WristShowerAnswer.scope(rule) : nil
     }
     @ViewBuilder private func bestNight(_ best: Night?, meteors: (text: String, spoken: String)? = nil) -> some View {
         if let best, let line = WeekBest.label(nights, scored: false) {

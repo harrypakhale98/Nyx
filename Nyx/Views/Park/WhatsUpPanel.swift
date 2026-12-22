@@ -110,7 +110,7 @@ struct WhatsUpPanel: View {
     @ViewBuilder private func row(_ item:WhatsUp.Item)->some View {
         if item.kind == .meteors, let park, let shower=whatsUp.events.shower, Self.isComing(shower,now:model.present) {
             // The next shower's own page where it is the next one; else a page about this shower.
-            let next=model.showerInReach()?.plan.shower.code == shower.shower.code
+            let next=model.isNextShowerPlanned(shower.shower.code)
             NavigationLink { ShowerPage(only:next ? nil : shower.shower.code,from:park).environment(\.parkInSheet,inSheet) } label:{
                 itemBody(item,opens:true).frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
             }.buttonStyle(.plain).hoverEffect(.highlight)

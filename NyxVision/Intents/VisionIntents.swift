@@ -142,8 +142,9 @@ struct NextMeteorShowerIntent: AppIntent {
         let air = NetworkService.smoke.isOn() ? await ForecastDetailService(extras: false).hydrate(parks) : [:]
         // The park list's own answer (`VisionModel.shower`), from the same function.
         guard let plan = VisionModel.nextShower(among: parks, now: .now, forecasts: forecasts, layers: layers, smoke: air.compactMapValues(\.air), alerts: stored, only: shower?.id) else { throw ShowerIntentError.showerNotFound }
+        let later = VisionModel.laterShower(after: plan, among: parks, forecasts: forecasts, layers: layers, smoke: air.compactMapValues(\.air), alerts: stored)
         let inputs = ScoreInputs(alertsOn: NetworkService.alerts.isOn(), alerts: stored)
-        return .result(dialog: IntentDialog(stringLiteral: NextShowerAnswer.dialog(plan, unchecked: { inputs.uncheckedNote($0.park, closure: $0.closure) }, voiceOnly: voiceOnly, forecastsOn: NetworkService.forecasts.isOn())))
+        return .result(dialog: IntentDialog(stringLiteral: NextShowerAnswer.dialog(plan, later: later, scope: NextShowerAnswer.amongParks, unchecked: { inputs.uncheckedNote($0.park, closure: $0.closure) }, voiceOnly: voiceOnly, forecastsOn: NetworkService.forecasts.isOn())))
     }
 }
 

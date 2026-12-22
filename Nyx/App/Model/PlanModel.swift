@@ -16,6 +16,8 @@ import Observation
     /// The next meteor shower in reach, by the shower's code ("" for whichever comes next), with what it was worked
     /// out for (`prepareShower`). Observed: Plan, Tonight, the calendar and the Shower page all wait for the one answer.
     var showersKept:[String:ShowerInReach]=[:]
+    /// The later shower with somewhere to go, worked out for the Shower page alone (`prepareLaterShower`).
+    var laterShowerKept:LaterShower?
     /// Every place Nyx scores here: the catalogue, then the saved spots.
     var places: [Park] { parks+spots }
     /// The world catalogue (`catalog.json`): national parks worldwide and certified dark-sky places,
@@ -110,6 +112,8 @@ import Observation
     /// Shared by Tonight and Ask Nyx, so both reason from the same starting point.
     let location=LocationService()
     var enrichments: [String:ParkEnrichment] = [:]
+    /// Each park's closure and danger lines, by park id (`PlanModel+Alerts`). Not observed: `enrichments` is.
+    @ObservationIgnored var accessTitlesKept:[String:AccessTitles]=[:]
     /// Campgrounds for every park, once "Where to stay" has asked (`refreshCampgrounds`).
     var campgrounds: CampgroundsCache?
     /// The journal's store could not be opened; Nyx runs with an empty one in memory and says so on the Journal tab.

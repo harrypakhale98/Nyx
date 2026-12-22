@@ -181,6 +181,8 @@ nonisolated struct SkyMoment: Sendable {
     /// Where and when to watch the next meteor shower, among the national parks (`ShowerPlanner`), always
     /// from tonight on, whatever night the list shows. Nil until it is first worked out.
     private(set) var shower: ShowerPlan?
+    /// The first later shower with somewhere to go, where `shower` is close and has nowhere (`ShowerPlanner.later`).
+    private(set) var laterShower: ShowerPlan?
     /// Whether a notable shower peaks close enough to plan for, known before any night is worked out: the
     /// list then keeps its section's place while `shower` is on its way.
     private(set) var showerIsClose = false
@@ -526,12 +528,17 @@ nonisolated struct SkyMoment: Sendable {
             guard !Task.isCancelled else { return }
             // A night whose darkness is over is no answer, so by the clock itself, not the night `now` was read in.
             let parks = parks, now = pinned ? now : Date.now, forecasts = forecasts, layers = summitLayers, smoke = smoke, alerts = alerts
-            let plan = await Task.detached(priority: .utility) {
-                Self.nextShower(among: parks, now: now, forecasts: forecasts, layers: layers, smoke: smoke, alerts: alerts)
+            let (plan, later) = await Task.detached(priority: .utility) {
+                let plan = Self.nextShower(among: parks, now: now, forecasts: forecasts, layers: layers, smoke: smoke, alerts: alerts)
+                // Only where the section says there is nowhere to go; with none close it is not on screen (`ShowerSection`).
+                guard let plan, plan.state == .nowhere else { return (plan, ShowerPlan?.none) }
+                return (plan, Self.laterShower(after: plan, among: parks, forecasts: forecasts, layers: layers, smoke: smoke, alerts: alerts))
             }.value
             guard !Task.isCancelled else { return }
             showerIsClose = plan.map { $0.state != .quiet } ?? false
+            // Together, so no row arrives under someone already reading the section.
             shower = plan
+            laterShower = later
         }
     }
     /// Opens the next meteor shower's park on its night, the clock at the best moment, or in the middle of true

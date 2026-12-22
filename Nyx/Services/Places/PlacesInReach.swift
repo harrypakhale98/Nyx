@@ -35,11 +35,10 @@ nonisolated struct PlacesInReach: Sendable {
         return found.count>TonightReach.shortlistSize ? TonightReach.shortlist(found,latitude:latitude,longitude:longitude) : found
     }
     /// Which places were weighed, as a sentence after the answer: "Among places within 200 mi of Chicago, straight-line."
-    /// With no place in reach it is the answer's reason instead, and always said; else voice-only leaves it out, since
-    /// the answer names its place.
-    func scope(voiceOnly: Bool = false) -> String? {
+    /// With no place in reach it is the answer's reason instead. Always said, with a screen in view or not: Siri measures from
+    /// the starting point and not from where the person is, and only this sentence says so.
+    func scope() -> String? {
         if !places.isEmpty {
-            if voiceOnly { return nil }
             let radius=SearchRadius.label(radiusMeters)
             guard let origin else { return String(localized:"Among places within \(radius) of you, straight-line.",comment:"Shown in Ask Nyx after the next meteor shower: which places Nyx chose from, measured from the device's location. A distance: \"Among places within 200 mi of you, straight-line.\" Straight-line: as the crow flies, never a driving distance.") }
             return String(localized:"Among places within \(radius) of \(origin), straight-line.",comment:"Said by Siri after the place to watch the next meteor shower, and shown in Ask Nyx: which places Nyx chose from. A distance and a town or park: \"Among places within 200 mi of Chicago, straight-line.\" Straight-line: as the crow flies, never a driving distance.")

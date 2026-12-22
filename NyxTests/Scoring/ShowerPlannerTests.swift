@@ -96,7 +96,18 @@ struct ShowerPlannerTests {
         // A date with its own full stop takes no second one.
         #expect(Sentences.oneStop("Der nächste: Lyriden am Do., 22. Apr..") == "Der nächste: Lyriden am Do., 22. Apr.")
     }
-    /// Quiet costs no night at all, and a shower asks for three nights a place at most.
+    /// On any day of the year every notable shower has one coming return, within a year and the days a peak can move. The Orionids had none from
+    /// February to May, nor the Eta Aquariids from August to November: half a year from a peak the Sun's uneven pace put it outside the search.
+    @Test func everyShowerHasOneComingReturn() throws {
+        let start = try date("2026-01-01T20:00:00Z")
+        for day in stride(from: 0, to: 6*365, by: 2) {
+            let now = start.addingTimeInterval(Double(day)*86400), returns = ShowerPlanner.returns(at: now)
+            #expect(returns.map(\.shower.code).sorted() == ["ETA", "GEM", "LEO", "LYR", "ORI", "PER", "QUA", "SDA"], "\(now)")
+            #expect(returns.allSatisfy { $0.peak.addingTimeInterval(48*3600) > now && $0.peak < now.addingTimeInterval(369*86400) }, "\(now)")
+        }
+        #expect(try plan(["jotr"], at: date("2027-04-18T20:00:00Z"), only: "ORI").shower.code == "ORI")
+    }
+    /// Quiet costs no night at all, and a shower asks for three nights a place at most, with somewhere to go or not: what comes later is another call.
     @Test func onlyCandidateNightsAreWorkedOut() throws {
         let planner = NightPlanner(forecasts: [:])
         func asked(_ now: Date) -> [String] {
@@ -105,6 +116,7 @@ struct ShowerPlannerTests {
             return nights
         }
         #expect(asked(try date("2027-02-10T12:00:00Z")).isEmpty)
+        #expect(asked(try date("2027-04-18T20:00:00Z")).count == TestData.parks.count*3)
         let ahead = asked(try date("2027-08-08T20:00:00Z"))
         #expect(ahead.count == TestData.parks.count*3 && Set(ahead).count == ahead.count)
         // The peak's own night is over everywhere by the evening of the 13th (5 p.m. in Honolulu): the night after is left.
@@ -478,6 +490,8 @@ struct ShowerPlannerTests {
         #expect(row.spoken(inList: true).contains("Closure alert: Main road closed"))
         #expect(closed.rows.filter(\.lowered).count <= 1)
         #expect((closed.closureNote == nil) == row.lowered && open.closureNote == nil)
+        // Alone, it ranks below nothing.
+        #expect(try plan([leader.id], at: now, closures: [leader.id: "Main road closed"]).closureNote == nil)
         // A screen that still puts it first says why the shower does not; only that place, and only for its closure.
         #expect(closed.closureReason(leader.park) == "For the shower, \(leader.park.shortName) ranks lower because of its closure.")
         let first = try #require(closed.rows.first)

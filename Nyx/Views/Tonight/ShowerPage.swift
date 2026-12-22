@@ -34,13 +34,13 @@ struct ShowerPage: View {
                         // The answer and its night in the first column, up to iPhone Duo's fold; the other places beside them.
                         FoldColumns(narrow:.trailing,narrowMax:420,spacing:NyxMetrics.columnGap) {
                             VStack(alignment:.leading,spacing:26) { heading(found.plan); hero(best); notesBelow(found.plan); night(best) }.frame(maxWidth:.infinity,alignment:.leading)
-                            VStack(alignment:.leading,spacing:26) { cameFrom(found); others(found); startingPoint }.frame(maxWidth:.infinity,alignment:.leading)
+                            VStack(alignment:.leading,spacing:26) { cameFrom(found); laterOne; others(found); startingPoint }.frame(maxWidth:.infinity,alignment:.leading)
                         }
                     } else {
                         VStack(alignment:.leading,spacing:26) {
                             // Which shower first at every size: the rate under the score is a rate of nothing without it.
                             heading(found.plan); hero(best); notesBelow(found.plan)
-                            night(best); cameFrom(found); others(found); startingPoint
+                            night(best); cameFrom(found); laterOne; others(found); startingPoint
                         }
                     }
                 } else if let found { nothing(found) }
@@ -50,7 +50,7 @@ struct ShowerPage: View {
                 }
             }
             .padding(.horizontal,NyxMetrics.pagePadding).padding(.bottom,NyxMetrics.pagePadding).padding(.top,wide && short ? 8 : NyxMetrics.pagePadding)
-            .readableColumn(wide ? WideLayout.twoColumnMaximum : WideLayout.readableWidth)
+            .readableColumn(wide && found?.plan.rows.isEmpty == false ? WideLayout.twoColumnMaximum : WideLayout.readableWidth)
         }
         .measuringWidth($width)
         .foldSource()
@@ -61,7 +61,7 @@ struct ShowerPage: View {
         .modifier(StartingPointSheets(choosing:$choosing,explaining:$explaining))
         .parkSaveAlert(isPresented:$saveFailed,journalUnavailable:model.journalUnavailable)
         .task(id:model.rankingKey) {
-            await model.followShower(only:only,from:from)
+            await model.followShower(only:only,from:from,later:true)
         }
         // The place it was opened from, where the ranking leaves it out.
         .task(id:ownKey) {
@@ -127,7 +127,8 @@ struct ShowerPage: View {
     /// down the ranking or outside the radius, or why it has none (`ShowerPlan.miss`).
     @ViewBuilder private func cameFrom(_ found:ShowerInReach)->some View {
         let plan=found.plan
-        if let from, plan.rows.first?.id != from.id, !listed(plan).contains(where:{ $0.id==from.id }) {
+        // Nor where the answer itself names it, as the place that comes nearest (`ShowerPlan.nearest`).
+        if let from, plan.rows.first?.id != from.id, !(plan.state == .nowhere && plan.misses.first?.park.id==from.id), !listed(plan).contains(where:{ $0.id==from.id }) {
             let own=own.flatMap { $0.coming.isSame(as:plan.coming) ? $0 : nil }
             if let row=plan.row(for:from.id) ?? own?.rows.first {
                 VStack(alignment:.leading,spacing:4) {
@@ -139,8 +140,21 @@ struct ShowerPage: View {
                 VStack(alignment:.leading,spacing:8) {
                     Eyebrow(text:"The place you were viewing")
                     Text(from.shortName).font(.system(.title3,design:.serif)).foregroundStyle(palette.ink)
-                    Text(miss.sentence()).font(.subheadline).foregroundStyle(palette.muted).accessibilityLabel(miss.sentence(spoken:true))
+                    // The answer above gives its own nearest place's reason: where this one's is the same, its rate alone is news.
+                    let same=plan.state == .nowhere && plan.misses.first?.reason==miss.reason && miss.shower.best != nil
+                    Text(same ? WhatsUp.rateText(miss.shower.hourlyRate) : miss.sentence()).font(.subheadline).foregroundStyle(palette.muted)
+                        .accessibilityLabel(same ? ShowerPlan.spokenRate(miss.shower.hourlyRate) : miss.sentence(spoken:true))
                 }.fixedSize(horizontal:false,vertical:true)
+            }
+        }
+    }
+    /// "The next one to go out for": the first later shower with somewhere to go, where this one has nowhere (`ShowerPlanner.later`).
+    /// One row, as the other places' are, under its shower's name: the answer to this page's own question, never a second hero.
+    @ViewBuilder private var laterOne:some View {
+        if isNext, let later=model.laterShower, let row=later.recommended {
+            VStack(alignment:.leading,spacing:4) {
+                Eyebrow(text:"The next one to go out for")
+                self.row(row,shower:later.shower.localizedName)
             }
         }
     }
@@ -168,14 +182,19 @@ struct ShowerPage: View {
         }
     }
     /// As Best nights' rows, with the rate in plain words under the night: amber and the large numeral are the score's.
-    private func row(_ row:ShowerPlan.Row)->some View {
+    /// `shower`: its name over the place, for a row about another shower than the page's, whose date then carries a year where it needs one.
+    private func row(_ row:ShowerPlan.Row,shower:String?=nil)->some View {
         let park=row.park, night=row.night, marked=park.id==from?.id && listedInPage(row)
+        // A place named alone is an answer, not a list's row: it says a danger alert, closures not checked, and why not a higher night.
+        let inList=shower==nil, unchecked=inList ? nil : model.uncheckedNote(park)
         let words=VStack(alignment:.leading,spacing:4) {
+            if let shower { Text(shower).font(.subheadline.weight(.medium)).foregroundStyle(palette.ink) }
             Text(park.shortName).font(.system(.title3,design:.serif)).foregroundStyle(palette.ink)
-            Text(night.score.withBasis(park.dayLabel(night.id))).font(.subheadline).foregroundStyle(palette.muted)
+            Text(night.score.withBasis(shower==nil ? park.dayLabel(night.id) : ShowerPlanner.day(night.id,style:park.nightStyle(),now:model.present))).font(.subheadline).foregroundStyle(palette.muted)
             Text(row.rate).font(.subheadline).foregroundStyle(palette.ink)
+            if !inList, let why=row.whyThisNight { Text(why).font(.caption).foregroundStyle(palette.muted) }
             if marked { cameFromLabel }
-            AccessLabels(lines:row.access(inList:true))
+            AccessLabels(lines:row.access(inList:inList,unchecked:unchecked))
             if row.lowered { Text(BestNightsInReach.closureNote).font(.caption).foregroundStyle(palette.muted) }
             AccessNoteLabel(park:park,alignment:.leading)
         }.multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
@@ -190,8 +209,9 @@ struct ShowerPage: View {
             }.padding(.vertical,12).frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
         }.buttonStyle(.plain)
         .accessibilityElement(children:.ignore)
-        .accessibilityLabel(Phrase.sentences([row.spoken(inList:true)]+(marked ? [Self.cameFrom] : [])))
+        .accessibilityLabel(Phrase.sentences((shower.map { [$0] } ?? [])+[row.spoken(inList:inList,unchecked:unchecked)]+(marked ? [Self.cameFrom] : [])))
         .accessibilityHint("Opens that night at the park.")
+        .accessibilityInputLabels([Text(verbatim:park.shortName)]+(shower.map { [Text(verbatim:$0)] } ?? []))
         .accessibilityAddTraits(.isButton)
         .parkRowActions(park) { saveFailed=true }
     }
@@ -212,7 +232,12 @@ struct ShowerPage: View {
             }
             .accessibilityElement(children:.ignore)
             .accessibilityLabel(found.inReach==0 && plan.state == .nowhere ? String(localized:"No parks or dark-sky places fall inside this radius. Widen it or choose a different starting point.") : plan.message(spoken:true) ?? "")
-            if plan.state == .nowhere { cameFrom(found); startingPoint }
+            // The page's answer, so the headings rotor stops here before the later shower's.
+            .accessibilityAddTraits(.isHeader)
+            if plan.state == .nowhere { cameFrom(found) }
+            laterOne
+            // In a quiet stretch too: a later shower's place rests on it, and it must stay where a new radius leaves none.
+            startingPoint
         }
     }
     private var startingPoint:some View {

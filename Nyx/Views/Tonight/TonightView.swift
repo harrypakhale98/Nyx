@@ -457,11 +457,19 @@ struct TonightView: View {
                model.night(far).score.value>bestScore {
                 Button { withAnimation(reduceMotion ? nil : NyxMotion.spring) { model.radiusMeters=wider } } label:{
                     HStack(spacing:8) {
-                        Image(systemName:"scope").imageScale(.small).accessibilityHidden(true)
-                        Text("Darker within \(SearchRadius.label(wider)): \(far.shortName), \(model.night(far).score.value) tonight").multilineTextAlignment(.leading)
+                        // At the largest text sizes a shorter line, without the mark: the whole one took five lines.
+                        if typeSize.isAccessibilitySize {
+                            Text("Within \(SearchRadius.label(wider)): \(far.shortName), \(model.night(far).score.value)",comment:"Button on Tonight at the largest text sizes, short for 'Darker within 500 mi: Big Bend, 91 tonight'. A distance, a place and its darkness score tonight. Tapping widens the search to that distance.").multilineTextAlignment(.leading)
+                        } else {
+                            Image(systemName:"scope").imageScale(.small).accessibilityHidden(true)
+                            Text("Darker within \(SearchRadius.label(wider)): \(far.shortName), \(model.night(far).score.value) tonight").multilineTextAlignment(.leading)
+                        }
                         Image(systemName:"chevron.forward").imageScale(.small).font(.caption.weight(.semibold)).accessibilityHidden(true)
                     }
                 }.buttonStyle(.capsuleAction).frame(maxWidth:.infinity)
+                .accessibilityLabel("Darker within \(SearchRadius.label(wider)): \(far.shortName), \(model.night(far).score.value) tonight")
+                // Voice Control answers to what is shown, whichever line that is.
+                .accessibilityInputLabels([Text("Darker within \(SearchRadius.label(wider)): \(far.shortName), \(model.night(far).score.value) tonight"),Text("Within \(SearchRadius.label(wider)): \(far.shortName), \(model.night(far).score.value)"),Text(verbatim:far.shortName)])
                 .accessibilityHint("Widens the radius to \(SearchRadius.label(wider)).")
             }
         }
@@ -846,7 +854,9 @@ struct TonightView: View {
                 ForEach(Array(shown.dropFirst()),id:\.park.id) { night in
                     let park=night.park
                     if park.id==last { ListedLastHeading() }
-                    NavigationLink(value:ZoomRoute.row(park,offset:offset)) { ParkRow(night:night,closure:model.closure(park),week:model.nights(park,from:TonightScrub.evening(park,tonight:model.tonight(park),offset:offset),count:7)) }.buttonStyle(.plain).matchedTransitionSource(id:ZoomRoute.row(park).source,in:zoom).parkRowActions(park) { saveFailed=true };Divider().overlay(palette.rule)
+                    NavigationLink(value:ZoomRoute.row(park,offset:offset)) { ParkRow(night:night,closure:model.closure(park),week:model.nights(park,from:TonightScrub.evening(park,tonight:model.tonight(park),offset:offset),count:7)) }.buttonStyle(.plain).matchedTransitionSource(id:ZoomRoute.row(park).source,in:zoom).parkRowActions(park) { saveFailed=true }
+                    // None after the last: the next section draws its own line.
+                    if park.id != shown.last?.park.id { Divider().overlay(palette.rule) }
                 }
             }
             // Only worth saying when a row actually reads "Estimate", in the rows' own words, as on Parks.

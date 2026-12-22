@@ -156,8 +156,8 @@ private struct NightPeekCard: View {
     private var moon:some View { MoonView(geometry:AstronomyEngine().moon(for:night).geometry).frame(width:56,height:56) }
     private var date:some View {
         VStack(alignment:.leading,spacing:4) {
-            Text(night.park.dayLabel(night.id)).font(.headline).foregroundStyle(palette.ink)
-            Text(night.sky.moon.name).font(.subheadline).foregroundStyle(palette.muted)
+            Text(night.park.dayLabel(night.id)).font(.headline).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
+            Text(night.sky.moon.name).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
         }
     }
     private func score(_ alignment:HorizontalAlignment)->some View {
@@ -724,12 +724,12 @@ struct CalendarView: View {
             if let route=showerRoute(night), let only=route.only { await model.prepareShower(only:only) }
         }
     }
-    /// The page about the shower marked on a night: the next one's, or one farther ahead by its code. Nil without a
+    /// The page about the shower marked on a night: the next one's, or one farther ahead by its code (`PlanModel.isNextShowerPlanned`). Nil without a
     /// mark, and for a return already over.
     private func showerRoute(_ night:Night)->ShowerRoute? {
         let events=model.events(night)
         guard events.glyph == .meteors, let shower=events.shower, WhatsUpPanel.isComing(shower,now:model.present) else { return nil }
-        return ShowerRoute(only:model.showerInReach()?.plan.shower.code==shower.shower.code ? nil : shower.shower.code,from:night.park,name:shower.shower.localizedName)
+        return ShowerRoute(only:model.isNextShowerPlanned(shower.shower.code) ? nil : shower.shower.code,from:night.park,name:shower.shower.localizedName)
     }
     /// Where that shower shows best in reach, unless it is this very place and night.
     private func showerBest(_ night:Night)->ShowerPlan.Row? {
@@ -737,7 +737,10 @@ struct CalendarView: View {
         return plan.recommended
     }
     @ViewBuilder private func showerItem(_ night:Night)->some View {
-        if let route=showerRoute(night) { Button(route.title,systemImage:"sparkles") { showerPage=route } }
+        if let route=showerRoute(night) { 
+            // The calendar's own mark for a shower: sparkles are Ask Nyx's.
+            Button { showerPage=route } label:{ Label { Text(route.title) } icon:{ SkyGlyph.menuMark(.meteors) } }
+        }
     }
     /// A night the journal can keep: tonight or one before it, while the journal is open.
     private func recordable(_ night:Night,tonight:Date)->Bool { night.id<=tonight && !model.journalUnavailable }

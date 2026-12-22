@@ -15,13 +15,13 @@ import UIKit
 
     // MARK: Siri's words
 
-    /// One place and one night, then which places were weighed; with no screen in view, two sentences and no scope.
+    /// One place and one night, then which places were weighed; with no screen in view, two sentences and the same scope.
     @Test func siriNamesOnePlaceAndOneNight() throws {
         let plan = try plan(["bibe", "jotr"], at: geminids), row = try #require(plan.recommended)
         let full = NextShowerAnswer.dialog(plan, scope: scope, voiceOnly: false)
         #expect(full.contains(plan.answer(voiceOnly: false)) && full.contains(scope) && full.contains(row.park.shortName))
-        let voice = NextShowerAnswer.dialog(plan, voiceOnly: true)
-        #expect(voice.hasPrefix(plan.answer(voiceOnly: true)) && !voice.contains("!"))
+        let voice = NextShowerAnswer.dialog(plan, scope: scope, voiceOnly: true)
+        #expect(voice == Sentences.join([plan.answer(voiceOnly: true), scope]) && !voice.contains("!"))
         let other = try #require(plan.rows.last)
         #expect(!full.contains(other.park.shortName) && !voice.contains(other.park.shortName))
     }
@@ -72,15 +72,76 @@ import UIKit
     @Test func withNoPlaceInReachItSaysSo() throws {
         let plan = try plan([], at: geminids)
         for voiceOnly in [true, false] {
-            let words = NextShowerAnswer.dialog(plan, scope: PlacesInReach(places: [], origin: "Chicago", radiusMeters: 200*SearchRadius.metersPerMile).scope(voiceOnly: voiceOnly), voiceOnly: voiceOnly)
+            let words = NextShowerAnswer.dialog(plan, scope: PlacesInReach(places: [], origin: "Chicago", radiusMeters: 200*SearchRadius.metersPerMile).scope(), voiceOnly: voiceOnly)
             #expect(words.hasPrefix("Geminids peak on ") && words.contains("No parks or dark-sky places within") && words.contains("of Chicago, straight-line."), "\(words)")
         }
     }
+    /// Siri measures from the stored starting point, never from where the person is, so it always says which one.
     @Test func theScopeNamesTheRadiusAndTheStart() throws {
         let jotr = try park("jotr"), radius = 200*SearchRadius.metersPerMile, label = SearchRadius.label(radius)
         #expect(PlacesInReach(places: [jotr], origin: "Chicago", radiusMeters: radius).scope() == "Among places within \(label) of Chicago, straight-line.")
-        #expect(PlacesInReach(places: [jotr], origin: "Chicago", radiusMeters: radius).scope(voiceOnly: true) == nil)
         #expect(PlacesInReach(places: [jotr], origin: nil, radiusMeters: radius).scope() == "Among places within \(label) of you, straight-line.")
+    }
+
+    // MARK: The later one, where the next has nowhere to go
+
+    private func later(_ plan: ShowerPlan, _ ids: [String], closures: [String: String] = [:], dangers: [String: String] = [:]) throws -> ShowerPlan {
+        try #require(NightPlanner(forecasts: [:]).laterShower(after: plan, among: ids.map { try park($0) }, closures: closures, dangers: dangers))
+    }
+    /// April 2027: why not the Lyrids, then the first shower with somewhere to go and its score, then the places weighed. With a screen in view or not.
+    @Test func withNowhereToGoItNamesTheNextWithSomewhere() throws {
+        let plan = try plan(["jotr", "bibe"], at: try date("2027-04-15T20:00:00Z")), later = try later(plan, ["jotr", "bibe"]), added = try #require(later.laterAnswer())
+        for voiceOnly in [true, false] {
+            #expect(NextShowerAnswer.dialog(plan, later: later, scope: scope, voiceOnly: voiceOnly) == Sentences.join([plan.answer(voiceOnly: voiceOnly), added, scope]))
+        }
+        #expect(added.hasPrefix("Eta Aquariids on Wed, May 5 are the next to go out for: from ") && added.contains("Darkness score ") && added.hasSuffix(", usual clouds."), "\(added)")
+    }
+    /// A quiet stretch names a shower by its date alone; the later place was weighed against others, so which ones is said again.
+    @Test func aQuietAnswerWithALaterPlaceSaysWhichWereWeighed() throws {
+        let plan = try plan(["jotr"], at: try date("2027-02-10T20:00:00Z")), later = try later(plan, ["jotr"])
+        let words = NextShowerAnswer.dialog(plan, later: later, scope: scope, voiceOnly: true)
+        #expect(words.hasPrefix("No notable meteor shower peaks in the next 45 days. Next: April Lyrids on Thu, Apr 22. Eta Aquariids on Wed, May 5 are the next to go out for: ") && words.hasSuffix(scope), "\(words)")
+    }
+    /// A closure, a danger alert or closures not known there follow the later place's sentence: said first, they would read as the first shower's.
+    @Test func whatStandsAtTheLaterPlaceFollowsIt() throws {
+        let plan = try plan(["jotr"], at: try date("2027-04-15T20:00:00Z")), road = "Keys View Road closed", heat = "Extreme heat", unknown = MissingInput.unchecked(busy: false)
+        func said(closures: [String: String] = [:], dangers: [String: String] = [:]) throws -> String {
+            NextShowerAnswer.dialog(plan, later: try later(plan, ["jotr"], closures: closures, dangers: dangers), scope: scope, unchecked: { _ in unknown }, voiceOnly: true)
+        }
+        let sentence = try #require(try later(plan, ["jotr"]).laterAnswer())
+        let shut = try said(closures: ["jotr": road], dangers: ["jotr": heat]), warned = try said(dangers: ["jotr": heat]), open = try said()
+        #expect(shut == Sentences.join([plan.answer(voiceOnly: true), sentence, "Closure alert: \(road).", scope]))
+        #expect(warned == Sentences.join([plan.answer(voiceOnly: true), sentence, "Safety alert: \(heat).", scope]))
+        #expect(open == Sentences.join([plan.answer(voiceOnly: true), sentence, unknown, scope]))
+    }
+    /// A place abroad: Nyx cannot know its closures, said of the later place too.
+    @Test func aLaterPlaceAbroadSaysClosuresCannotBeKnown() throws {
+        let abroad = try #require(try TestData.catalog().first { $0.shortName == "Etosha" }), now = try date("2027-04-15T20:00:00Z"), planner = NightPlanner(forecasts: [:])
+        let plan = try #require(planner.nextShower(among: [abroad], now: now)), unknown = try #require(ClosureLine.unknown(abroad))
+        let later = try #require(planner.laterShower(after: plan, among: [abroad]))
+        #expect(NextShowerAnswer.dialog(plan, later: later, scope: scope, voiceOnly: true) == Sentences.join([plan.answer(voiceOnly: true), try #require(later.laterAnswer()), unknown, scope]))
+    }
+    /// The Orionids of 2028 near a park that closes every night: its closing leads, as always; whether its closures are known no longer matters.
+    @Test func afterAParkThatClosesTheLaterPlaceStillFollows() throws {
+        let ids = ["whsa", "jeff"], plan = try plan(ids, at: try date("2028-10-18T20:00:00Z")), later = try later(plan, ids), unknown = MissingInput.unchecked(busy: false)
+        let words = NextShowerAnswer.dialog(plan, later: later, scope: scope, unchecked: { _ in unknown }, voiceOnly: true)
+        #expect(words == Sentences.join(["Park closes at night.", plan.answer(voiceOnly: true), try #require(later.laterAnswer()), unknown, scope]), "\(words)")
+    }
+    /// Surfaces that never show the later shower never pay for it: the widgets, Tonight, Best nights, the calendar and the watch's week page, several of
+    /// which ask for their plan in a view's body.
+    @Test func onlyWhereItIsShownIsItWorkedOut() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let asks = try Regex(#"\.laterShower\(|ShowerPlanner\.later|WristShowerAnswer\.later|prepareLaterShower\(|followShower\(.*later: ?true"#)
+        var found: Set<String> = []
+        for folder in ["Nyx", "NyxWidgets", "NyxWatch", "NyxWatchShared", "NyxWatchWidgets", "NyxVision", "NyxVisionWidgets"] {
+            let files = try #require(FileManager.default.enumerator(at: root.appending(path: folder), includingPropertiesForKeys: nil))
+            for case let file as URL in files where file.pathExtension == "swift" {
+                let code = try String(contentsOf: file, encoding: .utf8).split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
+                if code.contains(asks) { found.insert(file.lastPathComponent) }
+            }
+        }
+        #expect(found == ["ShowerPage.swift", "ShowerPlanner.swift", "PlanModel+Showers.swift", "NextShowerIntent.swift", "GuideTools.swift", "WatchShowerIntent.swift",
+                                                            "VisionModel.swift", "VisionModel+Shower.swift", "VisionIntents.swift"], "\(found.sorted())")
     }
 
     // MARK: Which places, and which showers
@@ -137,6 +198,11 @@ import UIKit
         #expect(try source("NyxVision/App/VisionModel.swift").contains("Self.nextShower(among: parks, now: now"))
         // A row opens its own night at the moment it names, never at one worked out again.
         #expect(try source("NyxVision/App/VisionModel.swift").contains("refresh(resetTime: true, at: row.best)"))
+        // The later shower, where the next has nowhere: from the same places and closures, and a row only under the reason there is none.
+        for part in ["VisionModel.laterShower(after: plan, among: parks", "later: later", "scope: NextShowerAnswer.amongParks"] { #expect(intent.contains(part), "\(part)") }
+        #expect(shared.contains(".laterShower(after: plan, among: parks, closures: lines(parks) { alerts?.closure(for: $0) }, dangers: lines(parks) { alerts?.danger(for: $0) })"))
+        #expect(try source("NyxVision/App/VisionModel.swift").contains("plan.state == .nowhere else { return (plan, ShowerPlan?.none) }"))
+        #expect(try source("NyxVision/Window/ShowerSection.swift").contains("if let later = model.laterShower, let row = later.recommended {"))
     }
 
     // MARK: Ask Nyx
@@ -201,13 +267,28 @@ import UIKit
         #expect(asked.showerLookup(place: "any", shower: "next") == "Next meteor shower · places in reach")
         #expect(asked.showerLookup(place: "Denver", shower: "geminids").hasPrefix("Geminids · Denver"))
     }
-    /// With no shower near, one record: the next one's date. A shower asked for by name answers however far off, a weak one not at all.
+    /// With no shower near and somewhere to go for the one named by date, one record: that date. A shower asked for by name answers however far off, a
+    /// weak one not at all.
     @Test func theToolSaysWhenThereIsNothingToPlan() throws {
+        let may = try lookup(["jotr"], at: try date("2027-05-20T20:00:00Z"))
+        #expect(may.showerFacts(place: "any", shower: "next").map(\.text) == ["No notable meteor shower peaks in the next 45 days. Next: Southern Delta Aquariids on Sat, Jul 31."])
         let asked = try lookup(["jotr"], at: try date("2027-02-10T20:00:00Z"))
-        #expect(asked.showerFacts(place: "any", shower: "next").map(\.text) == ["No notable meteor shower peaks in the next 45 days. Next: April Lyrids on Thu, Apr 22."])
         let perseids = asked.showerFacts(place: "any", shower: "Perseids")
         #expect(perseids.first?.text.hasPrefix("Perseids peak on Thu, Aug 12.") == true && perseids.last?.place?.id == "jotr")
         #expect(asked.showerFacts(place: "any", shower: "Ursids").map(\.text) == ["Ursids: not a notable shower, so Nyx plans no night for it."])
+    }
+    /// Where the next shower has nowhere to go, the first later one that has is a record of its own, to cite: its place, night, score and band, in
+    /// the planner's words. The places weighed are said, in a quiet stretch too.
+    @Test(arguments: [("2027-04-15T20:00:00Z", "next", "April Lyrids peak on "), ("2027-04-15T20:00:00Z", "Lyrids", "April Lyrids peak on "), ("2027-02-10T20:00:00Z", "next", "No notable meteor shower peaks ")])
+    func theLaterShowerIsARecordOfItsOwn(_ question: (now: String, shower: String, first: String)) throws {
+        let ids = ["jotr", "bibe"], now = try date(question.now), later = try later(try plan(ids, at: now), ids), row = try #require(later.recommended)
+        let facts = try lookup(ids, at: now, endangered: [row.id]).showerFacts(place: "any", shower: question.shower), record = try #require(facts.last)
+        #expect(facts.count == 2 && facts.first?.text.hasPrefix(question.first) == true && facts.first?.text.contains("Among places within 200 mi of Chicago, straight-line.") == true, "\(facts.map(\.text))")
+        #expect(record.place?.id == row.id && record.night == row.night.id && record.score == row.night.score.value && record.band == row.night.score.band.label)
+        let sentence = try #require(later.laterSentence())
+        #expect(record.text.contains(sentence.dropLast()) && record.detail?.contains(sentence.dropLast()) == true && record.text.contains(OnDeviceGuide.dangerRecord), "\(record.text)")
+        #expect(OnDeviceGuide.grounded(sentence, facts: facts.map(\.text)))
+        #expect(facts.map(\.text).joined(separator: "\n").count < 1000)
     }
     /// Until the places in reach are known, the national parks answer, and the record says which were weighed.
     @Test func withNoReachYetTheNationalParksAnswer() throws {

@@ -30,17 +30,21 @@ struct StartingPointPanel: View {
             if heading { Eyebrow(text:"Starting point").padding(.bottom,4) }
             // One row: where from, how far, and Near me at the trailing edge; how it is measured under it.
             ViewThatFits(in:.horizontal) {
-                HStack(spacing:6) { origin(wraps:false); dot; radiusMenu; Spacer(minLength:8); locationControl }
+                VStack(alignment:.leading,spacing:0) {
+                    // Read after how the radius is measured, which stands under it.
+                    HStack(spacing:6) { origin(wraps:false); dot; radiusMenu; Spacer(minLength:8); locationControl.accessibilitySortPriority(-1) }
+                    crowFlies(underName:true)
+                }
                 // A long name, or accessibility sizes: the name wraps and the radius goes underneath.
                 VStack(alignment:.leading,spacing:4) {
                     origin(wraps:true)
+                    // How it is measured stays right under the radius, above Near me where that has a line of its own.
                     ViewThatFits(in:.horizontal) {
-                        HStack(spacing:8) { radiusMenu; Spacer(minLength:8); locationControl }
-                        VStack(alignment:.leading,spacing:8) { radiusMenu; locationControl }
+                        VStack(alignment:.leading,spacing:0) { HStack(spacing:8) { radiusMenu; Spacer(minLength:8); locationControl.accessibilitySortPriority(-1) }; crowFlies(underName:false) }
+                        VStack(alignment:.leading,spacing:8) { VStack(alignment:.leading,spacing:0) { radiusMenu; crowFlies(underName:false) }; locationControl }
                     }
                 }
             }
-            crowFlies
             // Said until a place is chosen; after that the row above already names it.
             if !askedAbove, (location.denied && !model.startChosen) || DebugScenario.state=="no-location" { Text("Location is off. Choose your city or the park closest to you.").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true).padding(.top,8) }
             if let message=location.message { Text(message).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true).padding(.top,8) }
@@ -52,12 +56,12 @@ struct StartingPointPanel: View {
     }
     /// Read on its own after the radius ("Radius, 200 mi", then "in a straight line"): visible text
     /// is never hidden from VoiceOver, which the accessibility audit checks wherever the panel shows. It keeps the starting point's icon column (the same symbol, hidden, at the same size), so its
-    /// words start under "From", not under the pin; at accessibility sizes, where the radius sits at
-    /// the leading edge under a wrapped name, it aligns with the radius instead.
-    private var crowFlies: some View {
+    /// words start under "From", not under the pin; where the radius sits at
+    /// the leading edge under a wrapped name (a long one, or accessibility sizes), it aligns with the radius instead.
+    private func crowFlies(underName:Bool)->some View {
         Label {
             Text("in a straight line").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
-        } icon:{ if !typeSize.isAccessibilitySize { Image(systemName:originSymbol).hidden().accessibilityHidden(true) } }
+        } icon:{ if underName { Image(systemName:originSymbol).hidden().accessibilityHidden(true) } }
         .font(.subheadline)
     }
     /// The starting point's symbol: a pin for a park, a building for a city or town, the arrow for the device.

@@ -5,8 +5,8 @@ import SwiftUI
 /// night with the clock at the best moment. From tonight on, whatever night the list below is on.
 ///
 /// With a shower close but no park to send anyone to (`.nowhere`: a bright Moon, say), it says so, since a shower in
-/// the news is worth being told not to drive for. With none close (`.quiet`) it is not there: for weeks on end it would
-/// push the darkest park down the list to say that nothing is happening, and Siri still answers when the next one is.
+/// the news is worth being told not to drive for; under that, the first later shower with somewhere to go, a
+/// row that opens its night. With none close (`.quiet`) it is not there: for weeks on end it would push the darkest park down the list to say that nothing is happening, and Siri still answers when the next one is.
 struct ShowerSection: View {
     @Environment(VisionModel.self) private var model
     @Environment(\.visionPalette) private var palette
@@ -27,6 +27,11 @@ struct ShowerSection: View {
                     Text(message).font(.callout).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel(Text(verbatim: plan?.message(spoken: true) ?? message))
                         .listRowHoverEffectDisabled()
+                    if let later = model.laterShower, let row = later.recommended {
+                        Text("The next one to go out for", comment: "Small heading in the list of meteor showers, when no place in reach shows the coming shower well. Under it stands the next shower that has a place and night to go to. 'One' is a meteor shower.").font(.headline).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader).listRowHoverEffectDisabled()
+                        ShowerRow(plan: later, row: row, isNext: false)
+                    }
                 } else {
                     ProgressView().controlSize(.small)
                         .accessibilityLabel(Text(verbatim: ShowerPlan.title)).accessibilityValue(Text("Computing"))
@@ -53,6 +58,8 @@ struct ShowerRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let plan: ShowerPlan
     let row: ShowerPlan.Row
+    /// False for a later shower's row, which "Next meteor shower" must not name to Voice Control.
+    var isNext = true
     var body: some View {
         Button { model.openShower(row, reduceMotion: reduceMotion) } label: {
             VStack(alignment: .leading, spacing: 8) {
@@ -84,7 +91,7 @@ struct ShowerRow: View {
         .accessibilityHint(row.best == nil ? Text("Shows this night in the planner")
             : Text("Opens this park on this night, with the clock at the best moment", comment: "VoiceOver, on the next meteor shower's row in the park list on Vision Pro. The clock is the one that moves the sky through the night."))
         .accessibilityAddTraits(.isButton)
-        .accessibilityInputLabels([Text(verbatim: ShowerPlan.title), Text(verbatim: plan.shower.localizedName)])
+        .accessibilityInputLabels((isNext ? [Text(verbatim: ShowerPlan.title)] : [])+[Text(verbatim: plan.shower.localizedName)])
     }
     private var unchecked: String? { model.inputs.uncheckedNote(row.park, closure: row.closure) }
     private var place: some View {

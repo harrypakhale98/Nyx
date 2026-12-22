@@ -1,11 +1,17 @@
 import Foundation
 
+/// A park's closure and danger lines, with the alerts they were read from (`PlanModel.closure`, `PlanModel.danger`).
+struct AccessTitles {
+    let alerts:[ParkAlert]
+    let closure:String?
+    let danger:String?
+}
 /// Where a park's access stands, in Nyx's words: its closure, and the lines and facts beside a score.
 extension PlanModel {
     /// A closure from the last park update, if any: a road, trail, campground, area or the park
     /// itself, never an amenity notice. Shown beside every score for that park.
     func closure(_ park:Park)->String? {
-        AlertRanking.closure(enrichments[park.id]?.alerts ?? [])?.displayTitle(park:park)
+        accessTitles(park).closure
     }
     /// No park update for this park is on this device, with park alerts on: a closure may still arrive, so a page
     /// that draws the closure above other things keeps its line's place (Plan's month).
@@ -13,7 +19,16 @@ extension PlanModel {
     /// Where no closure stands, the park's danger alert from the last park update (`AlertRanking.danger`):
     /// drawn beside the score as safety (`DangerLabel`), never as a footnote.
     func danger(_ park:Park)->String? {
-        AlertRanking.danger(enrichments[park.id]?.alerts ?? [])?.displayTitle(park:park)
+        accessTitles(park).danger
+    }
+    /// Both lines, kept until the park's alerts change: telling a closure from a notice reads every alert's words, and a ranking asks for
+    /// every place in reach at once. The alerts themselves are the key, so a line can never outlive them.
+    private func accessTitles(_ park:Park)->AccessTitles {
+        guard let alerts=enrichments[park.id]?.alerts, !alerts.isEmpty else { return AccessTitles(alerts:[],closure:nil,danger:nil) }
+        if let kept=accessTitlesKept[park.id], kept.alerts==alerts { return kept }
+        let titles=AccessTitles(alerts:alerts,closure:AlertRanking.closure(alerts)?.displayTitle(park:park),danger:AlertRanking.danger(alerts)?.displayTitle(park:park))
+        accessTitlesKept[park.id]=titles
+        return titles
     }
     /// The danger alert of every park a trip stops at, by park id: what a shared trip says (`TripPlanner.shareText`).
     func dangers(along plan:TripPlan)->[String:String] {

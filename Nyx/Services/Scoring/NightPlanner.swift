@@ -377,7 +377,7 @@ nonisolated enum WeekBest {
         guard let best = NightPlanner.best(week) else { return nil }
         return everyNight(week, best: best) ? nil : best
     }
-    private static func everyNight(_ week: [Night], best: Night) -> Bool {
+    static func everyNight(_ week: [Night], best: Night) -> Bool {
         week.count > 1 && week.allSatisfy { $0.score.value == best.score.value }
     }
     /// The same for a best night already found, without the "every night" case, which needs the week.

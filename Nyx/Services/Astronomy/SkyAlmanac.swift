@@ -331,7 +331,8 @@ nonisolated struct SkyAlmanac: Sendable {
         }
         if let nearest = published.min(by: { abs($0.timeIntervalSince(date)) < abs($1.timeIntervalSince(date)) }),
            abs(nearest.timeIntervalSince(date)) < 183*86400 { return nearest }
-        // Bisection on solar longitude within ±183 days.
+        // Bisection on solar longitude within ±183 days. The guess moves the Sun at its mean pace; half a year away its real place is up
+        // to 3.8° off that (twice the equation of centre), 3.9 days, so the search spans 5 either side.
         let target = shower.peakSolarLongitude
         func offset(_ t: Date) -> Double {
             var delta = solarLongitudeJ2000(at: t) - target
@@ -339,7 +340,7 @@ nonisolated struct SkyAlmanac: Sendable {
             return delta
         }
         let guess = date.addingTimeInterval(-offset(date)/0.9856*86400)
-        var lo = guess.addingTimeInterval(-3*86400), hi = guess.addingTimeInterval(3*86400)
+        var lo = guess.addingTimeInterval(-5*86400), hi = guess.addingTimeInterval(5*86400)
         guard offset(lo) < 0, offset(hi) > 0 else { return nil }
         for _ in 0..<30 {
             let mid = lo.addingTimeInterval(hi.timeIntervalSince(lo)/2)

@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import Synchronization
 import Testing
 @testable import Nyx
 
@@ -71,6 +72,39 @@ import Testing
         _ = try await ready(model)
         let perseids = try await ready(model, only: "PER")
         #expect(perseids.plan.shower.code == "PER" && model.showerInReach()?.plan.shower.code == "GEM")
+    }
+    /// April 2027, a bright Moon over the Lyrids: the later shower is the planner's own, from the model's places and nights. Nothing stands until it is worked out, and neither working it out nor
+    /// reading it asks the model, on the main thread, for a night.
+    @Test func theLaterShowerIsWorkedOutApart() async throws {
+        let now = try date("2027-04-18T20:00:00Z"), sky = CountedSky(), model = PlanModel(astronomy: sky, weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
+        model.choose(try #require(StartingPlaces.named("Las Vegas, NV"))); model.pinClock(now); model.presentOverride = now
+        let found = try await ready(model), places = model.placesInReach().places
+        try #require(found.plan.state == .nowhere && found.plan.shower.code == "LYR")
+        #expect(model.laterShower == nil)
+        let before = sky.count.withLock { $0 }
+        await model.followShower(later: true)
+        let later = try #require(model.laterShower), row = try #require(later.recommended)
+        #expect(sky.count.withLock { $0 } == before)
+        let direct = try #require(NightPlanner(forecasts: [:]).laterShower(after: found.plan, among: places))
+        #expect(later.shower.code == "ETA" && later.rows.map(\.id) == direct.rows.map(\.id) && later.laterAnswer() == direct.laterAnswer())
+        // The night opened from it is the night named.
+        #expect(model.night(row.park, on: row.night.id).score.value == row.night.score.value)
+        // Another radius is another question.
+        model.radiusMeters = 200_000
+        #expect(model.laterShower == nil)
+    }
+    /// Where the next shower has somewhere to go there is none to add; in a quiet stretch there is, once asked for.
+    @Test func theLaterShowerOnlyFollowsAnAnswerWithNowhereToGo() async throws {
+        let model = try model()
+        await model.cachesReady(); await model.prepareLaterShower()
+        #expect(model.showerInReach()?.plan.recommended != nil && model.laterShower == nil && model.laterShowerKept == nil)
+        let quiet = try self.model(try date("2027-02-10T20:00:00Z"))
+        await quiet.cachesReady(); await quiet.prepareLaterShower()
+        let next = try #require(quiet.showerInReach()?.plan)
+        #expect(next.state == .quiet && quiet.laterShower?.shower.code == "ETA")
+        // A night marked with the shower given only by its date opens that shower's own page, which names a place.
+        #expect(!quiet.isNextShowerPlanned(next.shower.code))
+        #expect(model.isNextShowerPlanned(try #require(model.showerInReach()?.plan.shower.code)))
     }
     /// A park outside the radius has its own answer, for the page opened from it.
     @Test func aParkOutsideTheRadiusHasItsOwnAnswer() async throws {
@@ -207,4 +241,10 @@ import Testing
         let closed = try #require(try plan(["whsa"]).rows.first)
         #expect(closed.best == nil && !ShowerSky.spoken(closed).contains("The radiant"))
     }
+}
+
+/// The engine, counting the nights asked of it.
+private final class CountedSky: AstronomyProviding {
+    let count = Mutex(0)
+    func conditions(for park: Park, on date: Date) -> SkyConditions { count.withLock { $0 += 1 }; return AstronomyEngine().conditions(for: park, on: date) }
 }

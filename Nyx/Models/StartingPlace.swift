@@ -212,6 +212,9 @@ nonisolated enum StartingPlaces {
     /// when there is no region or the region is the country ("Reunion" in Réunion).
     static func regionName(countryCode: String, region: String) -> String {
         if countryCode.uppercased()=="US" { return stateNames[region] ?? region }
+        // The bundled region is in English: "Reunion" is the country in French ("La Réunion") and Japanese too.
+        let english=Locale(identifier:"en").localizedString(forRegionCode:countryCode)
+        if let english, Park.folded(region)==Park.folded(english) { return countryName(countryCode) }
         return regionName(region: localRegion(countryCode: countryCode, region: region), country: countryName(countryCode))
     }
     fileprivate static func regionName(region: String, country: String) -> String {

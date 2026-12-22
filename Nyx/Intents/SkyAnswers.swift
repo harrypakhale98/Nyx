@@ -81,16 +81,28 @@ nonisolated enum WhatsUpAnswer {
 /// "Where should I watch the next meteor shower?" in words, apart from the intents so it can be tested:
 /// `ShowerPlan.answer`, with the park's closing, closure or danger alert first.
 nonisolated enum NextShowerAnswer {
+    /// The scope of an answer that weighed every national park: Vision Pro's Siri always, Ask Nyx with no starting point.
+    static var amongParks: String { String(localized: "Among the US national parks.", comment: "After the next meteor shower, in Ask Nyx and from Siri on Vision Pro: which places Nyx chose from.") }
+    /// `later`: the first later shower with somewhere to go, where `plan` has nowhere (`ShowerPlanner.later`); said after the answer.
     /// `scope`: which places were weighed, as a sentence of its own after the answer ("Among your saved places."), or
-    /// why there were none. Left out with only a date to give (`ShowerPlan.State.quiet`), which rests on no place.
+    /// why there were none. Left out with only a date to give (`ShowerPlan.State.quiet` and no `later`), which rests on no place.
     /// `unchecked`: why that place's closures are not known (`ScoreInputs.uncheckedNote`), asked of the place the plan picked and
     /// dropped beside a closure or danger alert, as in `TonightAnswer`. `clouds`: as in `ShowerPlan.answer`.
-    static func dialog(_ plan: ShowerPlan, scope: String? = nil, unchecked: (ShowerPlan.Row)->String? = { _ in nil }, clouds: String? = nil, voiceOnly: Bool, forecastsOn: Bool = true, device: TimeZone = .current) -> String {
-        let body=Sentences.join([plan.answer(voiceOnly:voiceOnly,forecastsOn:forecastsOn,device:device,clouds:clouds),plan.state == .quiet ? "" : scope ?? ""])
-        // The answer's own place, and only that one, has access to speak of.
+    static func dialog(_ plan: ShowerPlan, later: ShowerPlan? = nil, scope: String? = nil, unchecked: (ShowerPlan.Row)->String? = { _ in nil }, clouds: String? = nil, voiceOnly: Bool, forecastsOn: Bool = true, device: TimeZone = .current) -> String {
+        let next=later.map { after($0,unchecked:unchecked) } ?? ""
+        let body=Sentences.join([plan.answer(voiceOnly:voiceOnly,forecastsOn:forecastsOn,device:device,clouds:clouds),next,plan.state == .quiet && next.isEmpty ? "" : scope ?? ""])
+        // The answer's own place, and only that one, has access to speak of first.
         guard let row=plan.rows.first else { return body }
-        let unknown=row.closure == nil && row.danger == nil ? unchecked(row) ?? "" : ""
+        // With a later place, the first is a park that closes every night: whether its closures are known no longer matters, the later one's do.
+        let unknown=row.closure == nil && row.danger == nil && next.isEmpty ? unchecked(row) ?? "" : ""
         return ClosureLine.around(Sentences.join([body,unknown]),park:row.park,closure:row.closure,danger:row.danger)
+    }
+    /// The later shower's sentence with its score, then what stands about getting in there. After it and never before the answer, where
+    /// a closure would read as the first shower's.
+    private static func after(_ later: ShowerPlan, unchecked: (ShowerPlan.Row)->String?) -> String {
+        guard let row=later.recommended, let answer=later.laterAnswer() else { return "" }
+        let access=ClosureLine.sentence(for:row.park,closure:row.closure,danger:row.danger) ?? unchecked(row) ?? ""
+        return Sentences.join([answer,access,ClosureLine.unknown(row.park) ?? ""])
     }
     /// "Among your saved places.": said on every device that weighs only those, with a screen in view or not.
     static var amongSaved: String { Sentences.end(ShowerPlan.amongSaved) }

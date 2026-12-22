@@ -24,10 +24,13 @@ nonisolated enum WristShowerAnswer {
     }
     static func dialog(in parks: [Park], context: WatchContext?, pinned: String?, only: String? = nil, now: Date, voiceOnly: Bool, device: TimeZone = .current) -> String? {
         plan(in: parks, context: context, pinned: pinned, only: only, now: now).map { found in
-            let night = found.plan.rows.first?.night, why = voiceOnly ? nil : night.flatMap { missingClouds($0, context: context, now: now) }
+            let night = found.plan.rows.first?.night, next = later(after: found.plan, in: parks, context: context, pinned: pinned, now: now)
+            // Said last, so it is about the place named last.
+            let why = voiceOnly ? nil : (next?.recommended?.night ?? night).flatMap { missingClouds($0, context: context, now: now) }
             // A full forecast says when the iPhone sent it, as tonight's score does.
             let clouds = night.flatMap { $0.score.hasForecast ? WristTonightAnswer.clouds($0, context: context, now: now) : nil }
-            return NextShowerAnswer.dialog(found.plan, scope: Sentences.join([why ?? "", scope(found.rule, voiceOnly: voiceOnly) ?? ""]),
+            return NextShowerAnswer.dialog(found.plan, later: next,
+                                           scope: Sentences.join([why ?? "", scope(found.rule) ?? ""]),
                                            unchecked: { WatchContext.alertsNote($0.park, from: context) }, clouds: clouds, voiceOnly: voiceOnly, device: device)
         }
     }
@@ -36,15 +39,24 @@ nonisolated enum WristShowerAnswer {
     /// what it sent (`WatchSky.night`). `night`: a night already worked out, where the caller keeps them (`WatchStore`).
     /// `rule`: why those places, for `scope`.
     static func plan(in parks: [Park], context: WatchContext?, pinned: String?, only: String? = nil, now: Date) -> (plan: ShowerPlan, rule: WatchSky.Rule?)? {
-        plan(in: parks, context: context, pinned: pinned, only: only, now: now) { park, evening in
-            WatchSky.night(park, evening: evening, forecast: context?.cloudForecasts[park.id], detail: context?.forecastDetails[park.id], now: now, climate: context?.climate ?? .shared)
-        }
+        plan(in: parks, context: context, pinned: pinned, only: only, now: now) { night($0, evening: $1, context: context, now: now) }
     }
     static func plan(in parks: [Park], context: WatchContext?, pinned: String?, only: String? = nil, now: Date,
                      night: (Park, Date) -> Night) -> (plan: ShowerPlan, rule: WatchSky.Rule?)? {
         let choice = WatchSky.choice(in: parks, context: context, pinned: pinned, now: now)
-        let dangers = Dictionary(choice.parks.compactMap { park in context?.danger(park).map { (park.id, $0) } }, uniquingKeysWith: { first, _ in first })
-        return ShowerPlanner.plan(choice.parks, at: now, closures: context?.closures ?? [:], dangers: dangers, only: only, night: night).map { ($0, choice.rule) }
+        return ShowerPlanner.plan(choice.parks, at: now, closures: context?.closures ?? [:], dangers: dangers(choice.parks, context), only: only, night: night).map { ($0, choice.rule) }
+    }
+    /// The first later shower with somewhere to go, where `plan` has nowhere (`ShowerPlanner.later`), among the same places. Siri's answer
+    /// only: the week page asks for its plan in a view's body, and this can work out several showers' nights.
+    static func later(after plan: ShowerPlan, in parks: [Park], context: WatchContext?, pinned: String?, now: Date) -> ShowerPlan? {
+        let places = WatchSky.choice(in: parks, context: context, pinned: pinned, now: now).parks
+        return ShowerPlanner.later(after: plan, among: places, closures: context?.closures ?? [:], dangers: dangers(places, context)) { night($0, evening: $1, context: context, now: now) }
+    }
+    private static func night(_ park: Park, evening: Date, context: WatchContext?, now: Date) -> Night {
+        WatchSky.night(park, evening: evening, forecast: context?.cloudForecasts[park.id], detail: context?.forecastDetails[park.id], now: now, climate: context?.climate ?? .shared)
+    }
+    private static func dangers(_ places: [Park], _ context: WatchContext?) -> [String: String] {
+        Dictionary(places.compactMap { park in context?.danger(park).map { (park.id, $0) } }, uniquingKeysWith: { first, _ in first })
     }
     /// Why a night a forecast should reach has none on the wrist, where asking again would not help ("Cloud forecasts
     /// are off …", or a place left out of what the iPhone could send, `CloudSource.dropped`), as tonight's score says it
@@ -54,12 +66,12 @@ nonisolated enum WristShowerAnswer {
         let source = WatchSky.cloudSource(night.park, context: context, now: now)
         return source.explainsItself ? source.line(for: night.park) : nil
     }
-    /// Which places were weighed. The saved ones are always said. With none saved it was one place, which the answer
-    /// names: with a screen in view, why that one (`WatchSky.caption`); with no place at all, how to choose one.
-    static func scope(_ rule: WatchSky.Rule?, voiceOnly: Bool) -> String? {
+    /// Which places were weighed, said with a screen in view or not, as on the iPhone (`PlacesInReach.scope`): the saved ones. With none
+    /// saved it was one place, which the answer names, and this says why that one (`WatchSky.caption`); with no place at all, how to choose one.
+    static func scope(_ rule: WatchSky.Rule?) -> String? {
         switch rule {
         case .saved: NextShowerAnswer.amongSaved
-        case .iPhoneTonight, .start: voiceOnly ? nil : WatchSky.caption(rule).map(Sentences.end)
+        case .iPhoneTonight, .start: WatchSky.caption(rule).map(Sentences.end)
         case .pinned: nil
         case nil: WristTonightAnswer.noPlace
         }

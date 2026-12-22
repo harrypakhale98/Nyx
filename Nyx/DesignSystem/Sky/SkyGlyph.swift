@@ -20,6 +20,19 @@ struct SkyGlyph: View {
     }
     init(_ kind:Kind,color:Color) { self.kind=kind; self.color=color }
     init(item kind:WhatsUp.Kind,color:Color) { self.kind=Kind(kind); self.color=color }
+    #if os(iOS)
+    /// The mark as an image a menu can take, which draws no canvas: at a menu symbol's size for the reader's text, in the
+    /// menu's own ink.
+    static func menuMark(_ kind:Kind)->Image {
+        let side=UIFontMetrics(forTextStyle:.body).scaledValue(for:24)
+        // Drawn twice, so a fading tail holds its weight beside the menu's symbols; in starlight, so it shows even where a menu keeps the
+        // image's own colour.
+        let renderer=ImageRenderer(content:ZStack { ForEach(0..<2,id:\.self) { _ in SkyGlyph(kind,color:NyxPalette.starlight) } }.frame(width:side,height:side))
+        renderer.scale=3
+        // On the image itself: a menu ignores SwiftUI's `renderingMode`, and drew the mark black.
+        return renderer.uiImage.map { Image(uiImage:$0.withRenderingMode(.alwaysTemplate)) } ?? Image(systemName:"moon.stars")
+    }
+    #endif
     /// Also used inside other canvases (calendar nights, the time river), at any rect.
     static func draw(_ kind:Kind,in context:inout GraphicsContext,rect:CGRect,color:Color) {
         let s=min(rect.width,rect.height), c=CGPoint(x:rect.midX,y:rect.midY), line=max(0.8,s/18)

@@ -301,7 +301,8 @@ nonisolated struct NightLookup: Sendable {
     /// Where to watch the next notable shower, or the one named: `ShowerPlanner`'s own answer, as the Shower page and Siri
     /// give it. First a record in the planner's words (the peak, which places were weighed, or that there is nowhere
     /// to go and why), then the best places in its order, each a night's record (`describe`) with the meteors
-    /// expected, the best moment and why not a higher night. Nothing here is ranked or worded again.
+    /// expected, the best moment and why not a higher night. Where the next shower has nowhere to go, a last record for the first
+    /// later one that has (`ShowerPlanner.later`), to cite like any other. Nothing here is ranked or worded again.
     /// `name`: a place, a town, a US state, or "any" for the places in reach. `asked`: a shower, or "next".
     func showerFacts(place name: String, shower asked: String) -> [GuideFact] {
         guard let pool=showerPool(name) else { return [GuideFact(text: Self.noMatchOrTown(name))] }
@@ -309,14 +310,19 @@ nonisolated struct NightLookup: Sendable {
         if only==nil, let weak=named.first {
             return [GuideFact(text: String(localized: "\(weak.localizedName): not a notable shower, so Nyx plans no night for it.", comment: "Ask Nyx was asked about a weak meteor shower. The shower's name leads. Notable is Nyx's word for a shower strong enough to plan a night for."))]
         }
-        guard let plan=planner.nextShower(among: pool.places, now: now, closures: Dictionary(closed.map { ($0, "") }, uniquingKeysWith: { a, _ in a }), only: only?.shower.code, table: table) else { return [] }
+        let closures=Dictionary(closed.map { ($0, "") }, uniquingKeysWith: { a, _ in a })
+        guard let plan=planner.nextShower(among: pool.places, now: now, closures: closures, only: only?.shower.code, table: table) else { return [] }
+        let later=planner.laterShower(after: plan, among: pool.places, closures: closures, table: table)
         let shown=plan.rows.prefix(Self.showerRows)
         // Which places were weighed says nothing about a date that rests on none.
-        let about=plan.state == .quiet ? [] : [pool.scope ?? ""]+plan.notes+[shown.contains { $0.closure != nil } ? BestNightsInReach.closureNote : ""]
-        return [GuideFact(text: Sentences.join([plan.message() ?? Sentences.end(plan.headline)]+about))]+shown.map { row in
-            let more=[row.meteorLine, row.bestMoment() ?? "", row.whyThisNight ?? ""].filter { !$0.isEmpty }
+        let about=plan.state == .quiet ? [later == nil ? "" : pool.scope ?? ""] : [pool.scope ?? ""]+plan.notes+[shown.contains { $0.closure != nil } ? BestNightsInReach.closureNote : ""]
+        func record(_ row: ShowerPlan.Row, _ lead: String) -> GuideFact {
+            let more=[lead, row.bestMoment() ?? "", row.whyThisNight ?? ""].filter { !$0.isEmpty }
             return GuideFact(text: describe(row.night, more), place: row.park, night: row.night.id, score: row.night.score.value, band: row.night.score.band.label, detail: Phrase.sentences(more))
         }
+        var facts=[GuideFact(text: Sentences.join([plan.message() ?? Sentences.end(plan.headline)]+about))]+shown.map { record($0, $0.meteorLine) }
+        if let later, let row=later.recommended, let sentence=later.laterSentence() { facts.append(record(row, sentence)) }
+        return facts
     }
     private func coming(_ named: [SkyAlmanac.MeteorShower]) -> ShowerPlanner.Return? {
         let codes=Set(named.map(\.code))
@@ -328,7 +334,7 @@ nonisolated struct NightLookup: Sendable {
     private func showerPool(_ name: String) -> (places: [Park], scope: String?, label: String)? {
         if Self.anywhere.contains(Park.folded(name)) {
             if let reach { return (reach.places, reach.scope(), String(localized: "places in reach", comment: "Ends a line of what Ask Nyx looked up: \"Next meteor shower · places in reach\". Reach: the places within the person's radius.")) }
-            return (parks, String(localized: "Among the US national parks.", comment: "Shown in Ask Nyx after the next meteor shower: which places Nyx chose from."), String(localized: "US national parks"))
+            return (parks, NextShowerAnswer.amongParks, String(localized: "US national parks"))
         }
         let state=inState(named: name)
         if !state.isEmpty { return (state, nil, lookupName(name)) }

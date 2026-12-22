@@ -36,8 +36,15 @@ import Foundation
 /// widely, most of all for a shower the table marks variable. The best moment is sampled every ten minutes,
 /// with moonrise and moonset within about 15 minutes.
 ///
+/// **The next one with somewhere to go** (`later`). Where the answer about the next shower recommends no place, the first
+/// later return that does, by the same bar, nights and order: a bright Moon hides one shower, and the question was where to go. Where none is close
+/// (`ShowerPlan.State.quiet`) the shower named by its date is weighed first, and where that one has somewhere to go nothing
+/// more is said. Each shower's coming return only, never the same shower a year on. It is the first that passes the bar
+/// and nothing better than that: the Geminids of 2027, under a full Moon, pass it. So its score and band are always said with it.
+///
 /// **Cost.** At most three nights a place, on the day after a peak up to four. Pass nights already worked
-/// out where a surface has them (`night`); a widget works a plan out once per timeline.
+/// out where a surface has them (`night`); a widget works a plan out once per timeline. `later` is a call of its own, asked for only
+/// where it is shown: up to three nights a place again for every return it weighs, seven at most.
 nonisolated enum ShowerPlanner {
     /// How many days ahead a peak is close enough to plan for; past it the answer is the next peak's date.
     static let reach = 45
@@ -123,12 +130,13 @@ nonisolated enum ShowerPlanner {
     static func plan(_ places: [Park], at now: Date, closures: [String: String] = [:], dangers: [String: String] = [:], only: String? = nil, viewing: Park? = nil,
                      table: SkyEvents = .shared, almanac: SkyAlmanac = SkyAlmanac(), zone: TimeZone = .current,
                      night: (Park, Date) -> Night) -> ShowerPlan? {
-        var ahead = returns(at: now, table: table, almanac: almanac).filter { only == nil || $0.shower.code == only }
+        let every = returns(at: now, table: table, almanac: almanac)
+        var ahead = every.filter { only == nil || $0.shower.code == only }
         // Each turn either answers or moves one shower to its next year, so the loop ends within the table.
         for _ in 0...ahead.count {
             guard let coming = next(of: ahead) else { return nil }
             if only == nil, coming.peak.timeIntervalSince(now) > Double(reach)*86400 {
-                return ShowerPlan(coming: coming, state: .quiet, rows: [], misses: [], place: places.first, peakIsOver: false, zone: zone, now: now)
+                return ShowerPlan(coming: coming, state: .quiet, isNext: true, rows: [], misses: [], place: places.first, peakIsOver: false, zone: zone, now: now)
             }
             let found = search(coming, places, now: now, almanac: almanac, night: night)
             // A named return that peaked last night is still what was asked about, though no place earns a row.
@@ -138,26 +146,65 @@ nonisolated enum ShowerPlanner {
                 let own = search(coming, [viewing], now: now, almanac: almanac, night: night)
                 held = left(own); over.formUnion(own.over)
             }
-            if !found.months.isEmpty || found.peakAhead || held {
-                let chosen = found.months.compactMap(choose)
-                let higher = Dictionary(chosen.compactMap { choice in choice.higher.map { (choice.night.park.id, $0) } }, uniquingKeysWith: { first, _ in first })
-                let ranking = BestNightsInReach.make(chosen.map { [$0.night] }, closures: closures, inReach: places.count, limit: .max)
-                let rows = ranking.rows.compactMap { row in
-                    let tonight = row.best.park.currentNight(at: now)
-                    return found.showers[row.id]?[row.best.id].map {
-                        ShowerPlan.Row(night: row.best, shower: $0, now: now, isTonight: row.best.id == tonight,
-                                       closure: closures[row.id], danger: dangers[row.id], lowered: ranking.loweredByClosure == row.id,
-                                       higher: higher[row.id], higherIsTonight: higher[row.id]?.id == tonight)
-                    }
-                }
-                let place = rows.first?.park ?? found.misses.first?.park ?? places.first ?? (held ? viewing : nil)
-                return ShowerPlan(coming: coming, state: rows.isEmpty ? .nowhere : .places, rows: rows, misses: found.misses,
-                                  place: place, peakIsOver: place.map { over.contains($0.id) } ?? false, zone: zone, now: now)
+            let stands = !found.months.isEmpty || found.peakAhead
+            if stands || held {
+                return answer(coming, found, over: over, isNext: only == nil || (stands && next(of: every) == coming), among: places,
+                              fallback: held ? viewing : nil, closures: closures, dangers: dangers, zone: zone, now: now)
             }
             ahead.removeAll { $0 == coming }
             ahead = (ahead+[following(coming.shower, coming.peak, almanac)].compactMap { $0 }).sorted(by: sooner)
         }
         return nil
+    }
+
+    /// The returns `later` weighs after `plan`, in the order it weighs them; no night is worked out. Empty where the plan sends someone
+    /// somewhere, or is not about the next shower. Of two peaks less than 48 hours apart the one with the higher ZHR first, as in `plan`.
+    static func laterReturns(after plan: ShowerPlan, table: SkyEvents = .shared, almanac: SkyAlmanac = SkyAlmanac()) -> [Return] {
+        guard plan.isNext, plan.recommended == nil else { return [] }
+        var ahead = returns(at: plan.now, table: table, almanac: almanac).filter { $0.isSame(as: plan.coming) ? plan.state == .quiet : $0.peak > plan.peak }
+        var order: [Return] = []
+        while let coming = next(of: ahead) {
+            order.append(coming)
+            ahead.removeAll { $0 == coming }
+        }
+        return order
+    }
+    /// The first later shower with somewhere to go among `places`, where `plan` has nowhere: an answer like `plan`'s own, always with a
+    /// `recommended` place (this type's comment, "The next one with somewhere to go"). Give the places, closures and dangers `plan` was
+    /// given. Nil where `plan` already sends someone somewhere, where the shower it names by date turns out to, where no later one
+    /// does, and, before any night is asked for, where no place is open at night. `night`: as for `plan`, one shower's nights at a time.
+    static func later(after plan: ShowerPlan, among places: [Park], closures: [String: String] = [:], dangers: [String: String] = [:],
+                      table: SkyEvents = .shared, almanac: SkyAlmanac = SkyAlmanac(), night: (Park, Date) -> Night) -> ShowerPlan? {
+        let open = places.filter { !$0.closesAtNight }
+        guard !open.isEmpty else { return nil }
+        for coming in laterReturns(after: plan, table: table, almanac: almanac) {
+            // The one who asked has gone, or asked again from somewhere else (`PlanModel.prepareLaterShower`).
+            guard !Task.isCancelled else { return nil }
+            let found = search(coming, open, now: plan.now, almanac: almanac, night: night)
+            guard !found.months.isEmpty else { continue }
+            guard !coming.isSame(as: plan.coming) else { return nil }
+            return answer(coming, found, over: found.over, isNext: false, among: open, closures: closures, dangers: dangers, zone: plan.zone, now: plan.now)
+        }
+        return nil
+    }
+    /// The answer about `coming` from what `search` found: one night a place (`choose`), the places in order. `over`: where its peak night is
+    /// over. `fallback`: the place that dates the peak where `places` has none.
+    private static func answer(_ coming: Return, _ found: Search, over: Set<String>, isNext: Bool, among places: [Park], fallback: Park? = nil,
+                               closures: [String: String], dangers: [String: String], zone: TimeZone, now: Date) -> ShowerPlan {
+        let chosen = found.months.compactMap(choose)
+        let higher = Dictionary(chosen.compactMap { choice in choice.higher.map { (choice.night.park.id, $0) } }, uniquingKeysWith: { first, _ in first })
+        let ranking = BestNightsInReach.make(chosen.map { [$0.night] }, closures: closures, inReach: places.count, limit: .max)
+        let rows = ranking.rows.compactMap { row in
+            let tonight = row.best.park.currentNight(at: now)
+            return found.showers[row.id]?[row.best.id].map {
+                ShowerPlan.Row(night: row.best, shower: $0, now: now, isTonight: row.best.id == tonight,
+                               closure: closures[row.id], danger: dangers[row.id], lowered: ranking.loweredByClosure == row.id,
+                               higher: higher[row.id], higherIsTonight: higher[row.id]?.id == tonight)
+            }
+        }
+        let place = rows.first?.park ?? found.misses.first?.park ?? places.first ?? fallback
+        return ShowerPlan(coming: coming, state: rows.isEmpty ? .nowhere : .places, isNext: isNext, rows: rows, misses: found.misses,
+                          place: place, peakIsOver: place.map { over.contains($0.id) } ?? false, zone: zone, now: now)
     }
 
     /// The night to go of one place's qualifying ones, and the best scored where that is another, higher night. The
@@ -238,6 +285,12 @@ nonisolated extension NightPlanner {
                     table: SkyEvents = .shared) -> ShowerPlan? {
         ShowerPlanner.plan(places, at: now, closures: closures, dangers: dangers, only: only, table: table) { night($0, on: $1, now: now) }
     }
+    /// `ShowerPlanner.later` with this planner's own nights: Siri, Ask Nyx, the Shower page and Vision Pro's list. Never a widget or a
+    /// view's body: it can work out several showers' nights.
+    func laterShower(after plan: ShowerPlan, among places: [Park], closures: [String: String] = [:], dangers: [String: String] = [:],
+                     table: SkyEvents = .shared) -> ShowerPlan? {
+        ShowerPlanner.later(after: plan, among: places, closures: closures, dangers: dangers, table: table) { night($0, on: $1, now: plan.now) }
+    }
 }
 
 /// `ShowerPlanner`'s answer, and every sentence about it that more than one device says: the surfaces lay these
@@ -254,6 +307,9 @@ nonisolated struct ShowerPlan: Sendable {
     }
     let coming: ShowerPlanner.Return
     let state: State
+    /// Whether this is the answer about whichever shower comes next, asked for by name or not: only that one has a `ShowerPlanner.later`.
+    /// Asked for by name in the two days after another's peak it may be false for the next one: only that other's nights could tell.
+    let isNext: Bool
     /// Every place with a qualifying night, on the one chosen there (`ShowerPlanner.choose`), the best scored first. A surface shows as many as it has
     /// room for and never sorts them again; `NightPlanner.partedAtNight` finds where "Listed last" stands.
     let rows: [Row]
@@ -307,9 +363,9 @@ nonisolated struct ShowerPlan: Sendable {
         rows.isEmpty || misses.isEmpty ? nil : String(localized: "Places where fewer than \(WhatsUp.showerRow) meteors an hour are expected around the peak are left out.", comment: "Under the list of places for the next meteor shower. The number is always 10.")
     }
     /// Why a place with a closure stands lower than its score, said once under the list; nil with no closure in
-    /// it, or where a row says it itself (`Row.lowered`).
+    /// it, or where a row says it itself (`Row.lowered`), or with one place, which ranks below nothing.
     var closureNote: String? {
-        rows.contains { $0.closure != nil } && !rows.contains(where: \.lowered) ? BestNightsInReach.closureNote : nil
+        rows.count > 1 && rows.contains { $0.closure != nil } && !rows.contains(where: \.lowered) ? BestNightsInReach.closureNote : nil
     }
     /// Why the shower sends someone past `park`, which another screen puts first: it would lead here too but for its closure. Tonight
     /// shows it under its shower line. Nil where the park leads, or stands lower on its score.
@@ -341,10 +397,22 @@ nonisolated struct ShowerPlan: Sendable {
     /// `clouds`: the caller's own line on a night with a full forecast (Apple Watch says when the iPhone sent it).
     func answer(voiceOnly: Bool, forecastsOn: Bool = true, device: TimeZone = .current, clouds: String? = nil) -> String {
         guard let row = rows.first else { return message(spoken: true) ?? "" }
-        let score = row.night.score, lead = Sentences.end(row.spokenSentence)
-        var parts = [lead, String(localized: "Darkness score \(score.value), \(voiceOnly ? score.bandWithBasis : score.band.label).")]
+        var parts = [Sentences.end(row.spokenSentence), row.scoreSentence(withBasis: voiceOnly)]
         if !voiceOnly { parts += [row.bestMoment(device: device) ?? "", clouds ?? row.night.cloudSentence(forecastsOn: forecastsOn), row.night.smokeSentence(tonight: row.isTonight) ?? ""]+notes }
         return Sentences.join(parts+[row.park.boatOrPlaneNote ?? ""])
+    }
+    /// Of a plan from `ShowerPlanner.later`, what it adds to the answer that had nowhere to go: "Perseids on Thu, Aug 12 are the next to
+    /// go out for: 40–90 an hour at Big Bend." Not in `message`, which screens without a later plan read too. Never called good:
+    /// it is only the first with somewhere to go, so a surface always gives the score and band with it (`laterAnswer`). `spoken`: the rate in words.
+    func laterSentence(spoken: Bool = false) -> String? {
+        guard let row = recommended else { return nil }
+        return Sentences.end(String(localized: "\(row.shower.shower.localizedName) \(row.when) are the next to go out for: \(spoken ? row.spokenRate : row.rate) at \(row.park.shortName)", comment: "After an answer that no place is worth the drive for the next meteor shower: the first later shower that has one. The shower, \"on\" and a date, the meteors an hour, the park: \"Perseids on Thu, Aug 12 are the next to go out for: 40–90 an hour at Big Bend\". Not a promise of a good night: its darkness score and band follow."))
+    }
+    /// `laterSentence`, its score and band with what the clouds rest on, then how the park is reached by boat or plane: "… Darkness score 47,
+    /// Fair, usual clouds." What stands about getting in comes after it, never before: it is not the first answer's.
+    func laterAnswer(spoken: Bool = true) -> String? {
+        guard let row = recommended, let lead = laterSentence(spoken: spoken) else { return nil }
+        return Sentences.join([lead, row.scoreSentence(withBasis: true), row.park.boatOrPlaneNote ?? ""])
     }
 
     fileprivate static func peaks(_ shower: SkyAlmanac.MeteorShower, _ when: String) -> String {
@@ -389,6 +457,8 @@ nonisolated extension ShowerPlan {
             let (low, high) = WhatsUp.rateRange(shower.hourlyRate)
             return low < high ? String(localized: "\(low)–\(high) meteors an hour", comment: "A meteor shower's expected rate on a line of its own under a darkness score. Elsewhere it is \"60–130 an hour\".") : rate
         }
+        /// "Darkness score 91, Excellent.", or with what the clouds rest on: "Darkness score 91, Excellent, usual clouds."
+        func scoreSentence(withBasis: Bool) -> String { String(localized: "Darkness score \(night.score.value), \(withBasis ? night.score.bandWithBasis : night.score.band.label).") }
         /// "tonight", "on Mon, Dec 14".
         var when: String { ShowerPlan.when(night.id, at: park, isTonight: isTonight, now: now) }
         /// "Best around 2:10 a.m., Moon down.", then "Times in Mountain Time." where a clock time is said and the
