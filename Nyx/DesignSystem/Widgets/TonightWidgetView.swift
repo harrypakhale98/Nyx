@@ -351,6 +351,7 @@ struct TonightWidgetView:View {
         if #available(iOS 27.0,*) { return family == .systemExtraLargePortrait }
         return false
     }
+    /// Each layout tried keeps its type to itself (`ownType`): the small widget holds over thirty of them.
     @ViewBuilder private var content:some View {
         if let night=entry.night {
             if family == .accessoryInline {
@@ -389,26 +390,26 @@ struct TonightWidgetView:View {
                 // the band gives way to it at a park that closes every night (`uncheckedGivesWay`).
                 ViewThatFits(in:.vertical) {
                     if entry.closure == nil, entry.notes.contains(where:{ $0.danger == nil }) {
-                        lockHero(night,numeral:.title,note:true)
+                        lockHero(night,numeral:.title,note:true).ownType()
                         if !uncheckedGivesWay {
-                            lockHero(night,numeral:.title3,note:true)
-                            lockHero(night,numeral:.title3,shortBand:true,note:true)
+                            lockHero(night,numeral:.title3,note:true).ownType()
+                            lockHero(night,numeral:.title3,shortBand:true,note:true).ownType()
                         }
                     }
-                    lockHero(night,numeral:.title)
-                    lockHero(night,numeral:.title3)
-                    lockHero(night,numeral:.title3,shortBand:true)
-                    if entry.access.count>1 { lockHero(night,numeral:.title3,accessBesideScore:true) }
-                    if !entry.access.isEmpty { lockHero(night,numeral:.title3,accessBesideScore:true,second:false) }
-                }.dynamicTypeSize(.small ... .xxxLarge).summarized(summary(night))
+                    lockHero(night,numeral:.title).ownType()
+                    lockHero(night,numeral:.title3).ownType()
+                    lockHero(night,numeral:.title3,shortBand:true).ownType()
+                    if entry.access.count>1 { lockHero(night,numeral:.title3,accessBesideScore:true).ownType() }
+                    if !entry.access.isEmpty { lockHero(night,numeral:.title3,accessBesideScore:true,second:false).ownType() }
+                }.ownType().dynamicTypeSize(.small ... .xxxLarge).summarized(summary(night))
             } else if portraitXL, let month=entry.month, !typeSize.isAccessibilitySize {
-                portraitContent(night,month:month).summarized(summary(night)).overlay(alignment:.topTrailing) { cycleButton(night) }
+                portraitContent(night,month:month).ownType().summarized(summary(night)).overlay(alignment:.topTrailing) { cycleButton(night) }
             } else if family == .systemExtraLarge, let month=entry.month, !typeSize.isAccessibilitySize {
-                extraLargeContent(night,month:month).summarized(summary(night)).overlay(alignment:.topTrailing) { cycleButton(night) }
+                extraLargeContent(night,month:month).ownType().summarized(summary(night)).overlay(alignment:.topTrailing) { cycleButton(night) }
             } else if family == .systemLarge || family == .systemExtraLarge || portraitXL, let month=entry.month {
                 // The night the buttons moved to, else tonight; the "2 of 3" button still counts tonight's places.
                 let shown=entry.shown ?? night
-                largeContent(shown,month:month).overlay(alignment:.topTrailing) { cycleButton(night) }
+                largeContent(shown,month:month).ownType().overlay(alignment:.topTrailing) { cycleButton(night) }
             } else if family == .systemMedium && !entry.week.isEmpty && !typeSize.isAccessibilitySize {
                 let shown=entry.shown ?? night
                 VStack(alignment:.leading,spacing:6) {
@@ -419,14 +420,14 @@ struct TonightWidgetView:View {
                         // the score's last points and the basis's wording. The basis line itself (still spoken) leaves only at a
                         // larger text size than the default: it is what keeps the score honest.
                         ViewThatFits(in:.vertical) {
-                            homeContent(shown)
-                            compactContent(shown,access:0)
-                            compactContent(shown,access:0,shortBasis:true,size:34)
+                            homeContent(shown).ownType()
+                            compactContent(shown,access:0).ownType()
+                            compactContent(shown,access:0,shortBasis:true,size:34).ownType()
                             if typeSize > .large {
-                                compactContent(shown,access:0,shortBasis:true,size:34).dynamicTypeSize(.small ... .large)
-                                compactContent(shown,access:0,basis:false,size:34)
+                                compactContent(shown,access:0,shortBasis:true,size:34).ownType().dynamicTypeSize(.small ... .large)
+                                compactContent(shown,access:0,basis:false,size:34).ownType()
                             }
-                        }.frame(maxWidth:132,alignment:.leading).summarized(summary(shown))
+                        }.ownType().frame(maxWidth:132,alignment:.leading).summarized(summary(shown))
                         // Short of height, the week closes up and its best night's line goes (the ring marks that night), then
                         // the lines under it keep the default text size; none of them leaves.
                         // A closure beside "Park closes at night" gets its second line before any other line here: the week's
@@ -436,20 +437,20 @@ struct TonightWidgetView:View {
                         ViewThatFits(in:.vertical) {
                             if entry.closure != nil {
                                 // Whole: a closure cut on its second line would still seem to fit.
-                                weekColumn(shown,tight:false,second:true,whole:true)
-                                weekColumn(shown,tight:true,second:true,whole:true)
-                                weekColumn(shown,tight:true,scores:false,second:true,whole:true)
-                                weekColumn(shown,tight:true,scores:false,second:true,whole:true).dynamicTypeSize(.small ... .large)
-                                weekColumn(shown,tight:true,scores:false,second:true,whole:false).dynamicTypeSize(.small ... .large)
+                                weekColumn(shown,tight:false,second:true,whole:true).ownType()
+                                weekColumn(shown,tight:true,second:true,whole:true).ownType()
+                                weekColumn(shown,tight:true,scores:false,second:true,whole:true).ownType()
+                                weekColumn(shown,tight:true,scores:false,second:true,whole:true).ownType().dynamicTypeSize(.small ... .large)
+                                weekColumn(shown,tight:true,scores:false,second:true,whole:false).ownType().dynamicTypeSize(.small ... .large)
                             }
-                            weekColumn(shown,tight:false)
-                            weekColumn(shown,tight:true)
-                            weekColumn(shown,tight:true,whole:false).dynamicTypeSize(.small ... .large)
+                            weekColumn(shown,tight:false).ownType()
+                            weekColumn(shown,tight:true).ownType()
+                            weekColumn(shown,tight:true,whole:false).ownType().dynamicTypeSize(.small ... .large)
                             // Last, the week's number row goes (Spanish at 273.5 by 109 was half a point too tall without it).
-                            weekColumn(shown,tight:true,scores:false,whole:false).dynamicTypeSize(.small ... .large)
+                            weekColumn(shown,tight:true,scores:false,whole:false).ownType().dynamicTypeSize(.small ... .large)
                         }
                     }
-                }.overlay(alignment:.topTrailing) { cycleButton(night) }
+                }.ownType().overlay(alignment:.topTrailing) { cycleButton(night) }
             } else {
                 // The small widget (and medium at accessibility sizes) has the line about getting in where the
                 // eyebrow was: whole on two lines where they fit, else cut by one; the whole of it is in
@@ -458,93 +459,93 @@ struct TonightWidgetView:View {
                     // The medium widget at accessibility sizes: the words beside the score, on the width a single column
                     // left empty, every line whole; the notes, then what the score rests on, give way first.
                     if family == .systemMedium && typeSize.isAccessibilitySize {
-                        besideContent(night,notes:2)
-                        besideContent(night,notes:1)
-                        besideContent(night)
-                        besideContent(night,basis:false)
+                        besideContent(night,notes:2).ownType()
+                        besideContent(night,notes:1).ownType()
+                        besideContent(night).ownType()
+                        besideContent(night,basis:false).ownType()
                         // Short of height: the band and the name a step smaller, so the words column is wider.
-                        besideContent(night,basis:false,tight:true)
+                        besideContent(night,basis:false,tight:true).ownType()
                         // Then the lines about getting in across the whole width, the band and the name beside the score.
-                        acrossContent(night)
-                        acrossContent(night,tight:true)
+                        acrossContent(night).ownType()
+                        acrossContent(night,tight:true).ownType()
                         // At the largest sizes, the same at the largest text that fits, before the single column.
-                        acrossContent(night,tight:true).dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                        acrossContent(night,tight:true).dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                        acrossContent(night,tight:true).dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                        acrossContent(night,tight:true).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        acrossContent(night,tight:true).ownType().dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                        acrossContent(night,tight:true).ownType().dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        acrossContent(night,tight:true).ownType().dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        acrossContent(night,tight:true).ownType().dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     }
                     // The notes under the place's name where they fit, else the first; the summary says them all.
-                    homeContent(night,access:2,wrap:true,notes:2)
-                    homeContent(night,access:2,wrap:true,notes:1)
+                    homeContent(night,access:2,wrap:true,notes:2).ownType()
+                    homeContent(night,access:2,wrap:true,notes:1).ownType()
                     // Two lines about getting in: the closure or danger alert keeps its second line here too, or a
                     // later layout that keeps it whole could never be reached. Not where a danger alert is the first line:
                     // here it stands beside the Moon on one line, cut ("Red Flag Wa…"), where a later layout keeps it whole.
-                    if !dangerLeads { homeContent(night,access:2,second:true,notes:1) }
+                    if !dangerLeads { homeContent(night,access:2,second:true,notes:1).ownType() }
                     // "Closures not checked" matters more than the eyebrow, the score's last few points and how the clouds'
                     // basis is worded: a closed road after a long drive costs more. In this order: the whole reason
                     // ("No recent forecast") in two lines, the smaller score, the reason's one word ("Estimate"), then
                     // no basis at all. The summary always says the whole of it.
-                    if !typeSize.isAccessibilitySize { notedContent(night) }
-                    homeContent(night,access:2,wrap:true)
+                    if !typeSize.isAccessibilitySize { notedContent(night).ownType() }
+                    homeContent(night,access:2,wrap:true).ownType()
                     // A closure's or a danger alert's second line matters more than the second line of "Park closes at
                     // night" above it, the score's last few points and how the clouds' basis is worded.
-                    if entry.access.count>1 { homeContent(night,access:2,second:true) }
+                    if entry.access.count>1 { homeContent(night,access:2,second:true).ownType() }
                     if entry.access.contains(where:{ $0 != .closesAtNight }) {
                         Group {
                             // A closure here is whole, or the layouts further on keep it so.
-                            compactContent(night,access:2,wrap:true,shortBasis:true,whole:entry.closure != nil)
-                            compactContent(night,access:2,wrap:true,shortBasis:true,whole:entry.closure != nil,size:34)
+                            compactContent(night,access:2,wrap:true,shortBasis:true,whole:entry.closure != nil).ownType()
+                            compactContent(night,access:2,wrap:true,shortBasis:true,whole:entry.closure != nil,size:34).ownType()
                         }.dynamicTypeSize(typeSize.isAccessibilitySize ? typeSize ... typeSize : .small ... .xxxLarge)
                     }
-                    if entry.access.count>1 { homeContent(night,access:2,wrap:true,second:false) }
+                    if entry.access.count>1 { homeContent(night,access:2,wrap:true,second:false).ownType() }
                     // A closure outranks "Estimate" (still spoken): one that fits in two lines is never cut to keep it. A danger
                     // alert too long for two lines may be cut; its mark and the spoken summary carry it.
                     if entry.closure != nil {
                         // Whole: a closure cut on its second line would still seem to fit.
-                        compactContent(night,access:2,wrap:true,basis:false,whole:true,size:34)
+                        compactContent(night,access:2,wrap:true,basis:false,whole:true,size:34).ownType()
                         // Their own IDs: ViewThatFits takes no two children with one ID.
                         ForEach(Array(zip(["whole xxxLarge","whole xLarge","whole large"],[DynamicTypeSize.xxxLarge,.xLarge,.large])),id:\.0) { _,most in
-                            compactContent(night,access:2,wrap:true,basis:false,whole:true,size:34).dynamicTypeSize(.small ... most)
+                            compactContent(night,access:2,wrap:true,basis:false,whole:true,size:34).ownType().dynamicTypeSize(.small ... most)
                         }
-                        compactContent(night,access:2,wrap:true,basis:false,whole:false,size:34).dynamicTypeSize(.small ... .large)
+                        compactContent(night,access:2,wrap:true,basis:false,whole:false,size:34).ownType().dynamicTypeSize(.small ... .large)
                     }
                     // Every line about getting in stands, with what the score rests on in a word, before text keeps its size:
                     // a closure left out, or words past the widget's edge, cost more than smaller type.
-                    homeContent(night,access:2)
+                    homeContent(night,access:2).ownType()
                     if !entry.access.isEmpty {
                         ForEach(Array(zip(["short xxxLarge","short xLarge","short large"],[DynamicTypeSize.xxxLarge,.xLarge,.large])),id:\.0) { _,most in
-                            compactContent(night,access:2,shortBasis:true).dynamicTypeSize(.small ... most)
-                            compactContent(night,access:2,shortBasis:true,size:34).dynamicTypeSize(.small ... most)
+                            compactContent(night,access:2,shortBasis:true).ownType().dynamicTypeSize(.small ... most)
+                            compactContent(night,access:2,shortBasis:true,size:34).ownType().dynamicTypeSize(.small ... most)
                         }
                     }
                     // A second line about getting in matters more than what the clouds rest on, which is still spoken.
                     if entry.access.count>1 {
-                        homeContent(night,access:2,basis:false)
-                        compactContent(night,access:2,basis:false).dynamicTypeSize(.small ... .xxxLarge)
+                        homeContent(night,access:2,basis:false).ownType()
+                        compactContent(night,access:2,basis:false).ownType().dynamicTypeSize(.small ... .xxxLarge)
                     }
                     // Before any line about getting in is left out, what the score rests on gives way (it is still spoken).
                     if !entry.access.isEmpty {
-                        compactContent(night,access:2,basis:false,size:34)
+                        compactContent(night,access:2,basis:false,size:34).ownType()
                         ForEach(Array(zip(["bare xxxLarge","bare xLarge","bare large"],[DynamicTypeSize.xxxLarge,.xLarge,.large])),id:\.0) { _,most in
-                            compactContent(night,access:2,basis:false,size:34).dynamicTypeSize(.small ... most)
+                            compactContent(night,access:2,basis:false,size:34).ownType().dynamicTypeSize(.small ... most)
                         }
                     }
-                    homeContent(night,access:1)
+                    homeContent(night,access:1).ownType()
                     // At an accessibility size the note never costs anyone their text size: its smaller faces come last.
-                    if typeSize.isAccessibilitySize { notedContent(night) }
+                    if typeSize.isAccessibilitySize { notedContent(night).ownType() }
                     // Prefer full Dynamic Type; only a fixed widget footprint needs
                     // the compact fallback. The app's detail remains fully reflowing.
-                    compactContent(night).dynamicTypeSize(.small ... .xxxLarge)
+                    compactContent(night).ownType().dynamicTypeSize(.small ... .xxxLarge)
                     // The catalogue's longest names ("Akami-Uapishku-KakKasuak-Mealy Mountains Reserve") ran past the widget's
                     // edges: what the score rests on in a word, then smaller text, then no basis (still spoken). The name stays whole.
                     ForEach(Array(zip(["name xxxLarge","name xLarge","name large"],[DynamicTypeSize.xxxLarge,.xLarge,.large])),id:\.0) { _,most in
-                        compactContent(night,shortBasis:true,size:34).dynamicTypeSize(.small ... most)
+                        compactContent(night,shortBasis:true,size:34).ownType().dynamicTypeSize(.small ... most)
                     }
-                    compactContent(night,basis:false,size:34).dynamicTypeSize(.small ... .large)
+                    compactContent(night,basis:false,size:34).ownType().dynamicTypeSize(.small ... .large)
                     // The very longest on the smallest widget (116 pt inside): the numeral gives up its last points too.
                     // Should even this be taller than the widget, it is cut at the bottom, never at the lines about getting in.
-                    compactContent(night,basis:false,size:25).dynamicTypeSize(.small ... .large).frame(minHeight:0,maxHeight:.infinity,alignment:.top)
-                }.summarized(summary(night))
+                    compactContent(night,basis:false,size:25).ownType().dynamicTypeSize(.small ... .large).frame(minHeight:0,maxHeight:.infinity,alignment:.top)
+                }.ownType().summarized(summary(night))
             }
         } else if let name=entry.unsaved {
             UnsavedPlaceFace(name:name,family:family,muted:muted)

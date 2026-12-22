@@ -323,7 +323,9 @@ struct CalendarView: View {
         for offset in [monthOffset-1,monthOffset+1] where ready(park,offset) { others[offset]=month(park,offset:offset) }
         return (current,others)
     }
-    var body: some View {
+    /// In three parts, each with a type of its own (`ownType`): the month, what keeps it up to date, and what opens over it.
+    var body: some View { opening(keeping(page.ownType()).ownType()) }
+    private var page: some View {
         ScrollView {
             if let park {
                 let pages=pages(park), data=pages.current
@@ -333,16 +335,16 @@ struct CalendarView: View {
                 Group {
                     if beside {
                         FoldColumns(narrow:.leading,narrowMax:360,spacing:NyxMetrics.columnGap) {
-                            VStack(alignment:.leading,spacing:12) { heading(park); windowPanel(park,shown); LongViewLink(park:park); legend(shown,apartSaid:apartSaid) }
-                            VStack(alignment:.leading,spacing:0) { monthBar(park,shown); months(park,data,others:pages.others,scale:1) }
+                            VStack(alignment:.leading,spacing:12) { heading(park).ownType(); windowPanel(park,shown).ownType(); LongViewLink(park:park); legend(shown,apartSaid:apartSaid).ownType() }
+                            VStack(alignment:.leading,spacing:0) { monthBar(park,shown).ownType(); months(park,data,others:pages.others,scale:1).ownType() }
                         }
                     } else {
                         VStack(alignment:.leading,spacing:short ? 12 : 24) {
                             // The answer first (the month's darkest stretch), then the month it is ringed in: the
                             // nights you can still plan are not left under half a month already past.
-                            heading(park); windowPanel(park,shown); monthBar(park,shown)
-                            if typeSize.isAccessibilitySize { list(park,data) } else { months(park,data,others:pages.others,scale:wide && width>=640 ? 1.3 : 1) }
-                            LongViewLink(park:park); legend(shown,apartSaid:apartSaid)
+                            heading(park).ownType(); windowPanel(park,shown).ownType(); monthBar(park,shown).ownType()
+                            if typeSize.isAccessibilitySize { list(park,data).ownType() } else { months(park,data,others:pages.others,scale:wide && width>=640 ? 1.3 : 1).ownType() }
+                            LongViewLink(park:park); legend(shown,apartSaid:apartSaid).ownType()
                         }
                     }
                 }.padding(.horizontal,NyxMetrics.pagePadding).padding(.top,beside ? 8 : short ? 16 : NyxMetrics.pagePadding).padding(.bottom,NyxMetrics.pagePadding).clipped().readableColumn(measure)
@@ -355,6 +357,10 @@ struct CalendarView: View {
             .safeAreaBar(edge:.top,spacing:0) { if let bar { bar.readableColumn(measure) } }
             .measuringWidth($width)
             .foldSource()
+    }
+    /// The breakdown beside the month, and what the month asks for as the park, the page or the window changes.
+    private func keeping(_ page:AnyView)->some View {
+        page
             .inspector(isPresented:Binding(get:{ inspector },set:{ inspector=$0 })) {
                 // The page in view, so a keyboard step across a month's edge shows its night while the page
                 // slides. Only that one night is worked out here, not its month.
@@ -407,6 +413,10 @@ struct CalendarView: View {
             // One tick for each month that settles, never for a slide that springs back.
             .sensoryFeedback(.selection,trigger:monthOffset)
             .sensoryFeedback(.impact(weight:.light),trigger:ringsLit)
+    }
+    /// The links that turn the month or close its night, and the pages, sheets and alert that open over it.
+    private func opening(_ page:AnyView)->some View {
+        page
             .onChange(of:commands?.calendarRequest,initial:true) { _,request in if let request { show(request) } }
             // A link to Tonight followed from a page in the night sheet (an essay's "Tonight's darkest place"):
             // the sheet closes so Tonight is seen, unless something else stands above it (a journal draft).
@@ -597,9 +607,9 @@ struct CalendarView: View {
     /// One of the pager's three pages: the month at `offset`, a neighbour ready to draw, or its skeleton.
     private func pagerPage(_ park:Park,_ data:Month,others:[Int:Month],offset:Int,scale:Double,weeks:Int,width:Double)->some View {
         Group {
-            if offset==monthOffset { grid(park,data,scale:scale,current:true,weeks:weeks) }
-            else if let page=others[offset] { grid(park,page,scale:scale,current:false,weeks:weeks) }
-            else { skeleton(park,scale:scale,weeks:weeks) }
+            if offset==monthOffset { grid(park,data,scale:scale,current:true,weeks:weeks).ownType() }
+            else if let page=others[offset] { grid(park,page,scale:scale,current:false,weeks:weeks).ownType() }
+            else { skeleton(park,scale:scale,weeks:weeks).ownType() }
         }
         // Its own height, measured with its month (a slot keeps its height when its month changes).
         .fixedSize(horizontal:false,vertical:true)

@@ -140,13 +140,13 @@ struct TonightView: View {
                     // The two columns meet at iPhone Duo's fold on its inner display, half open or flat.
                     FoldColumns(narrow:.trailing,narrowMax:500,spacing:NyxMetrics.columnGap) {
                         // On a fold the week's grid stays in the first column, so no night sits on the crease.
-                        VStack(spacing:26) { GoingPanel(hero:night); hero(night,others:Array(shown.dropFirst()),offset:offset,ready:ready); if offset==0 { farther(than:park,shortlist:widerList) }; darkArea(all); ahead(night.park,held:offset>0 ? night.id : nil); if folded { weekAcross } }.frame(maxWidth:.infinity)
-                        VStack(alignment:.leading,spacing:22) { StartingPointPanel(rule:false,askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID); more(shown,offset:offset); fromHome(hero:park,darker:shownDarker(night,offset:offset)); LookingBackPanel(); extras(hero:park) }.frame(maxWidth:.infinity,alignment:.leading)
+                        VStack(spacing:26) { GoingPanel(hero:night); hero(night,others:Array(shown.dropFirst()),offset:offset,ready:ready).ownType(); if offset==0 { farther(than:park,shortlist:widerList).ownType() }; darkArea(all).ownType(); ahead(night.park,held:offset>0 ? night.id : nil).ownType(); if folded { weekAcross.ownType() } }.frame(maxWidth:.infinity)
+                        VStack(alignment:.leading,spacing:22) { StartingPointPanel(rule:false,askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID); more(shown,offset:offset).ownType(); fromHome(hero:park,darker:shownDarker(night,offset:offset)).ownType(); LookingBackPanel(); extras(hero:park).ownType() }.frame(maxWidth:.infinity,alignment:.leading)
                     }
                     // Where, then when: the week at every park in reach fills the window's lower half.
-                    if !folded { weekAcross }
+                    if !folded { weekAcross.ownType() }
                 }.padding(NyxMetrics.pagePadding).readableColumn(WideLayout.twoColumnMaximum)
-                }
+                }.ownType()
             } else {
                 VStack(alignment:.leading,spacing:22) {
                     if !model.startChosen { firstRun }
@@ -154,23 +154,23 @@ struct TonightView: View {
                     // At accessibility sizes it follows the answer, so the score stays on the first screen.
                     if !loading, !typeSize.isAccessibilitySize { GoingPanel(hero:shown.first) }
                     if loading { ConstellationLoader().frame(maxWidth:.infinity) }
-                    else if empty { CalmState(symbol:"moon.stars",title:"A little farther from here",message:emptyMessage);farther(than:nil,shortlist:widerList);darkArea(all);StartingPointPanel(askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID);fromHome(hero:nil) }
+                    else if empty { CalmState(symbol:"moon.stars",title:"A little farther from here",message:emptyMessage);farther(than:nil,shortlist:widerList).ownType();darkArea(all).ownType();StartingPointPanel(askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID);fromHome(hero:nil).ownType() }
                     else if let park=best.first, let night=shown.first {
-                        hero(night,others:Array(shown.dropFirst()),offset:offset,ready:ready)
+                        hero(night,others:Array(shown.dropFirst()),offset:offset,ready:ready).ownType()
                         if typeSize.isAccessibilitySize { GoingPanel(hero:night) }
                         // "Darker within …" is weighed from tonight, so it waits while the dial holds a later night.
-                        if offset==0 { farther(than:park,shortlist:widerList) }
-                        darkArea(all)
+                        if offset==0 { farther(than:park,shortlist:widerList).ownType() }
+                        darkArea(all).ownType()
                         // The answer, then the alternatives; then where "within reach" is measured from.
-                        more(shown,offset:offset)
+                        more(shown,offset:offset).ownType()
                         StartingPointPanel(heading:best.count>1,askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID)
-                        fromHome(hero:park,darker:shownDarker(night,offset:offset))
+                        fromHome(hero:park,darker:shownDarker(night,offset:offset)).ownType()
                         LookingBackPanel()
                     }
-                    extras(hero:best.first)
+                    extras(hero:best.first).ownType()
                 }
                 // Less sky above the answer in landscape, where the first screen's height is the dial's.
-                .padding(.horizontal,NyxMetrics.pagePadding).padding(.bottom,NyxMetrics.pagePadding).padding(.top,verticalSizeClass == .compact ? 8 : NyxMetrics.pagePadding).readableColumn().coordinateSpace(.named(Self.pageSpace))
+                .padding(.horizontal,NyxMetrics.pagePadding).padding(.bottom,NyxMetrics.pagePadding).padding(.top,verticalSizeClass == .compact ? 8 : NyxMetrics.pagePadding).readableColumn().coordinateSpace(.named(Self.pageSpace)).ownType()
             }
         }.scrollPosition($pageScroll).scrollDisabled(scrubbing).onPreferenceChange(RiverScrubbingKey.self) { scrubbing=$0 }
         // The height between the bars: `containerSize` already leaves their insets out (iOS 26 and 27); taking
@@ -194,6 +194,8 @@ struct TonightView: View {
         .defaultScrollAnchor(DebugScenario.number("-nyx-scroll").map { UnitPoint(x:0.5,y:$0) } ?? (DebugScenario.isEnabled("bottom") ? .bottom : .top))
         .onChange(of:toStart) { withAnimation(reduceMotion ? nil : NyxMotion.spring) { proxy.scrollTo(Self.startID,anchor:.center) } }
         }
+        // The page, then what follows the dial, then what opens over it and keeps it current: each a type of its own.
+        .ownType()
         // ⌘← ⌘→ move the river beside the answer on a wide iPad, else the dial's night.
         .nightKeys(enabled:!empty && (wide || ready)) { delta in if wide { stepRiver(delta) } else { stepDial(delta) } }
         // The sky is the dial's night once a finger lets go of it (`skyNight`).
@@ -230,6 +232,7 @@ struct TonightView: View {
                 let night=route.offset==0 ? nil : TonightScrub.evening(route.park,tonight:model.tonight(route.park),offset:route.offset)
                 ParkDetailView(park:route.park,initialDate:night).modifier(ParkTransition(sourceID:route.source,namespace:zoom)).onAppear { ReviewPrompt.noteNightViewed(score:model.night(route.park,on:night).score.value) }
             }
+            .ownType()
             .modifier(StartingPointSheets(choosing:$chooseHome,explaining:$explainLocation))
             .parkSaveAlert(isPresented:$saveFailed,journalUnavailable:model.journalUnavailable)
             // Keyed on the places in reach, not the raw fix: a location that moves a few metres, or a
@@ -277,6 +280,7 @@ struct TonightView: View {
             .onChange(of:loading || whole == nil ? nil : TonightPickKey(id:model.startChosen && !empty ? best.first?.id : nil,night:model.today),initial:true) { _,key in
                 if let key, DebugScenario.screen == nil { model.tonightPickID=key.id }
             }
+            .ownType()
             // Back from the background: where you are may have changed, and so may the sky.
             .onChange(of:scenePhase) { _,phase in
                 guard phase == .active, DebugScenario.screen == nil else { return }
@@ -599,7 +603,7 @@ struct TonightView: View {
                     case .after: EmptyView()
                     }
                     // Its column's width and its ring's side, for the glyphs either side of the ring.
-                    dial(night,basis:night.noForecastSentence,range:range,offset:offset,ready:ready,beside:true,closure:0).frame(maxWidth:.infinity)
+                    dial(night,basis:night.noForecastSentence,range:range,offset:offset,ready:ready,beside:true,closure:0).ownType().frame(maxWidth:.infinity)
                         .onGeometryChange(for:Double.self) { $0.size.width } action:{ besideFit.side=$0 }
                         .onPreferenceChange(GaugeRingSideKey.self) { besideFit.ring=$0 }
                         .accessibilitySortPriority(3)
@@ -621,12 +625,12 @@ struct TonightView: View {
                         .layoutValue(key:BesideDial.Row.self,value:BesideDial.twin)
                     }
                 }
-                .accessibilityElement(children:.contain)
+                .accessibilityElement(children:.contain).ownType()
                 if fit.context != .whole { context }
             } else {
                 if !large { context }
                 pill
-                dial(night,basis:night.noForecastSentence,range:range,offset:offset,ready:ready,beside:false,closure:underScore.isEmpty ? 0 : heroFit.closure)
+                dial(night,basis:night.noForecastSentence,range:range,offset:offset,ready:ready,beside:false,closure:underScore.isEmpty ? 0 : heroFit.closure).ownType()
                 accessLines
                 // Switch Control and "prefers action slider alternative": the nights a button at a time.
                 if ready && access.preferSteps { dialSteps(offset) }
@@ -635,12 +639,12 @@ struct TonightView: View {
                 if large { context }
             }
             // The rest in the park page's order (`NightNotes`), the alerts in Tonight's own words.
-            NightNotes(night:night,isTonight:!later,range:range) { alerts(park,closure:closure,stale:stale) }
+            NightNotes(night:night,isTonight:!later,range:range) { alerts(park,closure:closure,stale:stale).ownType() }
             // "Darker on…", an eclipse or shower ahead, and field mode are tonight's: weighed against tonight
             // and said from it, they would contradict a later night on the dial, so they wait for its return.
             if !later {
-                nudge(park:park,tonight:night,listed:Set(others.map(\.park.id)))
-                fieldOffer(best:park)
+                nudge(park:park,tonight:night,listed:Set(others.map(\.park.id))).ownType()
+                fieldOffer(best:park).ownType()
             }
         }.frame(maxWidth:.infinity)
         // What `pillBeside` weighs is measured as it would stand stacked, at the hero's whole width, in either
@@ -1013,10 +1017,10 @@ struct TonightView: View {
         return Group {
             if let broken {
                 ViewThatFits(in:.horizontal) {
-                    capsuleLink(Text(text),destination:destination,icon:mark)
-                    capsuleLink(Text(broken).accessibilityLabel(text),rounded:true,destination:destination,icon:mark)
+                    capsuleLink(Text(text),destination:destination,icon:mark).ownType()
+                    capsuleLink(Text(broken).accessibilityLabel(text),rounded:true,destination:destination,icon:mark).ownType()
                 }
-            } else { capsuleLink(Text(text).accessibilityLabel(spoken ?? text),destination:destination,icon:mark) }
+            } else { capsuleLink(Text(text).accessibilityLabel(spoken ?? text),destination:destination,icon:mark).ownType() }
         }.padding(.top,4)
         .accessibilityHint(hint)
     }

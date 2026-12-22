@@ -207,6 +207,9 @@ targets:
       # `MoonNow` (the Moon widget's phase, rise and set), shared with the watch's Moon complication.
       - path: Nyx/Services/Watch/WristSky.swift
         group: Shared
+      # A large part of a view keeps its type to itself (`ownType`): a widget's main thread has 1 MB of stack.
+      - path: Nyx/DesignSystem/Layout/OwnType.swift
+        group: Shared
       - path: Nyx/Services/Watch/WatchContext.swift
         group: Shared
       - path: Nyx/Services/Scoring/NightPlanner.swift
@@ -308,6 +311,9 @@ targets:
       - path: Nyx/DesignSystem/Moon/MoonSymbol.swift
         group: Shared
       - path: Nyx/Services/Watch/WristSky.swift
+        group: Shared
+      # A large part of a view keeps its type to itself (`ownType`): the watch's main thread has 1 MB of stack.
+      - path: Nyx/DesignSystem/Layout/OwnType.swift
         group: Shared
       - path: Nyx/DesignSystem/Theme/NyxTheme.swift
         group: Shared
@@ -432,6 +438,9 @@ targets:
       - path: Nyx/DesignSystem/Moon/MoonSymbol.swift
         group: Shared
       - path: Nyx/Services/Watch/WristSky.swift
+        group: Shared
+      # A large part of a view keeps its type to itself (`ownType`): the watch's main thread has 1 MB of stack.
+      - path: Nyx/DesignSystem/Layout/OwnType.swift
         group: Shared
       # Night vision on the face (`NightLook`), without the app's views and sky in NyxTheme.swift.
       - path: Nyx/DesignSystem/Theme/NightLook.swift
@@ -726,6 +735,9 @@ targets:
     platform: watchOS
     sources:
       - path: NyxWatchTests
+      # How deep each view's type nests, measured the same way on the iPhone and the watch.
+      - path: NyxTests/Support/ViewTypes.swift
+        group: Shared
     dependencies:
       - target: NyxWatch
     settings:

@@ -374,7 +374,7 @@ struct WatchComplicationView: View {
                 } else if entry.access.isEmpty, let note = extraNotes.first {
                     FitsFrom(0.75) { Text(note.short) }.font(.caption2).hidden().frame(height: 0)
                 }
-                lines(night).frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+                lines(night).ownType().frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -436,8 +436,9 @@ struct WatchComplicationView: View {
     }
     /// `name: false` leaves out the park's name, only for a closure or danger alert that is otherwise cut (`alertSteps`).
     /// `alertPoint`: a closure or danger alert set at that size, whole, or cut at `accessLines` lines.
+    /// Its type is its own (`ownType`): the card holds up to thirteen of these, one `ViewThatFits` inside another.
     private func column(_ night: Night, band: Bool = true, name: Bool = true, access: [AccessLine] = [], accessLines: Int? = nil, alertPoint: CGFloat? = nil, notes: [FaceNote] = [],
-                        shortClosing: Bool = false, tight: CGFloat? = nil, showsNext: Bool = false) -> some View {
+                        shortClosing: Bool = false, tight: CGFloat? = nil, showsNext: Bool = false) -> AnyView {
         // `tight`: three lines on the lowest card, a 40 mm watch's, about 49 points high inside its margins: the name at the
         // size of the lines under it, and the lines that much closer.
         VStack(alignment: .leading, spacing: -(tight ?? 0)) {
@@ -465,7 +466,7 @@ struct WatchComplicationView: View {
                 }
             }
         }
-        .font(.caption2).frame(maxWidth: .infinity, alignment: .leading)
+        .font(.caption2).frame(maxWidth: .infinity, alignment: .leading).ownType()
     }
     /// A line about getting in other than the nightly closing: its mark in the line, so the words below it have the whole
     /// width, and a Park Service alert's words set as English (`Text(access:)`).
