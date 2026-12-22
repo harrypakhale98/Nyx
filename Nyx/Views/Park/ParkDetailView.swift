@@ -123,20 +123,20 @@ struct ParkDetailView: View {
                     // other wide page's; across a fold each keeps its full padding off the crease.
                     let inner=folded == nil ? NyxMetrics.columnGap/2 : 24
                     HStack(alignment:.top,spacing:folded?.gap ?? 0) {
-                        ScrollView { VStack(spacing:26) { tonightChapter(proxy) }.padding([.vertical,.leading],NyxMetrics.pagePadding).padding(.trailing,inner) }
+                        ScrollView { VStack(spacing:26) { tonightChapter(proxy).ownType() }.padding([.vertical,.leading],NyxMetrics.pagePadding).padding(.trailing,inner) }
                             .contentMargins(.leading,side,for:.scrollContent)
                             .scrollDisabled(scrubbing || holdingArc).restsDecorationWhileScrolling().frame(width:folded?.leading ?? WideLayout.leadingWidth(width)+side)
                         // The sky arc lives here, so its held finger holds this column still too.
-                        ScrollView { VStack(spacing:26) { skyChapter; placeChapter }.padding([.vertical,.trailing],NyxMetrics.pagePadding).padding(.leading,inner) }
+                        ScrollView { VStack(spacing:26) { skyChapter.ownType(); placeChapter.ownType() }.padding([.vertical,.trailing],NyxMetrics.pagePadding).padding(.leading,inner) }
                             .contentMargins(.trailing,side,for:.scrollContent)
                             .scrollDisabled(scrubbing || holdingArc).restsDecorationWhileScrolling()
                     }
                 } else {
                     ScrollView {
                         VStack(spacing:26) {
-                            tonightChapter(proxy).modifier(ChapterTop(chapter:.tonight,report:report))
-                            skyChapter.modifier(ChapterTop(chapter:.sky,report:report))
-                            placeChapter.modifier(ChapterTop(chapter:.place,report:report))
+                            tonightChapter(proxy).ownType().modifier(ChapterTop(chapter:.tonight,report:report))
+                            skyChapter.ownType().modifier(ChapterTop(chapter:.sky,report:report))
+                            placeChapter.ownType().modifier(ChapterTop(chapter:.place,report:report))
                         }
                         // Under the pinned index the page's own top margin is half, so the score sits higher.
                         .padding(.horizontal,NyxMetrics.pagePadding).padding(.bottom,NyxMetrics.pagePadding).padding(.top,showsIndex ? 12 : NyxMetrics.pagePadding).readableColumn()
@@ -202,6 +202,8 @@ struct ParkDetailView: View {
                 withAnimation(reduceMotion ? nil : NyxMotion.spring) { proxy.scrollTo("whatsup",anchor:.top) }
             }
         }
+        // The page keeps its type to itself, as its chapters do: together they ran a test build out of stack.
+        .ownType()
         // A page opened in the first moments of a slow launch (a link, a restored window) waits for
         // the offline caches with the loader over its own sky, never a score they would change.
         .scoreGate(background:false)

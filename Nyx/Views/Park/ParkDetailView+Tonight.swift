@@ -5,8 +5,8 @@ extension ParkDetailView {
     // MARK: Tonight
 
     @ViewBuilder func tonightChapter(_ proxy:ScrollViewProxy)->some View {
-        hero(proxy)
-        river
+        hero(proxy).ownType()
+        river.ownType()
         alerts
     }
     /// The park's state and Dark Sky status: the eyebrow carries data, not a slogan. A saved spot:
@@ -31,15 +31,15 @@ extension ParkDetailView {
                 Text(park.dayLabel(night.id)).font(.subheadline).foregroundStyle(palette.muted)
                 if large && underName { Eyebrow(text:"\(eyebrow)",meta:true).multilineTextAlignment(align).padding(.top,2) }
             }
-            gauge(range:range)
+            gauge(range:range).ownType()
             // Every line about getting in, in the order every device keeps; a danger alert leads the park's alerts below.
             ForEach(AccessLine.lines(park,closure:model.closure(park),danger:model.danger(park)).underScore,id:\.self) { line in
                 if case .closure(let closure)=line { closureLine(closure,proxy) } else { AccessLabel(line:line,prominence:.hero) }
             }
-            NightNotes(night:night,isTonight:isTonight,range:range,align:align,typicalClouds:true,partialWindowsOnly:false) { alertsLine(proxy) }
+            NightNotes(night:night,isTonight:isTonight,range:range,align:align,typicalClouds:true,partialWindowsOnly:false) { alertsLine(proxy).ownType() }
             if large && !underName { Eyebrow(text:"\(eyebrow)",meta:true).multilineTextAlignment(align) }
-            darkerCapsule
-            commit.padding(.top,4)
+            darkerCapsule.ownType()
+            commit.ownType().padding(.top,4)
             ScoreReadout(score:night.score,agreement:outlook?.agreement,isTonight:isTonight,basisSaid:true) { showBreakdown() }.padding(.top,typeSize.isAccessibilitySize ? 8 : 18)
                 // Held with the dial (the zoom in, a forecast still loading), so its parts fill as it counts.
                 .environment(\.nyxRevealHeld,heroHeld)
