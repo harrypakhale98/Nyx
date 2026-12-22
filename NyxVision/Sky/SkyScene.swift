@@ -32,9 +32,23 @@ import UIKit
     private let sun = ModelEntity()
     private var planets: [String: ModelEntity] = [:]
     /// The galactic core's glow: a generous tap target with no feedback of its own (its label,
-    /// closer to the eye, carries the hover effect and the accessibility element).
+    /// closer to the eye, carries the hover effect and, until the core is chosen, the accessibility element).
     private let coreTarget = Entity()
     private let coreLabel = Entity()
+    /// The night's meteor shower's radiant: a faint burst of rays round an empty centre, as the iPhone's panorama
+    /// draws it, so it is never taken for a star. Its name hangs under it, as the core's does.
+    private let radiantMark = ModelEntity()
+    private let radiantLabel = Entity()
+    /// The shower's meteors (`MeteorSky`): a few streaks used again and again, moved by the sky's own frames.
+    private var meteors: [ModelEntity] = []
+    private var burstTexture: TextureResource?, streakTexture: TextureResource?
+    /// What is falling now: the schedule, where the radiant stands and the light the meteors have; nil with none to draw.
+    private var meteorSky: (sky: MeteorSky, radiant: SIMD3<Double>, light: Double, color: SIMD3<Double>)?
+    /// Drawn once and left, in place of falling: Reduce Motion, or flashing lights dimmed.
+    private var meteorsStill = false
+    /// The meteors' own clock, in seconds of frames drawn, and which meteor each streak was last lit for.
+    private var meteorTime = 0.0
+    private var meteorLit: [Int: Int] = [:]
     private let card = Entity()
     private var compass: [Entity] = []
     private let plaque = Entity()
@@ -88,6 +102,8 @@ import UIKit
     private var moonKey = ""
     private var domePark = ""
     private var ridgePark = ""
+    /// The skyline as drawn, the higher of its two ranges every half degree from north.
+    private var landHeights: [Double] = []
     private var labelKeys: [ObjectIdentifier: String] = [:]
     /// When each label was last rendered, for `throttle`.
     private var labelDrawn: [ObjectIdentifier: Date] = [:]
@@ -107,7 +123,7 @@ import UIKit
         if let look = VisionDebug.look { eye.orientation = simd_quatf(angle: look.pitch*Float.pi/180, axis: [1, 0, 0])*simd_quatf(angle: -look.yaw*Float.pi/180, axis: [0, 1, 0]) }
         root.addChild(eye)
         eye.addChild(ground)
-        for child in [dome, celestial, farRidge, nearRidge, clouds, moonAureole, moonHalo, moonShadow, moon, sun, coreTarget, coreLabel, card, plaque] as [Entity] { eye.addChild(child) }
+        for child in [dome, celestial, farRidge, nearRidge, clouds, moonAureole, moonHalo, moonShadow, moon, sun, coreTarget, coreLabel, radiantMark, radiantLabel, card, plaque] as [Entity] { eye.addChild(child) }
     }
 
     /// Builds the meshes and textures. Async because the additive program compiles off the main thread.
@@ -126,6 +142,8 @@ import UIKit
         if let image = Self.starAtlasImage() { starTexture = try? await TextureResource(image: image, options: .init(semantic: .color)) }
         if let image = SkyTextures.glow(color: SIMD3(1, 1, 1)) { glowTexture = try? await TextureResource(image: image, options: .init(semantic: .color)) }
         if let image = SkyTextures.aureole() { aureoleTexture = try? await TextureResource(image: image, options: .init(semantic: .color)) }
+        if let image = SkyTextures.burst() { burstTexture = try? await TextureResource(image: image, options: .init(semantic: .color)) }
+        if let image = SkyTextures.streak() { streakTexture = try? await TextureResource(image: image, options: .init(semantic: .color)) }
         if let image = SkyTextures.disc() { discTexture = try? await TextureResource(image: image, options: .init(semantic: .color)) }
 
         let catalogue = Self.catalogue()
@@ -168,6 +186,9 @@ import UIKit
         coreTarget.name = "body:core"
         coreTarget.components.set(CollisionComponent(shapes: [.generateSphere(radius: 1.6)]))
         coreTarget.components.set(InputTargetComponent())
+        radiantMark.model = ModelComponent(mesh: quad, materials: [])
+        radiantMark.name = "body:radiant"
+        Self.makeTappable(radiantMark, radius: 0.6)
         for _ in 0..<4 { let label = Entity(); eye.addChild(label); compass.append(label) }
         buildLore(catalogue)
         buildGrab()
@@ -229,7 +250,7 @@ import UIKit
     /// `moving`: the clock is sweeping or following a hand, so a name card's changing words are
     /// redrawn a few times a second rather than at every degree (the last moment always is).
     func update(plan: NightPlan, moment: SkyMoment, cloud: Double? = nil, palette: VisionPalette, typeSize: DynamicTypeSize, selected: String?,
-                constellations: Bool = true, reduceMotion: Bool = false, moving: Bool = false) {
+                constellations: Bool = true, reduceMotion: Bool = false, dimFlashing: Bool = false, moving: Bool = false) {
         apply(palette: palette)
         let park = plan.park, facing = SkyDome.facing(for: park)
         let m = moment.rotation
@@ -265,8 +286,10 @@ import UIKit
         if ridgePark != park.id {
             ridgePark = park.id
             let real = Horizon.Table.shared.main(park)?.horizon
+            landHeights = []
             for (entity, far) in [(farRidge, true), (nearRidge, false)] {
                 let heights = real.map { SkyTextures.skyline(real: $0, far: far) } ?? SkyTextures.skyline(seed: park.id, far: far)
+                landHeights = landHeights.isEmpty ? heights : zip(landHeights, heights).map { max($0, $1) }
                 if let mesh = try? Self.ridgeMesh(heights, facing: facing, radius: far ? Self.farRidgeRadius : Self.nearRidgeRadius) {
                     let materials = entity.model?.materials ?? []
                     entity.model = ModelComponent(mesh: mesh, materials: materials)
@@ -318,7 +341,10 @@ import UIKit
         let coreWashed = Self.coreWashedOut(moonUp: moment.moon.up, washed: washed)
         let coreTitle = coreWashed ? String(localized: "Milky Way core, washed out by the Moon") : moment.core.name
         coreTarget.isEnabled = coreShown
-        coreLabel.isEnabled = coreShown
+        // Its name card, once chosen, says the name in the same place; the glow then answers VoiceOver for the label.
+        let coreChosen = selected == "core"
+        coreLabel.isEnabled = coreShown && !coreChosen
+        if coreChosen { coreTarget.components.set(Self.access(coreTitle, moment.core.place)) } else { coreTarget.components.remove(AccessibilityComponent.self) }
         if coreShown {
             coreTarget.position = Self.point(moment.core.altitude, moment.core.azimuth, facing, Self.bodyRadius)
             let face = label(coreLabel, SkyLabel(title: coreTitle, detail: nil, style: .whisper, palette: palette, typeSize: typeSize),
@@ -334,13 +360,16 @@ import UIKit
                 face.components.set(Self.access(coreTitle, moment.core.place))
             }
         }
+        let meteorsDrawn = placeRadiant(plan: plan, moment: moment, facing: facing, palette: palette, typeSize: typeSize, selected: selected == "radiant", light: boost*(1-0.4*SkyDome.smooth(glare/0.7)), still: reduceMotion || dimFlashing, moving: moving)
         placeStars(moment: moment, facing: facing, palette: palette)
         placeLines(moment: moment, palette: palette, glare: glare, clouded: clouded, on: constellations, reduceMotion: reduceMotion)
         placeClouds(cloud, light: light, palette: palette, reduceMotion: reduceMotion)
         placeCompass(facing: facing, palette: palette, typeSize: typeSize)
         placeCard(selected: selected, moment: moment, plan: plan, facing: facing, palette: palette, typeSize: typeSize, coreWashed: coreWashed, moving: moving)
         let night = park.dayLabel(plan.sky.evening)
-        let plaqueText = Sentences.join([VisionModel.honesty(plan, inSky: true), String(localized: "Ahead of you is \(Compass.name(facing)) at the park, whichever way your room faces.", comment: "The sky is drawn as seen at the park, facing this compass direction (south, or north in the southern hemisphere), and is not turned to match the room around the person.")])
+        // How the meteors are drawn, wherever any are: said through a moving clock too, so the words do not come and go.
+        let meteorNote = meteorsDrawn ? MeteorSky.note(still: meteorsStill) : ""
+        let plaqueText = Sentences.join([VisionModel.honesty(plan, inSky: true), meteorNote, String(localized: "Ahead of you is \(Compass.name(facing)) at the park, whichever way your room faces.", comment: "The sky is drawn as seen at the park, facing this compass direction (south, or north in the southern hemisphere), and is not turned to match the room around the person.")])
         // Scaled by its distance from the eye, so it reads at the size it would at one metre.
         let plaquePosition: SIMD3<Float> = [0, -0.95, -1.9]
         label(plaque, SkyLabel(title: park.shortName, detail: plaqueText, style: .plaque, palette: palette, typeSize: typeSize),
@@ -415,6 +444,91 @@ import UIKit
             // Nothing happens on activate, so VoiceOver offers no action.
             entity.components.set(Self.access(Compass.name(point.1).capitalized, String(localized: "Compass point on the horizon"), activatable: false))
         }
+    }
+
+    /// The radiant's mark and name while it is up in a dark sky (`SkyMoment.shownRadiant`), and the meteors that
+    /// leave it. Behind a mountain, both stay out of sight, so no name stands on the land. `light`: what clouds and
+    /// the Moon leave. True where the sky holds meteors.
+    private func placeRadiant(plan: NightPlan, moment: SkyMoment, facing: Double, palette: VisionPalette, typeSize: DynamicTypeSize, selected: Bool, light: Double, still: Bool, moving: Bool) -> Bool {
+        guard let radiant = plan.radiant, let body = moment.shownRadiant else {
+            radiantMark.isEnabled = false; radiantLabel.isEnabled = false
+            fall(nil, still: still)
+            return false
+        }
+        let clear = body.altitude > land(toward: body.azimuth)
+        radiantMark.isEnabled = clear
+        // Its name card, once chosen, says the name in the same place.
+        radiantLabel.isEnabled = clear && !selected
+        if clear {
+            billboard(radiantMark, altitude: body.altitude, azimuth: body.azimuth, facing: facing, radius: Self.bodyRadius, degrees: 2.6)
+            // The mark is VoiceOver's element, there with the name card shown or not, and the words under it only its caption.
+            radiantMark.components.set(Self.access(body.name, Phrase.sentences([body.place]+radiant.words(spoken: true, sky: plan.sky, park: plan.park))))
+            // Never dimmed by clouds or the Moon: a mark on the sky, not a light in it.
+            tint(radiantMark, texture: burstTexture, level: palette.highContrast || palette.nightVision ? 1 : 0.7, color: Self.ink(palette))
+            let face = label(radiantLabel, SkyLabel(title: body.name, detail: nil, style: .whisper, palette: palette, typeSize: typeSize),
+                             key: "radiant\(body.name)\(palette.nightVision)", altitude: body.altitude-1.4, azimuth: body.azimuth, facing: facing, hangs: true)
+            if let face, face.name != "body:radiant" {
+                face.name = "body:radiant"
+                face.components.set(CollisionComponent(shapes: [.generateBox(size: [1, 1, 0.02])]))
+                face.components.set(InputTargetComponent())
+                face.components.set(HoverEffectComponent())
+            }
+        }
+        // While the clock runs, hours pass in a second and no meteor could be seen: they wait for it to rest.
+        let sky = MeteorSky(seed: "\(plan.park.id)-\(radiant.shower.shower.code)", rate: radiant.drawnRate(altitude: body.altitude))
+        fall(moving || sky.interval == nil ? nil : (sky, SkyDome.direction(altitude: body.altitude, azimuth: body.azimuth, facing: facing), light, palette.sky(SIMD3(0.9, 0.95, 1))), still: still)
+        return sky.interval != nil
+    }
+    /// How high the drawn skyline stands toward an azimuth, in degrees.
+    private func land(toward azimuth: Double) -> Double {
+        guard !landHeights.isEmpty else { return 0 }
+        return landHeights[max(0, min(landHeights.count-1, Int((azimuth/360*Double(landHeights.count-1)).rounded())))]
+    }
+    /// Sets what falls from here on. Nothing changes while the same meteors go on falling.
+    private func fall(_ wanted: (sky: MeteorSky, radiant: SIMD3<Double>, light: Double, color: SIMD3<Double>)?, still: Bool) {
+        if let wanted, let now = meteorSky, still == meteorsStill, wanted.sky == now.sky, wanted.radiant == now.radiant, wanted.light == now.light, wanted.color == now.color { return }
+        if wanted == nil, meteorSky == nil { meteorsStill = still; return }
+        meteorSky = wanted
+        meteorsStill = still
+        meteorLit = [:]
+        for meteor in meteors { meteor.isEnabled = false }
+        guard still, let wanted else { return }
+        for (i, meteor) in wanted.sky.still(from: wanted.radiant).enumerated() { draw(i, meteor.path, light: meteor.light*wanted.light, color: wanted.color) }
+    }
+    /// One frame of the falling meteors. Only those in flight are touched, at most two or three at the Geminids' best:
+    /// each is lit once and then only moved, so a frame costs a few transforms.
+    private func fallOn(_ seconds: TimeInterval) {
+        guard let falling = meteorSky, !meteorsStill else { return }
+        meteorTime += min(seconds, 0.1)
+        let now = falling.sky.falling(at: meteorTime, from: falling.radiant)
+        var lit: [Int: Int] = [:]
+        for (id, meteor, progress) in now {
+            // The streak it has, or one at rest.
+            let index = meteorLit.first { $0.value == id }?.key ?? (0...now.count+meteorLit.count).first { meteorLit[$0] == nil && lit[$0] == nil } ?? 0
+            lit[index] = id
+            draw(index, meteor.streak(at: progress), light: meteorLit[index] == id ? nil : meteor.light*falling.light, color: falling.color)
+        }
+        for index in meteorLit.keys where lit[index] == nil { meteors[index].isEnabled = false }
+        meteorLit = lit
+    }
+    /// Lays streak `index` along the sky, just inside the stars. `light` nil leaves it lit as it was.
+    private func draw(_ index: Int, _ streak: MeteorSky.Streak, light: Double?, color: SIMD3<Double>) {
+        while meteors.count <= index {
+            let entity = ModelEntity(mesh: Self.quad(), materials: [])
+            entity.isEnabled = false
+            // With the figures: over the stars, under the clouds.
+            Self.sort(entity, 2)
+            eye.addChild(entity)
+            meteors.append(entity)
+        }
+        let entity = meteors[index], radius = Double(Self.starRadius-1)
+        if let light { tint(entity, texture: streakTexture, level: light, color: color) }
+        let tail = streak.tail*radius, head = streak.head*radius, middle = (tail+head)/2, length = simd_length(head-tail)
+        guard length > 0.01 else { entity.scale = .zero; return }
+        let x = (head-tail)/length, z = -simd_normalize(middle), y = simd_cross(z, x)
+        entity.position = SIMD3<Float>(middle)
+        entity.orientation = simd_quatf(simd_float3x3(columns: (SIMD3<Float>(x), SIMD3<Float>(y), SIMD3<Float>(z))))
+        entity.scale = [Float(length), Float(2*radius*tan(0.11*Double.pi/180)), 1]
     }
 
     /// Where a catalogue star is at a moment: altitude and azimuth, degrees.
@@ -492,9 +606,10 @@ import UIKit
         paintClouds()
         cloudDrifting = !reduceMotion
     }
-    /// Moves the cloud deck on by one of the sky's frames, `seconds` long: smooth at the display's rate,
+    /// Moves the meteors and the cloud deck on by one of the sky's frames, `seconds` long: smooth at the display's rate,
     /// with no wake-ups of its own. A long gap (the space reopened) moves it no more than a tenth of a second would.
     func drift(_ seconds: TimeInterval) {
+        fallOn(seconds)
         guard cloudDrifting else { return }
         cloudYaw += Float(min(seconds, 0.1))*0.35*Float.pi/180
         clouds.orientation = simd_quatf(angle: cloudYaw, axis: [0, 1, 0])
@@ -535,16 +650,23 @@ import UIKit
             card.components.set(Self.access(star.name, detail, activatable: false))
             return
         }
-        let bodies = [moment.moon, moment.core] + moment.planets
+        let bodies = [moment.moon, moment.core] + moment.planets + (radiantMark.isEnabled ? [moment.shownRadiant].compactMap { $0 } : [])
         guard let selected, let body = bodies.first(where: { $0.id == selected }), body.up else { card.isEnabled = false; return }
         card.isEnabled = true
         var detail = body.place
         if body.kind == .planet { detail += " · " + WhatsUp.brightness(body.magnitude) }
         if body.kind == .moon { detail += " · " + plan.sky.moon.litText }
         if body.kind == .core { detail += " · " + (coreWashed ? String(localized: "washed out by moonlight") : String(localized: "the bright center of our galaxy")) }
+        var spoken = detail
+        if body.kind == .radiant, let radiant = plan.radiant {
+            // The rate and the best moment on lines of their own: they are the night's, the place the clock's. Short lines
+            // too, so the card stays in view at the largest text.
+            detail = ([detail]+radiant.words(spoken: false, sky: plan.sky, park: plan.park)).joined(separator: "\n")
+            spoken = Phrase.sentences([body.place]+radiant.words(spoken: true, sky: plan.sky, park: plan.park))
+        }
         label(card, SkyLabel(title: body.name, detail: detail, style: .card, palette: palette, typeSize: typeSize), key: "card\(body.id)\(detail)\(palette.nightVision)",
-              altitude: body.altitude-(body.kind == .moon ? 1.65 : 1.05), azimuth: body.azimuth, facing: facing, throttle: moving, hangs: true)
-        card.components.set(Self.access(body.name, detail, activatable: false))
+              altitude: body.altitude-(body.kind == .moon ? 1.65 : body.kind == .radiant ? 1.4 : 1.05), azimuth: body.azimuth, facing: facing, throttle: moving, hangs: true)
+        card.components.set(Self.access(body.name, spoken, activatable: false))
     }
 
     // MARK: Palette
@@ -843,6 +965,7 @@ import UIKit
         // "Jupiter 32° up in the southeast": one localized phrase, so a language can order it its own way.
         parts += moment.visiblePlanets.map { String(localized: "\($0.name) \($0.place)", comment: "A body in the sky and where it is: Jupiter 32° up in the southeast") }
         if moment.coreShown { parts.append(String(localized: "\(moment.core.name) \(moment.core.place)", comment: "A body in the sky and where it is: Jupiter 32° up in the southeast")) }
+        if let radiant = moment.shownRadiant { parts.append(String(localized: "\(radiant.name) \(radiant.place)", comment: "A body in the sky and where it is: Jupiter 32° up in the southeast")) }
         return Phrase.sentences(parts)
     }
     /// The hour's clouds as the window's written sky gives them (`NightPlan.cloudLine`), every hour: the

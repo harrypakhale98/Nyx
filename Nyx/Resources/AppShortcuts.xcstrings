@@ -106,9 +106,7 @@
             "state": "translated",
             "values": [
               "${applicationName}で${park}のいちばんよい夜を探して",
-              "${applicationName}で${park}のいちばんよい夜を教えて",
               "${applicationName}で${park}がいちばん暗い夜はいつ",
-              "${applicationName}で${park}のいちばん暗い夜を教えて",
               "${applicationName}で星を見るのにいちばんよい夜を探して",
               "${applicationName}で星空がいちばんよい夜を教えて"
             ]
@@ -165,7 +163,6 @@
             "values": [
               "${applicationName}で今夜をフォロー",
               "${applicationName}で今夜をフォローして",
-              "${applicationName}で${park}の今夜をフォロー",
               "${applicationName}で${park}の今夜をフォローして",
               "${applicationName}で今夜をロック画面に表示",
               "${applicationName}で今夜をロック画面に出して"
@@ -227,9 +224,7 @@
             "state": "translated",
             "values": [
               "${applicationName}で${park}のフィールドモードを開始",
-              "${applicationName}で${park}のフィールドモードを始めて",
               "${applicationName}で${park}で星空観察中",
-              "${applicationName}で${park}で星を見ています",
               "${applicationName}でフィールドモードを開始",
               "${applicationName}でフィールドモードを始めて",
               "${applicationName}で星空観察中",
@@ -284,7 +279,6 @@
             "values": [
               "${applicationName}で夜のフォローを停止",
               "${applicationName}で夜のフォローをやめて",
-              "${applicationName}で${park}のフォローを停止",
               "${applicationName}で${park}のフォローをやめて"
             ]
           }
@@ -392,9 +386,7 @@
             "state": "translated",
             "values": [
               "${applicationName}で${park}の暗さスコアを教えて",
-              "${applicationName}で${park}の暗さスコアは",
-              "${applicationName}で${park}の今夜の空を確認",
-              "${applicationName}で${park}の今夜の空を見せて"
+              "${applicationName}で${park}の今夜の空を確認"
             ]
           }
         }
@@ -450,8 +442,6 @@
               "${applicationName}で今夜の空に何が見える",
               "${applicationName}で今夜の空を教えて",
               "${applicationName}で${park}の今夜の空に何が見える",
-              "${applicationName}で${park}の今夜の空を教えて",
-              "${applicationName}で${park}で今夜何が見られる",
               "${applicationName}で${park}で今夜見えるものを教えて"
             ]
           }
@@ -508,9 +498,63 @@
               "${applicationName}で今夜はいつ暗くなる",
               "${applicationName}で今夜暗くなる時間を教えて",
               "${applicationName}で${park}はいつ暗くなる",
-              "${applicationName}で${park}が暗くなる時間を教えて",
-              "${applicationName}で${park}が完全に暗くなるのはいつ",
-              "${applicationName}で${park}の完全な暗さが始まる時間を教えて"
+              "${applicationName}で${park}が完全に暗くなるのはいつ"
+            ]
+          }
+        }
+      }
+    },
+    "Where should I watch the next meteor shower in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Wo sehe ich den nächsten Meteorstrom am besten laut ${applicationName}",
+              "Wann ist der nächste Meteorstrom laut ${applicationName}",
+              "Wo sehe ich die ${shower} am besten laut ${applicationName}",
+              "Wo sehe ich ${shower} am besten laut ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Where should I watch the next meteor shower in ${applicationName}",
+              "When is the next meteor shower in ${applicationName}",
+              "Where should I watch the ${shower} in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Dónde ver la próxima lluvia de meteoros según ${applicationName}",
+              "Cuándo es la próxima lluvia de meteoros según ${applicationName}",
+              "Dónde ver las ${shower} según ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Où observer la prochaine pluie de météores avec ${applicationName}",
+              "Quand est la prochaine pluie de météores dans ${applicationName}",
+              "Où observer les ${shower} avec ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}で次の流星群を見る場所を教えて",
+              "${applicationName}で次の流星群はいつ",
+              "${applicationName}で${shower}を見る場所を教えて"
             ]
           }
         }

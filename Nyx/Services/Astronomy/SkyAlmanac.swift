@@ -224,8 +224,10 @@ nonisolated struct SkyAlmanac: Sendable {
         var peaks: [String: String]?
         /// Activity profile steepness, ZHR ∝ 10^(−B·|Δλ|) (IMO). Most showers rise and fall over days.
         var profileB: Double?
-        /// Population index r. Default 2.5.
+        /// Population index r. Default 2.5 (`faintness`).
         var populationIndex: Double?
+        /// The population index the rate uses: how many times more meteors there are per magnitude fainter.
+        var faintness: Double { populationIndex ?? 2.5 }
         /// `peaks` parsed once when the table loads, by year (nil when not parsed): peak lookups run
         /// for every shower on every calendar night, and parsing ISO dates each time dominated them.
         var publishedPeaks: [Int: Date]?
@@ -235,6 +237,12 @@ nonisolated struct SkyAlmanac: Sendable {
         /// The published peak rate for the return that peaks in `year` (UT): that year's calendar's
         /// figure, else the newest (`zhr`). The Perseids read 100 for 2026 and 110 for 2027.
         func zhr(in year: Int) -> Double { zhrByYear?[String(year)] ?? zhr }
+        /// Where the radiant stands among the stars (radians) `days` after the peak, before it when negative: the
+        /// published place at the peak, moved on by its daily drift. The one place the rate is worked out from and
+        /// the immersive sky draws (`ShowerRadiant`).
+        func radiant(daysAfterPeak days: Double) -> (ra: Double, dec: Double) {
+            ((radiantRA + (driftRA ?? 0)*days)*SkyAlmanac.rad, (radiantDec + (driftDec ?? 0)*days)*SkyAlmanac.rad)
+        }
     }
     struct ShowerNight: Sendable, Equatable, Identifiable {
         var id: String { shower.code }
@@ -273,12 +281,11 @@ nonisolated struct SkyAlmanac: Sendable {
             let activity = { (date: Date) in pow(10, -(shower.profileB ?? 0.25)*abs(date.timeIntervalSince(peak))/86400*0.9856) }
             guard activity(mid) > 0.08 || isActive(shower, on: sky.evening, calendar: calendar) else { return nil }
             let days = peak.timeIntervalSince(mid)/86400
-            let ra = (shower.radiantRA + (shower.driftRA ?? 0)*(-days))*Self.rad
-            let dec = (shower.radiantDec + (shower.driftDec ?? 0)*(-days))*Self.rad
+            let (ra, dec) = shower.radiant(daysAfterPeak: -days)
             // ZHR is defined for a limiting magnitude of 6.5; darker skies are not credited beyond it,
             // so the guide never promises more than the published rate.
-            let limiting = min(6.5, Self.limitingMagnitude(bortle: bortle))
-            let r = shower.populationIndex ?? 2.5
+            let limiting = min(Self.darkestLimit, Self.limitingMagnitude(bortle: bortle))
+            let r = shower.faintness
             let zhr = shower.zhr(in: Self.year(of: peak))
             var best: Date?, bestRate = 0.0, bestAltitude = -90.0, bestMoonDown = false, bestActivity = activity(mid)
             if let start = sky.darkStart, let end = sky.darkEnd, end > start {
@@ -286,9 +293,8 @@ nonisolated struct SkyAlmanac: Sendable {
                     let altitude = engine.horizontal(date: date, park: park, ra: ra, dec: dec).altitude
                     guard altitude > 0 else { return }
                     let moonDown = engine.moonHidden(at: date, park: park, phase: sky.moon)
-                    // Moonlight costs up to about 1.5 magnitudes of faint meteors.
-                    let magnitude = moonDown ? limiting : limiting - 1.5*sky.moon.illumination
-                    let rate = zhr*activity(date)*sin(altitude*Self.rad)/pow(r, 6.5-magnitude)
+                    let magnitude = moonDown ? limiting : limiting - Self.moonMagnitudes(sky.moon)
+                    let rate = zhr*activity(date)*sin(altitude*Self.rad)/pow(r, Self.darkestLimit-magnitude)
                     if best == nil || rate > bestRate { best = date; bestRate = rate; bestAltitude = altitude; bestMoonDown = moonDown; bestActivity = activity(date) }
                 }
             }
@@ -303,6 +309,12 @@ nonisolated struct SkyAlmanac: Sendable {
     static func limitingMagnitude(bortle: Int) -> Double {
         [7.8, 7.3, 6.8, 6.3, 5.8, 5.3, 4.8, 4.4, 4.0][min(8, max(0, bortle-1))]
     }
+    /// The limiting magnitude the published rates (ZHR) are given for.
+    static let darkestLimit = 6.5
+    /// Magnitudes of faint meteors sky glow hides, counted from `darkestLimit`: none at Bortle 3 or darker.
+    static func glowMagnitudes(bortle: Int) -> Double { darkestLimit - min(darkestLimit, limitingMagnitude(bortle: bortle)) }
+    /// Magnitudes of faint meteors a Moon in the sky hides: up to about 1.5, at full.
+    static func moonMagnitudes(_ moon: MoonPhase) -> Double { 1.5*moon.illumination }
     private func isActive(_ shower: MeteorShower, on date: Date, calendar: Calendar) -> Bool {
         func key(_ text: String) -> Int? { let p = text.split(separator: "-").compactMap { Int($0) }; return p.count == 2 ? p[0]*100+p[1] : nil }
         guard let start = key(shower.start), let end = key(shower.end) else { return false }

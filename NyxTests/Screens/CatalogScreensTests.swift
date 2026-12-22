@@ -187,6 +187,29 @@ struct CatalogScreensTests {
         // A followed place resolves from the snapshot, as the widgets (with no catalogue) need.
         #expect(ParkLibrary.place("wd:Q10973", snapshot: snapshot)?.name == "Albanyà")
     }
+    /// Apple allows an app 1,000 App Shortcut phrases, every parameter's value counted: in each language, with as many places
+    /// abroad as Siri is ever offered.
+    @Test func siriPhrasesStayUnderApplesLimitInEveryLanguage() throws {
+        let abroad = try (0..<9).map { try Self.place("wd:Q90000\($0)", "Place \($0)", country: "ES", kind: "community", designated: true) }
+        let snapshot = SavedSkySnapshot(parks: abroad, forecasts: [:]), parks = try ParkData.load().count
+        let suggested = try ParkQuery.suggested(snapshot: snapshot).count
+        let offered = try PlaceOptions.places(snapshot: snapshot).count
+        #expect(suggested == parks+ParkQuery.placesAbroad && offered == parks+9)
+        struct Catalog: Decodable {
+            struct Entry: Decodable { struct Language: Decodable { struct Phrases: Decodable { let values: [String] }; let stringSet: Phrases? }; let localizations: [String: Language] }
+            let strings: [String: Entry]
+        }
+        let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        // Vision Pro carries the 63 parks alone; the watch's phrases name none.
+        for (file, places) in [("Nyx/Resources", suggested), ("NyxVision/Resources", parks)] {
+            let catalog = try JSONDecoder().decode(Catalog.self, from: Data(contentsOf: root.appending(path: "\(file)/AppShortcuts.xcstrings")))
+            for language in ["en", "de", "es", "fr", "ja"] {
+                let phrases = catalog.strings.values.flatMap { $0.localizations[language]?.stringSet?.values ?? [] }
+                let count = phrases.reduce(0) { $0+($1.contains("${park}") || $1.contains("${target}") ? places : $1.contains("${shower}") ? ShowerQuery.choices(at: .now).count : 1) }
+                #expect(phrases.count > 5 && count <= 1000, "\(file) \(language): \(count)")
+            }
+        }
+    }
     @Test func spotlightRemembersAtMostItsRoomAndKeepsFollowedPlaces() {
         let list = (0..<137).map { "wd:Q\($0)" }
         let (kept, evicted) = SpotlightIndexer.remembered(list, adding: "wd:Q999", followed: ["wd:Q0"], room: 137)

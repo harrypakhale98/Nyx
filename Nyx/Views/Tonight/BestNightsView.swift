@@ -21,13 +21,9 @@ struct BestNightsView: View {
     private var wide:Bool { WideLayout.columns(width:width,largeText:typeSize.isAccessibilitySize,compactHeight:short)==2 }
     /// Abroad or near a border, the world catalogue must arrive before "in reach" means anything
     /// (`PlanModel.awaitingWorld`); and caches the loader is about to replace are never ranked (Tonight waits for the same).
-    private var loading:Bool { DebugScenario.state=="loading" || model.cachesPending || model.awaitingWorld }
-    /// Ranked again when the places in reach, the radius, the night (`today` moves at each sunrise turnover) or the data change.
-    private var key:String {
-        guard !loading else { return "loading" }
-        let places=model.placesInReach().places
-        return "\(TonightReach.key(places))-\(Int(model.radiusMeters))-\(model.dataRevision)-\(Int(model.today.timeIntervalSince1970))"
-    }
+    private var loading:Bool { DebugScenario.state=="loading" || model.rankingKey == nil }
+    /// Ranked again when the places in reach, the radius, the night or the data change (`PlanModel.rankingKey`).
+    private var key:String { loading ? "loading" : model.rankingKey ?? "loading" }
     var body: some View {
         ScrollView {
             if wide {
@@ -52,7 +48,7 @@ struct BestNightsView: View {
         .background(NightBackground(seed:"best",park:ranking?.best?.park,night:ranking?.best?.id))
         .modifier(StartingPointSheets(choosing:$choosing,explaining:$explaining))
         .parkSaveAlert(isPresented:$saveFailed,journalUnavailable:model.journalUnavailable)
-        .task(id:key) { await rank(key) }
+        .task(id:key) { await rank(key); if !Task.isCancelled { await model.followShower() } }
         // Cached forecasts are enough to rank; a refresh that is already due arrives in the background.
         // Closures rank as well as show, so the parks' alerts are asked for here as on a park's page; a
         // capture reads the cached ones (`refreshParkUpdates` asks the network only when live).
@@ -77,7 +73,13 @@ struct BestNightsView: View {
     /// The best night in reach, or why there is none yet.
     @ViewBuilder private var answer:some View {
         if !loading, let ranking, let best=ranking.best {
-            BestNightHero(night:best,closure:ranking.closures[best.park.id],danger:model.danger(best.park)) { saveFailed=true }
+            // The next meteor shower, in a row of its own under the hero: where its place and night are the hero's, the row says only the shower.
+            let shower=model.showerInReach()?.plan, led=shower?.isLed(by:best) ?? false
+            VStack(alignment:.leading,spacing:20) {
+                BestNightHero(night:best,closure:ranking.closures[best.park.id],danger:model.danger(best.park),unchecked:model.uncheckedNote(best.park)) { saveFailed=true }
+                // Also with a shower close and nowhere good to see it: worth being told not to drive for. Quiet weeks say nothing.
+                if let shower, shower.state != .quiet { ShowerRowLink(plan:shower,row:shower.rows.first,led:led,unchecked:shower.rows.first.flatMap { $0.id == best.park.id ? nil : model.uncheckedNote($0.park) }) }
+            }
         } else if !loading, ranking != nil {
             CalmState(symbol:"moon.stars",title:"A little farther from here",message:"No parks or dark-sky places fall inside this radius. Widen it or choose a different starting point.")
         } else {
@@ -163,6 +165,9 @@ struct BestNightsView: View {
         let months=pool.map { model.nights($0,from:model.tonight($0),count:NightPlanner.horizon) }
         let closed=Dictionary(pool.compactMap { park in model.closure(park).map { (park.id,$0) } },uniquingKeysWith:{ first,_ in first })
         let result=BestNightsInReach.make(months,closures:closed,inReach:all.count)
+        // The shower's line arrives with the answer, never a moment later, moving the list under it.
+        await model.prepareShower()
+        guard !Task.isCancelled else { return }
         model.bestNightsKept=(key,result)
         // The first answer simply appears; a later one (a new radius or day) moves on the shared spring.
         withAnimation(reduceMotion || ranking == nil ? nil : NyxMotion.spring) { ranking=result }
@@ -176,6 +181,7 @@ struct BestNightsView: View {
 /// the best night (`BestNightsInReach.isRecommended`).
 struct BestNightHero: View {
     @Environment(\.nyx) private var palette
+    @Environment(\.parkInSheet) private var inSheet
     @MotionReduced private var reduceMotion: Bool
     /// The numeral, scaling with Dynamic Type but never past the screen.
     @ScaledMetric(relativeTo:.largeTitle) private var heroSize=96.0
@@ -183,29 +189,60 @@ struct BestNightHero: View {
     let closure: String?
     /// Where none stands, the park's danger alert (`PlanModel.danger`), in the closure's place.
     var danger: String?=nil
+    /// Why its closures are not known, where they are not (`PlanModel.uncheckedNote`).
+    var unchecked: String?=nil
     /// Why this night (the trip planner's reason), under the closure.
     var reason: String?=nil
+    /// The words over it, where the night is one to recommend. A meteor shower's page says "The night to go": its night may
+    /// score a little below the place's best (`ShowerPlan.Row.whyThisNight`).
+    var title: LocalizedStringKey="The best night"
+    /// What a meteor shower brings that night, a line each, in `ShowerPlan`'s words: the rate, the best moment and why
+    /// this night, on the shower's own page.
+    var meteors: [String]=[]
+    /// What VoiceOver says in place of `spoken`: the shower's page has the one sentence every device says (`Row.spoken`).
+    var spokenAs: String?=nil
     /// A save from the menu could not be stored.
     let failed: ()->Void
     var body: some View {
         let park=night.park
-        NavigationLink { ParkDetailView(park:park,initialDate:night.id).onAppear { ReviewPrompt.noteNightViewed(score:night.score.value) } } label:{
+        NavigationLink { ParkDetailView(park:park,initialDate:night.id).environment(\.parkInSheet,inSheet).onAppear { ReviewPrompt.noteNightViewed(score:night.score.value) } } label:{
             VStack(spacing:10) {
-                if BestNightsInReach.isRecommended(night) { Eyebrow(text:"The best night",meta:true) }
+                if BestNightsInReach.isRecommended(night) { Eyebrow(text:title,meta:true) }
                 Text(park.shortName).font(.system(.title,design:.serif)).multilineTextAlignment(.center).foregroundStyle(palette.ink)
-                    .accessibilityAddTraits(BestNightsInReach.isRecommended(night) ? [] : .isHeader)
                 Text(park.dayLabel(night.id)).font(.subheadline).foregroundStyle(palette.muted)
                 Text("\(night.score.value)").scoreNumeral(size:min(heroSize,150),accent:palette.accent)
                     .contentTransition(.counting(Double(night.score.value),reduced:reduceMotion))
                 Text(night.bandWithBasis).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center)
-                AccessLabels(lines:AccessLine.lines(park,closure:closure,danger:danger),prominence:.hero)
+                // A closure or danger alert stands at the score; that closures are not checked never parts the score from its meteors.
+                AccessLabels(lines:AccessLine.lines(park,closure:closure,danger:danger,unchecked:meteors.isEmpty ? unchecked : nil),prominence:.hero)
+                if !meteors.isEmpty {
+                    VStack(spacing:4) {
+                        ForEach(Array(meteors.enumerated()),id:\.offset) { index,line in
+                            Text(line).font(index==0 ? .body.weight(.medium) : .subheadline).foregroundStyle(index==0 ? palette.ink : palette.muted)
+                        }
+                    }.multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true)
+                    if closure == nil, danger == nil, let unchecked { AccessLabels(lines:[.unchecked(unchecked)],prominence:.hero) }
+                }
                 if let reason { Text(reason).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true) }
                 AccessNoteLabel(park:park,alignment:.center)
             }.frame(maxWidth:.infinity).contentShape(Rectangle())
         }.buttonStyle(.plain)
-        .accessibilityElement(children:.combine)
+        // One label of sentences: combined, the lines about getting in ended in ".," ("Park closes at night., Closure alert").
+        .accessibilityElement(children:.ignore)
+        .accessibilityLabel(spokenAs ?? Self.spoken(night,closure:closure,danger:danger,unchecked:unchecked,reason:reason))
+        .accessibilityAddTraits(BestNightsInReach.isRecommended(night) ? .isButton : [.isButton,.isHeader])
         .accessibilityHint("Opens that night at the park.")
         .parkRowActions(park,failed:failed)
+    }
+    /// What VoiceOver says for it, in the order it is drawn.
+    static func spoken(_ night:Night,closure:String?,danger:String?=nil,unchecked:String?=nil,reason:String?=nil)->String {
+        let park=night.park
+        var parts=BestNightsInReach.isRecommended(night) ? [String(localized:"The best night")] : []
+        parts+=[park.shortName,park.dayLabel(night.id),String(localized:"\(night.score.value), \(night.bandWithBasis)")]
+        parts+=AccessLine.lines(park,closure:closure,danger:danger,unchecked:unchecked).map(\.spoken)
+        if let reason { parts.append(reason) }
+        if let note=park.accessNote { parts.append(String(localized:"Getting there: \(note)")) }
+        return Phrase.sentences(parts)
     }
 }
 #Preview("The best night") {
@@ -215,6 +252,13 @@ struct BestNightHero: View {
 #Preview("The best night • a park that closes at night") {
     let m=PlanModel()
     if let p=m.park("whsa") { NavigationStack { BestNightHero(night:m.night(p),closure:nil) {}.padding(24) }.environment(m).background(.black).preferredColorScheme(.dark) }
+}
+#Preview("The best night • a meteor shower's too, closures not checked") {
+    let m=PlanModel()
+    if let p=m.home, let row=NightPlanner(forecasts:[:]).nextShower(among:[p],now:Date(timeIntervalSince1970:1_797_192_000))?.rows.first {
+        let plan=NightPlanner(forecasts:[:]).nextShower(among:[p],now:Date(timeIntervalSince1970:1_797_192_000))
+        NavigationStack { VStack(spacing:20) { BestNightHero(night:row.night,closure:nil,unchecked:MissingInput.unchecked(busy:false)) {}; if let plan { ShowerRowLink(plan:plan,row:row,led:true) } }.padding(24) }.environment(m).background(.black).preferredColorScheme(.dark)
+    }
 }
 #Preview("The best night • closure, reason, AX5") {
     let m=PlanModel()

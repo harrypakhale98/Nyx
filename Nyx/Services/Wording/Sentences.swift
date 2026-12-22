@@ -68,6 +68,8 @@ nonisolated enum Phrase {
     }
     /// A sentence given its closing full stop: "On your Lock Screen now, until dawn." / "…。"
     static func ended(_ sentence: String) -> String { String(localized: "\(sentence).") }
+    /// A clause that stands as a sentence of its own: "from 60 to 130 meteors an hour" opens with a capital.
+    static func opened(_ clause: String) -> String { clause.prefix(1).uppercased()+clause.dropFirst() }
     /// Names in a list, as the language writes one: "Arches, Bryce Canyon, and Zion"; "アーチーズ、ブライスキャニオン、ザイオン".
     static func list(_ names: [String]) -> String { names.formatted(.list(type: .and)) }
     /// The sentence without a closing full stop of its own, so a join never doubles it.
@@ -78,6 +80,15 @@ nonisolated enum Phrase {
         let kept=parts.filter { !$0.isEmpty }
         guard let first=kept.first else { return "" }
         return kept.dropFirst().reduce(first, pair)
+    }
+}
+
+/// Whose clock a place's times are on, said one way on every device.
+nonisolated enum ZoneNote {
+    /// "Times in Pacific Time." where the place's clock reads differently from this device's at `date`; "" where
+    /// it does not. The note every surface sets under place-local times, as a sentence.
+    static func sentence(_ park: Park, at date: Date, device: TimeZone = .current) -> String {
+        park.timeZone.secondsFromGMT(for: date) == device.secondsFromGMT(for: date) ? "" : Sentences.end(String(localized: "Times in \(park.timeZoneName)"))
     }
 }
 

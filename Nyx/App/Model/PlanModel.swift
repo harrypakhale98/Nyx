@@ -13,6 +13,9 @@ import Observation
     /// Plan's best nights with the key they were ranked for (`BestNightsView`), so a return to the
     /// page, or a switch between Plan's modes, shows them again without ranking every night again.
     @ObservationIgnored var bestNightsKept:(key:String,ranking:BestNightsInReach)?
+    /// The next meteor shower in reach, by the shower's code ("" for whichever comes next), with what it was worked
+    /// out for (`prepareShower`). Observed: Plan, Tonight, the calendar and the Shower page all wait for the one answer.
+    var showersKept:[String:ShowerInReach]=[:]
     /// Every place Nyx scores here: the catalogue, then the saved spots.
     var places: [Park] { parks+spots }
     /// The world catalogue (`catalog.json`): national parks worldwide and certified dark-sky places,

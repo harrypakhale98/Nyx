@@ -119,6 +119,127 @@ struct NightVisionFilter: ViewModifier {
 /// as broken words, so spaced labels set solid when Nyx speaks Japanese.
 nonisolated enum Lettering {
     static let spaced = !(Bundle.main.preferredLocalizations.first ?? "en").hasPrefix("ja")
+    /// A Park Service alert's own words (a closure, a danger alert) are its English in every language Nyx speaks:
+    /// set as English, so German or French line breaking never hyphenates them ("clo- / sed").
+    static let alertLanguage = Locale.Language(identifier: "en")
+}
+extension Text {
+    /// A Park Service alert's own words, set as English (`Lettering.alertLanguage`) on every surface that draws
+    /// them: the iPhone and iPad, the widgets and Live Activity, Siri's cards, the watch and its faces, Vision Pro.
+    /// Only those words: a heading, a mark or Nyx's own words beside them keep the reader's language.
+    init(alert words: String) {
+        self = Text(verbatim: words).typesettingLanguage(Lettering.alertLanguage)
+    }
+    /// A line about getting in (`AccessLine`) as drawn beside its mark: a closure's or danger alert's words set as
+    /// English, Nyx's own lines ("Park closes at night", "Closures not checked") in the reader's language.
+    init(access line: AccessLine) {
+        switch line {
+        case .closure, .danger: self.init(alert: line.text)
+        case .closesAtNight, .unchecked: self.init(verbatim: line.text)
+        }
+    }
+}
+/// Words never broken inside a word on a face: a place's name, its band, what its score rests on. `WholeWords`
+/// marks them, so a check can find them among the lines a face draws.
+nonisolated struct WholeWordsMark: TextAttribute { let words: String }
+/// Words set whole (a place's name, a band, what a score rests on). Each piece is joined inside (`joined`), so no line
+/// breaks or hyphenates it (German and French faces hyphenated "Gunni-son"). Where `refuses`, a layout too narrow for the
+/// widest piece reports itself taller than any face, so a `ViewThatFits` passes it by for one that keeps every word whole
+/// ("Joshu / a Tree" is never drawn). A face's last layout, which is drawn whatever its height, leaves `refuses` off; there,
+/// with `shrinks`, words whose widest piece is wider than the face at the reader's text size ("Hidakasanmyaku-",
+/// "Wolkenvorhersage") are set at the largest text size, down to extra small, where it fits on its line.
+/// `face` styles the words (the font, the ink), the same for the words and for each piece measured beside them.
+struct WholeWords<Face: View>: View {
+    private let words: String
+    private let refuses: Bool
+    private let shrinks: Bool
+    private let face: (Text) -> Face
+    init(_ words: String, refuses: Bool = true, shrinks: Bool = true, @ViewBuilder face: @escaping (Text) -> Face) {
+        (self.words, self.refuses, self.shrinks, self.face) = (words, refuses, shrinks, face)
+    }
+    private static var sizes: [DynamicTypeSize] { [.accessibility5, .xxxLarge, .xLarge, .large, .medium, .small, .xSmall] }
+    var body: some View {
+        let joined = WholeWordsLayout.joined(words)
+        let marked = Text(verbatim: joined).customAttribute(WholeWordsMark(words: joined))
+        if refuses {
+            measured(marked, measures: false)
+        } else if shrinks {
+            ViewThatFits(in: .horizontal) {
+                ForEach(Self.sizes, id: \.self) { size in measured(marked, measures: true).dynamicTypeSize(...size) }
+                face(marked)
+            }
+        } else {
+            face(marked)
+        }
+    }
+    private func measured(_ marked: Text, measures: Bool) -> some View {
+        WholeWordsLayout(measures: measures) {
+            face(marked)
+            // Each piece the line may not break inside, measured on one line and never drawn.
+            ForEach(Array(WholeWordsLayout.pieces(words).enumerated()), id: \.offset) { piece in
+                face(Text(verbatim: WholeWordsLayout.joined(piece.element))).lineLimit(1).fixedSize().hidden().accessibilityHidden(true)
+            }
+        }
+    }
+}
+/// The first subview is the words; the others, each piece they may not break inside, on one line. Offered less width
+/// than the widest piece, it answers with a height no face has (`refused`). `measures`: asked for its ideal width, it
+/// answers with its widest piece's, so a `ViewThatFits(in: .horizontal)` takes the first text size whose widest piece fits.
+nonisolated struct WholeWordsLayout: Layout {
+    static let refused = 100_000.0
+    var measures = false
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let words = subviews.first else { return .zero }
+        let widest = subviews.dropFirst().map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        if measures {
+            guard proposal.width == nil else { return words.sizeThatFits(proposal) }
+            return CGSize(width: widest, height: words.sizeThatFits(ProposedViewSize(width: widest, height: proposal.height)).height)
+        }
+        let size = words.sizeThatFits(proposal)
+        guard let width = proposal.width, width.isFinite else { return size }
+        return width + 0.01 < widest ? CGSize(width: width, height: Self.refused) : size
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+        for piece in subviews.dropFirst() { piece.place(at: bounds.origin, proposal: .zero) }
+    }
+    /// The pieces a line may break between, by Unicode's line-breaking rules ("Joshua", "Tree"; "Wrangell-", "St.",
+    /// "Elias"; each kanji and kana on its own), without their spaces. The rules alone, in every language: Japanese
+    /// dictionary breaking kept "Mounts-Palay-Palay-Mataas-Na-Gulod" one piece, where the text itself broke it anywhere.
+    static func pieces(_ words: String) -> [String] {
+        let pieces = ranges(words).map { (words as NSString).substring(with: $0).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        return pieces.isEmpty ? [words] : pieces
+    }
+    /// The word joiner (U+2060): no line breaks or hyphenates beside it, and it draws and says nothing.
+    static let joiner = "\u{2060}"
+    /// `words` with a word joiner between each two letters of a piece (`pieces`), so a line breaks only where the reader's
+    /// language breaks lines, never inside a word, hyphenated or not; spaces and the breaks between pieces stay as they are.
+    static func joined(_ words: String) -> String {
+        let text = words as NSString
+        var out = "", at = 0
+        for range in ranges(words) {
+            if range.location > at { out += text.substring(with: NSRange(location: at, length: range.location - at)) }
+            var last: Character?
+            for character in text.substring(with: range) {
+                if let last, !last.isWhitespace, !character.isWhitespace { out += joiner }
+                out.append(character)
+                last = character
+            }
+            at = range.location + range.length
+        }
+        if at < text.length { out += text.substring(from: at) }
+        return out
+    }
+    private static func ranges(_ words: String) -> [NSRange] {
+        let length = (words as NSString).length
+        let tokenizer = CFStringTokenizerCreate(nil, words as CFString, CFRange(location: 0, length: length), kCFStringTokenizerUnitLineBreak, Locale(identifier: "en_US_POSIX") as CFLocale)
+        var ranges: [NSRange] = []
+        while CFStringTokenizerAdvanceToNextToken(tokenizer).rawValue != 0 {
+            let range = CFStringTokenizerGetCurrentTokenRange(tokenizer)
+            ranges.append(NSRange(location: range.location, length: range.length))
+        }
+        return ranges
+    }
 }
 /// The Darkness Score's numeral, set one way on every surface (the dial, the river, widgets,
 /// complications, the watch and Vision Pro): New York at one weight, tracked by a share of its size

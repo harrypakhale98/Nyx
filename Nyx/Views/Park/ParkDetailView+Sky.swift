@@ -22,7 +22,7 @@ extension ParkDetailView {
         } }.id("sky")
         Panel {
             VStack(alignment:.leading,spacing:18) {
-                WhatsUpPanel(whatsUp:model.whatsUp(night),isTonight:isTonight,notes:model.skyNotes(night))
+                WhatsUpPanel(whatsUp:model.whatsUp(night),isTonight:isTonight,park:park,notes:model.skyNotes(night))
                 // Tonight's wake-ups (AlarmKit), beside the moments they are for.
                 if FieldAlarms.supported, isTonight {
                     let options=FieldNight.alarmOptions(park:park,sky:night.sky,at:model.present)

@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import UserNotifications
 
@@ -6,6 +7,8 @@ import UserNotifications
     init() {
         // Dark-adaptation reminders arriving while Nyx is up: a tap, never a bright banner.
         UNUserNotificationCenter.current().delegate = AdaptationNotificationDelegate.shared
+        // Registers the showers' names for "Where should I watch the Geminids in Nyx?".
+        NyxWatchShortcuts.updateAppShortcutParameters()
     }
     var body: some Scene {
         // Control Center, Siri and Shortcuts can start dark adaptation; the app opens on the red clock.

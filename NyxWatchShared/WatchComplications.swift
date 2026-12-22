@@ -323,7 +323,7 @@ struct WatchComplicationView: View {
                 // The first line about getting in takes the curved label from the gauge: the numeral stays, the
                 // line is read first, in its own words, cut by the curve ("Closure alert" alone read as the whole park closed).
                 if let line = entry.access.first {
-                    Text("\(mark(line)) \(Text(line.text))").foregroundStyle(ink).widgetAccentable()
+                    Text("\(mark(line)) \(Text(access: line))").foregroundStyle(ink).widgetAccentable()
                 } else {
                     Gauge(value: Double(night.score.value), in: 0...100) { Text(night.score.band.label) }.tint(accent).widgetAccentable()
                 }
@@ -386,57 +386,40 @@ struct WatchComplicationView: View {
             FitsFrom(0.75) { Text(night.faceShortBand) }
         }
     }
-    /// What fits of the lines, dropped in this order: the next moment, the second note, the first. The first two
-    /// lines about getting in (`AccessLine`: the nightly closing, a closure, a danger alert) outlast them all:
-    /// their words, whole, are kept before the band, then one line of each, then as many lines of the first as
-    /// there is room for (what is closed, never a bare mark or "Closure alert", which reads as the whole park;
-    /// VoiceOver has it all).
+    /// What fits of the lines, dropped in this order: the next moment, the second note, the first. The lines about getting
+    /// in (`AccessLine`: the nightly closing, a closure, a danger alert) outlast them all: a closure's or danger alert's
+    /// words whole before anything but the score (`alertSteps`), never a bare mark or "Closure alert", which reads as the
+    /// whole park; VoiceOver has it all.
     @ViewBuilder private func lines(_ night: Night) -> some View {
         let notes = extraNotes, first = Array(notes.prefix(1))
         let two = Array(entry.access.prefix(2)), one = Array(two.prefix(1)), closes = one == [.closesAtNight]
-        if !two.isEmpty {
+        if let alert = two.first(where: Self.isAlert) {
+            // A closure or a danger alert: its words whole wherever they fit at 9 pt or more (`alertSteps`).
+            let steps = Self.alertSteps(full: Font.caption2.resolve(in: fonts).pointSize, closes: closes, notes: notes.count, next: entry.next != nil)
+            ViewThatFits(in: .vertical) {
+                ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
+                    column(night, band: step.band, name: step.name, access: step.closing == nil ? [alert] : [.closesAtNight, alert], accessLines: step.lines,
+                           alertPoint: step.point, notes: Array(notes.prefix(step.notes)), shortClosing: step.closing == true, tight: step.tight, showsNext: step.next)
+                }
+            }
+        } else if !two.isEmpty {
+            // "Park closes at night" alone (the watch draws no "Closures not checked" here). "Closes at night" under the
+            // park's name says what the whole line says, so it keeps the notes and then what the score rests on; the whole
+            // line stands where it costs neither, though it may cost the next moment.
             ViewThatFits(in: .vertical) {
                 column(night, access: two, notes: notes, showsNext: true)
                 column(night, access: two, notes: notes)
-                if !closes {
-                    column(night, access: two, notes: first)
-                    column(night, access: two)
-                }
-                // "Closes at night" under the park's name says what the whole line says, so it keeps the notes and then
-                // what the score rests on; the whole line stands where it costs neither, though it may cost the next moment.
-                if closes {
-                    column(night, access: two, notes: notes, shortClosing: true, showsNext: true)
-                    column(night, access: two, notes: notes, shortClosing: true)
-                    column(night, access: two, notes: first)
-                    column(night, access: two, notes: first, shortClosing: true)
-                    column(night, access: two)
-                    column(night, access: two, shortClosing: true)
-                    column(night, access: two, shortClosing: true, tight: 1)
-                    column(night, access: two, shortClosing: true, tight: 2)
-                }
+                column(night, access: two, notes: notes, shortClosing: true, showsNext: true)
+                column(night, access: two, notes: notes, shortClosing: true)
+                column(night, access: two, notes: first)
+                column(night, access: two, notes: first, shortClosing: true)
+                column(night, access: two)
+                column(night, access: two, shortClosing: true)
+                column(night, access: two, shortClosing: true, tight: 1)
+                column(night, access: two, shortClosing: true, tight: 2)
                 column(night, band: false, access: two)
-                if closes { column(night, band: false, access: two, shortClosing: true) }
-                if two.count > 1 {
-                    // The closure or the danger alert takes a second line where there is room for it, and one line always.
-                    column(night, band: false, access: two, accessLines: 2)
-                    if closes { column(night, band: false, access: two, accessLines: 2, shortClosing: true) }
-                    column(night, band: false, access: two, accessLines: 1)
-                    if closes { column(night, band: false, access: two, accessLines: 1, shortClosing: true) }
-                    column(night, band: false, access: two, accessLines: 1, shortClosing: true, tight: 1)
-                    column(night, band: false, access: two, accessLines: 1, shortClosing: true, tight: 2)
-                }
-                if closes && two.count > 1 {
-                    // A closure or danger alert never gives way to the closing line: where both cannot stand, the closing
-                    // line goes (the spoken summary and the other faces still say it).
-                    column(night, band: false, access: Array(two.dropFirst()), accessLines: 2)
-                    column(night, band: false, access: Array(two.dropFirst()), accessLines: 1)
-                    column(night, band: false, access: Array(two.dropFirst()), accessLines: 1, tight: 1)
-                    column(night, band: false, access: Array(two.dropFirst()), accessLines: 1, tight: 2)
-                }
-                column(night, band: false, access: one)
-                if closes { column(night, band: false, access: one, shortClosing: true) }
-                column(night, band: false, access: one, accessLines: 2)
-                column(night, band: false, access: one, accessLines: 1)
+                column(night, band: false, access: two, shortClosing: true)
+                column(night, band: false, access: two)
             }
         } else {
             ViewThatFits(in: .vertical) {
@@ -451,19 +434,25 @@ struct WatchComplicationView: View {
             }
         }
     }
-    private func column(_ night: Night, band: Bool = true, access: [AccessLine] = [], accessLines: Int? = nil, notes: [FaceNote] = [], shortClosing: Bool = false, tight: CGFloat? = nil, showsNext: Bool = false) -> some View {
+    /// `name: false` leaves out the park's name, only for a closure or danger alert that is otherwise cut (`alertSteps`).
+    /// `alertPoint`: a closure or danger alert set at that size, whole, or cut at `accessLines` lines.
+    private func column(_ night: Night, band: Bool = true, name: Bool = true, access: [AccessLine] = [], accessLines: Int? = nil, alertPoint: CGFloat? = nil, notes: [FaceNote] = [],
+                        shortClosing: Bool = false, tight: CGFloat? = nil, showsNext: Bool = false) -> some View {
         // `tight`: three lines on the lowest card, a 40 mm watch's, about 49 points high inside its margins: the name at the
         // size of the lines under it, and the lines that much closer.
         VStack(alignment: .leading, spacing: -(tight ?? 0)) {
-            WristParkName(park: night.park).font(.system(tight == nil ? .headline : .caption2, design: .serif))
+            if name { WristParkName(park: night.park).font(.system(tight == nil ? .headline : .caption2, design: .serif)) }
             if band { bandLine(night).foregroundStyle(muted) }
             // Measured at full height, so a closure that would need cutting takes the band's line first.
             ForEach(access, id: \.self) { line in
                 if line == .closesAtNight {
                     nightlyLine(short: shortClosing).widgetAccentable()
+                } else if let alertPoint {
+                    // The caption 2's size or smaller, never under 9 pt, from the face's own text size (`alertSteps`).
+                    alertWords(line).font(.system(size: alertPoint, weight: .medium)).lineLimit(accessLines).widgetAccentable().fixedSize(horizontal: false, vertical: true)
                 } else {
                     // The mark stands in the line, so the words below it have the whole width.
-                    Text("\(mark(line)) \(Text(line.text).foregroundStyle(ink))").lineLimit(accessLines).minimumScaleFactor(accessLines == 1 ? max(0.8, least) : 1)
+                    alertWords(line).lineLimit(accessLines).minimumScaleFactor(accessLines == 1 ? max(0.8, least) : 1)
                         .fontWeight(.medium).widgetAccentable().fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -477,6 +466,60 @@ struct WatchComplicationView: View {
             }
         }
         .font(.caption2).frame(maxWidth: .infinity, alignment: .leading)
+    }
+    /// A line about getting in other than the nightly closing: its mark in the line, so the words below it have the whole
+    /// width, and a Park Service alert's words set as English (`Text(access:)`).
+    private func alertWords(_ line: AccessLine) -> Text { Text("\(mark(line)) \(Text(access: line).foregroundStyle(ink))") }
+    /// A closure or a danger alert: the Park Service's words, which the card keeps whole before anything but the score.
+    static func isAlert(_ line: AccessLine) -> Bool {
+        switch line {
+        case .closure, .danger: true
+        case .closesAtNight, .unchecked: false
+        }
+    }
+    /// One way to lay out the card beside a closure or danger alert (`alertSteps`).
+    struct AlertStep: Hashable {
+        var next = false
+        /// How many of the notes (`extraNotes`) stand.
+        var notes = 0
+        var band = true
+        /// "Park closes at night" above the alert: nil, none; false, the whole line; true, "Closes at night".
+        var closing: Bool?
+        var name = true
+        /// The alert's size in points.
+        var point: CGFloat
+        var tight: CGFloat?
+        /// Where the alert is cut: nil, never.
+        var lines: Int?
+    }
+    /// The card's layouts beside a closure or danger alert, in the order `ViewThatFits` tries them. The alert's words stay
+    /// whole wherever they fit at 9 pt or more: first at the caption 2's own size, then at nine tenths and 82 % of it, never
+    /// under 9 pt, before anything else gives way, and what gives way does so in this order: the next moment, the notes,
+    /// the band and what the score rests on, "Park closes at night" (shortened to "Closes at night" first), then the park's
+    /// name. The score never goes. Only where none of that holds it whole is it cut, at 9 pt, on as many lines as fit
+    /// under the park's name (VoiceOver and the park's page have all of it). `full`: the caption 2's size at the face's
+    /// text size.
+    static func alertSteps(full: CGFloat, closes: Bool, notes: Int, next: Bool) -> [AlertStep] {
+        var points = [full]
+        for share in [0.9, 0.82] where full*share >= 9 && full*share < (points.last ?? full)-0.25 { points.append(full*share) }
+        if full > 9.25 && (points.last ?? full) > 9.25 { points.append(9) }
+        let closings: [Bool?] = closes ? [false, true] : [nil]
+        var steps: [AlertStep] = []
+        func add(next: Bool = false, notes: Int = 0, band: Bool = true, closing: [Bool?] = closings, name: Bool = true, tight: [CGFloat?] = [nil]) {
+            for point in points { for squeeze in tight { for kept in closing {
+                steps.append(AlertStep(next: next, notes: notes, band: band, closing: kept, name: name, point: point, tight: squeeze))
+            } } }
+        }
+        if next { add(next: true, notes: notes) }
+        if notes > 0 { add(notes: notes) }
+        if notes > 1 { add(notes: 1) }
+        add(tight: [nil, 1, 2])
+        add(band: false, tight: [nil, 1, 2])
+        if closes { add(band: false, closing: [nil], tight: [nil, 1, 2]) }
+        add(band: false, closing: [nil], name: false, tight: [nil, 2])
+        // Cut, at 9 pt or the caption 2's size where that is smaller, under the park's name.
+        for lines in [4, 3, 2, 1] { steps.append(AlertStep(band: false, closing: nil, point: min(9, full), tight: 2, lines: lines)) }
+        return steps
     }
     /// A closure's mark takes the caution colour; a danger alert's, and that of a park that closes every night, are in ink.
     private func tone(_ line: AccessLine) -> Color { if case .closure = line { caution } else { ink } }

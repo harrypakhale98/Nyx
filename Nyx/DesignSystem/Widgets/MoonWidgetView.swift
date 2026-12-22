@@ -63,6 +63,8 @@ struct MoonWidgetView: View {
     var previewFamily: WidgetFamily?=nil
     private var family: WidgetFamily { previewFamily ?? systemFamily }
     let entry: MoonEntry
+    /// Whether the stars fade under the words (`shadesSky`), as on the Tonight widget (`TonightWidgetView.shadesStars`).
+    var shadesStars: Bool?=nil
     private var tinted: Bool { renderingMode != .fullColor }
     /// The app's night look: its red (brighter by choice or under Increase Contrast) and contrast.
     private var look: NightLook { NightLook(contrast: contrast, nightVision: entry.nightVision && !tinted) }
@@ -81,6 +83,7 @@ struct MoonWidgetView: View {
             else { content.accessibilityElement(children: .ignore).accessibilityLabel(summary) }
         }
         .foregroundStyle(ink)
+        .shadesSky((shadesStars ?? (previewFamily == nil)) && !tinted && !WidgetSky.accessory(family))
         .containerBackground(for: .widget) { WidgetSky(seed: "moon", ink: ink) }
         .widgetURL(URL(string: entry.park.map { "nyx://park/\($0.id)" } ?? "nyx://tonight"))
     }
@@ -116,19 +119,19 @@ struct MoonWidgetView: View {
         default:
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .top) {
-                    Text("The Moon").textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.medium)).tracking(Lettering.spaced ? 0.8 : 0).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.75)
+                    Text("The Moon").textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.medium)).tracking(Lettering.spaced ? 0.8 : 0).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.75).overSky()
                     Spacer(minLength: 4)
                 }
                 disc.frame(width: 58, height: 58).frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 2)
-                Text(entry.moon.phase.name).font(.system(.subheadline, design: .serif)).lineLimit(1).minimumScaleFactor(0.75)
-                Text(text.litNow).font(.caption2).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.8).contentTransition(.counting(reduced:reduceMotion))
+                Text(entry.moon.phase.name).font(.system(.subheadline, design: .serif)).lineLimit(1).minimumScaleFactor(0.75).overSky()
+                Text(text.litNow).font(.caption2).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.8).contentTransition(.counting(reduced:reduceMotion)).overSky()
                 if let event=text.event, let short=text.shortEvent, text.zoned {
                     // With the park's zone the line is longer: the park's name goes before the time is cut.
                     ViewThatFits(in: .horizontal) {
                         Text(event).lineLimit(1)
                         Text(short).lineLimit(1).minimumScaleFactor(0.75)
-                    }.font(.caption2)
-                } else if let event=text.event { Text(event).font(.caption2).lineLimit(1).minimumScaleFactor(0.75) }
+                    }.font(.caption2).overSky()
+                } else if let event=text.event { Text(event).font(.caption2).lineLimit(1).minimumScaleFactor(0.75).overSky() }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .dynamicTypeSize(.small ... .xLarge)

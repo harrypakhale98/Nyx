@@ -13,7 +13,8 @@ nonisolated struct GuideFact: Sendable, Equatable {
     var night: Date?=nil
     var score: Int?=nil
     var band: String?=nil
-    /// A "parks near" record's distance ("220 miles straight-line from Denver, CO").
+    /// What the row of a scored night cannot work out itself: a "parks near" record's distance ("220 miles
+    /// straight-line from Denver, CO"), a shower record's meteors, best moment and why not a higher night.
     var detail: String?=nil
     /// The row's line where it is not the words themselves (a sky event: "Milky Way core rises at 9:40 PM").
     var line: String?=nil
@@ -41,6 +42,9 @@ nonisolated struct NightLookup: Sendable {
     /// Where "tonight" is judged from: the app's `today`, so Ask Nyx's tonight is the Tonight tab's even
     /// in the minutes after sunrise before it moves on. `now` stays the clock a forecast's age is read by.
     var today: Date?
+    /// The places in reach of the person's starting point (`PlanModel.guideReach`), for a question about a shower that names
+    /// no place. Nil until they are known: the national parks answer then, and the record says so.
+    var reach: PlacesInReach?
     /// NOAA's aurora forecast as the app holds it, so Ask Nyx's What's up names aurora as the park page does.
     var aurora: AuroraOutlook?
     /// The bundled light map, for the nearest dark sky when what is in reach is bright (`DarkerSky`).
@@ -102,7 +106,8 @@ nonisolated struct NightLookup: Sendable {
         return abs(tonight.days(to: day))<=366 ? day : nil
     }
     /// One line per night, worded like the app: score, band, what the score rests on, the Moon.
-    func describe(_ night: Night) -> String {
+    /// `more`: sentences of what was asked about that night, after its own line and before the closure flag.
+    func describe(_ night: Night, _ more: [String] = []) -> String {
         let park=night.park
         let basis=Self.basis(night)
         // In the reader's own decimal mark: the line is shown with the answer, and the grounding
@@ -110,7 +115,7 @@ nonisolated struct NightLookup: Sendable {
         let hours=night.sky.darkHours.formatted(.number.precision(.fractionLength(1)))
         let dark=night.sky.darkHours>0 ? String(localized: "\(hours) hours of true darkness") : String(localized: "no true darkness")
         let line=String(localized: "\(park.shortName); \(park.dayLabel(night.id)) (\(park.isoDay(night.id))); score \(night.score.value)/100 \(night.score.band.label); \(basis); \(night.sky.moon.name) \(Int((night.sky.moon.illumination*100).rounded()))% lit; \(dark)")+access(park)
-        return flagged(line, at: park)
+        return flagged(Phrase.sentences([line]+more), at: park)
     }
     /// A record with the place's closure flag, else its safety flag, in Nyx's fixed words.
     private func flagged(_ record: String, at park: Park) -> String {
@@ -191,7 +196,7 @@ nonisolated struct NightLookup: Sendable {
         }
     }
     /// Where "near" is measured from: a park by its exact name, then a saved spot by its own ("Cabin" is never
-    /// Cabinda), then a city or town from the bundled list ("Denver", "Denver, CO"), then any park the app's search
+    /// Cabinda), then a park by another whole name it goes by ("St. John"), then a city or town from the bundled list ("Denver", "Denver, CO"), then any park the app's search
     /// finds. A place whose whole name was asked for comes before a town that only begins with it ("Kruger", not
     /// Krugersdorp). Never a town for a US state's name or code (Montana, Bulgaria; "CA" as Cairo), but for those that are
     /// first a city (`USStates.cities`).
@@ -200,6 +205,9 @@ nonisolated struct NightLookup: Sendable {
         func exact(_ park: Park) -> Bool { Park.folded(park.shortName)==folded || Park.folded(park.name)==folded }
         func at(_ park: Park) -> (label: String, latitude: Double, longitude: Double) { (park.shortName, park.latitude, park.longitude) }
         if let place=parks.first(where: exact) ?? others.first(where: { $0.id.hasPrefix(Park.spotPrefix) && exact($0) }) { return at(place) }
+        // Then a park by another whole name of its own: St. John is the island of Virgin Islands before it is
+        // Saint John, New Brunswick. Not one that is also a state or territory, which has rules of its own below.
+        if !USStates.isState(folded: folded), let park=parks.first(where: { $0.isAlias(folded: folded) }) { return at(park) }
         let city=USStates.cities[folded]
         if !USStates.isState(folded: folded) || city != nil, let town=StartingPlaces.match(city ?? name, in: places) {
             if !town.whole, let place=others.first(where: { $0.isNamed(folded: folded) && exact($0) }) { return at(place) }
@@ -216,7 +224,7 @@ nonisolated struct NightLookup: Sendable {
         guard let origin=origin(named: name) else {
             // A US state: tonight at each of its places, with no distance, since there is no one point to measure from.
             let offered=inState(named: name)
-            return offered.isEmpty ? [GuideFact(text: String(localized: "No park, dark-sky place or town matched \"\(name.prefix(60))\"."))]
+            return offered.isEmpty ? [GuideFact(text: Self.noMatchOrTown(name))]
                 : nightFacts(offered, on: "tonight", limit: limit)
         }
         let radius=Self.toolRadius(asked, system)
@@ -255,8 +263,7 @@ nonisolated struct NightLookup: Sendable {
         let partial=shortlisted.map { String(localized: "Ranked from the \($0.ranked) places with the darkest skies nearest \(origin.label), of \($0.of) in reach.") }
         let farther=[partial, darker].compactMap { $0 }.map { GuideFact(text: $0) }
         guard !ranked.isEmpty else {
-            return [GuideFact(text: system == .miles ? String(localized: "No parks or dark-sky places within \(Int(radius)) miles of \(origin.label), straight-line.")
-                                                     : String(localized: "No parks or dark-sky places within \(Int(radius)) km of \(origin.label), straight-line."))]+farther
+            return [GuideFact(text: Self.noneWithin(Int(radius), of: origin.label, system: system))]+farther
         }
         return ranked.map { park, distance in
             let night=tonight[park.id], basis=night.map(Self.basis) ?? "", whole=Int(distance.rounded()), score=night?.score.value ?? 0, band=night?.score.band.label ?? ""
@@ -275,10 +282,67 @@ nonisolated struct NightLookup: Sendable {
                                     : String(localized: "\(whole) km straight-line from \(origin)", bundle: bundle, locale: locale)
         return (detail, String(localized: "\(name), \(region); \(detail); tonight \(score)/100 \(band)", bundle: bundle, locale: locale))
     }
+    /// Nothing in reach: "No parks or dark-sky places within 200 miles of Chicago, straight-line."
+    static func noneWithin(_ radius: Int, of origin: String, system: SearchRadius.System) -> String {
+        system == .miles ? String(localized: "No parks or dark-sky places within \(radius) miles of \(origin), straight-line.")
+            : String(localized: "No parks or dark-sky places within \(radius) km of \(origin), straight-line.")
+    }
     /// The radius a tool may ask for, kept to 10–1,500 miles or 10–2,500 km.
     static func toolRadius(_ asked: Int, _ system: SearchRadius.System) -> Double { Double(min(system == .miles ? 1500 : 2500, max(10, asked))) }
     /// What a tool says when no place has the name asked for.
     static func noMatch(_ name: String) -> String { String(localized: "No park or dark-sky place matched \"\(name.prefix(60))\".") }
+    private static func noMatchOrTown(_ name: String) -> String { String(localized: "No park, dark-sky place or town matched \"\(name.prefix(60))\".") }
+
+    // MARK: The next meteor shower
+
+    /// A shower's places at most: with four, its records came to about 550 tokens of the model's small context in English,
+    /// before the short sentence each may carry where another night there scores higher (`ShowerPlan.Row.whyThisNight`).
+    static let showerRows=4
+    /// Where to watch the next notable shower, or the one named: `ShowerPlanner`'s own answer, as the Shower page and Siri
+    /// give it. First a record in the planner's words (the peak, which places were weighed, or that there is nowhere
+    /// to go and why), then the best places in its order, each a night's record (`describe`) with the meteors
+    /// expected, the best moment and why not a higher night. Nothing here is ranked or worded again.
+    /// `name`: a place, a town, a US state, or "any" for the places in reach. `asked`: a shower, or "next".
+    func showerFacts(place name: String, shower asked: String) -> [GuideFact] {
+        guard let pool=showerPool(name) else { return [GuideFact(text: Self.noMatchOrTown(name))] }
+        let named=ShowerPlanner.named(asked, table: table), only=coming(named)
+        if only==nil, let weak=named.first {
+            return [GuideFact(text: String(localized: "\(weak.localizedName): not a notable shower, so Nyx plans no night for it.", comment: "Ask Nyx was asked about a weak meteor shower. The shower's name leads. Notable is Nyx's word for a shower strong enough to plan a night for."))]
+        }
+        guard let plan=planner.nextShower(among: pool.places, now: now, closures: Dictionary(closed.map { ($0, "") }, uniquingKeysWith: { a, _ in a }), only: only?.shower.code, table: table) else { return [] }
+        let shown=plan.rows.prefix(Self.showerRows)
+        // Which places were weighed says nothing about a date that rests on none.
+        let about=plan.state == .quiet ? [] : [pool.scope ?? ""]+plan.notes+[shown.contains { $0.closure != nil } ? BestNightsInReach.closureNote : ""]
+        return [GuideFact(text: Sentences.join([plan.message() ?? Sentences.end(plan.headline)]+about))]+shown.map { row in
+            let more=[row.meteorLine, row.bestMoment() ?? "", row.whyThisNight ?? ""].filter { !$0.isEmpty }
+            return GuideFact(text: describe(row.night, more), place: row.park, night: row.night.id, score: row.night.score.value, band: row.night.score.band.label, detail: Phrase.sentences(more))
+        }
+    }
+    private func coming(_ named: [SkyAlmanac.MeteorShower]) -> ShowerPlanner.Return? {
+        let codes=Set(named.map(\.code))
+        return codes.isEmpty ? nil : ShowerPlanner.returns(at: now, table: table).first { codes.contains($0.shower.code) }
+    }
+    /// "any" and what a model writes in its place: read before any name, since "any" is in "Canyonlands".
+    private static let anywhere: Set<String>=["", "any", "anywhere", "any place", "here", "near me", "nearby", "in reach"]
+    /// The places a shower question weighs, which they are where the question left it open, and their name in the lookup line.
+    private func showerPool(_ name: String) -> (places: [Park], scope: String?, label: String)? {
+        if Self.anywhere.contains(Park.folded(name)) {
+            if let reach { return (reach.places, reach.scope(), String(localized: "places in reach", comment: "Ends a line of what Ask Nyx looked up: \"Next meteor shower · places in reach\". Reach: the places within the person's radius.")) }
+            return (parks, String(localized: "Among the US national parks.", comment: "Shown in Ask Nyx after the next meteor shower: which places Nyx chose from."), String(localized: "US national parks"))
+        }
+        let state=inState(named: name)
+        if !state.isEmpty { return (state, nil, lookupName(name)) }
+        guard let origin=origin(named: name) else { return nil }
+        if let place=(parks+others).first(where: { $0.shortName==origin.label && $0.latitude==origin.latitude && $0.longitude==origin.longitude }) { return ([place], nil, place.shortName) }
+        // A town: the places around it, within the person's own radius.
+        let radius=reach?.radiusMeters ?? SearchRadius.standard()
+        let near=PlacesInReach(places: PlacesInReach.around(latitude: origin.latitude, longitude: origin.longitude, radiusMeters: radius, parks: parks, others: others), origin: origin.label, radiusMeters: radius)
+        return (near.places, near.scope(), origin.label)
+    }
+    /// "Next meteor shower · Big Bend", "Geminids · places in reach".
+    func showerLookup(place name: String, shower asked: String) -> String {
+        [coming(ShowerPlanner.named(asked, table: table))?.shower.localizedName ?? ShowerPlan.title, showerPool(name)?.label ?? lookupName(name)].joined(separator: " · ")
+    }
 }
 
 /// Numbers every record the model sees, injected or looked up, so a citation can be checked, and
@@ -337,7 +401,7 @@ nonisolated extension NightLookup {
         return date.formatted(Park.nightStyle(timeZone: zone).month(.abbreviated).day())
     }
     /// A park as the person knows it, or the words the model used when none matched.
-    private func lookupName(_ name: String) -> String {
+    fileprivate func lookupName(_ name: String) -> String {
         park(named: name)?.shortName ?? String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
     }
     /// "Best nights · Arches · 30 nights from Oct 9", from the tool's own arguments.
@@ -392,6 +456,21 @@ nonisolated struct WhatsUpTool: Tool {
     @concurrent func call(arguments: Arguments) async throws -> String {
         guard let lookup=ledger.lookup else { return "" }
         return ledger.add(lookup.whatsUpFacts(park: arguments.park, on: arguments.night), lookup: lookup.whatsUpLookup(park: arguments.park, on: arguments.night))
+    }
+}
+nonisolated struct ShowerPlanTool: Tool {
+    let name="showerPlan"
+    let description="Where and when to watch a meteor shower: the next one worth a plan, or one by name, with the places Nyx ranks first, their night, score and meteors an hour. Returns computed records with IDs to cite."
+    @Generable struct Arguments {
+        @Guide(description: "A park, dark-sky place, town or US state by name, or any for the places in the person's reach")
+        var place: String
+        @Guide(description: "A meteor shower by name, for example Geminids, or next")
+        var shower: String
+    }
+    let ledger: GuideLedger
+    @concurrent func call(arguments: Arguments) async throws -> String {
+        guard let lookup=ledger.lookup else { return "" }
+        return ledger.add(lookup.showerFacts(place: arguments.place, shower: arguments.shower), lookup: lookup.showerLookup(place: arguments.place, shower: arguments.shower))
     }
 }
 nonisolated struct ParksNearTool: Tool {

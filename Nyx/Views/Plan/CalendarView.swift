@@ -108,8 +108,10 @@ struct NightPeek: View {
     var closure:String?=nil
     /// Where none stands, its danger alert (`PlanModel.danger`).
     var danger:String?=nil
+    /// Where a marked shower shows best in reach, when that is not this place and night (`ShowerPlan.recommended`).
+    var shower:ShowerPlan.Row?=nil
     var body:some View {
-        NightPeekCard(night:night,isTonight:isTonight,event:event,closure:closure,danger:danger).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        NightPeekCard(night:night,isTonight:isTonight,event:event,closure:closure,danger:danger,shower:shower).dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 /// The peek's card, its own view so that its sizes follow the peek's limit on text size.
@@ -122,6 +124,7 @@ private struct NightPeekCard: View {
     let event:WhatsUp.Item?
     let closure:String?
     let danger:String?
+    let shower:ShowerPlan.Row?
     var body:some View {
         VStack(alignment:.leading,spacing:14) {
             // At accessibility sizes the score goes under the Moon and the date, so none squeezes another.
@@ -141,6 +144,10 @@ private struct NightPeekCard: View {
                     VStack(alignment:.leading,spacing:3) {
                         Text([event.title,event.value].compactMap { $0 }.joined(separator:" · ")).font(.subheadline.weight(.medium)).foregroundStyle(palette.ink)
                         Text(event.detail).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+                        if let shower {
+                            Text("Best in reach: \(String(localized:"\(shower.placeAndScore) · \(shower.rate)"))",comment:"In a calendar night's preview, under a meteor shower: the best place within the person's radius to watch it. The value is a phrase such as \"Big Bend, 91 · 60–130 an hour\", or \"Big Bend, 91 on Sun, Dec 13 · 60–130 an hour\".").font(.caption).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true).padding(.top,3)
+                            AccessLabels(lines:shower.access(inList:false))
+                        }
                     }
                 }
             }
@@ -159,6 +166,32 @@ private struct NightPeekCard: View {
             // The band; what the score rests on is the line below, in full.
             Text(night.score.band.label).font(.caption).foregroundStyle(palette.muted)
         }
+    }
+}
+/// A marked night's way to the Shower page.
+struct ShowerRoute: Hashable {
+    let only:String?
+    let from:Park
+    let name:String
+    /// The page's own title, on the menu and in the actions rotor.
+    var title:String { only == nil ? ShowerPlan.title : name }
+}
+/// The month's showers worked out as `key` changes, and the page one opens.
+private struct ShowerDestination: ViewModifier {
+    @Binding var route:ShowerRoute?
+    let key:String
+    let prepare:()async->Void
+    func body(content:Content)->some View {
+        content.task(id:key) { await prepare() }
+            .navigationDestination(item:$route) { ShowerPage(only:$0.only,from:$0.from) }
+    }
+}
+/// The same way for VoiceOver and Voice Control, where a night has one.
+private struct ShowerAction: ViewModifier {
+    let route:ShowerRoute?
+    let open:(ShowerRoute)->Void
+    func body(content:Content)->some View {
+        content.accessibilityActions { if let route { Button(route.title) { open(route) } } }
     }
 }
 struct CalendarView: View {
@@ -182,6 +215,8 @@ struct CalendarView: View {
     @State private var debugSheetOpened=false
     #endif
     @State private var peeking=false
+    /// The Shower page opened from a marked night's menu.
+    @State private var showerPage:ShowerRoute?
     /// A night being added to Calendar from its context menu (no calendar permission: the system editor).
     @State private var calendarNight:Night?
     /// A night that has begun, opened in "Record a night" from its menu or VoiceOver action.
@@ -378,6 +413,7 @@ struct CalendarView: View {
             .onChange(of:chosen != nil,initial:true) { _,open in commands?.nightSheet=open }
             .onChange(of:commands?.tonightRequest) { _,request in if request?.closesNight == true { chosen=nil } }
             .onChange(of:commands?.closeNight) { chosen=nil }
+            .modifier(ShowerDestination(route:$showerPage,key:"\(park?.id ?? "")-\(monthOffset)-\(model.rankingKey ?? "")",prepare:prepareShowers))
             .sheet(item:$calendarNight) { night in CalendarEditor(draft:CalendarDraft(night:night,closure:model.closure(night.park),danger:model.danger(night.park))) { calendarNight=nil }.ignoresSafeArea().nyxPresentation() }
             .sheet(item:$recording) { prefill in NavigationStack { JournalEditorView(prefill:prefill) }.nyxPresentation() }
             .sheet(item:$chosen,onDismiss:{peeking=false}) { night in NavigationStack { if peeking { ParkDetailView(park:night.park,initialDate:night.id).toolbar { ToolbarItem(placement:.cancellationAction) { Button(role:.close) { chosen=nil } } }.environment(\.parkInSheet,true) } else { ScoreBreakdownView(night:model.night(night.park,on:night.id),isTonight:night.id==model.tonight(night.park),actions:AnyView(sheetActions(model.night(night.park,on:night.id))),closure:model.closure(night.park),danger:model.danger(night.park)) } }.nyxPresentation()
@@ -492,14 +528,16 @@ struct CalendarView: View {
                 .accessibilityLabel(Sentences.join([night.spokenSummary(.calendar(event:model.events(night).marker(park:park)?.name)),stretch ? Sentences.end(data.stretch.kind.spoken) : ""]))
                 .accessibilityHint(String(localized:"Opens the score breakdown."))
                 .accessibilityAction(named:"Open this night") { chosen=night;peeking=true }
+                .modifier(ShowerAction(route:showerRoute(night)) { showerPage=$0 })
                 .contextMenu {
                     Button("Open this night",systemImage:"arrow.up.right") { chosen=night;peeking=true }
                     Button("Why this score",systemImage:"chart.bar") { chosen=night }
                     if night.id>=data.tonight { goingItem(night); Button("Add to Calendar",systemImage:"calendar.badge.plus") { calendarNight=night }; FollowNightMenuItem(night:night) }
+                    showerItem(night)
                     recordItem(night,tonight:data.tonight)
                 } preview: {
                     // As on the month: the menu offers "I'm going", so its peek names the park's closure.
-                    NightPeek(night:night,isTonight:night.id==data.tonight,event:model.events(night).item(park:park,sky:night.sky,isTonight:night.id==data.tonight),closure:model.closure(park),danger:model.danger(park)).environment(\.nyx,palette).modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red))
+                    NightPeek(night:night,isTonight:night.id==data.tonight,event:model.events(night).item(park:park,sky:night.sky,isTonight:night.id==data.tonight),closure:model.closure(park),danger:model.danger(park),shower:showerBest(night)).environment(\.nyx,palette).modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red))
                 }
                 .modifier(RecordableNight(night:night,enabled:recordable(night,tonight:data.tonight)) { record(night,tonight:data.tonight) })
                 .accessibilityInputLabels(Self.spokenNames(night))
@@ -620,12 +658,14 @@ struct CalendarView: View {
                         .hoverEffect(.highlight)
                         .accessibilityAddTraits(night.id==focusedNight ? .isSelected : [])
                         .accessibilityInputLabels(Self.spokenNames(night))
+                        .modifier(ShowerAction(route:showerRoute(night)) { showerPage=$0 })
                         .contextMenu {
                             Button("Open this night",systemImage:"arrow.up.right") { chosen=night;peeking=true }
                             Button("Why this score",systemImage:"chart.bar") { chosen=night }
                             if night.id>=data.tonight { goingItem(night); Button("Add to Calendar",systemImage:"calendar.badge.plus") { calendarNight=night }; FollowNightMenuItem(night:night) }
+                            showerItem(night)
                             recordItem(night,tonight:data.tonight)
-                        } preview: { NightPeek(night:night,isTonight:night.id==data.tonight,event:events.item(park:park,sky:night.sky,isTonight:night.id==data.tonight),closure:model.closure(park),danger:model.danger(park)).environment(\.nyx,palette).modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red)) }
+                        } preview: { NightPeek(night:night,isTonight:night.id==data.tonight,event:events.item(park:park,sky:night.sky,isTonight:night.id==data.tonight),closure:model.closure(park),danger:model.danger(park),shower:showerBest(night)).environment(\.nyx,palette).modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red)) }
                         // iPad: drag a night that has begun onto the Journal; everywhere, "Record this night".
                         .modifier(RecordableNight(night:night,enabled:recordable(night,tonight:data.tonight)) { record(night,tonight:data.tonight) })
                 } else {
@@ -674,6 +714,30 @@ struct CalendarView: View {
     nonisolated static func span(_ first:Date,_ last:Date,park:Park,weekday:Bool=false,locale:Locale = .autoupdatingCurrent)->String {
         let base=Date.IntervalFormatStyle(locale:locale,calendar:park.calendar,timeZone:park.timeZone).month(.abbreviated).day()
         return (first..<max(first,last)).formatted(weekday ? base.weekday(.abbreviated) : base)
+    }
+    /// The showers marked in this month: where in reach each shows best, for its night's peek and page.
+    private func prepareShowers() async {
+        guard let park, model.rankingKey != nil else { return }
+        await model.prepareShower()
+        for night in month(park).nights {
+            guard !Task.isCancelled else { return }
+            if let route=showerRoute(night), let only=route.only { await model.prepareShower(only:only) }
+        }
+    }
+    /// The page about the shower marked on a night: the next one's, or one farther ahead by its code. Nil without a
+    /// mark, and for a return already over.
+    private func showerRoute(_ night:Night)->ShowerRoute? {
+        let events=model.events(night)
+        guard events.glyph == .meteors, let shower=events.shower, WhatsUpPanel.isComing(shower,now:model.present) else { return nil }
+        return ShowerRoute(only:model.showerInReach()?.plan.shower.code==shower.shower.code ? nil : shower.shower.code,from:night.park,name:shower.shower.localizedName)
+    }
+    /// Where that shower shows best in reach, unless it is this very place and night.
+    private func showerBest(_ night:Night)->ShowerPlan.Row? {
+        guard let route=showerRoute(night), let plan=model.showerInReach(only:route.only)?.plan, !plan.isLed(by:night) else { return nil }
+        return plan.recommended
+    }
+    @ViewBuilder private func showerItem(_ night:Night)->some View {
+        if let route=showerRoute(night) { Button(route.title,systemImage:"sparkles") { showerPage=route } }
     }
     /// A night the journal can keep: tonight or one before it, while the journal is open.
     private func recordable(_ night:Night,tonight:Date)->Bool { night.id<=tonight && !model.journalUnavailable }

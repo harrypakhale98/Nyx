@@ -73,7 +73,13 @@ nonisolated struct WeekAcrossParks: Sendable {
         (lines.filter { $0 != .closesAtNight },lines.filter { $0 == .closesAtNight })
     }
     /// What the fills mean, under the grid (`NightMark.weekLegend`, the watch's words too).
-    var legend: String { NightMark.weekLegend(rows.flatMap(\.nights),ringed:best != nil) }
+    var legend: String {
+        let nights=rows.flatMap(\.nights)
+        let cloudy=nights.contains(where:Self.overcast) ? String(localized:"A cloud marks an overcast night.",comment:"Key under a week of dots on iPad, one sentence per mark. A small cloud stands in place of the score on an overcast night.") : ""
+        return Sentences.join([NightMark.weekLegend(nights,ringed:best != nil),cloudy])
+    }
+    /// A night whose score gives its place to a small cloud, as in the calendar.
+    static func overcast(_ night:Night)->Bool { NightCell.overcast(night) }
 }
 /// The week as a compact grid on Tonight (wide windows): each night drawn as the calendar draws it
 /// (dot size by score; solid, half or hollow by forecast), its score beneath, the week's best ringed.
@@ -81,6 +87,7 @@ nonisolated struct WeekAcrossParks: Sendable {
 struct WeekAcrossParksPanel: View {
     @Environment(\.nyx) private var palette
     @Environment(\.nyxAccess) private var access
+    @Environment(\.dynamicTypeSize) private var typeSize
     let week: WeekAcrossParks
     /// "within 200 mi of Chicago", said in the heading's caption.
     let reach: String
@@ -96,7 +103,7 @@ struct WeekAcrossParksPanel: View {
             }
             // Rows of stacks, not a Grid: every night column shares what is left after the park's name,
             // and the panel never asks for more width than its window has.
-            VStack(spacing:2) {
+            VStack(spacing:typeSize.isAccessibilitySize ? 12 : 2) {
                 HStack(spacing:2) {
                     Color.clear.frame(width:150,height:1).accessibilityHidden(true)
                     if let first=week.rows.first {
@@ -110,7 +117,10 @@ struct WeekAcrossParksPanel: View {
                         // The name carries what stands about getting in (`WeekAcrossParks.beside`); VoiceOver hears it from its cells.
                         let lines=WeekAcrossParks.beside(AccessLine.lines(row.park,closure:week.closures[row.park.id]))
                         VStack(alignment:.leading,spacing:3) {
-                            HStack(alignment:.firstTextBaseline,spacing:4) {
+                            // At accessibility sizes the marks stand under the name, which then has the column's width
+                            // ("Carls- / bad" beside a mark).
+                            let beside=typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment:.leading,spacing:2)) : AnyLayout(HStackLayout(alignment:.firstTextBaseline,spacing:4))
+                            beside {
                                 Text(row.park.shortName).font(.system(.subheadline,design:.serif)).foregroundStyle(palette.ink)
                                 ForEach(lines.marks,id:\.self) { line in
                                     Image(systemName:line.symbol).font(.caption).foregroundStyle(line.isClosure ? palette.caution : palette.ink).accessibilityHidden(true)
@@ -174,7 +184,7 @@ struct WeekAcrossParksPanel: View {
                     }
                     NightMark.mark(night,differentiate:access.differentiate).draw(in:&context,center:center,radius:radius,fill:night.basis.fill,color:palette.accent,fillOpacity:palette.markOpacity(score:night.score.value),stroke:palette.stroke)
                 }.frame(width:28,height:28).accessibilityHidden(true)
-                if let cloud=night.cloudCover,cloud>75 { Image(systemName:"cloud.fill").font(.caption2).foregroundStyle(palette.muted).accessibilityHidden(true) }
+                if WeekAcrossParks.overcast(night) { Image(systemName:"cloud.fill").font(.caption2).foregroundStyle(palette.muted).accessibilityHidden(true) }
                 else { Text("\(night.score.value)").font(.caption.monospacedDigit()).foregroundStyle(isBest ? palette.accent : palette.ink) }
             }
             .frame(maxWidth:.infinity,minHeight:58)

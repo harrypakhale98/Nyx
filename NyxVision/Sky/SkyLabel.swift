@@ -42,8 +42,8 @@ struct SkyLabel: View {
         }
     }
     /// A rounded rectangle at accessibility sizes: a capsule's radius grows with the card's height
-    /// past its side padding, until the rim meets the ends of the detail line.
-    private var cardShape: AnyShape { typeSize.isAccessibilitySize ? AnyShape(RoundedRectangle(cornerRadius: 22, style: .continuous)) : AnyShape(Capsule()) }
+    /// past its side padding, until the rim meets the ends of the detail line. So it does with more than one such line.
+    private var cardShape: AnyShape { typeSize.isAccessibilitySize || detail?.contains("\n") == true ? AnyShape(RoundedRectangle(cornerRadius: 22, style: .continuous)) : AnyShape(Capsule()) }
     private func font(_ size: CGFloat, _ style: UIFont.TextStyle, weight: Font.Weight, serif: Bool = true) -> Font {
         // A step heavier for Increase Contrast, and another for Bold Text, which this off-screen render never sees.
         let contrasted = palette.highContrast ? weight.bolder : weight

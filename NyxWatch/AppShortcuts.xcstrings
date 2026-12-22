@@ -250,6 +250,62 @@
           }
         }
       }
+    },
+    "Where should I watch the next meteor shower in ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Wo sehe ich den nächsten Meteorstrom am besten laut ${applicationName}",
+              "Wann ist der nächste Meteorstrom laut ${applicationName}",
+              "Wo sehe ich die ${shower} am besten laut ${applicationName}",
+              "Wo sehe ich ${shower} am besten laut ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Where should I watch the next meteor shower in ${applicationName}",
+              "When is the next meteor shower in ${applicationName}",
+              "Where should I watch the ${shower} in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Dónde ver la próxima lluvia de meteoros según ${applicationName}",
+              "Cuándo es la próxima lluvia de meteoros según ${applicationName}",
+              "Dónde ver las ${shower} según ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Où observer la prochaine pluie de météores avec ${applicationName}",
+              "Quand est la prochaine pluie de météores dans ${applicationName}",
+              "Où observer les ${shower} avec ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}で次の流星群を見る場所を教えて",
+              "${applicationName}で次の流星群はいつ",
+              "${applicationName}で${shower}を見る場所を教えて"
+            ]
+          }
+        }
+      }
     }
   },
   "version": "1.0"

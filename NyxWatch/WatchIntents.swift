@@ -12,6 +12,8 @@ struct NyxWatchShortcuts: AppShortcutsProvider {
         // The iPhone's phrases, names and symbols for the park Tonight shows; the wrist has no park to name.
         AppShortcut(intent: WristDarkTonightIntent(), phrases: ["When is it dark tonight in \(.applicationName)"], shortTitle: "True darkness", systemImageName: "moon.haze")
         AppShortcut(intent: WristWhatsUpIntent(), phrases: ["What's up tonight in \(.applicationName)"], shortTitle: "What's up", systemImageName: "sparkles")
+        AppShortcut(intent: WristNextShowerIntent(), phrases: ["Where should I watch the next meteor shower in \(.applicationName)", "When is the next meteor shower in \(.applicationName)", "Where should I watch the \(\.$shower) in \(.applicationName)"],
+                    shortTitle: "Next meteor shower", systemImageName: "sparkle")
         AppShortcut(intent: StartAdaptationIntent(), phrases: ["Start dark adaptation in \(.applicationName)", "Adapt my eyes to the dark with \(.applicationName)"],
                     shortTitle: "Dark adaptation", systemImageName: "eye")
         // The iPhone's phrases and name: "night vision" is the feature's only name, spoken too.
@@ -64,7 +66,7 @@ struct WristWhatsUpIntent: AppIntent {
     }
 }
 
-private extension AppIntent {
+extension AppIntent {
     /// watchOS 27: Siri answers with no screen in view, so the answer keeps only what matters.
     nonisolated var voiceOnly: Bool {
         if #available(watchOS 27.0, *) { return systemContext.isVoiceOnly }

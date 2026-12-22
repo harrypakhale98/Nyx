@@ -134,6 +134,14 @@ import UIKit
         // With any open place in reach that place is the answer, so nothing open is ever held back by this.
         #expect(NightPlanner.best([shut[1], night(try park("cave"), 12)])?.park.id == "cave")
     }
+    /// Plan's best night is heard as sentences: never "night., Closure alert", and "The best night" only where it is one.
+    @Test func thePlanHeroIsHeardAsSentences() throws {
+        let whsa = night(try park("whsa"), 80), cave = night(try park("cave"), 70)
+        let shut = BestNightHero.spoken(whsa, closure: "Dunes Drive closed", reason: "Moon-free through all of true darkness")
+        #expect(shut.contains("Park closes at night. Closure alert: Dunes Drive closed. Moon-free") && !shut.contains(".,") && !shut.contains("The best night"))
+        let best = BestNightHero.spoken(cave, closure: nil)
+        #expect(best.hasPrefix("The best night. Carlsbad Caverns. ") && best.contains("70, Good") && !best.contains("Closure"))
+    }
     /// The week across the parks in reach (wide windows) rings a night at an open park, however low its score; with
     /// none, nothing is ringed, called the best, or named in the key.
     @Test func theWeekAcrossParksRingsNoNightThere() throws {
@@ -142,6 +150,9 @@ import UIKit
         let alone = WeekAcrossParks.make([week(whsa, 80)]), unlocked = WeekAcrossParks.make([week(open(whsa), 80)])
         #expect(alone.best == nil && alone.rows.count == 1 && unlocked.best != nil)
         #expect(alone.legend == NightMark.weekLegend(alone.rows.flatMap(\.nights), ringed: false) && alone.legend != unlocked.legend)
+        // A cloud in place of a score is explained, and only where one is drawn.
+        let cloudy = WeekAcrossParks.make([week(cave, 20).map { Night(park: $0.park, sky: $0.sky, score: $0.score, cloudCover: 90, forecastUpdated: now) }])
+        #expect(!unlocked.legend.contains("overcast") && cloudy.legend.hasSuffix("A cloud marks an overcast night."))
         let both = WeekAcrossParks.make([week(whsa, 80), week(cave, 20)])
         let best = try #require(both.best)
         #expect(both.rows[best.row].park.id == "cave" && both.legend == NightMark.weekLegend(both.rows.flatMap(\.nights), ringed: true))
@@ -251,6 +262,24 @@ import UIKit
             #expect(sent.filter { $0.id.hasPrefix(GoingWatch.prefix+"leave-") }.count == 1 && sent.filter { $0.id.hasPrefix(GoingWatch.prefix+"fall-") }.count == 1, "\(id): \(sent.map(\.id))")
             #expect(sent.allSatisfy { $0.parkID == id && $0.body.hasPrefix("Park closes at night.") }, "\(sent.map(\.body))")
         }
+    }
+    /// Two checks asked for at once, each with its own nights and notifications, as this suite's and the host app's are
+    /// (it publishes at launch): both are done, neither in place of the other.
+    @Test func twoChecksOfDifferentNightsAreBothDone() async throws {
+        func sent(_ id: String) async throws -> [String] {
+            let gate = try park(id), evening = gate.date(gate.currentNight(at: now), addingDays: 1)
+            let defaults = isolatedDefaults("both-\(id)"), store = GoingNights(defaults: isolatedDefaults("both-nights-\(id)")), center = StubNotifications()
+            defaults.set(true, forKey: "notificationsEnabled")
+            let model = PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults("both-model-\(id)"))
+            store.go(night(gate, 90), now: now)
+            store.setDrive(120, for: try #require(store.nights.first))
+            await GoingWatch.check(model, now: evening.addingTimeInterval(-9*3600), center: center, store: store, defaults: defaults)
+            return await center.requests.map(\.parkID)
+        }
+        async let one = sent("pefo")
+        async let two = sent("whsa")
+        let both = try await [one, two]
+        #expect(both == [["pefo"], ["whsa"]])
     }
     @Test func itNeverRisesInASmartStack() throws {
         for id in Self.ids {

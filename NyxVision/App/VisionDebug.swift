@@ -11,6 +11,8 @@ import SwiftUI
 /// `-nyx-vision-widget-shots` (renders the widget's faces to PNGs in the app's tmp folder),
 /// `-nyx-vision-privacy` (the Your privacy sheet; `-nyx-vision-privacy-bottom` opens it scrolled to the aurora forecast's line), `-nyx-vision-ahead` (the window scrolled to the darkest nights ahead), `-nyx-vision-scroll spots` (or `now`), `-nyx-vision-night 6`, `-nyx-vision-clouds 60`
 /// (with `-nyx-shared-key-refused`, and `-nyx-no-alerts`, the shared NPS key refused).
+/// `-nyx-vision-shower` (the next meteor shower's row chosen at launch), `-nyx-vision-only whsa,jotr` (only those parks),
+/// `-nyx-vision-alert closure` (or `danger`: every park with that alert), `-nyx-vision-still` (the sky as under Reduce Motion).
 /// A pinned date never makes a network request.
 /// Named stars take `-nyx-vision-body star.Vega`.
 enum VisionDebug {
@@ -28,6 +30,10 @@ enum VisionDebug {
     /// `-nyx-vision-clouds 60`: every park gets a forecast of that constant cover, issued at the
     /// pinned date; no request is made.
     static var clouds: Double? { argument("-nyx-vision-clouds").flatMap(Double.init) }
+    /// `-nyx-vision-only whsa,jotr`: the planner carries those parks alone.
+    static var only: [String]? { argument("-nyx-vision-only")?.split(separator: ",").map(String.init) }
+    /// `-nyx-vision-alert closure`: every park has that alert in its last park update.
+    static var alert: String? { argument("-nyx-vision-alert") }
     static var time: Double? { argument("-nyx-vision-time").flatMap(Double.init) }
     /// `-nyx-vision-scroll spots`: the night's window scrolled to that part (`spots`, `now`).
     static var scroll: String? { argument("-nyx-vision-scroll") }

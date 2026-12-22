@@ -211,18 +211,19 @@ struct SkyArc: View {
     private var touchHint:String {
         MoonHaptics.enabled ? String(localized:"Double-tap, then slide a finger to feel the night.") : String(localized:"Double-tap, then slide a finger to explore the night.")
     }
-    private var darkness:String {
+    private static func darkness(_ night:Night,isTonight:Bool)->String {
         night.sky.darkHours==0 ? SkyConditions.noDarknessMessage(tonight:isTonight) : Sentences.end(String(localized:"True darkness from \(night.park.time(night.sky.darkStart)) to \(night.park.time(night.sky.darkEnd))"))
     }
     /// The night's crossings as sentences, each only when it happens: a night without a moonrise
     /// (or, near the poles, a sunset) says nothing of it, never "Moonrise No crossing". Each ends in a
     /// time and is closed here, not in the catalog: "5:10 a.m." takes no second period. Keyed apart
-    /// from the arc's own labels ("Sunset %@"), which some languages word differently.
-    private var crossings:[String] {
+    /// from the arc's own labels ("Sunset %@"), which some languages word differently. The meteor shower's
+    /// picture (`ShowerSky`) says the same.
+    static func crossings(_ night:Night,isTonight:Bool)->[String] {
         let park=night.park, sky=night.sky
         var parts:[String]=[]
         if let sunset=sky.sunset { parts.append(Sentences.end(String(localized:"skyArc.sentence.sunset",defaultValue:"Sunset \(park.time(sunset))",comment:"A sentence in the sky arc's VoiceOver summary; the value is a clock time. No final period."))) }
-        parts.append(darkness)
+        parts.append(darkness(night,isTonight:isTonight))
         switch (sky.moonrise,sky.moonset) {
         case let (rise?,set?): parts.append(Sentences.end(String(localized:"Moonrise \(park.time(rise)), moonset \(park.time(set))")))
         case let (rise?,nil): parts.append(Sentences.end(String(localized:"skyArc.sentence.moonrise",defaultValue:"Moonrise \(park.time(rise))",comment:"A sentence in the sky arc's VoiceOver summary; the value is a clock time. No final period.")))
@@ -231,12 +232,12 @@ struct SkyArc: View {
         }
         return parts
     }
-    private var spokenSummary:String { Sentences.join(crossings) }
+    private var spokenSummary:String { Sentences.join(Self.crossings(night,isTonight:isTonight)) }
     /// The whole element's label: the night's day, its crossings, the Milky Way core and the clock.
     /// Joined as sentences, so a date ("Sa. 31. Okt.") or time ("9:04 p.m.") that ends one takes no second period.
     private var spokenLabel:String {
         let park=night.park
-        return Phrase.sentences([String(localized:"Sun and Moon paths for \(park.dayLabel(night.id))"),Phrase.sentences(crossings),core?.spoken ?? "",Phrase.ended(String(localized:"Times in \(park.timeZoneName)"))])
+        return Phrase.sentences([String(localized:"Sun and Moon paths for \(park.dayLabel(night.id))"),Phrase.sentences(Self.crossings(night,isTonight:isTonight)),core?.spoken ?? "",Phrase.ended(String(localized:"Times in \(park.timeZoneName)"))])
     }
     /// Where the finger rests: a hairline through the arc and the time and sky beside it, for anyone
     /// who explores by touch with some sight. VoiceOver hears the same line when the finger rests.
@@ -333,16 +334,22 @@ struct SkyArc: View {
 /// paths, the ridge, the darkness bar and the hours. Equatable on what it draws (the park's night, the
 /// palette, the accessibility settings and the Moon's size), so the finger's overlay above it can
 /// redraw on every column step without repainting the sky.
-private struct SkyArcPicture: View, Equatable {
+///
+/// With a `radiant` it is the same night drawn for a meteor shower (`ShowerSky`): the radiant's path takes the
+/// place of the Milky Way's core and the Sun's trace, and the best moment is a band of amber light.
+struct SkyArcPicture: View, Equatable {
     let night: Night
     let palette: NyxPalette
     let access: NyxAccess
     let moonSize: Double
     /// Where the "Now" marker stands (`SkyArc.nowMarker`), nil outside the night's window.
     let now: Date?
+    var radiant: RadiantTrack?=nil
+    /// The amber light around the best moment at its strongest, by the ground. A quiet layer: its line carries the meaning.
+    static let bestLight=0.26
     nonisolated static func ==(a:SkyArcPicture,b:SkyArcPicture)->Bool {
         // A park's night is drawn from its sky alone, which its park and evening fix.
-        a.night.park.id==b.night.park.id && a.night.id==b.night.id && a.palette==b.palette && a.access==b.access && a.moonSize==b.moonSize && a.now==b.now
+        a.night.park.id==b.night.park.id && a.night.id==b.night.id && a.palette==b.palette && a.access==b.access && a.moonSize==b.moonSize && a.now==b.now && a.radiant==b.radiant
     }
     private var window:(start:Date,end:Date) { ArcTouch.window(night) }
     var body: some View {
@@ -372,12 +379,12 @@ private struct SkyArcPicture: View, Equatable {
         let engine=AstronomyEngine(), park=night.park
         let (start,end)=window
         let duration=end.timeIntervalSince(start)
-        let labelBand=22.0, horizon=(size.height-labelBand)*0.74
+        let plot=SkyArcPlot(size:size,window:(start,end)), labelBand=SkyArcPlot.labelBand, horizon=plot.horizon
         // Taller on a wide iPad: the Milky Way's band and the Moon grow with the chart (1 on iPhone).
         let grow=size.height/168
-        func x(_ date:Date)->Double { date.timeIntervalSince(start)/duration*size.width }
+        func x(_ date:Date)->Double { plot.x(date) }
         func date(_ x:Double)->Date { start.addingTimeInterval(x/size.width*duration) }
-        func y(_ altitude:Double)->Double { horizon-altitude/90*(horizon-10) }
+        func y(_ altitude:Double)->Double { plot.y(altitude) }
 
         // The sky: one continuous twilight from the Sun's altitude at 65 points across the night,
         // then one wash that deepens it toward the zenith, as a real sky darkens overhead.
@@ -423,6 +430,14 @@ private struct SkyArcPicture: View, Equatable {
             let d=Double.random(in:0.8..<1.8,using:&generator)
             context.fill(Path(ellipseIn:CGRect(x:sx,y:sy,width:d,height:d)),with:.color(palette.ink.opacity(0.55*fade)))
         }
+        // The hour around the best moment, as light in the sky: only where a shower has one to name.
+        if let best=radiant?.best {
+            let a=x(max(best.addingTimeInterval(-1800),night.sky.darkStart ?? start)), b=x(min(best.addingTimeInterval(1800),night.sky.darkEnd ?? end))
+            let light=Gradient(colors:[palette.accent.opacity(Self.bestLight*0.5*access.glow),palette.accent.opacity(Self.bestLight*access.glow)])
+            if b>a { context.fill(Path(CGRect(x:a,y:0,width:b-a,height:horizon)),with:.linearGradient(light,startPoint:.zero,endPoint:CGPoint(x:0,y:horizon))) }
+            var line=Path(); line.move(to:CGPoint(x:x(best),y:0)); line.addLine(to:CGPoint(x:x(best),y:horizon))
+            context.stroke(line,with:.color(palette.accent.opacity(SkyArcInk.best(palette))),lineWidth:palette.stroke)
+        }
         // The ground: a low, generic ridge seeded by the park, so each place has its own skyline.
         // Illustrative only; it never claims to be the park's real horizon.
         var ridgeGenerator=SeededGenerator(seed:park.id+"-ridge")
@@ -462,10 +477,12 @@ private struct SkyArcPicture: View, Equatable {
         }
         // The Milky Way's bright center: a soft band with a dotted spine, only between sunset and
         // sunrise, beneath the Sun and Moon so it reads as the faintest of the three.
+        // In a shower's night the radiant takes this place: a band with a line of its own along it.
         var coreSegments:[[CGPoint]]=[], segment:[CGPoint]=[]
         var corePeak:(point:CGPoint,altitude:Double)?
+        let followed=(ra:radiant?.ra ?? SkyAlmanac.coreRA,dec:radiant?.dec ?? SkyAlmanac.coreDec)
         for (d,sun) in sunPoints {
-            let altitude=engine.horizontal(date:d,park:park,ra:SkyAlmanac.coreRA,dec:SkyAlmanac.coreDec).altitude
+            let altitude=engine.horizontal(date:d,park:park,ra:followed.ra,dec:followed.dec).altitude
             if sun < -0.833 && altitude>0 {
                 let point=CGPoint(x:x(d),y:y(altitude))
                 segment.append(point)
@@ -481,8 +498,11 @@ private struct SkyArcPicture: View, Equatable {
                 band.addFilter(.blur(radius:4))
                 for path in corePaths { band.stroke(path,with:.color(palette.ink.opacity(0.16*access.glow)),style:StrokeStyle(lineWidth:10*grow,lineCap:.round,lineJoin:.round)) }
             }
-            for path in corePaths { context.stroke(path,with:.color(palette.ink.opacity(SkyArcInk.core(palette))),style:StrokeStyle(lineWidth:1.3*palette.stroke,lineCap:.round,dash:[0.1,3.6])) }
-            if let peak=corePeak, peak.altitude>=8 {
+            for path in corePaths {
+                context.stroke(path,with:.color(palette.ink.opacity(SkyArcInk.core(palette))),style:radiant == nil ? StrokeStyle(lineWidth:1.3*palette.stroke,lineCap:.round,dash:[0.1,3.6]) : SkyArcInk.radiantLine(palette))
+            }
+            // The shower's own path is named in the key alone: at its height the best moment's line crosses it.
+            if radiant == nil, let peak=corePeak, peak.altitude>=8 {
                 let label=context.resolve(Text("Core").font(.caption2).foregroundStyle(palette.muted))
                 let measured=label.measure(in:CGSize(width:80,height:20))
                 let lx=min(max(peak.point.x,measured.width/2+4),size.width-measured.width/2-4)
@@ -490,7 +510,7 @@ private struct SkyArcPicture: View, Equatable {
             }
         }
         // The Sun only frames the night: a quieter dashed trace (`LegendStroke.sun`).
-        trace(sunPoints,color:palette.ink.opacity(SkyArcInk.sun(palette)),width:1.4,dash:SkyArcInk.sunDash)
+        if radiant == nil { trace(sunPoints,color:palette.ink.opacity(SkyArcInk.sun(palette)),width:1.4,dash:SkyArcInk.sunDash) }
         // The Moon itself sits at its highest point in view; its track stops at the disc's edge.
         let moonPeak:CGPoint?=moonPoints.max(by:{ $0.1<$1.1 }).flatMap { peak in
             guard peak.1>0 else { return nil }
@@ -501,12 +521,20 @@ private struct SkyArcPicture: View, Equatable {
         let moonRadius=moonSize/2+0.5
         trace(moonPoints,color:palette.ink,width:1.4,gap:moonPeak.map { Path(ellipseIn:CGRect(x:$0.x-moonRadius,y:$0.y-moonRadius,width:moonRadius*2,height:moonRadius*2)) })
         // Without colour, the Sun's path is named where it last stands clear of the horizon.
-        if access.differentiate, let last=sunPoints.last(where:{ $0.1>3 && x($0.0)>24 }) ?? sunPoints.first(where:{ $0.1>3 }) {
+        if radiant == nil, access.differentiate, let last=sunPoints.last(where:{ $0.1>3 && x($0.0)>24 }) ?? sunPoints.first(where:{ $0.1>3 }) {
             let label=context.resolve(Text("Sun").font(.caption2.weight(.semibold)).foregroundStyle(palette.muted))
             let measured=label.measure(in:CGSize(width:60,height:20))
             context.draw(label,at:CGPoint(x:min(max(x(last.0),measured.width/2+4),size.width-measured.width/2-4),y:max(measured.height/2+2,y(last.1)-measured.height/2-3)))
         }
         if let moonPeak,let symbol=context.resolveSymbol(id:"moon") { context.draw(symbol,at:moonPeak) }
+        // Where the radiant stands at the best moment: the point every meteor over the picture comes from.
+        if let radiant, let best=radiant.best {
+            let point=plot.point(radiant,at:best,park:park)
+            if point.y<horizon {
+                context.fill(Path(ellipseIn:CGRect(x:point.x-7,y:point.y-7,width:14,height:14)),with:.radialGradient(Gradient(colors:[palette.accent.opacity(0.5*access.glow),.clear]),center:point,startRadius:0,endRadius:7))
+                context.fill(Path(ellipseIn:CGRect(x:point.x-3,y:point.y-3,width:6,height:6)),with:.color(palette.accent))
+            }
+        }
 
         // True darkness, bracketed on the ground in starlight, as the dial lights its dark hours.
         if let darkStart=night.sky.darkStart,let darkEnd=night.sky.darkEnd,darkEnd>darkStart {
@@ -563,6 +591,31 @@ private struct SkyArcPicture: View, Equatable {
     }
 
 }
+/// Where the picture puts an hour and a height: shared with what is drawn over it (`ShowerSky`'s meteors).
+nonisolated struct SkyArcPlot {
+    /// The hours' row under the ground.
+    static let labelBand=22.0
+    let size:CGSize
+    let window:(start:Date,end:Date)
+    var horizon:Double { (size.height-Self.labelBand)*0.74 }
+    func x(_ date:Date)->Double { date.timeIntervalSince(window.start)/window.end.timeIntervalSince(window.start)*size.width }
+    func y(_ altitude:Double)->Double { horizon-altitude/90*(horizon-10) }
+    func point(_ radiant:RadiantTrack,at date:Date,park:Park)->CGPoint {
+        CGPoint(x:x(date),y:y(AstronomyEngine().horizontal(date:date,park:park,ra:radiant.ra,dec:radiant.dec).altitude))
+    }
+}
+/// A shower's radiant as the picture draws it: a fixed point among the stars (its drift is under a degree a day), in
+/// radians, and the best moment to mark, or nil where there is none to name.
+nonisolated struct RadiantTrack: Equatable {
+    let ra:Double
+    let dec:Double
+    let best:Date?
+    init(_ row:ShowerPlan.Row) {
+        ra=row.shower.shower.radiantRA * .pi/180
+        dec=row.shower.shower.radiantDec * .pi/180
+        best=row.best
+    }
+}
 /// The sky arc's starlight inks, shared by the picture and its legend so the key matches the lines.
 /// Every one carries meaning, so through night vision's red none falls under `line`'s 80%
 /// (`NyxPalette.legible`): 70% measured 2.88:1 for protan eyes in the standard red (2026-12-15). In
@@ -577,6 +630,10 @@ nonisolated enum SkyArcInk {
     /// The true-darkness bar, as the dial's dark hours: a step under full ink, more under Increase Contrast.
     static func darkness(_ palette:NyxPalette)->Double { palette.legible(palette.highContrast ? 0.85 : 0.7) }
     static let corner:CGFloat=14
+    /// The radiant's path: long dashes, so it is never taken for the Moon's unbroken line, with colour or without.
+    static func radiantLine(_ palette:NyxPalette)->StrokeStyle { StrokeStyle(lineWidth:1.6*palette.stroke,lineCap:.round,dash:[9,5]) }
+    /// The best moment's line; the light around it is `SkyArcPicture.bestLight`.
+    static func best(_ palette:NyxPalette)->Double { palette.legible(0.85) }
 }
 /// The key under the arc, each line as the picture draws it, so it is read off the strokes themselves. Its own
 /// view, told only the night, so a finger crossing the arc never works the core out again.
@@ -587,7 +644,7 @@ private struct SkyArcKey: View, Equatable {
     nonisolated static func ==(a:SkyArcKey,b:SkyArcKey)->Bool { a.night.id==b.night.id && a.night.park.id==b.night.park.id }
     var body:some View {
         // The Milky Way core only where this night's picture has it.
-        let core=SkyArc.drawsCore(night), kinds=LegendStroke.Kind.allCases.filter { $0 != .core || core }
+        let core=SkyArc.drawsCore(night), kinds=[LegendStroke.Kind.sun,.moon,.core,.darkness].filter { $0 != .core || core }
         // One row where it fits, else two by two, else one key to a line.
         ViewThatFits(in:.horizontal) {
             HStack(spacing:16) { ForEach(kinds,id:\.self) { item($0) }; Spacer() }
@@ -599,13 +656,7 @@ private struct SkyArcKey: View, Equatable {
         }.font(.caption).foregroundStyle(palette.muted)
     }
     private func item(_ kind:LegendStroke.Kind)->some View {
-        let title:LocalizedStringKey=switch kind {
-        case .sun: "Sun"
-        case .moon: "Moon"
-        case .core: "Milky Way core"
-        case .darkness: "True darkness"
-        }
-        return Label { Text(title) } icon:{ LegendStroke(kind:kind,palette:palette,glow:access.glow) }
+        Label { Text(kind.title) } icon:{ LegendStroke(kind:kind,palette:palette,glow:access.glow) }
     }
 }
 extension SkyArc {
@@ -622,8 +673,20 @@ extension SkyArc {
     }
 }
 /// A short sample of one of the sky arc's lines, drawn as the picture draws it, for the legend.
-private struct LegendStroke: View {
-    enum Kind: CaseIterable { case sun, moon, core, darkness }
+struct LegendStroke: View {
+    enum Kind {
+        case sun, moon, core, darkness, radiant, best
+        var title:LocalizedStringResource {
+            switch self {
+            case .sun: "Sun"
+            case .moon: "Moon"
+            case .core: "Milky Way core"
+            case .darkness: "True darkness"
+            case .radiant: LocalizedStringResource("Radiant",comment:"In the key to the meteor shower's picture: the line showing how high the radiant stands, the point in the sky the meteors seem to come from.")
+            case .best: LocalizedStringResource("Best moment",comment:"In the key to the meteor shower's picture: the band of light at the best time of night to watch the shower.")
+            }
+        }
+    }
     let kind: Kind
     let palette: NyxPalette
     var glow=1.0
@@ -651,6 +714,17 @@ private struct LegendStroke: View {
                     band.stroke(line,with:.color(palette.ink.opacity(0.22*glow)),style:StrokeStyle(lineWidth:6,lineCap:.round))
                 }
                 context.stroke(line,with:.color(palette.ink.opacity(SkyArcInk.core(palette))),style:StrokeStyle(lineWidth:1.3*palette.stroke,lineCap:.round,dash:[0.1,3.6]))
+            case .radiant:
+                context.drawLayer { band in
+                    band.addFilter(.blur(radius:2))
+                    band.stroke(line,with:.color(palette.ink.opacity(0.22*glow)),style:StrokeStyle(lineWidth:6,lineCap:.round))
+                }
+                context.stroke(line,with:.color(palette.ink.opacity(SkyArcInk.core(palette))),style:SkyArcInk.radiantLine(palette))
+            case .best:
+                let middle=size.width/2
+                context.fill(Path(CGRect(x:middle-5,y:0,width:10,height:size.height)),with:.color(palette.accent.opacity(SkyArcPicture.bestLight*glow)))
+                var upright=Path(); upright.move(to:CGPoint(x:middle,y:0)); upright.addLine(to:CGPoint(x:middle,y:size.height))
+                context.stroke(upright,with:.color(palette.accent.opacity(SkyArcInk.best(palette))),lineWidth:palette.stroke)
             case .darkness: context.stroke(line,with:.color(palette.ink.opacity(SkyArcInk.darkness(palette))),style:StrokeStyle(lineWidth:2*palette.stroke,lineCap:.round))
             }
         }

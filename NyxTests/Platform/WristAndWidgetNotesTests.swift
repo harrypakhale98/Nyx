@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import SwiftUI
 import Testing
 import WidgetKit
@@ -813,6 +814,247 @@ import WidgetKit
         let dark = try #require(builder.entry(at: december).night)
         #expect(dark.faceBand == dark.bandWithBasis && dark.faceShortBand == dark.compactBandLabel && dark.faceBasisNote == dark.basisNote)
     }
+
+    // MARK: Edit 26: what the faces cut, and what VoiceOver hears of the week
+
+    /// An ordinary park's danger alert is never cut to one line beside the Moon below the default text size, where a later
+    /// layout keeps it whole: "Red Flag Warning" and "Red Flag Warnung" draw two faces on every small widget, with the
+    /// notes that push a face to that layout ("Closures not checked", an old forecast) and without them.
+    @Test func aDangerAlertIsNotCutBesideTheMoon() throws {
+        for id in ["jotr", "blca", "grsm"] { for side in [116.0, 126, 138] { for size in [DynamicTypeSize.xSmall, .small, .medium, .large] { for (unchecked, old) in [(false, false), (true, false), (true, true)] {
+            func picture(_ danger: String) throws -> Data {
+                var snapshot = SavedSkySnapshot(parks: [try park(id)], forecasts: [:])
+                snapshot.dangers = [id: danger]
+                var builder = TonightTimeline(snapshot: snapshot, large: false)
+                var entry = builder.entry(at: now)
+                (entry.unchecked, entry.cloudsOld) = (unchecked, old)
+                #expect(entry.access == [.danger(danger)])
+                let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: .systemSmall, entry: entry).environment(\.dynamicTypeSize, size).frame(width: side, height: side))
+                renderer.scale = 2
+                return try #require(renderer.cgImage?.dataProvider?.data) as Data
+            }
+            #expect(try picture("Red Flag Warning") != picture("Red Flag Warnung"), "\(id) \(side) at \(size), unchecked \(unchecked), old forecast \(old)")
+        } } } }
+    }
+
+    /// At accessibility sizes the medium widget sets its words beside the score, on the width a single column left empty:
+    /// ink in its trailing half, and a closure whole (two that differ in their last word draw two faces).
+    @Test func theMediumWidgetUsesItsWidthAtAccessibilitySizes() throws {
+        for id in ["whsa", "jotr", "blca"] { for size in [DynamicTypeSize.accessibility1, .accessibility3, .accessibility5] { for (width, height) in [(273.5, 109.0), (289, 116), (306, 126)] {
+            func face(_ closure: String?) throws -> CGImage {
+                var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park(id)], forecasts: [:], closures: closure.map { [id: $0] } ?? [:]), large: false)
+                let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: .systemMedium, entry: builder.entry(at: now)).environment(\.dynamicTypeSize, size).frame(width: width, height: height))
+                renderer.scale = 2
+                return try #require(renderer.cgImage)
+            }
+            for closure in [nil, "Dunes Drive closed for missile testing"] {
+                let ink = try MoonGlyphTests.Alpha(try face(closure))
+                let trailing = (ink.width/2..<ink.width).contains { x in (0..<ink.height).contains { ink(x, $0) > 0.3 } }
+                #expect(trailing, "\(id) \(closure ?? "open") \(size) \(width) by \(height): nothing in the trailing half")
+            }
+            let one = try #require(try face("Dunes Drive closed for missile testing").dataProvider?.data) as Data
+            let two = try #require(try face("Dunes Drive closed for missile work").dataProvider?.data) as Data
+            #expect(one != two, "\(id) \(size) \(width) by \(height): the closure is cut")
+        } } }
+    }
+
+    /// No word of a place's name, its band or what its score rests on is broken inside the word on the medium widget at
+    /// accessibility sizes ("Joshu / a Tree"): every park and the catalogue's longest names, AX1 to AX5, at the three medium
+    /// sizes. Read from the lines each text is drawn on (`WordAudit`), so a hyphen or a cut mid-word counts, whichever layout
+    /// drew it.
+    @Test func noWordIsBrokenOnTheMediumWidget() throws {
+        let log = WordAudit.Log()
+        for place in try Self.namedPlaces() {
+            var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [place], forecasts: [:]), large: false)
+            let entry = builder.entry(at: now)
+            for size in [DynamicTypeSize.accessibility1, .accessibility2, .accessibility3, .accessibility4, .accessibility5] { for (width, height) in [(273.5, 109.0), (289, 116), (306, 126)] {
+                WordAudit.draw(TonightWidgetView(previewFamily: .systemMedium, entry: entry).environment(\.dynamicTypeSize, size).frame(width: width, height: height), log: log, label: "\(place.id) \(size) \(width)")
+            } }
+        }
+        let (seen, broken) = log.read()
+        #expect(seen.count > 60, "the faces drew too few marked words: \(seen.count)")
+        #expect(broken.isEmpty, "\(broken.count) broken inside a word: \(broken.prefix(40).joined(separator: "; "))")
+    }
+
+    /// The same on the small and large widgets, at every text size from the default up: the small at its two
+    /// sizes, the large at one.
+    @Test func noWordIsBrokenOnTheSmallOrLargeWidget() throws {
+        let log = WordAudit.Log()
+        for place in try Self.namedPlaces() {
+            var small = TonightTimeline(snapshot: SavedSkySnapshot(parks: [place], forecasts: [:]), large: false)
+            var large = TonightTimeline(snapshot: SavedSkySnapshot(parks: [place], forecasts: [:]), large: true)
+            let (one, two) = (small.entry(at: now), large.entry(at: now))
+            for size in [DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility3, .accessibility5] {
+                for side in [126.0, 158] {
+                    WordAudit.draw(TonightWidgetView(previewFamily: .systemSmall, entry: one).environment(\.dynamicTypeSize, size).frame(width: side, height: side), log: log, label: "small \(place.id) \(size) \(side)")
+                }
+                WordAudit.draw(TonightWidgetView(previewFamily: .systemLarge, entry: two).environment(\.dynamicTypeSize, size).frame(width: 289, height: 306), log: log, label: "large \(place.id) \(size)")
+            }
+        }
+        let (seen, broken) = log.read()
+        #expect(seen.count > 60, "the faces drew too few marked words: \(seen.count)")
+        #expect(broken.isEmpty, "\(broken.count) broken inside a word: \(broken.prefix(40).joined(separator: "; "))")
+    }
+
+    /// In the next meteor shower's peak week the large widget's line under the month names it (`ShowerPlan.Row.sentence`, as
+    /// Tonight's capsule says it) instead of the month's best night, among the saved places, or the one place the widget is set
+    /// to; the spoken summary says it whole, its rate in words, and which places were weighed. Outside that week, the best night.
+    @Test func theLargeWidgetNamesTheShowerInItsPeakWeek() throws {
+        let saved = try ["bibe", "jotr", "acad"].map(park)
+        let week = try date("2026-12-10T20:00:00Z"), later = try date("2027-02-20T20:00:00Z")
+        let plan = try #require(NightPlanner(forecasts: [:]).nextShower(among: saved, now: week))
+        let best = try #require(plan.recommended)
+        // Closures checked at every place, so no "Closures not checked" takes the line.
+        var checked = SavedSkySnapshot(parks: saved, forecasts: [:])
+        checked.checkedParkIDs = saved.map(\.id)
+        var builder = TonightTimeline(snapshot: checked, large: true)
+        let entry = builder.entry(at: week)
+        let row = try #require(entry.shower)
+        #expect(row.id == best.id && row.night.id == best.night.id)
+        let night = try #require(entry.night)
+        let spoken = TonightWidgetView.summary(night, entry: entry, family: .systemLarge)
+        #expect(spoken.contains(row.spokenSentence) && spoken.contains(ShowerPlan.amongSaved) && !spoken.contains("Best of the next"), "\(spoken)")
+        #expect(!TonightWidgetView.summary(night, entry: entry, family: .systemExtraLarge).contains(row.spokenSentence))
+        // The face draws the line: without it the same entry draws another face.
+        func face(_ entry: TonightEntry) throws -> Data {
+            let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: .systemLarge, entry: entry).frame(width: 338, height: 354))
+            renderer.scale = 2
+            return try #require(renderer.cgImage?.dataProvider?.data) as Data
+        }
+        var plain = entry
+        plain.shower = nil
+        #expect(try face(entry) != face(plain))
+        // Set to one place, that place alone.
+        let other = try #require(saved.first { $0.id != best.id })
+        var one = TonightTimeline(snapshot: SavedSkySnapshot(parks: saved, forecasts: [:]), large: true, pinned: other)
+        let alone = one.entry(at: week)
+        #expect(alone.shower.map { $0.id == other.id } ?? true)
+        if alone.shower != nil, let shown = alone.night { #expect(!TonightWidgetView.summary(shown, entry: alone, family: .systemLarge).contains(ShowerPlan.amongSaved)) }
+        // Out of the peak week: no line, and the best night is said.
+        var quiet = TonightTimeline(snapshot: SavedSkySnapshot(parks: saved, forecasts: [:]), large: true)
+        let february = quiet.entry(at: later)
+        #expect(february.shower == nil)
+        // The small and medium widgets work no plan out.
+        var small = TonightTimeline(snapshot: SavedSkySnapshot(parks: saved, forecasts: [:]), large: false)
+        #expect(small.entry(at: week).shower == nil)
+    }
+
+    /// The shower line never sends anyone past a closure it has no room to say: a recommended place other than the one on the
+    /// face, with a closure, takes no line.
+    @Test func theShowerLineStandsAsideForAClosureElsewhere() throws {
+        let saved = try ["bibe", "jotr", "acad"].map(park)
+        let week = try date("2026-12-10T20:00:00Z")
+        let plan = try #require(NightPlanner(forecasts: [:]).nextShower(among: saved, now: week))
+        let best = try #require(plan.recommended)
+        // Every place closed: the recommended one still leads, with its closure.
+        let closures = Dictionary(uniqueKeysWithValues: saved.map { ($0.id, "Main road closed") })
+        var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: saved, forecasts: [:], closures: closures), large: true)
+        let entry = builder.entry(at: week)
+        if let shown = entry.night, shown.park.id != best.id { #expect(entry.shower.map { $0.park.id == shown.park.id } ?? true) }
+    }
+
+    /// The 63 parks, and the catalogue's ten names with the longest word and ten longest names.
+    private static func namedPlaces() throws -> [Park] {
+        let catalog = try TestData.catalog()
+        func widest(_ place: Park) -> Int { place.shortName.split(whereSeparator: \.isWhitespace).map(\.count).max() ?? 0 }
+        let byWord = catalog.sorted { widest($0) > widest($1) }.prefix(10)
+        let byLength = catalog.sorted { $0.shortName.count > $1.shortName.count }.prefix(10)
+        var seen = Set<String>()
+        return (TestData.parks + byWord + byLength).filter { seen.insert($0.id).inserted }
+    }
+
+    /// The small widget keeps every line inside its frame at every text size, the catalogue's longest names included: drawn with
+    /// 20 pt of room around it, nothing is inked in that room.
+    @Test(arguments: [DynamicTypeSize.large, .xLarge, .xxLarge, .xxxLarge, .accessibility1, .accessibility3, .accessibility5])
+    func noNameRunsPastTheSmallWidget(_ size: DynamicTypeSize) throws {
+        let catalog = try TestData.catalog().sorted { $0.shortName.count > $1.shortName.count }
+        for place in try catalog.prefix(8)+[park("jotr"), park("grsm")] {
+            var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [place], forecasts: [:]), large: false)
+            let entry = builder.entry(at: now)
+            for side in [116.0, 126, 138, 158] {
+                let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: .systemSmall, entry: entry).environment(\.dynamicTypeSize, size).frame(width: side, height: side).padding(20))
+                renderer.scale = 1
+                let ink = try MoonGlyphTests.Alpha(try #require(renderer.cgImage))
+                let rows = (0..<ink.height).filter { y in (0..<ink.width).contains { ink($0, y) > 0.3 } }
+                let first = try #require(rows.first), last = try #require(rows.last)
+                #expect(first >= 19 && last <= ink.height-20, "\(place.id) \(size) \(side): drawn from \(first) to \(last) of \(ink.height)")
+            }
+        }
+    }
+
+    /// A star just after a word reads as a full stop: on the Home Screen faces the stars fade to a fifth or less within
+    /// 3 pt of every word and mark (`shadesSky`), in both palettes, and stay whole 28 pt from any (a line of text is
+    /// taller and wider than its letters, and the shade follows the line, 7 pt out with a soft edge). Measured as the sky would show through: the same face
+    /// over white and over black differs only where the sky is seen, and the face drawn with no shade says where its
+    /// own ink is, the Moon's dark side included.
+    @Test func theStarsFadeUnderTheWords() throws {
+        let scale = 2.0
+        for (family, size) in [(WidgetFamily.systemSmall, CGSize(width: 126, height: 126)), (.systemMedium, CGSize(width: 289, height: 116)), (.systemLarge, CGSize(width: 289, height: 306))] {
+            for id in ["whsa", "jotr"] { for nightVision in [false, true] {
+                var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park(id)], forecasts: [:], closures: id == "whsa" ? [id: "Dunes Drive closed"] : [:]), large: family == .systemLarge)
+                let built = builder.entry(at: now)
+                let entry = TonightEntry(date: built.date, night: built.night, nightVision: nightVision, week: built.week, month: built.month, closure: built.closure)
+                func face(_ sky: Color, shaded: Bool) throws -> MoonGlyphTests.Alpha {
+                    let renderer = ImageRenderer(content: TonightWidgetView(previewFamily: family, entry: entry, shadesStars: shaded).frame(width: size.width, height: size.height).background(sky))
+                    renderer.scale = scale
+                    return try MoonGlyphTests.Alpha(try #require(renderer.cgImage))
+                }
+                func seen(_ light: MoonGlyphTests.Alpha, _ dark: MoonGlyphTests.Alpha, _ i: Int) -> Int {
+                    (0..<3).map { Int(light.pixels[i*4+$0])-Int(dark.pixels[i*4+$0]) }.max() ?? 0
+                }
+                let bareLight = try face(.white, shaded: false), bareDark = try face(.black, shaded: false)
+                let light = try face(.white, shaded: true), dark = try face(.black, shaded: true)
+                let w = dark.width, h = dark.height
+                // Ink: wherever the unshaded face covers more than a twentieth of the sky.
+                let ink = (0..<w*h).map { seen(bareLight, bareDark, $0) < 242 }
+                let near = Self.within(ink, w, h, Int(3*scale)), far = Self.within(ink, w, h, Int(28*scale))
+                var worst = (0, 0), open = (255, 0)
+                for i in 0..<w*h where !ink[i] {
+                    let through = seen(light, dark, i)
+                    if near[i] { if through > worst.0 { worst = (through, i) } } else if !far[i], through < open.0 { open = (through, i) }
+                }
+                let label = "\(family) \(id) \(nightVision ? "night vision" : "full colour")"
+                #expect(worst.0 <= 51, "\(label): \(worst.0) of 255 of the sky shows beside a word, at \(Double(worst.1%w)/scale), \(Double(worst.1/w)/scale)")
+                #expect(open.0 >= 250, "\(label): \(open.0) of 255 of the sky shows away from the words, at \(Double(open.1%w)/scale), \(Double(open.1/w)/scale)")
+            } }
+        }
+    }
+    /// Whether any set pixel lies within `r` pixels (a square around each), from a summed table.
+    private static func within(_ mask: [Bool], _ w: Int, _ h: Int, _ r: Int) -> [Bool] {
+        var sum = [Int](repeating: 0, count: (w+1)*(h+1))
+        for y in 0..<h {
+            var row = 0
+            for x in 0..<w { row += mask[y*w+x] ? 1 : 0; sum[(y+1)*(w+1)+x+1] = sum[y*(w+1)+x+1]+row }
+        }
+        return (0..<w*h).map { i in
+            let x = i%w, y = i/w, x0 = max(0, x-r), x1 = min(w, x+r+1), y0 = max(0, y-r), y1 = min(h, y+r+1)
+            return sum[y1*(w+1)+x1]-sum[y0*(w+1)+x1]-sum[y1*(w+1)+x0]+sum[y0*(w+1)+x0] > 0
+        }
+    }
+
+    /// VoiceOver hears every night the medium and large widgets mark, each day with its score, in one short sentence: after
+    /// the week's best on the medium, last on the large. A day's name stands before every score, so no two numbers are
+    /// read back to back.
+    @Test func theWeekIsSpokenNightByNight() throws {
+        for (family, large) in [(WidgetFamily.systemMedium, false), (.systemLarge, true)] {
+            var builder = TonightTimeline(snapshot: SavedSkySnapshot(parks: [try park("jotr")], forecasts: [:]), large: large)
+            let entry = builder.entry(at: now)
+            let night = try #require(entry.night)
+            try #require(entry.week.count == 7)
+            let spoken = TonightWidgetView.summary(night, entry: entry, family: family)
+            let days = entry.week.enumerated().map { index, day in
+                String(localized: "\(index == 0 ? String(localized: "tonight") : day.id.formatted(day.park.nightStyle().weekday(.wide))) \(day.score.value)")
+            }
+            let sentence = Sentences.end(String(localized: "\(String(localized: "Next seven nights")): \(days.formatted(.list(type: .and)))"))
+            #expect(spoken.hasSuffix(sentence), "\(family): \(spoken)")
+            if family == .systemMedium, let best = WeekBest.label(entry.week) {
+                let said = try #require(spoken.range(of: Sentences.end(best))), week = try #require(spoken.range(of: sentence))
+                #expect(said.upperBound <= week.lowerBound)
+            }
+            let words = (family == .systemMedium ? spoken : sentence).components(separatedBy: CharacterSet.whitespaces.union(.punctuationCharacters)).filter { !$0.isEmpty }
+            for (one, two) in zip(words, words.dropFirst()) { #expect(Int(one) == nil || Int(two) == nil, "\(family): \(one) \(two) read back to back in \(spoken)") }
+        }
+    }
 }
 private extension FaceNote {
     /// Every note's short line, a danger alert's with an illustrative headline.
@@ -824,4 +1066,51 @@ private struct Caption2Size: View {
     @Environment(\.fontResolutionContext) private var context
     let found: (CGFloat) -> Void
     var body: some View { let _ = found(Font.caption2.resolve(in: context).pointSize); Color.black.frame(width: 4, height: 4) }
+}
+
+/// Draws each text as it stands and notes every line that starts inside a word of a text marked whole
+/// (`WholeWordsMark`: a place's name, a band, what a score rests on). A line may start after a space, after a
+/// hyphen or a slash, or beside a Japanese or Chinese character, as those lines break anywhere.
+nonisolated struct WordAudit: TextRenderer {
+    final class Log: Sendable {
+        private let state = Mutex<(seen: Set<String>, broken: [String])>(([], []))
+        func saw(_ words: String) { state.withLock { _ = $0.seen.insert(words) } }
+        func broke(_ note: String) { state.withLock { $0.broken.append(note) } }
+        func read() -> (seen: Set<String>, broken: [String]) { state.withLock { $0 } }
+    }
+    let log: Log
+    let label: String
+    func draw(layout: Text.Layout, in ctx: inout GraphicsContext) {
+        var words: String?
+        var firsts: [Text.Layout.CharacterIndex] = []
+        for line in layout {
+            ctx.draw(line)
+            if let first = line.flatMap(\.characterIndices).min() { firsts.append(first) }
+            for run in line where words == nil { words = run[WholeWordsMark.self]?.words }
+        }
+        guard let words, let origin = firsts.min() else { return }
+        // Counted from the text's first character, the first line's.
+        let starts = firsts.map { origin.distance(to: $0) }
+        log.saw(words)
+        let text = words as NSString
+        for start in starts.dropFirst() where start > 0 && start < text.length {
+            let (before, after) = (text.character(at: start - 1), text.character(at: start))
+            if Self.mayBreak(before, after) { continue }
+            let shown = { (part: String) in part.replacingOccurrences(of: WholeWordsLayout.joiner, with: "") }
+            log.broke("\(label): \"\(shown(text.substring(to: start)))|\(shown(text.substring(from: start)))\"")
+        }
+    }
+    private static func mayBreak(_ before: unichar, _ after: unichar) -> Bool {
+        guard let b = Unicode.Scalar(before), let a = Unicode.Scalar(after) else { return true }
+        let spaces = CharacterSet.whitespacesAndNewlines
+        if spaces.contains(b) || spaces.contains(a) || "-‐–—/".unicodeScalars.contains(b) { return true }
+        func cjk(_ s: Unicode.Scalar) -> Bool { (0x3000...0x30FF).contains(s.value) || (0x3400...0x9FFF).contains(s.value) || (0xFF00...0xFFEF).contains(s.value) }
+        return cjk(b) || cjk(a)
+    }
+    /// Draws `view` once with every text read by the audit.
+    @MainActor static func draw(_ view: some View, log: Log, label: String) {
+        let renderer = ImageRenderer(content: view.textRenderer(WordAudit(log: log, label: label)))
+        renderer.scale = 1
+        _ = renderer.cgImage
+    }
 }

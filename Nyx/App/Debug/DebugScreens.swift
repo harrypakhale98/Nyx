@@ -73,7 +73,10 @@ struct DebugScreen: View {
         case "widgets-empty": WidgetReviewView(entry:TonightEntry(date:.now,night:nil,nightVision:false))
         case "widgets-notes": WidgetReviewView(entry:DebugPlatform.widgetEntry(model,large:true),notes:true)
         case "skyarc": if let park=model.home { ScrollView { Panel { SkyArc(night:model.night(park),core:model.whatsUp(model.night(park)).core) }.padding(24) }.background(NightBackground(park:park,night:model.tonight(park))) }
-        case "whatsup": if let park=model.home { ScrollView { Panel { WhatsUpPanel(whatsUp:model.whatsUp(model.night(park)),notes:model.skyNotes(model.night(park))) }.padding(24) }.background(NightBackground(park:park,night:model.tonight(park))) }
+        case "whatsup": if let park=model.home { ScrollView { Panel { WhatsUpPanel(whatsUp:model.whatsUp(model.night(park)),park:park,notes:model.skyNotes(model.night(park))) }.padding(24) }.background(NightBackground(park:park,night:model.tonight(park))) }
+        // The next meteor shower in reach (`-nyx-date`, `-nyx-place`, `-nyx-state offline | closure | danger | loading`):
+        // `-nyx-from zion` as opened from that park's page, `-nyx-shower PER` for one shower by its code.
+        case "shower": NavigationStack { ShowerPage(only:DebugScenario.text("-nyx-shower"),from:DebugScenario.text("-nyx-from").flatMap(model.park)) }
         case "gauge": DebugGaugeSweep()
         case "river": if let park=model.home { let nights=DebugScenario.state=="empty" ? [] : model.nights(park,from:model.tonight(park),count:30); ScrollView { Panel { DebugRiverHost(nights:nights,start:model.tonight(park),outlooks:model.outlooks(nights),markers:model.markers(nights)) }.padding(24) }.background(NightBackground()).task { await model.refreshForecasts(watching:[park]) } }
         case "location-explainer": PermissionExplainer(symbol:"location",title:"Find dark places near you",message:"Nyx compares distances on this iPhone. Your location is never sent to a service.",action:"Use my location") {}

@@ -188,7 +188,7 @@ struct SnippetAccessLines:View {
     let font:Font
     var body:some View {
         ForEach(lines,id:\.self) { line in
-            let label=Label(line.text,systemImage:line.symbol)
+            let label=Label { Text(access:line) } icon:{ Image(systemName:line.symbol) }
             Group { if line.isClosure { label.labelStyle(.caution) } else { label } }
                 .font(font).fixedSize(horizontal:false,vertical:true).accessibilityLabel(line.spoken)
         }
@@ -218,14 +218,15 @@ struct StaticScoreDial:View {
     let model=PlanModel()
     if let park=model.home { DarknessSnippetView(night:model.night(park)).padding() }
 }
-/// Nine of the ten App Shortcuts an app may offer. Every phrase names Nyx; parks come from
-/// `ParkQuery.suggestedEntities`, refreshed by `updateAppShortcutParameters()` at launch and when saved parks change.
+/// All ten App Shortcuts an app may offer: an eleventh fails the build, so a new one replaces one of these. Every
+/// phrase names Nyx; parks come from `ParkQuery.suggestedEntities` and showers from `ShowerQuery`'s, refreshed by `updateAppShortcutParameters()` at launch and when saved parks change.
 struct NyxShortcuts:AppShortcutsProvider {
     static var appShortcuts:[AppShortcut] {
         AppShortcut(intent:DarknessIntent(),phrases:["What is the darkness score at \(\.$park) in \(.applicationName)","Check tonight's sky at \(\.$park) with \(.applicationName)"],shortTitle:"Tonight's sky",systemImageName:"moon.stars")
         AppShortcut(intent:FindBestNightIntent(),phrases:["Find the best night at \(\.$park) with \(.applicationName)","When is the darkest night at \(\.$park) in \(.applicationName)","Find the best night for stars with \(.applicationName)"],shortTitle:"Best night",systemImageName:"calendar")
         AppShortcut(intent:DarkTonightIntent(),phrases:["When is it dark tonight in \(.applicationName)","When is it dark at \(\.$park) in \(.applicationName)","When does true darkness start at \(\.$park) in \(.applicationName)"],shortTitle:"True darkness",systemImageName:"moon.haze")
         AppShortcut(intent:WhatsUpTonightIntent(),phrases:["What's up tonight in \(.applicationName)","What's up tonight at \(\.$park) in \(.applicationName)","What can I see tonight at \(\.$park) with \(.applicationName)"],shortTitle:"What's up",systemImageName:"sparkles")
+        AppShortcut(intent:NextMeteorShowerIntent(),phrases:["Where should I watch the next meteor shower in \(.applicationName)","When is the next meteor shower in \(.applicationName)","Where should I watch the \(\.$shower) in \(.applicationName)"],shortTitle:"Next meteor shower",systemImageName:"sparkle")
         // A park is optional: without one, field mode opens at the last park used in the field, else the starting park.
         AppShortcut(intent:StartFieldModeIntent(),phrases:["Start field mode at \(\.$park) in \(.applicationName)","I'm stargazing at \(\.$park) with \(.applicationName)","Start field mode in \(.applicationName)","I'm stargazing with \(.applicationName)"],shortTitle:"Field mode",systemImageName:"scope")
         AppShortcut(intent:FollowNightIntent(),phrases:["Follow tonight in \(.applicationName)","Follow tonight at \(\.$park) in \(.applicationName)","Put tonight on my Lock Screen with \(.applicationName)"],shortTitle:"Follow tonight",systemImageName:"lock.rectangle")

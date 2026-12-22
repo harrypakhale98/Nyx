@@ -72,6 +72,78 @@
       },
       "comment": "A body in the sky and where it is: Jupiter 32° up in the southeast"
     },
+    "%@ %@ at %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ in %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ at %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ à %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）：%3$@"
+          }
+        }
+      },
+      "comment": "Short form for a widget: a meteor shower, \"tonight\" or \"on\" and a date, and the park. \"Geminids on Mon, Dec 14 at Big Bend\"."
+    },
+    "%@ %@: %@ at %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@: %@ in %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@: %@ at %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@: %@ en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ : %@ à %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）：%4$@で%3$@"
+          }
+        }
+      },
+      "comment": "A meteor shower on a night beside its peak: the shower, \"tonight\" or \"on\" and a date, the meteors an hour, the park. \"Geminids on Sun, Dec 13: 60–130 an hour at Big Bend\"."
+    },
     "%@ and %@": {
       "extractionState": "manual",
       "localizations": {
@@ -358,7 +430,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maximum der %@"
+            "value": "Maximum: %@"
           }
         },
         "en": {
@@ -386,6 +458,149 @@
           }
         }
       }
+    },
+    "%@ peak %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, Maximum %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ peak %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máximo de las %@ %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum des %@ %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@の極大（%2$@）"
+          }
+        }
+      },
+      "comment": "A meteor shower and the night of its peak: \"Geminids peak tonight\", \"Geminids peak on Mon, Dec 14\". The second part is \"tonight\" or \"on\" and a date."
+    },
+    "%@ peak %@: %@ at %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, Maximum %@: %@ in %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ peak %@: %@ at %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máximo de las %@ %@: %@ en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum des %@ %@ : %@ à %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@の極大（%2$@）：%4$@で%3$@"
+          }
+        }
+      }
+    },
+    "%@ radiant": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radiant (%@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ radiant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radiante de las %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radiant des %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@の放射点"
+          }
+        }
+      },
+      "comment": "The point in the sky a meteor shower's meteors seem to come from, named for the shower: \"Geminids radiant\"."
+    },
+    "%@ scores higher, but fewer meteors are expected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am %@ ist der Wert höher, doch es sind weniger Meteore zu erwarten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ scores higher, but fewer meteors are expected."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El %@ tiene un índice más alto, pero se esperan menos meteoros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le %@, l’indice est plus élevé, mais moins de météores sont attendus."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はスコアがより高いものの、見込まれる流星は少なくなります。"
+          }
+        }
+      },
+      "comment": "Under the night Nyx picks for a meteor shower, where another night at the same place has a little higher darkness score. The value is that other night's date: \"Sun, Dec 13 scores higher, but fewer meteors are expected.\""
     },
     "%@ · %@": {
       "extractionState": "manual",
@@ -596,6 +811,77 @@
           }
         }
       }
+    },
+    "%@, %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@、%lld"
+          }
+        }
+      }
+    },
+    "%@, %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$lld %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$lld %3$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$lld（%3$@）"
+          }
+        }
+      },
+      "comment": "A park, its darkness score, and \"tonight\" or \"on\" and a date: \"Big Bend, 91 on Sun, Dec 13\"."
     },
     "%@, %lld out of 100, %@.": {
       "extractionState": "manual",
@@ -1437,6 +1723,41 @@
         }
       }
     },
+    "%lld, %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld, %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld, %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld, %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld、%@"
+          }
+        }
+      }
+    },
     "%lld° up in the %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1541,6 +1862,42 @@
           }
         }
       }
+    },
+    "%lld–%lld meteors an hour": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld–%2$lld Meteore pro Stunde"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld–%lld meteors an hour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld–%2$lld meteoros por hora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld à %2$lld météores par heure"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1時間に流星%1$lld〜%2$lld個"
+          }
+        }
+      },
+      "comment": "A meteor shower's expected rate on a line of its own under a darkness score. Elsewhere it is \"60–130 an hour\"."
     },
     "%lld–%lld%%": {
       "extractionState": "manual",
@@ -1678,6 +2035,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "わずかに暗くなる"
+          }
+        }
+      }
+    },
+    "A place with a closure in its latest park alert ranks lower. Its score stays the same.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Ort mit einer Sperrung in der letzten Parkmeldung steht weiter unten. Sein Wert bleibt gleich."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A place with a closure in its latest park alert ranks lower. Its score stays the same."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un lugar con un cierre en su última alerta del parque baja en la lista. Su índice no cambia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un lieu avec une fermeture dans sa dernière alerte de parc est classé plus bas. Son indice reste le même."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新の公園のお知らせに閉鎖がある場所は、順位が下がります。スコアは変わりません。"
           }
         }
       }
@@ -2016,6 +2408,42 @@
         }
       }
     },
+    "Active for weeks; its strongest nights are around the peak.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wochenlang aktiv; die stärksten Nächte liegen um das Maximum."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active for weeks; its strongest nights are around the peak."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa durante semanas; sus noches más intensas son las cercanas al máximo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active pendant des semaines ; ses nuits les plus fortes entourent le maximum."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数週間続く流星群です。最も活発なのは極大とその前後の夜です。"
+          }
+        }
+      },
+      "comment": "About a meteor shower active for a month or more (Perseids, Orionids). Beside one night or a list of nights."
+    },
     "Ahead of you is %@ at the park, whichever way your room faces.": {
       "extractionState": "manual",
       "localizations": {
@@ -2191,6 +2619,42 @@
           }
         }
       }
+    },
+    "Among your saved places": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter deinen gespeicherten Orten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Among your saved places"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre tus lugares guardados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parmi vos lieux enregistrés"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存した場所の中での結果"
+          }
+        }
+      },
+      "comment": "Beside the best place for the next meteor shower on Apple Watch and in a widget: it was chosen from the places the person saved in Nyx, not from every park."
     },
     "An early look at the clouds.": {
       "extractionState": "manual",
@@ -2506,6 +2970,42 @@
           }
         }
       }
+    },
+    "At best %@, at %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestenfalls %@, in %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At best %@, at %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como mucho, %@, en %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au mieux %@, à %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多くても%1$@です（%2$@）。"
+          }
+        }
+      },
+      "comment": "The most meteors an hour any of the places can expect, and the place: \"At best 5–10 an hour, at Big Bend.\""
     },
     "At most %lld%% of the Moon's width is in shadow.": {
       "extractionState": "manual",
@@ -4573,6 +5073,41 @@
         }
       }
     },
+    "Darkness score %lld, %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dunkelheitswert %lld, %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darkness score %lld, %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Índice de oscuridad %lld, noche %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indice d’obscurité %lld, nuit %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暗さスコア%1$lld、%2$@。"
+          }
+        }
+      }
+    },
     "Deep-sky positions, magnitudes and sizes: Wikidata (CC0), the SIMBAD database (CDS, Strasbourg), the Harris globular cluster catalog and the SEDS Messier Database.": {
       "extractionState": "manual",
       "localizations": {
@@ -5238,6 +5773,41 @@
         }
       }
     },
+    "Finds the national park and the night to watch the next notable meteor shower, with the parks ranked by darkness score, or says when the next one peaks. Leave the shower empty for the next one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Findet den Nationalpark und die Nacht für den nächsten nennenswerten Meteorstrom, die Parks nach Dunkelheitswert geordnet, oder sagt, wann der nächste sein Maximum erreicht. Lass das Feld leer für den nächsten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finds the national park and the night to watch the next notable meteor shower, with the parks ranked by darkness score, or says when the next one peaks. Leave the shower empty for the next one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encuentra el parque nacional y la noche para ver la próxima lluvia de meteoros notable, con los parques ordenados por índice de oscuridad, o dice cuándo alcanza su máximo la siguiente. Deja el campo vacío para la próxima."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouve le parc national et la nuit pour observer la prochaine pluie de météores notable, les parcs étant classés par indice d’obscurité, ou indique quand la prochaine atteint son maximum. Laissez le champ vide pour la prochaine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国立公園を暗さスコア順に比べて、次の目立った流星群を見る公園と夜を答えます。近い流星群がなければ、次の極大の日を答えます。流星群を空欄にすると、次のものについて答えます。"
+          }
+        }
+      }
+    },
     "First quarter": {
       "extractionState": "manual",
       "localizations": {
@@ -5342,6 +5912,42 @@
           }
         }
       }
+    },
+    "For the shower, %@ ranks lower because of its closure.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für den Meteorstrom liegt %@ wegen der Sperrung in der Rangliste weiter hinten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For the shower, %@ ranks lower because of its closure."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para la lluvia de meteoros, %@ queda más abajo en la clasificación por su cierre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour la pluie de météores, %@ recule dans le classement en raison de sa fermeture."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は閉鎖情報があるため、流星群を見る場所としての順位が下がります。"
+          }
+        }
+      },
+      "comment": "Tonight, under a line that sends someone to one park for a meteor shower while the score above is another park's, which has a closure in its latest park alert. The value is that other park."
     },
     "Forecast as of %@": {
       "extractionState": "manual",
@@ -6708,6 +7314,41 @@
         }
       }
     },
+    "Leave empty for the next notable one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer lassen für den nächsten nennenswerten Meteorstrom."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave empty for the next notable one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjalo vacío para la próxima lluvia notable."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laissez vide pour la prochaine pluie notable."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空欄にすると、次の目立った流星群について答えます。"
+          }
+        }
+      }
+    },
     "Leave empty for the park chosen in Nyx.": {
       "extractionState": "manual",
       "localizations": {
@@ -7195,6 +7836,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "水星"
+          }
+        }
+      }
+    },
+    "Meteor shower": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meteorstrom"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meteor shower"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lluvia de meteoros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pluie de météores"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流星群"
           }
         }
       }
@@ -9124,6 +9800,77 @@
         }
       }
     },
+    "Next meteor shower": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächster Meteorstrom"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next meteor shower"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima lluvia de meteoros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochaine pluie de météores"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の流星群"
+          }
+        }
+      },
+      "comment": "The feature's name everywhere: a page title on iPhone, a row on Apple Watch, a section on Vision Pro and Siri's card. Nyx picks the next shower worth planning for, and the place and night to watch it."
+    },
+    "Next meteor shower: ${shower}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächster Meteorstrom: ${shower}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next meteor shower: ${shower}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima lluvia de meteoros: ${shower}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochaine pluie de météores : ${shower}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の流星群：${shower}"
+          }
+        }
+      }
+    },
     "Next new moon": {
       "extractionState": "manual",
       "localizations": {
@@ -9824,6 +10571,42 @@
           }
         }
       }
+    },
+    "No notable meteor shower peaks in the next %lld days. Next: %@ %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In den nächsten %1$lld Tagen erreicht kein nennenswerter Meteorstrom sein Maximum. Der nächste: %2$@ %3$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No notable meteor shower peaks in the next %lld days. Next: %@ %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna lluvia de meteoros notable alcanza su máximo en los próximos %1$lld días. La siguiente: %2$@ %3$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune pluie de météores notable n’atteint son maximum dans les %1$lld prochains jours. La prochaine : %2$@ %3$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今後%1$lld日間に極大を迎える、目立った流星群はありません。次は%2$@（%3$@）です。"
+          }
+        }
+      },
+      "comment": "The number is always 45. Then the next notable shower and its night: \"April Lyrids on Thu, Apr 22\". Notable is Nyx's word for a shower strong enough to plan a trip around; weaker ones may peak sooner."
     },
     "No park update on this device yet.": {
       "extractionState": "manual",
@@ -11120,6 +11903,42 @@
         }
       }
     },
+    "Opens this park on this night, with the clock at the best moment": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt diesen Park für diese Nacht und stellt die Uhr auf den besten Zeitpunkt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens this park on this night, with the clock at the best moment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra este parque en esa fecha, con el reloj en el mejor momento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche ce parc pour cette nuit-là, avec l’horloge au meilleur moment"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この夜のこの公園を開き、時計を最もよい時刻に合わせます"
+          }
+        }
+      },
+      "comment": "VoiceOver, on the next meteor shower's row in the park list on Vision Pro. The clock is the one that moves the sky through the night."
+    },
     "Optional data updates": {
       "extractionState": "manual",
       "localizations": {
@@ -11645,6 +12464,42 @@
         }
       }
     },
+    "Places where fewer than %lld meteors an hour are expected around the peak are left out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orte, an denen um das Maximum weniger als %lld Meteore pro Stunde zu erwarten sind, fehlen in der Liste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Places where fewer than %lld meteors an hour are expected around the peak are left out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No aparecen los lugares donde se esperan menos de %lld meteoros por hora en torno al máximo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les lieux où moins de %lld météores par heure sont attendus autour du maximum ne figurent pas dans la liste."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "極大の前後に見込まれる流星が1時間に%lld個未満の場所は、リストに含めていません。"
+          }
+        }
+      },
+      "comment": "Under the list of places for the next meteor shower. The number is always 10."
+    },
     "Poor": {
       "extractionState": "manual",
       "localizations": {
@@ -11819,6 +12674,42 @@
           }
         }
       }
+    },
+    "Rates vary from year to year.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Raten schwanken von Jahr zu Jahr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rates vary from year to year."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las tasas varían de un año a otro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les taux varient d’une année à l’autre."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出現数は年によって変わります。"
+          }
+        }
+      },
+      "comment": "About a meteor shower whose peak rate changes from one year to the next (Quadrantids, Orionids)."
     },
     "Reading the night": {
       "extractionState": "manual",
@@ -12819,13 +13710,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Muestra esta noche en el planificador"
+            "value": "Muestra esa noche en el planificador"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Affiche cette nuit dans le planificateur"
+            "value": "Affiche cette nuit-là dans le planificateur"
           }
         },
         "ja": {
@@ -12940,6 +13831,42 @@
           }
         }
       }
+    },
+    "Sky glow here hides more than half of the meteors.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Himmelsaufhellung verdeckt hier mehr als die Hälfte der Meteore."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sky glow here hides more than half of the meteors."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí, el resplandor del cielo oculta más de la mitad de los meteoros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ici, le halo lumineux masque plus de la moitié des météores."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここでは、夜空の明るさのため流星の半分以上が見えません。"
+          }
+        }
+      },
+      "comment": "Why a park near a city is no place for the next meteor shower. Sky glow: the artificial light in the sky."
     },
     "Sky glow limits this night to %lld.": {
       "extractionState": "manual",
@@ -13917,6 +14844,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "地形の地平線：USGS 3D Elevation Program（パブリックドメイン）。 produced using Copernicus WorldDEM-30 and WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30 and WorldDEM-90."
+          }
+        }
+      }
+    },
+    "That meteor shower could not be found in Nyx.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Meteorstrom wurde in Nyx nicht gefunden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That meteor shower could not be found in Nyx."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esa lluvia de meteoros no se encontró en Nyx."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette pluie de météores est introuvable dans Nyx."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その流星群はNyxでは見つかりませんでした。"
           }
         }
       }
@@ -14936,6 +15898,78 @@
         }
       }
     },
+    "The meteors are a drawing of about %lld minutes of the shower.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die gezeichneten Meteore entsprechen etwa %lld Minuten des Meteorstroms."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The meteors are a drawing of about %lld minutes of the shower."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los meteoros dibujados representan unos %lld minutos de la lluvia de meteoros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les météores dessinés représentent environ %lld minutes de la pluie de météores."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描かれた流星は、流星群の約%lld分間にあたります。"
+          }
+        }
+      },
+      "comment": "Under the immersive sky on Vision Pro, when the meteors are drawn as still streaks (Reduce Motion). The number is always 10."
+    },
+    "The meteors are drawn: an hour of the shower passes in %lld minutes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Meteore sind gezeichnet: %lld Minuten zeigen eine Stunde des Meteorstroms."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The meteors are drawn: an hour of the shower passes in %lld minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los meteoros están dibujados: en %lld minutos se ve una hora de la lluvia de meteoros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les météores sont dessinés : une heure de la pluie de météores défile en %lld minutes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流星は描画したものです。流星群の1時間分が%lld分で流れます。"
+          }
+        }
+      },
+      "comment": "Under the immersive sky on Vision Pro, where drawn meteors fall faster than real ones. The number is always 6."
+    },
     "The next seven nights": {
       "extractionState": "manual",
       "localizations": {
@@ -15076,6 +16110,42 @@
         }
       }
     },
+    "The peak is over.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Maximum ist vorbei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The peak is over."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El máximo ya ha pasado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le maximum est passé."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "極大は過ぎました。"
+          }
+        }
+      },
+      "comment": "Why a park is no place for a meteor shower any more: the night of its peak has passed, and the night after brings too few."
+    },
     "The public coordinates and park codes of the %lld national parks. Nothing about you.": {
       "extractionState": "manual",
       "localizations": {
@@ -15180,6 +16250,42 @@
           }
         }
       }
+    },
+    "The radiant, the point the meteors seem to come from, is low here while the sky is darkest, so few meteors show.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Radiant, der Punkt, aus dem die Meteore zu kommen scheinen, steht hier tief, wenn der Himmel am dunkelsten ist, daher zeigen sich nur wenige Meteore."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The radiant, the point the meteors seem to come from, is low here while the sky is darkest, so few meteors show."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El radiante, el punto del que parecen salir los meteoros, está bajo aquí cuando el cielo está más oscuro, así que se ven pocos meteoros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le radiant, le point d’où semblent venir les météores, est bas ici quand le ciel est le plus sombre, si bien que peu de météores sont visibles."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここでは、空が最も暗い時間に放射点（流星が飛び出してくるように見える点）が低いため、流星はあまり見えません。"
+          }
+        }
+      },
+      "comment": "Why a park is no place for the next meteor shower."
     },
     "The shortest night of the year": {
       "extractionState": "manual",
@@ -15950,6 +17056,42 @@
           }
         }
       }
+    },
+    "Tonight scores higher, but fewer meteors are expected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute Nacht ist der Wert höher, doch es sind weniger Meteore zu erwarten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonight scores higher, but fewer meteors are expected."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta noche tiene un índice más alto, pero se esperan menos meteoros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce soir, l’indice est plus élevé, mais moins de météores sont attendus."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜はスコアがより高いものの、見込まれる流星は少なくなります。"
+          }
+        }
+      },
+      "comment": "Under the later night Nyx picks for a meteor shower: tonight has a little higher darkness score at the same place."
     },
     "Tonight's Moon": {
       "extractionState": "manual",
@@ -21306,6 +22448,42 @@
         }
       }
     },
+    "from %lld to %lld meteors an hour": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld bis %lld Meteore pro Stunde"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from %lld to %lld meteors an hour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de %lld a %lld meteoros por hora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de %lld à %lld météores par heure"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1時間に流星%lld個から%lld個"
+          }
+        }
+      },
+      "comment": "A meteor shower's expected rate, read aloud by VoiceOver and Siri. On screen it is \"60–130 an hour\"."
+    },
     "high in the %@": {
       "extractionState": "manual",
       "localizations": {
@@ -21687,6 +22865,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "ここからは見えない"
+          }
+        }
+      }
+    },
+    "on %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "am %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@の夜"
           }
         }
       }
@@ -22597,6 +23810,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "今週"
+          }
+        }
+      }
+    },
+    "tonight": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "heute Nacht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tonight"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "esta noche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ce soir"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜"
           }
         }
       }

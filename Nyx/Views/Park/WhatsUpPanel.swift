@@ -8,11 +8,16 @@ import SwiftUI
 /// glyph, a name, the figure to read at a glance and one plain sentence; VoiceOver reads each row
 /// as those sentences.
 struct WhatsUpPanel: View {
+    @Environment(PlanModel.self) private var model
+    @Environment(\.parkInSheet) private var inSheet
     @Environment(\.nyx) private var palette
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo:.headline) private var glyphSize=20.0
     let whatsUp: WhatsUp
     var isTonight=true
+    /// The park this is about, so a notable shower's row opens the best places for it with this one marked
+    /// (`ShowerPage`). Nil where the panel stands alone.
+    var park:Park?=nil
     /// Aurora season, satellites, zodiacal light, the faintest stars, the core's light dome.
     var notes:[SkyNote]=[]
     /// The rest of the night's sky, past the first three blocks.
@@ -102,19 +107,43 @@ struct WhatsUpPanel: View {
     }
     /// Events get the larger figure. Words and times are starlight; only a glyph of light in the sky (the
     /// Moon, the core, a meteor) is amber, so the score keeps amber's one job beside it.
-    private func row(_ item:WhatsUp.Item)->some View {
+    @ViewBuilder private func row(_ item:WhatsUp.Item)->some View {
+        if item.kind == .meteors, let park, let shower=whatsUp.events.shower, Self.isComing(shower,now:model.present) {
+            // The next shower's own page where it is the next one; else a page about this shower.
+            let next=model.showerInReach()?.plan.shower.code == shower.shower.code
+            NavigationLink { ShowerPage(only:next ? nil : shower.shower.code,from:park).environment(\.parkInSheet,inSheet) } label:{
+                itemBody(item,opens:true).frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
+            }.buttonStyle(.plain).hoverEffect(.highlight)
+            .accessibilityElement(children:.ignore)
+            .accessibilityLabel(item.spoken+(Self.gloss(whatsUp,item:item).map { " "+$0 } ?? ""))
+            .accessibilityInputLabels([Text(item.title)])
+            .accessibilityHint(ShowerRowLink.hint)
+            .accessibilityAddTraits(.isButton)
+            // Which shower is next is known before the row is tapped, so the page opens as the one Plan and Tonight open.
+            .task(id:model.rankingKey) { await model.prepareShower() }
+        } else {
+            itemBody(item)
+                .accessibilityElement(children:.ignore)
+                .accessibilityLabel(item.spoken+(Self.gloss(whatsUp,item:item).map { " "+$0 } ?? ""))
+        }
+    }
+    /// Whether a night's shower is a return still worth planning for, so its row opens a page about that very return: a
+    /// notable one whose peak, and the night after, are not over. A night late in the Perseids never opens next year's.
+    static func isComing(_ shower:SkyAlmanac.ShowerNight,now:Date)->Bool {
+        ShowerPlanner.returns(at:now).contains { $0.shower.code==shower.shower.code && abs($0.peak.timeIntervalSince(shower.peak))<86_400 }
+    }
+    /// `opens`: the row is a link, marked beside its title so its figure stays in the column the other rows keep.
+    private func itemBody(_ item:WhatsUp.Item,opens:Bool=false)->some View {
         let event=[.meteors,.eclipse,.aurora,.pairing].contains(item.kind), kind=SkyGlyph.Kind(item.kind)
         return glyphed(kind,color:kind.isLight ? palette.accent : palette.ink) {
             ViewThatFits(in:.horizontal) {
-                HStack(alignment:.firstTextBaseline,spacing:8) { heading(item,event:event).layoutPriority(1); Spacer(minLength:8); figure(item,event:event) }
-                VStack(alignment:.leading,spacing:4) { heading(item,event:event); figure(item,event:event) }
+                HStack(alignment:.firstTextBaseline,spacing:8) { heading(item,event:event,opens:opens).layoutPriority(1); Spacer(minLength:8); figure(item,event:event) }
+                VStack(alignment:.leading,spacing:4) { heading(item,event:event,opens:opens); figure(item,event:event) }
             }
             Text(item.detail).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
             if let gloss=Self.gloss(whatsUp,item:item) { Text(gloss).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             if let footnote=item.footnote { Text(footnote).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true).padding(.top,2) }
         }
-        .accessibilityElement(children:.ignore)
-        .accessibilityLabel(item.spoken+(Self.gloss(whatsUp,item:item).map { " "+$0 } ?? ""))
     }
     /// A quieter thing in the sky, in one line: "October Draconids · about 2 an hour".
     private func mention(_ item:WhatsUp.Item)->some View {
@@ -164,9 +193,12 @@ struct WhatsUpPanel: View {
             }
         }
     }
-    private func heading(_ item:WhatsUp.Item,event:Bool)->some View {
+    private func heading(_ item:WhatsUp.Item,event:Bool,opens:Bool)->some View {
         VStack(alignment:.leading,spacing:2) {
-            Text(item.title).font(.system(event ? .headline : .body,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
+            HStack(alignment:.firstTextBaseline,spacing:6) {
+                Text(item.title).font(.system(event ? .headline : .body,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
+                if opens { Image(systemName:"chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(palette.muted).accessibilityHidden(true) }
+            }
             if let note=item.note { Text(note).font(.caption).foregroundStyle(event ? palette.ink : palette.muted) }
         }
     }
@@ -180,6 +212,10 @@ struct WhatsUpPanel: View {
 #Preview("Geminids at Joshua Tree") {
     let m=PlanModel()
     if let p=m.park("jotr") { NavigationStack { ScrollView { Panel { WhatsUpPanel(whatsUp:m.whatsUp(m.night(p,on:Date(timeIntervalSince1970:1797192000)))) }.padding() } }.environment(m).background(.black).preferredColorScheme(.dark) }
+}
+#Preview("Geminids, opening the shower's page") {
+    let m=PlanModel()
+    if let p=m.park("jotr") { NavigationStack { ScrollView { Panel { WhatsUpPanel(whatsUp:m.whatsUp(m.night(p,on:Date(timeIntervalSince1970:1_828_728_000))),isTonight:false,park:p) }.padding() } }.environment(m).background(.black).preferredColorScheme(.dark) }
 }
 #Preview("Eclipse at Everglades • AX5") {
     let m=PlanModel()

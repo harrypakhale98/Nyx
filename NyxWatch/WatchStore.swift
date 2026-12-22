@@ -36,6 +36,8 @@ import WidgetKit
     @ObservationIgnored private let receiver = WatchReceiver()
     /// When the places were last sent unasked (`tellIPhone`), so two wakes a moment apart send them once.
     @ObservationIgnored private var lastTell: Date?
+    /// The next meteor shower's plan (`showerPlan`), kept until what it weighs changes.
+    @ObservationIgnored private var showerKept: (key: String, found: (plan: ShowerPlan, rule: WatchSky.Rule?)?)?
 
     init() {
         parks = ((try? ParkData.load()) ?? []).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -65,6 +67,7 @@ import WidgetKit
         let previous = self.context
         guard WatchContext.isNewer(context, than: previous) || WatchContext.completes(context, held: previous) else { return }
         self.context = context
+        showerKept = nil
         WatchSky.save(context)
         // The chooser's pick stood in until the iPhone named Tonight's places; a place kept on purpose stays.
         let released = context.releasesPin(pinned, provisional: WatchSky.pinIsProvisional)
@@ -171,6 +174,7 @@ import WidgetKit
     }
     private func keep(_ id: String?) {
         pinned = id
+        showerKept = nil
         WatchSky.pinnedPark = id
         if id == nil { WatchSky.pinIsProvisional = false }
     }
@@ -196,14 +200,26 @@ import WidgetKit
         tellIPhone(at: now)
     }
     func tonight(_ park: Park, at now: Date) -> Night { night(park, offset: 0, at: now) }
-    func night(_ park: Park, offset: Int, at now: Date) -> Night {
-        let evening = park.date(park.currentNight(at: now), addingDays: offset)
+    func night(_ park: Park, offset: Int, at now: Date) -> Night { night(park, evening: park.date(park.currentNight(at: now), addingDays: offset), at: now) }
+    func night(_ park: Park, evening: Date, at now: Date) -> Night {
         if skies.count > 120 { skies.removeAll() }
         let sky = WatchTimeline.sky(park, evening: evening, cache: &skies)
         return WatchSky.night(park, evening: evening, forecast: context?.cloudForecasts[park.id], detail: context?.forecastDetails[park.id], now: now, sky: sky,
                               climate: context?.climate ?? .shared)
     }
     func week(_ park: Park, at now: Date) -> [Night] { (0..<7).map { night(park, offset: $0, at: now) } }
+    /// The next meteor shower among the places Tonight weighs (`WristShowerAnswer.plan`, as Siri answers on the wrist),
+    /// worked out once and kept while the context, the kept place, each place's night and the hour stay the same: the
+    /// week page reads it each time it is drawn. Its nights come from this store, so their skies are worked out once.
+    func showerPlan(at now: Date) -> (plan: ShowerPlan, rule: WatchSky.Rule?)? {
+        let places = WatchSky.choice(in: parks, context: context, pinned: pinned, now: now).parks
+        let hour = Int(now.timeIntervalSince1970/3600)
+        let key = places.map { "\($0.id)@\(Int($0.currentNight(at: now).timeIntervalSince1970))" }.joined(separator: ",") + "#\(hour)"
+        if let kept = showerKept, kept.key == key { return kept.found }
+        let found = WristShowerAnswer.plan(in: parks, context: context, pinned: pinned, now: now) { night($0, evening: $1, at: now) }
+        showerKept = (key, found)
+        return found
+    }
     /// Hand the complications what Tonight shows, then ask them and the Smart Stack to look again:
     /// always when `force` (the palette, the pin or the context's contents changed), else only when
     /// what they read was rewritten.
@@ -230,6 +246,7 @@ import WidgetKit
     func debugSet(context: WatchContext?, pinned: String?) {
         self.context = context
         self.pinned = pinned
+        showerKept = nil
     }
     func debugSet(adaptation: AdaptationClock?) { self.adaptation = adaptation }
     func debugSet(ask: IPhoneAsk?) { self.ask = ask }

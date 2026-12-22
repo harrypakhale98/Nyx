@@ -19,6 +19,12 @@ extension PlanModel {
     func dangers(along plan:TripPlan)->[String:String] {
         Dictionary(plan.stops.compactMap { stop in danger(stop.night.park).map { (stop.night.park.id,$0) } },uniquingKeysWith:{ first,_ in first })
     }
+    /// Why a national park's closures are not known, beside a place Nyx sends someone to (`ScoreInputs.uncheckedNote`). Nil
+    /// where the last park update covers it.
+    func uncheckedNote(_ park:Park)->String? {
+        guard enrichments[park.id] == nil else { return nil }
+        return ScoreInputs(alertsOn:npsEnabled,alertsBusy:alertsBusy,alertsRefusal:alertsRefusal).uncheckedNote(park,closure:nil)
+    }
     func alertSummary(_ park:Park)->String {
         // The same words Vision Pro says beside its scores (`AlertRanking.summary`).
         guard let data=enrichments[park.id] else { return MissingInput.unchecked(busy:alertsBusy,refused:alertsRefusal) }

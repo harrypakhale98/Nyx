@@ -211,6 +211,11 @@ targets:
         group: Shared
       - path: Nyx/Services/Scoring/NightPlanner.swift
         group: Shared
+      # Where and when for the next meteor shower, one rule and one set of words (`ShowerPlanner`), ranked as Best nights is.
+      - path: Nyx/Services/Scoring/ShowerPlanner.swift
+        group: Shared
+      - path: Nyx/Services/Scoring/BestNightsInReach.swift
+        group: Shared
       - path: Nyx/Models/CloudClimate.swift
         group: Shared
       - path: Nyx/Services/Data/SkyGrid.swift
@@ -273,6 +278,11 @@ targets:
       # One rule for a night everywhere (`NightPlanner.night`): usual clouds where no forecast reaches.
       - path: Nyx/Services/Scoring/NightPlanner.swift
         group: Shared
+      # Where and when for the next meteor shower, one rule and one set of words (`ShowerPlanner`), ranked as Best nights is.
+      - path: Nyx/Services/Scoring/ShowerPlanner.swift
+        group: Shared
+      - path: Nyx/Services/Scoring/BestNightsInReach.swift
+        group: Shared
       - path: Nyx/Models/CloudClimate.swift
         group: Shared
       - path: Nyx/Services/Data/SkyGrid.swift
@@ -313,8 +323,11 @@ targets:
         group: Shared
       - path: Nyx/Services/Astronomy/WhatsUp.swift
         group: Shared
-      # The words of "When is it dark tonight?" and "What's up tonight?", as on iPhone and Vision Pro.
+      # The words of "When is it dark tonight?", "What's up tonight?" and "Where should I watch the next meteor shower?", as on iPhone and Vision Pro.
       - path: Nyx/Intents/SkyAnswers.swift
+        group: Shared
+      # The showers Siri and Shortcuts can name, one entity for every device.
+      - path: Nyx/Intents/ShowerEntity.swift
         group: Shared
       # Tonight's binocular sights in What's up, from the same bundled list as the iPhone.
       - path: Nyx/Services/Astronomy/DeepSky.swift
@@ -504,6 +517,11 @@ targets:
       # The phone's night rule (`NightPlanner.night`): the forecast where it reaches, usual clouds beyond.
       - path: Nyx/Services/Scoring/NightPlanner.swift
         group: Shared
+      # Where and when for the next meteor shower, one rule and one set of words (`ShowerPlanner`), ranked as Best nights is.
+      - path: Nyx/Services/Scoring/ShowerPlanner.swift
+        group: Shared
+      - path: Nyx/Services/Scoring/BestNightsInReach.swift
+        group: Shared
       # The darkest of the next 14 nights and the week of Moons, shared and tested on the iPhone.
       - path: Nyx/Services/Scoring/NightsAhead.swift
         group: Shared
@@ -535,8 +553,11 @@ targets:
         group: Shared
       - path: Nyx/Services/Astronomy/WhatsUp.swift
         group: Shared
-      # Siri's "When is it dark" and "What's up tonight", in the iPhone's words (`DarkWindowAnswer`, `WhatsUpAnswer`).
+      # Siri's "When is it dark", "What's up tonight" and next meteor shower, in the iPhone's words (`DarkWindowAnswer`, `WhatsUpAnswer`, `NextShowerAnswer`).
       - path: Nyx/Intents/SkyAnswers.swift
+        group: Shared
+      # The showers Siri and Shortcuts can name, one entity for every device.
+      - path: Nyx/Intents/ShowerEntity.swift
         group: Shared
       # Tonight's binocular sights in What's up, from the same bundled list as the iPhone.
       - path: Nyx/Services/Astronomy/DeepSky.swift
@@ -549,6 +570,9 @@ targets:
       - path: Nyx/Resources/horizons.json
         group: Shared
       - path: Nyx/Services/Astronomy/SkyDome.swift
+        group: Shared
+      # A meteor shower's radiant in the immersive sky and the meteors falling from it; the iPhone app compiles it for its tests.
+      - path: Nyx/Services/Astronomy/ShowerRadiant.swift
         group: Shared
       - path: Nyx/DesignSystem/Moon/Moon.metal
         group: Shared

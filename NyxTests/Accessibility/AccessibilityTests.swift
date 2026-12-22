@@ -88,7 +88,7 @@ import Accessibility
     @Test func meaningfulMarksReachThreeToOneInRed() {
         let marks: [(String, (NyxPalette) -> Double)] = [
             ("sky arc Sun", SkyArcInk.sun), ("sky arc core", SkyArcInk.core), ("sky arc Now", SkyArcInk.now),
-            ("sky arc true darkness", SkyArcInk.darkness), ("river hover ring", TimeRiver.hoverRing),
+            ("sky arc true darkness", SkyArcInk.darkness), ("a shower's best moment", SkyArcInk.best), ("river hover ring", TimeRiver.hoverRing),
             ("field horizon", CompassInk.horizon), ("field reticle", CompassInk.reticle),
             ("the faintest mark `legible` draws", { $0.legible(0) })]
         let grey=SIMD3<Double>(repeating:1)
@@ -112,7 +112,7 @@ import Accessibility
                 }
             }
         }
-        #expect(measured == 2*2*2*8*ColorVision.allCases.count)
+        #expect(measured == 2*2*2*9*ColorVision.allCases.count)
         // The control: the same measurement sees the old 70% fail for protan eyes in the standard red.
         let standard=NyxPalette(nightVision:true,highContrast:false)
         #expect(ColorVision.protan.contrast(standard.red.filtered(grey*0.7), .zero) < 3)
@@ -151,7 +151,11 @@ import Accessibility
             "DesignSystem/Sky/SkyArc.swift": [
                 ("0.03", "moonlight's wash"), ("0.05+0.13*night.sky.moon.illumination", "moonlight's wash"),
                 ("0.22", "moonlight's hatch"), ("0.55*fade", "background stars"),
-                ("0.16*access.glow", "glow of the Milky Way's core"), ("0.22*glow", "the same glow in the legend")],
+                ("0.16*access.glow", "glow of the Milky Way's core, or of a meteor shower's radiant"), ("0.22*glow", "the core's glow in the legend"),
+                ("0.22*glow", "the radiant's glow in the legend"),
+                ("Self.bestLight*0.5*access.glow", "light of a shower's best moment, whose line goes through `legible`"),
+                ("Self.bestLight*access.glow", "the same light, at the ground"), ("SkyArcPicture.bestLight*glow", "the same light in the legend"),
+                ("0.5*access.glow", "halo of the radiant at that moment, round a dot in full amber")],
             "DesignSystem/Timeline/TimeRiver.swift": [
                 ("0.18", "the river's fill, under its line"),
                 ("strength", "the models' spread"), ("strength", "the models' spread"),

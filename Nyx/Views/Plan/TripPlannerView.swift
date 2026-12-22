@@ -154,17 +154,20 @@ struct TripPlannerView: View {
     private var startingPoint:some View {
         StartingPointPanel(choose:{ choosingStart=true },nearMe:{ StartingPointSheets.nearMe(model) { explainLocation=true } })
     }
-    /// The menu says the title with its value, so the title beside it is for the eye alone.
+    /// One element for VoiceOver, the menu: its title, its value and what the distance means. The words beside it are for the eye alone;
+    /// read apart, the note came first and said nothing, and a sort order round a stock picker had the title said twice.
     private func distancePicker(title:LocalizedStringKey,selection:Binding<Double>,values:[Double],note:LocalizedStringKey)->some View {
-        ViewThatFits(in:.horizontal) {
-            HStack(alignment:.firstTextBaseline) { VStack(alignment:.leading,spacing:2) { Text(title).fixedSize(horizontal:false,vertical:true).accessibilityHidden(true); Text(note).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }.layoutPriority(1); Spacer(minLength:8); menu(title:title,selection:selection,values:values) }
-            VStack(alignment:.leading,spacing:4) { Text(title).accessibilityHidden(true); Text(note).font(.caption).foregroundStyle(palette.muted); menu(title:title,selection:selection,values:values) }
-        }
-    }
-    private func menu(title:LocalizedStringKey,selection:Binding<Double>,values:[Double])->some View {
+        let words=VStack(alignment:.leading,spacing:2) {
+            Text(title).fixedSize(horizontal:false,vertical:true)
+            Text(note).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+        }.accessibilityHidden(true)
         // At accessibility sizes the menu's label wraps rather than widening the page.
-        WrappingMenuPicker(title:title,selection:selection,current:SearchRadius.label(selection.wrappedValue)) {
+        let menu=WrappingMenuPicker(title:title,selection:selection,current:SearchRadius.label(selection.wrappedValue),note:Text(note)) {
             ForEach(SearchRadius.choices(values,keeping:selection.wrappedValue),id:\.self) { meters in Text(SearchRadius.label(meters)).tag(meters) }
+        }
+        return ViewThatFits(in:.horizontal) {
+            HStack(alignment:.firstTextBaseline) { words.layoutPriority(1); Spacer(minLength:8); menu }
+            VStack(alignment:.leading,spacing:4) { words; menu }
         }
     }
     @ViewBuilder private var results:some View {

@@ -123,7 +123,9 @@ nonisolated struct WhatsUp: Sendable {
                 .max { ($0.hourlyRate, $0.isPeakNight ? 1 : 0) < ($1.hourlyRate, $1.isPeakNight ? 1 : 0) }
         }
         /// Published peak rate of 15 or more for this return (`ShowerNight.zhr`): the showers people plan around.
-        static func isNotable(_ night: SkyAlmanac.ShowerNight) -> Bool { night.zhr>=15 }
+        static func isNotable(_ night: SkyAlmanac.ShowerNight) -> Bool { isNotable(night.shower, peak: night.peak) }
+        /// The same for a return known only by its peak, before any place's night is worked out (`ShowerPlanner`).
+        static func isNotable(_ shower: SkyAlmanac.MeteorShower, peak: Date) -> Bool { shower.zhr(in: SkyAlmanac.year(of: peak))>=15 }
         /// The big three, and anything with a published rate of 50 or more for this return.
         static func isMajor(_ night: SkyAlmanac.ShowerNight) -> Bool { night.zhr>=50 || ["GEM","PER","QUA"].contains(night.shower.code) }
         /// Penumbral eclipses shallower than 0.7 are not noticeable to the eye (NASA).
@@ -131,8 +133,11 @@ nonisolated struct WhatsUp: Sendable {
         /// A shower peak worth a reminder or a line on Tonight: a major shower's peak night with
         /// at least 20 an hour expected at its best moment, and the Moon down then.
         var reminderShower: SkyAlmanac.ShowerNight? {
-            guard let shower, shower.isPeakNight, Self.isMajor(shower), shower.hourlyRate>=20, shower.moonDownAtBest, shower.best != nil else { return nil }
-            return shower
+            shower.flatMap { Self.earnsReminder($0) ? $0 : nil }
+        }
+        /// That bar for one shower's night, wherever the night was worked out.
+        static func earnsReminder(_ night: SkyAlmanac.ShowerNight) -> Bool {
+            night.isPeakNight && isMajor(night) && night.hourlyRate>=20 && night.moonDownAtBest && night.best != nil
         }
         /// The mark a calendar night or river night carries, with its short name.
         struct Marker: Sendable, Equatable { let glyph: Glyph; let name: String }
@@ -297,16 +302,27 @@ nonisolated struct WhatsUp: Sendable {
     /// about half. "60–130 an hour"; "about 2 an hour" where the two ends meet.
     static func rateText(_ rate: Int) -> String {
         guard rate>=1 else { return String(localized: "fewer than 1 an hour") }
-        let high=rounded(rate: rate), low=rounded(rate: max(1, Int((Double(rate)/2).rounded())))
+        let (low, high)=rateRange(rate)
         return low>=high ? String(localized: "about \(high) an hour") : String(localized: "\(low)–\(high) an hour")
+    }
+    /// A rate for the ear: "from 60 to 130 meteors an hour"; `rateText` where there is no range to say.
+    static func spokenRate(_ rate: Int) -> String {
+        guard rate>=1 else { return rateText(rate) }
+        let (low, high)=rateRange(rate)
+        return low<high ? String(localized: "from \(low) to \(high) meteors an hour", comment: "A meteor shower's expected rate, read aloud by VoiceOver and Siri. On screen it is \"60–130 an hour\".") : rateText(rate)
+    }
+    /// The two figures `rateText` says, for a rate of 1 or more: they meet where the range closes.
+    static func rateRange(_ rate: Int) -> (low: Int, high: Int) { (rounded(rate: max(1, Int((Double(rate)/2).rounded()))), rounded(rate: rate)) }
+    /// The night a peak falls in, by the noon it begins at in `calendar`'s time zone: local noon to noon, so
+    /// a morning peak belongs to the night before, and one instant can fall on two dates in two zones.
+    static func peakNight(_ peak: Date, calendar: Calendar) -> Date {
+        let noon=calendar.date(bySettingHour: 12, minute: 0, second: 0, of: peak) ?? peak
+        return peak<noon ? calendar.date(byAdding: .day, value: -1, to: noon) ?? noon : noon
     }
     /// The peak's night relative to this one: "peak tonight", "peak in 3 nights", "peak was last night".
     static func peakNote(_ shower: SkyAlmanac.ShowerNight, park: Park, sky: SkyConditions, isTonight: Bool) -> String {
         if shower.isPeakNight { return isTonight ? String(localized: "peak tonight") : String(localized: "peak this night") }
-        // Local noon to noon: a morning peak belongs to the night before.
-        var peakNight=park.evening(shower.peak)
-        if shower.peak<peakNight { peakNight=park.date(peakNight, addingDays: -1) }
-        let days=park.calendar.dateComponents([.day], from: park.evening(sky.evening), to: peakNight).day ?? 0
+        let days=park.calendar.dateComponents([.day], from: park.evening(sky.evening), to: peakNight(shower.peak, calendar: park.calendar)).day ?? 0
         // Counted from the night shown, which may be a scrubbed one, so never "ago".
         switch days {
         case 1: return isTonight ? String(localized: "peak tomorrow night") : String(localized: "peak the next night")
@@ -318,8 +334,19 @@ nonisolated struct WhatsUp: Sendable {
     /// "before dawn" when the best moment is within two hours of true darkness ending; otherwise a time,
     /// rounded to ten minutes, in `clock`'s words (the park's time by default).
     static func whenPhrase(_ date: Date, sky: SkyConditions, park: Park, clock: ((Date) -> String)? = nil) -> String {
-        if let end=sky.darkEnd, end.timeIntervalSince(date)<2*3600 { return String(localized: "before dawn") }
+        if beforeDawn(date, sky: sky) { return String(localized: "before dawn") }
         return String(localized: "around \(clock.map { $0(rounded(date, park: park)) } ?? around(date, park: park))")
+    }
+    /// Whether `whenPhrase` says "before dawn" rather than a clock time, which needs the place's time zone beside it.
+    static func beforeDawn(_ date: Date, sky: SkyConditions) -> Bool { sky.darkEnd.map { $0.timeIntervalSince(date)<2*3600 } ?? false }
+    /// "Best around 2:10 a.m., Moon down.": the moment of a shower's highest expected rate, sampled every ten
+    /// minutes of true darkness, and whether the Moon is up then (its rise and set within about 15 minutes).
+    /// Nil where the night has no such moment (no true darkness, or the radiant never up in it).
+    static func bestMoment(_ night: SkyAlmanac.ShowerNight, sky: SkyConditions, park: Park, clock: ((Date) -> String)? = nil) -> String? {
+        night.best.map { best in
+            let moon=night.moonDownAtBest ? String(localized: "Moon down") : String(localized: "Moon up, \(sky.moon.percentLit)% lit")
+            return String(localized: "Best \(whenPhrase(best, sky: sky, park: park, clock: clock)), \(moon).")
+        }
     }
     /// A shower's row. `homeObserver`: the sky a home's rate is for (`HomeSky.showerItem`), which
     /// replaces the park's observer line, leaves out the published rate and a poor return's
@@ -328,21 +355,20 @@ nonisolated struct WhatsUp: Sendable {
         let shower=night.shower, note=peakNote(night, park: park, sky: sky, isTonight: isTonight)
         let published=shower.variable == true ? String(localized: "The published peak rate is \(Int(night.zhr)) an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization); it varies from year to year.")
             : String(localized: "The published peak rate is \(Int(night.zhr)) an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization).")
-        let value: String, lead: String
-        if let best=night.best {
-            value=rateText(night.hourlyRate)
-            let moon=night.moonDownAtBest ? String(localized: "Moon down") : String(localized: "Moon up, \(sky.moon.percentLit)% lit")
+        let value: String, said: String, lead: String
+        if let best=bestMoment(night, sky: sky, park: park) {
+            value=rateText(night.hourlyRate); said=spokenRate(night.hourlyRate)
             // A peak night far below the published rate says why, plainly.
             var poor=night.isPeakNight && Double(night.hourlyRate)<0.25*night.zhr ? poorReason(night, park: park, sky: sky) : ""
             if homeObserver != nil, poor == String(localized: "A weak return from this park; a rough guide.") { poor="" }
-            lead=Sentences.join([String(localized: "Best \(whenPhrase(best, sky: sky, park: park)), \(moon)."), poor, homeObserver ?? String(localized: "For one observer under this park's sky; a rough guide.")])
+            lead=Sentences.join([best, poor, homeObserver ?? String(localized: "For one observer under this park's sky; a rough guide.")])
         } else {
-            value=String(localized: "No true darkness")
+            value=String(localized: "No true darkness"); said=value
             lead=String(localized: "Without true darkness at this latitude, few meteors will show.")
         }
         let home=homeObserver != nil
         return Item(id: "shower-\(shower.code)", kind: .meteors, title: shower.localizedName, note: note, value: value, detail: lead,
-            spoken: Phrase.sentences([String(localized: "\(Phrase.clauses([shower.localizedName, note])): \(value)"), lead, home ? "" : published]),
+            spoken: Phrase.sentences([String(localized: "\(Phrase.clauses([shower.localizedName, note])): \(said)"), lead, home ? "" : published]),
             footnote: home ? nil : published, timed: night.best != nil)
     }
     /// Why a peak night will be poor from this park, in one honest sentence.

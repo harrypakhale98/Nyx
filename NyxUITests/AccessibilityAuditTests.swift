@@ -13,7 +13,7 @@ import AppIntents
 final class AccessibilityAuditTests:XCTestCase {
     private var screens:[String] {
         if let only=ProcessInfo.processInfo.environment["NYX_AUDIT_SCREENS"], !only.isEmpty { return only.components(separatedBy:",") }
-        return ["tonight","going","parks","parks-map","calendar","best","journal","learn","detail","breakdown","editor","entry",
+        return ["tonight","going","parks","parks-map","calendar","best","shower","journal","learn","detail","breakdown","editor","entry",
                 "onboarding","settings","privacy","data","article","share","river","skyarc","whatsup",
                 "field","field-compass","alarm-explainer","light","lights-out","long-view","listen","accessibility","trip","constellation","recap","icons","first-light","sky","ask:answered",
                 "assistive","assistive-tonight","assistive-saved","save-spot","spot","places","credits","location-explainer","notification-explainer",
@@ -28,8 +28,9 @@ final class AccessibilityAuditTests:XCTestCase {
         // Learn since 2026-10-13: its cards broke titles mid-word at AX5 on a wide iPad, which only this pass would see.
         // "going" (Tonight led by a kept night, `GoingPanel`) since 2026-10-22.
         // Your privacy → Advanced (the key field, then a refused key of one's own) since 2026-10-31.
+        // The next meteor shower's page (`ShowerPage`) since 2026-12-21: rows, and a picture with a key of its own.
         // The six-month page (`LongViewPage`) since 2026-12-15: its rows stack words over scores at AX5.
-        return ["tonight","going","parks","parks-map","detail","plan","best","journal","settings","field","river","editor","learn","long-view","nps-key","nps-key+nps-key-refused"]
+        return ["tonight","going","parks","parks-map","detail","plan","best","shower","journal","settings","field","river","editor","learn","long-view","nps-key","nps-key+nps-key-refused"]
     }
 
     func testEveryScreenPassesTheAudit() throws { try audit(state:"offline",screens:screens) }
@@ -153,7 +154,8 @@ final class AccessibilityAuditTests:XCTestCase {
             let app=XCUIApplication()
             // The editor opens on the starting park, which the simulator keeps from earlier runs: pin the longest
             // park name, so the row is audited at its widest every time.
-            let pinned=screen=="editor" ? ["-homePark","blca"] : []
+            // The Shower page: the evening of the Geminids, so every run audits places, rates and the moving picture.
+            let pinned=screen=="editor" ? ["-homePark","blca"] : screen=="shower" ? ["-nyx-date","2026-12-13"] : []
             app.launchArguments=["-nyx-red-off","-nyx-screen",screen,"-nyx-state",fixture,"-nyx-reduce-motion"]+palette+pinned+own+extra+Self.language
             app.launch()
             _=app.wait(for:.runningForeground,timeout:30)
@@ -341,6 +343,8 @@ final class AccessibilityAuditTests:XCTestCase {
         ("trip","#"),
         // Plan's best nights: the same hero numeral, capped the same way.
         ("best","#"),
+        // The next meteor shower: the same hero (`BestNightHero`); "68" stands 158 pt wide in the audit's own AX5 capture (2026-12-21).
+        ("shower","#"),
         // An unlabelled element of the system search bar (no frame; reported at AX5 only).
         ("parks",""),
     ]
@@ -426,6 +430,10 @@ final class AccessibilityAuditTests:XCTestCase {
         // Tonight scrolled with the tab bar minimised: content passing under the navigation bar's own
         // scroll-edge effect at the top is dimmed by design, as under the tab bar.
         if pass=="minimised", !navigationFade.isNull { fadeZones.append(navigationFade) }
+        // iOS 27.3 reports no frame for the minimised bar, so the band above never covers it there: the same band, by the
+        // window's foot, as iOS 26 measures it (an 83-point bar and its fade). Tonight's "Starting point" stood behind the
+        // strip and the bar (2026-12-21, seen in the audit's own capture). Not for buttons: the strip and the page's own are measured.
+        if pass=="minimised", tabBar.isNull, issue.element?.elementType != .button { fadeZones.append(CGRect(x:0,y:window.height-167,width:window.width,height:167)) }
         // The minimised bar and the followed night's strip are what that pass is for: their own controls
         // are measured in full, never excused by the band they sit in.
         let barControl=pass=="minimised" && issue.element?.elementType == .button && !tabBar.isNull && tabBar.contains(frame)
@@ -558,7 +566,12 @@ final class AccessibilityAuditTests:XCTestCase {
             // hugging it; laid out again by the audit's own measure it wraps. Drawn whole in the audit's own AX5 capture,
             // both palettes. The same quirk as the Learn title; iPhone's AX5 pass measures it and passes.
             let mapCount=screen=="parks-map" && pass=="ax5" && UIDevice.current.userInterfaceIdiom == .pad && issue.element?.elementType == .staticText && (issue.element?.label ?? "").hasSuffix("places on this map")
-            return !visible || mapCount || pastHomeIndicator || learnTitle || privacyCaption || designationLine || symbolRow || planEyebrow || keyPrompt || issue.element?.elementType == .searchField || issue.element?.label=="Park or state" || (screen=="editor" && issue.element?.label=="Choose photos")
+            // The next meteor shower at AX5 with Bold Text (2026-12-21): "The night to go" over its hero, an `Eyebrow` that wraps
+            // with vertical `fixedSize` and no line limit, so it cannot be cut. Drawn whole on one line, 297 of the column's
+            // 392 points, in the audit's own iPhone 18 Pro Max capture, both palettes. The same quirk as the map's count.
+            // This eyebrow on this screen only.
+            let showerEyebrow=screen=="shower" && pass=="ax5" && issue.element?.elementType == .staticText && issue.element?.label=="The night to go"
+            return !visible || showerEyebrow || mapCount || pastHomeIndicator || learnTitle || privacyCaption || designationLine || symbolRow || planEyebrow || keyPrompt || issue.element?.elementType == .searchField || issue.element?.label=="Park or state" || (screen=="editor" && issue.element?.label=="Choose photos")
         case .elementDetection:
             // Decorative "NYX" wordmark; the sky map's Canvas-drawn inset names (Alaska, Hawaiʻi, Am. Samoa, Virgin Is.):
             // decoration; each star is a labelled button and the map has a spoken summary.

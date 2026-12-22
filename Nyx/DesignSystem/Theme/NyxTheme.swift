@@ -236,11 +236,16 @@ extension EnvironmentValues {
 struct CalmState: View {
     @Environment(\.nyx) private var palette
     let symbol: String
+    /// A drawn mark in place of `symbol`: a meteor for a shower.
+    var mark: AnyView?=nil
     let title: LocalizedStringKey
     let message: LocalizedStringKey
     var body: some View {
         VStack(spacing:20) {
-            Image(systemName:symbol).font(.system(size:36,weight:.ultraLight)).foregroundStyle(palette.ink).padding(26)
+            Group {
+                if let mark { mark.frame(width:40,height:40) }
+                else { Image(systemName:symbol).font(.system(size:36,weight:.ultraLight)).foregroundStyle(palette.ink) }
+            }.padding(26)
                 .background(Circle().stroke(palette.line,lineWidth:0.5)).accessibilityHidden(true)
             Text(title).font(.system(.title2,design:.serif)).multilineTextAlignment(.center)
             Text(message).font(.body).foregroundStyle(palette.muted).multilineTextAlignment(.center)

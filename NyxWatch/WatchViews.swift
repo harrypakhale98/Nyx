@@ -497,7 +497,7 @@ struct WristAccessLine: View {
     /// Centred under the dial; leading on a page set flush left (the week).
     var alignment: TextAlignment = .center
     var body: some View {
-        Label { Text(line.text).foregroundStyle(palette.ink) } icon: { Image(systemName: line.symbol).foregroundStyle(palette.tone(line)) }
+        Label { Text(access: line).foregroundStyle(palette.ink) } icon: { Image(systemName: line.symbol).foregroundStyle(palette.tone(line)) }
             .font(.caption2)
             .multilineTextAlignment(alignment).fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .ignore)
@@ -916,6 +916,7 @@ struct WeekPage: View {
         let best = NightPlanner.best(nights), ringed = WeekBest.ringed(nights)
         // Sized as the iPhone sizes a week: a night that counts no clouds never sets the range (`NightMark.range`).
         let (low, high) = NightMark.range(nights)
+        let found = store.showerPlan(at: now), shower = Self.shower(found?.plan, park: park, nights: nights, best: best)
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 WatchEyebrow(text: "Next 7 nights")
@@ -941,8 +942,13 @@ struct WeekPage: View {
                     switch word {
                     case .access(let line): WristAccessLine(line: line, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading)
                     case .note(let text): AlertsNote(text: text, alignment: .leading)
-                    case .best: bestNight(best)
+                    case .best: bestNight(best, meteors: shower?.line)
                     }
+                }
+                if let found, case .row(let row)? = shower {
+                    WatchEyebrow(verbatim: ShowerPlan.title).padding(.top, 4)
+                    WeekShower(plan: found.plan, row: row, page: park, clouds: WristShowerAnswer.missingClouds(row.night, context: store.context, now: now),
+                               scope: Self.showerScope(found.rule, isHome: isHome), unchecked: WatchContext.alertsNote(row.park, from: store.context))
                 }
                 Group {
                     // Why Tonight shows this place, where nothing on screen says so: nothing is saved on iPhone.
@@ -976,7 +982,31 @@ struct WeekPage: View {
         let note = WatchContext.alertsNote(park, from: context).map { [Word.note($0)] } ?? []
         return access.isEmpty ? [.best] + note : access + note + [.best]
     }
-    @ViewBuilder private func bestNight(_ best: Night?) -> some View {
+    /// The next meteor shower on this page, only where its peak night is one of these seven nights here: the row
+    /// (`WeekShower`), or, where the shower's answer is this very place and its best night of the week, one line under
+    /// that night (`ShowerPlan.Row.meteorLine`), so the place and score are not said twice.
+    nonisolated enum Shower: Equatable {
+        case row(ShowerPlan.Row), line(String, spoken: String)
+        var line: (text: String, spoken: String)? { if case .line(let text, let spoken) = self { (text, spoken) } else { nil } }
+        static func == (a: Shower, b: Shower) -> Bool {
+            switch (a, b) {
+            case (.row(let x), .row(let y)): x.id == y.id && x.night.id == y.night.id
+            case (.line(let x, let a), .line(let y, let b)): x == y && a == b
+            default: false
+            }
+        }
+    }
+    nonisolated static func shower(_ plan: ShowerPlan?, park: Park, nights: [Night], best: Night?) -> Shower? {
+        guard let plan, plan.state == .places, let row = plan.rows.first, nights.contains(where: { $0.id == plan.peakNight(at: park) }) else { return nil }
+        if let best, plan.isLed(by: best) { return .line(row.meteorLine, spoken: row.spokenMeteorLine) }
+        return .row(row)
+    }
+    /// Which places the row weighed: "Among your saved places", always, where those are the saved ones. With one place,
+    /// Tonight's pick or starting park on iPhone, named where the page does not already (`WatchSky.caption`, on Tonight's own week).
+    nonisolated static func showerScope(_ rule: WatchSky.Rule?, isHome: Bool) -> String? {
+        rule == .saved || !isHome ? WristShowerAnswer.scope(rule, voiceOnly: false) : nil
+    }
+    @ViewBuilder private func bestNight(_ best: Night?, meteors: (text: String, spoken: String)? = nil) -> some View {
         if let best, let line = WeekBest.label(nights, scored: false) {
             VStack(alignment: .leading, spacing: 0) {
                 // "Best this week: Sat", "…: tonight" or "…: every night", as the iPhone's Parks
@@ -989,6 +1019,8 @@ struct WeekPage: View {
                     Text(best.score.band.label).bandWord(.subheadline, ink: palette.ink)
                 }
                 if let note = best.basisNote { Text(note).font(.caption2).foregroundStyle(palette.muted) }
+                // The next meteor shower, where its answer is this very night here: plain words, never the score's colour.
+                if let meteors { Text(meteors.text).font(.caption2).accessibilityLabel(meteors.spoken) }
             }
             .fixedSize(horizontal: false, vertical: true).accessibilityElement(children: .combine)
         }
@@ -1031,15 +1063,72 @@ struct WeekPage: View {
     }
 }
 
+/// "Next meteor shower" on the week page: the best of the places Tonight weighs for the shower whose peak is one of the
+/// page's nights (`WatchStore.showerPlan`, the plan Siri answers with on the wrist), its score, the meteors an hour and
+/// the best moment, then why its clouds are not a forecast where the iPhone could not send them (`clouds`), and which places
+/// were weighed (`scope`). Laid out as the page's best night is, the score and band stacked at accessibility sizes; the
+/// rate in plain words, never in the score's colour. VoiceOver reads it as one row in every device's words
+/// (`ShowerPlan.Row.spoken`). Another place than the page's opens that place's page on that night.
+struct WeekShower: View {
+    @Environment(\.nyx) private var palette
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let plan: ShowerPlan
+    let row: ShowerPlan.Row
+    /// The page's place: its closure and danger alert already stand on the page.
+    let page: Park
+    var clouds: String?
+    var scope: String?
+    /// Why another place's closures are not known; the page's own says it above.
+    var unchecked: String?
+    var body: some View {
+        if row.park.id == page.id { content }
+        else { NavigationLink(value: WatchRoute.night(WatchLink(park: row.park, evening: row.night.id))) { content } }
+    }
+    private var content: some View {
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 5))
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(plan.headline).font(.footnote)
+            Text(row.park.shortName).font(.system(.body, design: .serif))
+            // The night, where it is not the peak's own (the headline dates the peak).
+            if !row.shower.isPeakNight { Text(row.park.dayLabel(row.night.id)).font(.caption2).foregroundStyle(palette.muted) }
+            if row.park.id != page.id { ForEach(row.access(inList: false, unchecked: unchecked), id: \.self) { WristAccessLine(line: $0, alignment: .leading) } }
+            layout {
+                Text(row.night.score.value, format: .number).scoreNumeral(.body, accent: palette.accent)
+                Text(row.night.score.band.label).bandWord(.subheadline, ink: palette.ink)
+            }
+            Text(row.rate).font(.footnote)
+            Group {
+                if let moment = row.bestMoment() { Text(moment) }
+                if let note = clouds ?? row.night.basisNote { Text(note) }
+                if let scope { Text(scope) }
+            }.font(.caption2).foregroundStyle(palette.muted)
+        }
+        // Set flush left inside the link's platter too, as the page's other lines are.
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: Self.spoken(plan, row: row, clouds: clouds, scope: scope, unchecked: row.park.id == page.id ? nil : unchecked)))
+    }
+    /// The shower's peak, then the row as every device says it, then why its clouds are not a forecast and which places were weighed.
+    nonisolated static func spoken(_ plan: ShowerPlan, row: ShowerPlan.Row, clouds: String?, scope: String?, unchecked: String? = nil, device: TimeZone = .current) -> String {
+        Sentences.join([Sentences.end(plan.headline), Sentences.end(row.spoken(inList: false, unchecked: unchecked, device: device)), clouds.map { Sentences.end($0) } ?? "", scope.map { Sentences.end($0) } ?? ""])
+    }
+}
+
 struct WatchEyebrow: View {
     @Environment(\.nyx) private var palette
     @Environment(\.dynamicTypeSize) private var typeSize
-    let text: LocalizedStringKey
+    let text: Text
+    init(text: LocalizedStringKey) { self.text = Text(text) }
+    /// Words already in the reader's language (`ShowerPlan.title`).
+    init(verbatim: String) { text = Text(verbatim: verbatim) }
     var body: some View {
         // Set solid at accessibility sizes, as on iPhone and Vision Pro.
         let spaced = Lettering.spaced && !typeSize.isAccessibilitySize
         // Clear of the page dots the system sets at the trailing edge of a vertical page; a long heading wraps.
-        Text(text).font(.caption2.weight(.medium)).textCase(spaced ? .uppercase : nil).tracking(spaced ? 1.2 : 0).foregroundStyle(palette.muted)
+        text.font(.caption2.weight(.medium)).textCase(spaced ? .uppercase : nil).tracking(spaced ? 1.2 : 0).foregroundStyle(palette.muted)
             .fixedSize(horizontal: false, vertical: true).padding(.trailing, 10).accessibilityAddTraits(.isHeader)
     }
 }
@@ -1421,3 +1510,30 @@ struct WatchPreviewHost<Content: View>: View {
         }
     }
 }
+/// The week page's shower row in Geminids week 2026 (evening of Dec 10 in the parks), among three saved places as the
+/// iPhone would hand them over, worked out as the page does (`WristShowerAnswer.plan`). `dropped`: the iPhone could not send
+/// their clouds; `saved`, `closures`: illustrative.
+private struct ShowerRowPreview: View {
+    var saved = ["bibe", "jotr", "acad"]
+    var closures: [String: String] = [:]
+    var dropped = false
+    var red = false
+    var body: some View {
+        WatchPreviewHost(nightVision: red) { park, store in
+            let now = (try? Date("2026-12-10T20:00:00Z", strategy: .iso8601)) ?? .now
+            let context = WatchContext(sent: now, savedParkIDs: saved, homeParkID: "jotr", nightVision: false, forecasts: [:], closures: closures, droppedParkIDs: dropped ? saved : [])
+            if let found = WristShowerAnswer.plan(in: store.parks, context: context, pinned: nil, now: now), let row = found.plan.rows.first {
+                ScrollView {
+                    WeekShower(plan: found.plan, row: row, page: park, clouds: WristShowerAnswer.missingClouds(row.night, context: context, now: now),
+                               scope: WeekPage.showerScope(found.rule, isHome: true)).scenePadding(.horizontal)
+                }
+            } else { Text(verbatim: "No shower row") }
+        }
+    }
+}
+#Preview("Shower row") { ShowerRowPreview() }
+#Preview("Shower row • AX5") { ShowerRowPreview().dynamicTypeSize(.accessibility5) }
+#Preview("Shower row • red") { ShowerRowPreview(red: true) }
+#Preview("Shower row • clouds not sent") { ShowerRowPreview(dropped: true) }
+#Preview("Shower row • closures") { ShowerRowPreview(closures: ["bibe": "Ross Maxwell Scenic Drive closed", "jotr": "Keys View Road closed", "acad": "Park Loop Road closed"]) }
+#Preview("Shower row • closes at night") { ShowerRowPreview(saved: ["whsa"]) }

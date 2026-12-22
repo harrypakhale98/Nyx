@@ -141,6 +141,11 @@ struct StateSearchTests {
         for name in ["Cabin", "home", "Denver"] { #expect(mine.origin(named: name)?.latitude == 39 && mine.origin(named: name)?.label.lowercased() == name.lowercased(), "\(name)") }
         let kruger = try #require(catalog.first { $0.id == "wd:Q24451" })
         #expect(bare.origin(named: "Kruger")?.latitude == kruger.latitude && bare.origin(named: "Krugersdorp")?.label.hasPrefix("Krugersdorp") == true)
+        // A park by another whole name it goes by, before a town that shares it; not by part of one.
+        let island = try #require(TestData.parks.first { $0.id == "viis" })
+        #expect(bare.origin(named: "St. John")?.latitude == island.latitude && bare.origin(named: "st john")?.latitude == island.latitude)
+        #expect(bare.origin(named: "Saint John")?.latitude != island.latitude)
+        #expect(bare.origin(named: "St. Louis")?.label.contains("Louis") == true)
         // A town's own whole name, and a beginning no place has, are the town's as before.
         #expect(bare.origin(named: "Denver")?.label == "Denver, CO" && bare.origin(named: "Denver, CO")?.label == "Denver, CO" && mine.origin(named: "Denver, CO")?.label == "Denver, CO")
         #expect(StartingPlaces.match("Denver, CO")?.whole == true && StartingPlaces.match("Krugers")?.whole == false)

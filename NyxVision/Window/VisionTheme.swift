@@ -176,7 +176,7 @@ struct VisionCaution: View {
                 Image(systemName: line.symbol).foregroundStyle(mark)
             }
             .accessibilityHidden(true)
-            (short ?? Text(verbatim: line.text)).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
+            (short ?? Text(access: line)).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: line.spoken))

@@ -356,11 +356,12 @@ final class NyxUITests:XCTestCase {
         // instead of lifting one. That drag is left to a check on a device.
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout:20))
         try XCTSkipIf(app.windows.firstMatch.frame.width<860,"Stacked Parks rows are not lifted by XCUITest's press in a window this narrow")
-        let row=app.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","Death Valley")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout:20),"No Death Valley in the list")
+        // Whichever park the Moon leaves in view: which one ranks first changes from night to night.
+        let rows=app.buttons.matching(NSPredicate(format:"label CONTAINS %@",". Darkness score"))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout:20),"No parks in the list")
         let plan=app.buttons.matching(identifier:target).firstMatch
         XCTAssertTrue(plan.waitForExistence(timeout:5),"No \(target) among the tabs")
-        XCTAssertTrue(row.isHittable,"Death Valley is covered")
+        let row=try XCTUnwrap((0..<min(rows.count,10)).map { rows.element(boundBy:$0) }.first { $0.isHittable },"No park in view")
         // Held under a second and moved off briskly, as a person lifts a row: held still for 1.5 seconds and dragged
         // slowly, iOS 26 settles into the row's menu and the drag never lifts it (iOS 27 lifts it either way). A drag by
         // hand on iOS 26 (0.9 s, then about 900 points a second) lifts the row and opens Plan. Seen in the simulator, 2026-12-14.
@@ -454,7 +455,8 @@ final class NyxUITests:XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:reachable,object:bar)],timeout:20),.completed,"Show Main Window did not bring the main window forward")
         XCTAssertTrue(app.buttons.matching(identifier:"Tonight").firstMatch.exists,"No tabs in the main window")
         XCTAssertEqual(app.state,.runningForeground,"Nyx left the screen")
-        // The main window in front when the app ends, so the next launch opens on it.
+        // The main window in front when the app ends, so the next launch opens on it. iPadOS still keeps the park's window
+        // and may open a later launch on it, so on iPad run this test last, and clear Nyx's saved windows after it.
         sleep(2)
         app.terminate()
     }

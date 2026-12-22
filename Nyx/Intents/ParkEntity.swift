@@ -103,8 +103,16 @@ struct ParkQuery:EntityStringQuery {
     /// home. Shortcuts still finds a spot by name, and the widgets and controls offer spots first (`PlaceOptions`).
     func suggestedEntities() async throws -> [ParkEntity] { try Self.suggested(snapshot:await SharedSettings.load()) }
     static func suggested(snapshot:SavedSkySnapshot?) throws -> [ParkEntity] {
-        try ParkLibrary.suggested(snapshot:snapshot).filter { !$0.id.hasPrefix(Park.spotPrefix) }.map(ParkEntity.init)
+        var abroad=0
+        return try ParkLibrary.suggested(snapshot:snapshot).filter { place in
+            if place.isCatalogPlace { abroad+=1 }
+            return !place.id.hasPrefix(Park.spotPrefix) && (!place.isCatalogPlace || abroad<=placesAbroad)
+        }.map(ParkEntity.init)
     }
+    /// How many followed places abroad are suggested, the first the person followed. Every one adds its name to each App
+    /// Shortcut phrase, and Apple allows an app 1,000 of those in all (WWDC23, "Spotlight your app with App Shortcuts").
+    /// Any other is still found by name, and the widgets offer them all.
+    static let placesAbroad=5
     /// The parks and followed places that match, then the world catalogue's best matches (`ParkLibrary.search`).
     func entities(matching string:String) async throws -> [ParkEntity] {
         let known=try ParkLibrary.places(snapshot:await SharedSettings.load()).filter { $0.matches(string) }

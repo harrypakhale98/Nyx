@@ -444,7 +444,7 @@ struct FieldActivityAccess: View {
             ForEach(access,id:\.self) { line in
                 GridRow {
                     Image(systemName:line.symbol).foregroundStyle(tone(line)).gridColumnAlignment(.center)
-                    Text(line.text).foregroundStyle(colors.ink).lineLimit(access.count>1 ? 1 : lines)
+                    Text(access:line).foregroundStyle(colors.ink).lineLimit(access.count>1 ? 1 : lines)
                 }
             }
         }

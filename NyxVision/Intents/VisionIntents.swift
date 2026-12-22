@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 
 // Siri and Shortcuts on Apple Vision Pro: a park's darkness score tonight, when it is dark and what's
-// up there, a park opened in the planner, and tonight's sky to stand under. Everything is computed on
+// up there, where to watch the next meteor shower, a park opened in the planner, and tonight's sky to stand under. Everything is computed on
 // the headset from the bundled parks and the cached cloud forecast, smoke, park alerts and aurora
 // forecast; no intent makes a request.
 
@@ -126,6 +126,27 @@ struct WhatsUpTonightIntent: AppIntent {
     }
 }
 
+/// "Where should I watch the next meteor shower?" One place and one night among the 63 national parks, as the
+/// planner ranks them (`ShowerPlanner`), from this headset's cached forecasts, smoke and park alerts, in the iPhone's
+/// words (`NextShowerAnswer`). Names a shower and its next return answers, however far off.
+struct NextMeteorShowerIntent: AppIntent {
+    static let title: LocalizedStringResource = "Next meteor shower"
+    static let description = IntentDescription("Finds the national park and the night to watch the next notable meteor shower, with the parks ranked by darkness score, or says when the next one peaks. Leave the shower empty for the next one.")
+    @Parameter(title: "Meteor shower", description: "Leave empty for the next notable one.") var shower: ShowerEntity?
+    static var parameterSummary: some ParameterSummary { Summary("Next meteor shower: \(\.$shower)") }
+    init() {}
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let parks = try ParkData.load(), stored = ParkStore.stored(parks)
+        let forecasts = await WeatherService().forecasts(for: parks, network: false)
+        let layers = await SummitLayerService().layers(for: parks, network: false)
+        let air = NetworkService.smoke.isOn() ? await ForecastDetailService(extras: false).hydrate(parks) : [:]
+        // The park list's own answer (`VisionModel.shower`), from the same function.
+        guard let plan = VisionModel.nextShower(among: parks, now: .now, forecasts: forecasts, layers: layers, smoke: air.compactMapValues(\.air), alerts: stored, only: shower?.id) else { throw ShowerIntentError.showerNotFound }
+        let inputs = ScoreInputs(alertsOn: NetworkService.alerts.isOn(), alerts: stored)
+        return .result(dialog: IntentDialog(stringLiteral: NextShowerAnswer.dialog(plan, unchecked: { inputs.uncheckedNote($0.park, closure: $0.closure) }, voiceOnly: voiceOnly, forecastsOn: NetworkService.forecasts.isOn())))
+    }
+}
+
 /// What Siri or Shortcuts asked the planner window for: a park on tonight (nil keeps the chosen
 /// park), and whether to stand under its sky. Each request is new, even for the same park. With
 /// only the Moon volume open, the volume opens a planner window to answer it (`MoonVolume`).
@@ -178,6 +199,8 @@ struct NyxVisionShortcuts: AppShortcutsProvider {
                     shortTitle: "True darkness", systemImageName: "moon.haze")
         AppShortcut(intent: WhatsUpTonightIntent(), phrases: ["What's up tonight in \(.applicationName)", "What's up tonight at \(\.$park) in \(.applicationName)", "What can I see tonight at \(\.$park) with \(.applicationName)"],
                     shortTitle: "What's up", systemImageName: "sparkles")
+        AppShortcut(intent: NextMeteorShowerIntent(), phrases: ["Where should I watch the next meteor shower in \(.applicationName)", "When is the next meteor shower in \(.applicationName)", "Where should I watch the \(\.$shower) in \(.applicationName)"],
+                    shortTitle: "Next meteor shower", systemImageName: "sparkle")
         AppShortcut(intent: OpenParkIntent(), phrases: ["Open \(\.$target) in \(.applicationName)"], shortTitle: "Open park", systemImageName: "mountain.2")
     }
 }

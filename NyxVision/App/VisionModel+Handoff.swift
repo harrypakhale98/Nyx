@@ -15,7 +15,10 @@ extension VisionModel {
     }
     /// Nights after tonight (park-local) for the handed-off night, 0 for tonight or a past night.
     nonisolated static func offset(for handoff: ParkHandoff, park: Park, now: Date) -> Int {
-        guard let evening = handoff.evening(in: park) else { return 0 }
+        handoff.evening(in: park).map { offset(for: $0, park: park, now: now) } ?? 0
+    }
+    /// The same for a night known by its evening (`Night.id`).
+    nonisolated static func offset(for evening: Date, park: Park, now: Date) -> Int {
         let tonight = park.currentNight(at: now)
         let days = park.calendar.dateComponents([.day], from: tonight, to: evening).day ?? 0
         return min(365, max(0, days))

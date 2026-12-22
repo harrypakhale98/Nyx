@@ -74,9 +74,9 @@ struct ClosureLabel: View {
                     }
                     Text(heading).lineLimit(1).minimumScaleFactor(0.5).allowsTightening(true)
                 }.fontWeight(.semibold)
-                Text(closure)
+                Text(alert:closure)
             }
-        } else { Text(named ? ClosureLine.spoken(closure) : closure) }
+        } else if named { Text("Closure alert: \(Text(alert:closure))") } else { Text(alert:closure) }
     }
     /// The hero's text size (the subheadline style's 15 pt, scaled), for a heading set smaller than it.
     @ScaledMetric(relativeTo:.subheadline) private var headingSize=15.0
@@ -95,7 +95,8 @@ struct ClosureLabel: View {
 /// filled glyph in the caution colour, so the two differ by shape as well as colour and neither reads as
 /// a footnote; VoiceOver's "Safety alert: …" whatever is shown. Its lines grow at every text size and never
 /// clip, a clock time held whole (`DangerLine.shown`); centred under a centred answer until accessibility
-/// sizes read it from the leading edge. Watch: `WristAccessLine`.
+/// sizes read it from the leading edge. The Park Service's words are set as English (`Text(alert:)`), as on
+/// every surface. Watch: `WristAccessLine` and the faces' `WatchComplicationView`; widgets: `TonightWidgetView`.
 struct DangerLabel: View {
     let danger: String
     var centered: Bool
@@ -108,7 +109,9 @@ struct DangerLabel: View {
         self.danger=danger; self.centered=centered; self.opens=opens; self.named=named; self.font=font
     }
     var body: some View {
-        AccessInkLabel(text:named ? DangerLine.spoken(danger) : DangerLine.shown(danger),symbol:DangerLine.symbol,spoken:DangerLine.spoken(danger),centered:centered,opens:opens,font:font)
+        let words=Text(alert:DangerLine.shown(danger))
+        AccessInkLabel(words:named ? Text("Safety alert: \(words)",comment:"Said before a Park Service danger alert's own headline (English, from the Park Service) by VoiceOver and Siri. Keep the colon form of your language.") : words,
+                       symbol:DangerLine.symbol,spoken:DangerLine.spoken(danger),centered:centered,opens:opens,font:font)
     }
 }
 /// A line about getting in that is not a closure: its mark and its words both in ink, growing at every text
@@ -116,7 +119,8 @@ struct DangerLabel: View {
 private struct AccessInkLabel: View {
     @Environment(\.nyx) private var palette
     @Environment(\.dynamicTypeSize) private var typeSize
-    let text: String
+    /// Its words: a danger alert's in English (`Text(alert:)`), Nyx's own in the reader's language.
+    let words: Text
     let symbol: String
     let spoken: String
     var centered=false
@@ -125,7 +129,7 @@ private struct AccessInkLabel: View {
     var body: some View {
         let large=typeSize.isAccessibilitySize
         HStack(alignment:.firstTextBaseline,spacing:6) {
-            Label { Text(text).multilineTextAlignment(centered && !large ? .center : .leading) } icon:{ Image(systemName:symbol) }
+            Label { words.multilineTextAlignment(centered && !large ? .center : .leading) } icon:{ Image(systemName:symbol) }
                 .foregroundStyle(palette.ink)
                 .fixedSize(horizontal:false,vertical:true)
             if opens && !large { Image(systemName:"chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(palette.muted) }
@@ -151,7 +155,7 @@ struct AccessLabel: View {
         switch line {
         case .closure(let closure): ClosureLabel(closure,prominence:prominence,centered:centered,named:named,font:font)
         case .danger(let danger): DangerLabel(danger,centered:centered ?? (prominence == .hero),named:named,font:inkFont ?? font)
-        case .closesAtNight, .unchecked: AccessInkLabel(text:line.text,symbol:line.symbol,spoken:line.spoken,centered:centered ?? (prominence == .hero),font:inkFont ?? font)
+        case .closesAtNight, .unchecked: AccessInkLabel(words:Text(access:line),symbol:line.symbol,spoken:line.spoken,centered:centered ?? (prominence == .hero),font:inkFont ?? font)
         }
     }
 }

@@ -171,14 +171,14 @@ extension ParkDetailView {
             // next is the closure's own details, not the headline again (`AlertRanking.summary`).
             // A danger alert's headline is said under the score the same way (`DangerLabel`): here, its details.
             if let data=model.enrichments[park.id], let lead=AlertRanking.closure(data.alerts) ?? AlertRanking.danger(data.alerts) {
-                if !lead.description.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty { Text(lead.description).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+                if !lead.description.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty { Text(alert:lead.description).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             } else {
                 Text(model.alertSummary(park)).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
             }
             if model.alertsBusy { AlertsBusyNote(park:park,summarySaysBusy:model.enrichments[park.id] == nil,refused:model.alertsRefusal) }
             if let data=model.enrichments[park.id],!data.alerts.isEmpty {
                 DisclosureGroup {
-                    ForEach(AlertRanking.ranked(data.alerts)) { alert in VStack(alignment:.leading,spacing:8) { Text(alert.displayTitle(park:park)).font(.headline).accessibilityAddTraits(.isHeader);Text(alert.description).font(.subheadline).foregroundStyle(palette.muted) }.padding(.vertical,8) }
+                    ForEach(AlertRanking.ranked(data.alerts)) { alert in VStack(alignment:.leading,spacing:8) { Text(alert:alert.displayTitle(park:park)).font(.headline).accessibilityAddTraits(.isHeader);Text(alert:alert.description).font(.subheadline).foregroundStyle(palette.muted) }.padding(.vertical,8) }
                 } label:{ Text("All park alerts (\(data.alerts.count))").frame(maxWidth:.infinity,minHeight:44,alignment:.leading) }
                 // The Park Service writes in English: every alert, translated by iOS on this device.
                 TranslateButton(text:AlertRanking.ranked(data.alerts).map { "\($0.title)\n\($0.description)" }.joined(separator:"\n\n"))

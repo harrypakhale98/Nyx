@@ -102,7 +102,8 @@ extension ParkPillPicker {
     @ViewBuilder private var toggle: some View {
         if !others.isEmpty {
             Button { open.toggle() } label:{
-                Image(systemName:"chevron.down").font(.subheadline.weight(.semibold))
+                // No larger than its circle holds; the circle is the target at every size.
+                Image(systemName:"chevron.down").font(.subheadline.weight(.semibold)).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .rotationEffect(.degrees(open ? 180 : 0)).accessibilityHidden(true)
                     // The whole 44 pt circle is the target, for the finger and for accessibility, not the glyph.
                     .frame(width:44,height:44).contentShape(Circle())

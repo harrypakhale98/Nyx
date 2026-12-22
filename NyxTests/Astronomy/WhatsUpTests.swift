@@ -131,7 +131,8 @@ import Testing
         let meteors = plans.filter { $0.id.contains("-meteors-") }
         #expect(meteors.count == 1)
         let plan = try #require(meteors.first)
-        #expect(plan.title == "Geminids at Joshua Tree tonight")
+        // Equally clear, Death Valley's darker sky scores higher, and the score picks the place (`ShowerReminderTests`).
+        #expect(NightPlanner.better(other, peak) && plan.title == "Geminids at Death Valley tonight")
         #expect(plan.userInfo["night"] == "2026-12-13" && plan.userInfo["whatsUp"] == "1")
         // The rate is the same honest range What's up shows ("60–130 an hour"), never a single ceiling.
         #expect(plan.body.contains("–") && plan.body.contains(" an hour") && plan.body.contains("Moon down") && plan.body.hasSuffix("Check clouds and closures before you go."))

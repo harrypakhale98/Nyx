@@ -12,6 +12,8 @@ enum WatchTestData {
 /// A park the watch bundles, by id.
 func watchPark(_ id: String) throws -> Park { try #require(WatchTestData.parks.first { $0.id == id }) }
 
+/// Whether the app under test speaks English: a test that reads English words has nothing to check in another language.
+let inEnglish = Bundle.main.preferredLocalizations.first == "en"
 /// An ISO 8601 instant: "2027-03-14T04:15:00Z".
 func instant(_ text: String) throws -> Date { try #require(try? Date(text, strategy: .iso8601)) }
 

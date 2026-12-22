@@ -94,6 +94,11 @@ struct PlannerWindow: View {
                 if VisionDebug.isEnabled("vision-moon-only") { try? await Task.sleep(for: .seconds(2)); dismissWindow(id: Self.id) }
             }
             if VisionDebug.isEnabled("vision-widget-shots") { VisionWidgetShots.render() }
+            if VisionDebug.isEnabled("vision-shower") {
+                // DEBUG: `-nyx-vision-shower` chooses the next meteor shower's row once it is worked out.
+                while model.shower == nil, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(100)) }
+                if let row = model.shower?.rows.first { model.openShower(row, reduceMotion: true); try? await Task.sleep(for: .seconds(1)) }
+            }
             if VisionDebug.isEnabled("vision-immersive") { await toggleSky() }
             // DEBUG: `-nyx-vision-skyonly` closes the window once the sky is open, for screenshots of the sky alone.
             if VisionDebug.isEnabled("vision-skyonly"), model.immersiveOpen { dismissWindow(id: Self.id) }
@@ -284,7 +289,7 @@ struct DebugTypeSize: ViewModifier {
 /// Every park, darkest first for the chosen night (`VisionModel.listedParks`, the iPhone's ranking
 /// as Tonight lists it), each with its score and any closure beside it; alphabetical until the
 /// first nights are scored. The first ranking leaves the list at its top, the darkest park in
-/// view. A later one (a night stepped to, a forecast arriving) moves the rows
+/// view, under the next meteor shower where one is close (`ShowerSection`). A later one (a night stepped to, a forecast arriving) moves the rows
 /// on the shared spring, and at once under Reduce Motion; a chosen park that was in view stays in
 /// view, and someone reading further down is left where they are. While it is scored, the last
 /// ranking stays.
@@ -312,6 +317,8 @@ struct ParkList: View {
         let parted = model.listNights.isEmpty ? (open: parks, last: []) : NightPlanner.partedAtNight(parks) { $0 }
         ScrollViewReader { proxy in
             List(selection: $model.selectedID) {
+                // First, and only in the whole list: a search is for a park.
+                if query.isEmpty { ShowerSection() }
                 Section {
                     ForEach(parted.open) { park in
                         row(park, inputs: inputs, smokeDrawn: smokeDrawn)
@@ -389,7 +396,7 @@ struct ParkList: View {
         }
     }
     /// Room between the words and the chosen row's ring, the same on every row and heading, so nothing shifts.
-    private static let inset: CGFloat = 8
+    static let inset: CGFloat = 8
     private func row(_ park: Park, inputs: ScoreInputs, smokeDrawn: Bool) -> some View {
         let chosen = park.id == model.selectedID, gaze = HoverEffectGroup(chosenRow), night = model.listNights[park.id]
         return ParkRow(park: park, night: night, closure: inputs.closure(park), notes: inputs.spokenAccess(park, night: night, smokeDrawn: smokeDrawn))

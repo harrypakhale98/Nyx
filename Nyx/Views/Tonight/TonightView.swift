@@ -71,6 +71,8 @@ struct TonightView: View {
     /// The dial's band word's size (the title 3 style's 20 pt, scaled), for the smallest landscape dial
     /// that keeps it inside (`CelestialGauge.compactLabelsFrom`).
     @ScaledMetric(relativeTo:.title3) private var bandSize=20.0
+    /// The mark beside the line about an event ahead.
+    @ScaledMetric(relativeTo:.subheadline) private var glyphSize=15.0
     /// Wide iPad: the night chosen on the best park's river, with that park, and whether it is being
     /// dragged. Kept with its park, so a new best park (another radius or starting point) starts at
     /// its own tonight rather than carrying the old park's date.
@@ -251,8 +253,12 @@ struct TonightView: View {
                 let pool=aheadPool
                 guard !loading, !pool.isEmpty else { return }
                 await model.prepareNights(pool,count:NightPlanner.horizon)
+                // Both lines the dial may carry are known before either is shown, so one never gives way to the other.
+                await model.prepareShower()
                 if !Task.isCancelled { aheadPrepared=TonightReach.key(pool) }
             }
+            // The next meteor shower in reach, kept current with the data and the hour.
+            .task(id:loading ? nil : model.rankingKey) { if !loading { await model.followShower() } }
             .task(id:TonightReach.key(all,night:model.today)) {
                 // Hundreds of places in reach (abroad): the clouds kept for those newly in reach, and tonight at
                 // each worked out off the main thread, before ranking them all (the answer waits for them), again
@@ -484,7 +490,7 @@ struct TonightView: View {
         return Panel { VStack(alignment:.leading,spacing:14) {
             TimeRiver(nights:nights,selected:Binding(get:{ chosen?.id ?? tonight },set:{ riverNight=RiverChoice(parkID:park.id,night:$0) }),outlooks:model.outlooks(nights),markers:model.markers(nights))
             if let chosen, chosen.id != tonight {
-                capsule(text:String(localized:"Open \(park.dayLabel(chosen.id)) at \(park.shortName)"),hint:"Opens that night at the park.") { ParkDetailView(park:park,initialDate:chosen.id) } icon:{ Image(systemName:"moon.stars").imageScale(.small) }
+                capsule(text:String(localized:"Open \(park.dayLabel(chosen.id)) at \(park.shortName)"),hint:Text("Opens that night at the park.")) { ParkDetailView(park:park,initialDate:chosen.id) } icon:{ Image(systemName:"moon.stars").imageScale(.small) }
             }
         } }
     }
@@ -888,18 +894,36 @@ struct TonightView: View {
     /// The night "Darker on…" shows under the dial: tonight's dial only, and only when no eclipse or
     /// shower takes that line (`nudge`).
     private func shownDarker(_ night:Night,offset:Int)->Night? {
-        offset==0 && upcomingEvent(night.park)==nil ? darkerVerdict(than:night) : nil
+        guard offset==0, case .none=upcoming(night.park) else { return nil }
+        return darkerVerdict(than:night)
     }
     /// One quiet line under the hero, never more, the most significant first: a lunar eclipse the
     /// best park can see within the next three nights, then a major meteor shower's peak worth the
-    /// trip there (at least 20 an hour with the Moon down), then a clearly darker night ahead.
+    /// trip (at least 20 an hour with the Moon down) at the best place in reach for it, then a clearly darker night ahead.
     /// `listed`: the parks with a row in "Other dark places" below, which say their own access and closure.
     @ViewBuilder private func nudge(park:Park,tonight:Night,listed:Set<String>)->some View {
-        if let event=upcomingEvent(park) {
-            capsule(text:event.text,hint:"Opens that night at the park.") { ParkDetailView(park:park,initialDate:event.night.id) } icon:{
-                SkyGlyph(SkyGlyph.Kind(event.glyph),color:palette.ink).frame(width:15,height:15)
+        switch upcoming(park) {
+        case .shower(let row):
+            // The place the Shower page leads with, so the line never names another than the page it opens.
+            capsule(text:row.sentence,spoken:row.spokenSentence,hint:ShowerRowLink.hint) { ShowerPage() } icon:{
+                SkyGlyph(.meteors,color:palette.ink).frame(width:min(glyphSize,32),height:min(glyphSize,32))
             }
-        } else { darkerAhead(than:tonight,listed:listed) }
+            // The dial shows another place, which leads there on its score: why the shower does not send them to it.
+            if let why=model.showerInReach()?.plan.closureReason(park) {
+                Text(why).font(.caption).foregroundStyle(palette.muted).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true).padding(.horizontal,12)
+            }
+            // Elsewhere than the answer above, and not in the list below: its access and any alert before the tap, as "Darker on…" says them.
+            if row.id != park.id, !listed.contains(row.id) {
+                if !row.park.drivable { AccessNoteLabel(park:row.park,alignment:.center).padding(.horizontal,12) }
+                AccessLabels(lines:row.access(inList:false,unchecked:model.uncheckedNote(row.park)),centered:true).padding(.horizontal,12)
+            }
+        case .event(let event):
+            capsule(text:event.text,hint:Text("Opens that night at the park.")) { ParkDetailView(park:park,initialDate:event.night.id) } icon:{
+                SkyGlyph(SkyGlyph.Kind(event.glyph),color:palette.ink).frame(width:min(glyphSize,32),height:min(glyphSize,32))
+            }
+        case .waits: EmptyView()
+        case .none: darkerAhead(than:tonight,listed:listed)
+        }
     }
     /// Field mode, offered after sunset when this iPhone is already known to be in or near a park
     /// (location is never asked for just for this), or while a Stargazing Focus is on.
@@ -932,7 +956,10 @@ struct TonightView: View {
         .accessibilityHint("Opens field mode: a dark red screen with tonight's milestones and where to look.")
     }
     private func upcomingEvent(_ park:Park)->TonightReach.Event? {
-        TonightReach.upcomingEvent(park,nights:model.nights(park,from:model.tonight(park),count:4)) { model.events($0) }
+        TonightReach.upcomingEvent(park,nights:model.nights(park,from:model.tonight(park),count:TonightReach.eventNights)) { model.events($0) }
+    }
+    private func upcoming(_ park:Park)->TonightReach.Upcoming {
+        TonightReach.upcoming(own:upcomingEvent(park),shower:model.showerInReach()?.plan,ready:model.showerInReach() != nil || aheadPrepared==TonightReach.key(aheadPool))
     }
     /// Tonight answers where; this answers when (`NightVerdict.darkerAhead`): the answer's own park's
     /// best night when it is clearly darker (its page's "Darker on…"), else Best nights' best night in
@@ -960,7 +987,7 @@ struct TonightView: View {
         // Its access and closure are said once: under the dial at the answer's own park (`NightNotes`),
         // on its row when it is one of the other dark places below, else here, before the tap.
         let saysPlace=ahead.park.id != tonight.park.id && !listed.contains(ahead.park.id)
-        capsule(text:NightVerdict.capsule(ahead,here:ahead.park.id==tonight.park.id),hint:"Opens that night at the park.") {
+        capsule(text:NightVerdict.capsule(ahead,here:ahead.park.id==tonight.park.id),hint:Text("Opens that night at the park.")) {
             ParkDetailView(park:ahead.park,initialDate:ahead.id)
         } icon:{ Image(systemName:"moon.stars").imageScale(.small) }
         // A darker night somewhere the car cannot go says so before the tap, not after.
@@ -968,7 +995,7 @@ struct TonightView: View {
         // Darker is the sky alone: a closure there, else its danger alert, is said beside it, never weighed into it.
         if saysPlace { AccessLabels(lines:AccessLine.lines(ahead.park,closure:model.closure(ahead.park),danger:model.danger(ahead.park)),centered:true).padding(.horizontal,12) }
     }
-    private func capsule<Destination:View,Icon:View>(text:String,hint:LocalizedStringKey,@ViewBuilder destination:@escaping ()->Destination,@ViewBuilder icon:()->Icon)->some View {
+    private func capsule<Destination:View,Icon:View>(text:String,spoken:String?=nil,hint:Text,@ViewBuilder destination:@escaping ()->Destination,@ViewBuilder icon:()->Icon)->some View {
         let mark=icon()
         // A one-line capsule too wide for the column breaks at its dot, never mid-phrase, in a rounded
         // rectangle (a capsule's rim would cut two lines); VoiceOver still reads the one line.
@@ -979,7 +1006,7 @@ struct TonightView: View {
                     capsuleLink(Text(text),destination:destination,icon:mark)
                     capsuleLink(Text(broken).accessibilityLabel(text),rounded:true,destination:destination,icon:mark)
                 }
-            } else { capsuleLink(Text(text),destination:destination,icon:mark) }
+            } else { capsuleLink(Text(text).accessibilityLabel(spoken ?? text),destination:destination,icon:mark) }
         }.padding(.top,4)
         .accessibilityHint(hint)
     }
@@ -1157,6 +1184,27 @@ nonisolated enum TonightReach {
             }
         }
         return nil
+    }
+    /// Which line stands under Tonight's dial about an event ahead.
+    enum Upcoming {
+        /// The next shower's best place in reach, on its own page.
+        case shower(ShowerPlan.Row)
+        /// An eclipse, or a shower at the answer's own park, on that park's page.
+        case event(Event)
+        /// A shower peaks at the answer's own park, and whether a better place is in reach is still being worked out.
+        case waits
+        case none
+    }
+    /// Tonight looks this many nights ahead, tonight's included.
+    static let eventNights=4
+    /// An eclipse at the answer's own park first, being rare. Then the shower: the place the planner recommends, where that
+    /// night earns a line (`Row.earnsReminder`) and is near enough. Never the answer's own park against it: Plan and Siri would
+    /// name another place or night. The park's own peak stands only where there is no plan at all.
+    static func upcoming(own:Event?,shower plan:ShowerPlan?,ready:Bool)->Upcoming {
+        if let own, own.glyph == .eclipse { return .event(own) }
+        guard ready else { return own == nil ? .none : .waits }
+        if let row=plan?.recommended, row.earnsReminder, let now=plan?.now, row.night.id<=row.park.date(row.park.currentNight(at:now),addingDays:eventNights-1) { return .shower(row) }
+        return plan == nil ? own.map(Upcoming.event) ?? .none : .none
     }
     /// Beyond this many places in reach, the first ranking is of a shortlist until every night is ready.
     static let shortlistSize=40

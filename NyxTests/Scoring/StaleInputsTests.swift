@@ -146,7 +146,8 @@ import Testing
         for night in [jotr, deva] { #expect(WhatsUp.Events(park: night.park, sky: night.sky).reminderShower?.shower.code == "GEM") }
         return (morning, jotr, deva)
     }
-    /// One reminder a night across saved parks: an open park before a closed one, whichever rate.
+    /// One reminder a night across saved parks: these two score within the ten points a closure costs, so the open one is
+    /// named (`ShowerReminderTests` has the rest of the order).
     @Test func showerReminderTakesTheOpenPark() throws {
         let (now, jotr, deva) = try showerNights()
         let scheduler = NotificationScheduler(center: StubNotifications(), ledger: ReminderLedger(suite: "nyx-ledger-test-\(UUID().uuidString)"))

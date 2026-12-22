@@ -19,6 +19,10 @@ final class JournalDraftLinkUITests:XCTestCase {
     private var notes:XCUIElement { app.textViews["Observation notes"].firstMatch }
     private var photo:XCUIElement { app.descendants(matching:.any)["Journal photo 1"].firstMatch }
     private var keepThisNight:XCUIElement { app.buttons["Keep this night"].firstMatch }
+    /// iPhone's tabs are a tab bar's buttons; iPad's top tabs are buttons of their own.
+    private var tonightTab:XCUIElement {
+        UIDevice.current.userInterfaceIdiom == .pad ? app.buttons.matching(identifier:"Tonight").firstMatch : app.tabBars.buttons["Tonight"].firstMatch
+    }
 
     override func setUp() async throws { continueAfterFailure=false }
 
@@ -79,7 +83,8 @@ final class JournalDraftLinkUITests:XCTestCase {
     /// And over Plan's own night sheet, which would hide the month the link turns to.
     func testACalendarLinkClosesPlansNightSheet() {
         launch("plan",["-nyx-night-sheet"])
-        let night=app.buttons["Open this night"].firstMatch
+        // The sheet by its own bar: on a wide iPad the breakdown beside the month has an "Open this night" too, and it stays.
+        let night=app.navigationBars["Score breakdown"]
         XCTAssertTrue(night.waitForExistence(timeout:20),"Plan's night sheet did not open")
         openLink("nyx://calendar/deva?month=2027-01")
         XCTAssertTrue(night.waitForNonExistence(timeout:10),"The night sheet still covers Plan's calendar")
@@ -96,7 +101,7 @@ final class JournalDraftLinkUITests:XCTestCase {
         six.tap()
         XCTAssertTrue(app.navigationBars["Plan"].waitForNonExistence(timeout:10),"The six-month page did not open")
         // From another tab, as a link mostly arrives.
-        app.tabBars.buttons["Tonight"].firstMatch.tap()
+        tonightTab.tap()
         XCTAssertTrue(app.navigationBars["Tonight"].waitForExistence(timeout:10),"Not on Tonight")
         openLink("nyx://calendar/deva?month=2027-01")
         XCTAssertTrue(app.navigationBars["Plan"].waitForExistence(timeout:10),"The six-month page still covers Plan's calendar")
@@ -121,7 +126,6 @@ final class JournalDraftLinkUITests:XCTestCase {
         // The minimised bar shows only Plan's tab, at the window's bottom leading corner; a tap on it opens the bar,
         // as a person does. iOS 26.0 reports it as the tab bar's button; 27.3 leaves it out of the tree, so it is
         // tapped where it is drawn (a 48-point button, 28 points in, 28 above the window's bottom).
-        let tonightTab=app.tabBars.buttons["Tonight"].firstMatch
         if !tonightTab.waitForExistence(timeout:3) {
             let collapsed=app.tabBars.buttons["Plan"].firstMatch
             if collapsed.exists { collapsed.tap() } else {
@@ -294,9 +298,14 @@ final class JournalDraftLinkUITests:XCTestCase {
         XCTAssertTrue(element.waitForExistence(timeout:5),missing,file:file,line:line)
     }
     /// Scrolls the page down, a third of the window at a time so nothing is passed over, until `element` can
-    /// be tapped. By the page's edge, clear of the Moon and the dial, which take a finger themselves.
+    /// be tapped. By the page's edge, clear of the Moon and the dial, which take a finger themselves. A page in a
+    /// sheet of its own size (iPad) is dragged inside the sheet, found by its bar: past its edge a drag moves nothing.
     private func scrollDown(to element:XCUIElement) {
-        let low=app.coordinate(withNormalizedOffset:CGVector(dx:0.96,dy:0.7)), high=app.coordinate(withNormalizedOffset:CGVector(dx:0.96,dy:0.4))
+        let window=app.windows.firstMatch.frame, origin=app.coordinate(withNormalizedOffset:.zero)
+        var low=app.coordinate(withNormalizedOffset:CGVector(dx:0.96,dy:0.7)), high=app.coordinate(withNormalizedOffset:CGVector(dx:0.96,dy:0.4))
+        if let sheet=app.navigationBars.allElementsBoundByIndex.map(\.frame).first(where:{ $0.minX>window.minX+40 && $0.maxX<window.maxX-40 }) {
+            low=origin.withOffset(CGVector(dx:sheet.maxX-14,dy:sheet.maxY+400)); high=origin.withOffset(CGVector(dx:sheet.maxX-14,dy:sheet.maxY+130))
+        }
         for _ in 0..<15 where !element.isHittable { low.press(forDuration:0.05,thenDragTo:high,withVelocity:.default,thenHoldForDuration:0.2) }
         XCTAssertTrue(element.isHittable,"\(element) is out of reach")
     }

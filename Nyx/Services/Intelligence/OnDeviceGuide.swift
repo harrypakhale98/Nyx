@@ -86,12 +86,12 @@ import UIKit
         let key=Self.instructions(lookup:lookup)
         if prepared?.key == key { return }
         let ledger=GuideLedger(firstID:0)
-        let tools:[any Tool]=lookup == nil ? [] : [BestNightsTool(ledger:ledger),WhatsUpTool(ledger:ledger),ParksNearTool(ledger:ledger)]
+        let tools:[any Tool]=lookup == nil ? [] : [BestNightsTool(ledger:ledger),WhatsUpTool(ledger:ledger),ParksNearTool(ledger:ledger),ShowerPlanTool(ledger:ledger)]
         let session=LanguageModelSession(model:Self.languageModel,tools:tools,instructions:key)
         session.prewarm(promptPrefix:nil)
         prepared=(key,session,ledger)
     }
-    /// `lookup` gives the model tools that call the engine (best nights, what's up, parks nearby);
+    /// `lookup` gives the model tools that call the engine (best nights, what's up, parks nearby, where to watch a meteor shower);
     /// their results join the records it must cite. Without it, the model sees only `context`.
     func answer(question:String,context:[String],lookup:NightLookup?=nil) async {
         guard Self.available else { return }
@@ -288,10 +288,10 @@ import UIKit
         String(text.reversed().drop(while:\.isNumber).reversed())
     }
     /// The records as numbered lines, trimmed from the end to fit the model's real context window
-    /// (its `contextSize`, minus room for instructions, tools, the schema and the answer). Counted in
+    /// (its `contextSize`, minus room for instructions, the four tools (about 760 tokens), the schema and the answer). Counted in
     /// tokens where the system can count them (iOS 26.4+), estimated at three characters a token otherwise.
     static func fit(_ records:[String],question:String) async -> String {
-        let budget=max(600,languageModel.contextSize-1800)
+        let budget=max(600,languageModel.contextSize-1950)
         let all=lines(records)
         func text(_ count:Int)->String { all.prefix(count).joined(separator:"\n") }
         if #available(iOS 26.4,*) {

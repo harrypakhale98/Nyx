@@ -460,12 +460,16 @@ struct WrappingMenuPicker<Value: Hashable, Options: View>: View {
     let current: String
     /// The wrapping label at every size, for a choice whose words may be long.
     var wraps = false
+    /// What the choice means, said after it: words the page draws beside the menu.
+    var note: Text?=nil
     @ViewBuilder let options: () -> Options
     /// What Voice Control answers to: the title, which may be written nowhere, and the choice the button shows.
     var inputNames: [Text] { [Text(title),Text(current)] }
     var body: some View {
-        control.accessibilityLabel(title).accessibilityValue(current).accessibilityInputLabels(inputNames)
+        control.accessibilityLabel(title).accessibilityValue(value).accessibilityInputLabels(inputNames)
     }
+    /// The choice, then what it means.
+    private var value: Text { note.map { Text("\(Text(verbatim:current)), \($0)") } ?? Text(verbatim:current) }
     @ViewBuilder private var control: some View {
         if wraps || typeSize.isAccessibilitySize {
             Menu {

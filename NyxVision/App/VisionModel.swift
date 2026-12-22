@@ -17,6 +17,8 @@ nonisolated struct NightPlan: Sendable {
     var beyondForecast: Bool { night.beyondForecast }
     var score: DarknessScore { night.score }
     let whatsUp: WhatsUp
+    /// The night's meteor shower's radiant, where one is worth marking in the sky (`ShowerRadiant`).
+    let radiant: ShowerRadiant?
     let moon: MoonGeometry
     let moonMoment: Date
     var span: DateInterval { SkyDome.span(for: sky) }
@@ -31,6 +33,7 @@ nonisolated struct NightPlan: Sendable {
         self.forecast = scored.upperCloudOnly ? layers?.upperCloud ?? forecast : forecast
         // Aurora within reach by NOAA's forecast, in the iPhone's words and by its rule (`AuroraForecast`).
         whatsUp = WhatsUp(park: park, sky: sky, isTonight: isTonight, aurora: AuroraForecast.item(aurora, park: park, sky: sky, now: now))
+        radiant = ShowerRadiant(whatsUp.events.shower, sky: sky)
         moonMoment = engine.moonViewTime(for: sky, park: park)
         moon = engine.moonGeometry(for: park, at: moonMoment)
     }
@@ -66,7 +69,7 @@ nonisolated struct NightPlan: Sendable {
 /// spoken and written list of it (the non-immersive way to stand under the same sky).
 nonisolated struct SkyMoment: Sendable {
     struct Body: Sendable, Identifiable, Equatable {
-        enum Kind: Sendable { case moon, planet, core }
+        enum Kind: Sendable { case moon, planet, core, radiant }
         let id: String
         let kind: Kind
         let name: String
@@ -88,9 +91,11 @@ nonisolated struct SkyMoment: Sendable {
     let moonIllumination: Double
     let planets: [Body]
     let core: Body
+    /// The point the night's meteor shower seems to come from; nil on a night with none to mark.
+    let radiant: Body?
     let rotation: simd_double3x3
 
-    init(park: Park, at date: Date) {
+    init(park: Park, at date: Date, radiant shower: ShowerRadiant? = nil) {
         let engine = AstronomyEngine(), almanac = SkyAlmanac()
         self.date = date
         let sun = engine.equatorial(of: .sun, at: date)
@@ -109,12 +114,18 @@ nonisolated struct SkyMoment: Sendable {
         }
         let corePlace = engine.horizontal(date: date, park: park, ra: SkyAlmanac.coreRA, dec: SkyAlmanac.coreDec)
         core = Body(id: "core", kind: .core, name: String(localized: "Milky Way core"), altitude: corePlace.altitude, azimuth: corePlace.azimuth)
+        radiant = shower.map { shower in
+            let place = shower.place(at: date, park: park)
+            return Body(id: "radiant", kind: .radiant, name: shower.name, altitude: place.altitude, azimuth: place.azimuth)
+        }
         rotation = SkyDome.rotation(at: date, park: park)
     }
     /// The sky's state in words, as the iPhone's sky says it: "True darkness", "Late twilight".
     var twilight: String { SkyPhase.name(sunAltitude: sunAltitude) }
     /// Whether the galactic core is up in a sky dark enough to point to it (`SkyDome.coreVisible`).
     var coreShown: Bool { SkyDome.coreVisible(altitude: core.altitude, sunAltitude: sunAltitude) }
+    /// The radiant while it is up in a sky dark enough for its meteors, by the core's own rule; nil otherwise.
+    var shownRadiant: Body? { radiant.flatMap { SkyDome.coreVisible(altitude: $0.altitude, sunAltitude: sunAltitude) ? $0 : nil } }
     /// Planets worth showing: above the horizon in a sky dark enough to see them.
     var visiblePlanets: [Body] { sunAltitude <= -6 ? planets.filter { $0.altitude > 2 }.sorted { $0.magnitude < $1.magnitude } : [] }
 }
@@ -167,6 +178,12 @@ nonisolated struct SkyMoment: Sendable {
     /// The darkest of the chosen park's next 14 nights, scored as `plan` is (`NightsAhead`). It
     /// may still be the previous park's for a moment after a change: check its `park`.
     private(set) var ahead: NightsAhead?
+    /// Where and when to watch the next meteor shower, among the national parks (`ShowerPlanner`), always
+    /// from tonight on, whatever night the list shows. Nil until it is first worked out.
+    private(set) var shower: ShowerPlan?
+    /// Whether a notable shower peaks close enough to plan for, known before any night is worked out: the
+    /// list then keeps its section's place while `shower` is on its way.
+    private(set) var showerIsClose = false
     /// A park, or its sky, asked for by Siri or Shortcuts (`VisionIntents.swift`), for the planner
     /// window to act on once it is active.
     var intentRequest: VisionIntentRequest?
@@ -174,18 +191,19 @@ nonisolated struct SkyMoment: Sendable {
     /// planner says so in a calm alert rather than doing nothing.
     var handoffElsewhere = false
     /// The last cloud forecast for each park, from this headset's cache or Open-Meteo
-    /// (`VisionModel+Forecasts.swift`). A change rescores the night, the list and the nights ahead.
-    var forecasts: [String: Forecast] = [:] { didSet { if settled { refresh(resetTime: false); refreshList(); refreshAhead() } } }
+    /// (`VisionModel+Forecasts.swift`). A change rescores the night, the list, the nights ahead and the next meteor shower.
+    var forecasts: [String: Forecast] = [:] { didSet { if settled { refresh(resetTime: false); refreshList(); refreshAhead(); refreshShower() } } }
     /// Mid and high cloud over the summits above the inversion (Haleakalā), from this headset's
-    /// cache or Open-Meteo (`SummitLayerService`). A change rescores the night, the list and the nights ahead.
-    var summitLayers: [String: HourlySeries] = [:] { didSet { if settled { refresh(resetTime: false); refreshList(); refreshAhead() } } }
+    /// cache or Open-Meteo (`SummitLayerService`). A change rescores the night, the list, the nights ahead and the next meteor shower.
+    var summitLayers: [String: HourlySeries] = [:] { didSet { if settled { refresh(resetTime: false); refreshList(); refreshAhead(); refreshShower() } } }
     /// Each park's aerosol forecast (smoke and haze), from this headset's cache or Open-Meteo's
     /// air-quality service (`ForecastDetailService`, smoke only), counted in the score as on the
-    /// iPhone. A change rescores the night, the list and the nights ahead.
-    var smoke: [String: HourlySeries] = [:] { didSet { if settled { refresh(resetTime: false); refreshList(); refreshAhead() } } }
+    /// iPhone. A change rescores the night, the list, the nights ahead and the next meteor shower.
+    var smoke: [String: HourlySeries] = [:] { didSet { if settled { refresh(resetTime: false); refreshList(); refreshAhead(); refreshShower() } } }
     /// The last park update (NPS alerts for every park), from this headset's cache or
-    /// developer.nps.gov (`ParkStore`): the closure beside each score.
-    var alerts: ParkAlertsCache?
+    /// developer.nps.gov (`ParkStore`): the closure beside each score. A closure ranks a park lower for the
+    /// next meteor shower, so a change works that out again.
+    var alerts: ParkAlertsCache? { didSet { if settled, alerts != oldValue { refreshShower() } } }
     /// NOAA's Kp forecast, from this headset's cache or services.swpc.noaa.gov (`AuroraService`):
     /// aurora under What's up, as on the iPhone. A change redoes the night.
     var aurora: AuroraOutlook? { didSet { if settled, aurora != oldValue { refresh(resetTime: false) } } }
@@ -241,6 +259,7 @@ nonisolated struct SkyMoment: Sendable {
     private var planTask: Task<Void, Never>?
     private var listTask: Task<Void, Never>?
     private var aheadTask: Task<Void, Never>?
+    private var showerTask: Task<Void, Never>?
     /// The moment "tonight" is judged from. Moved on only when some park's night turns over (its
     /// sunrise, or local noon in polar night), as on the iPhone (`PlanModel.tick`): Vision Pro
     /// keeps an app suspended for days, and a launch-time clock would leave Tonight, Back to
@@ -266,7 +285,7 @@ nonisolated struct SkyMoment: Sendable {
         let start = now ?? VisionDebug.date ?? .now
         self.now = start
         pinned = now != nil || VisionDebug.date != nil
-        self.parks = (parks ?? (try? ParkData.load()) ?? []).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        self.parks = (parks ?? (try? ParkData.load()) ?? []).filter { VisionDebug.only?.contains($0.id) ?? true }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         listedParks = self.parks
         self.weather = weather ?? WeatherService()
         self.summits = summits ?? SummitLayerService()
@@ -293,12 +312,16 @@ nonisolated struct SkyMoment: Sendable {
                 // One small file for every park: the closure stands beside the first score.
                 alerts = ParkStore.stored(self.parks)
             }
+            #if DEBUG
+            if let kind = VisionDebug.alert { alerts = Self.alertFixture(kind, parks: self.parks, updated: start) }
+            #endif
             let first = NightPlan(park: park, night: night(for: park), isTonight: nightOffset == 0,
                                   forecast: forecasts[park.id], layers: summitLayers[park.id], air: smoke[park.id], now: start, aurora: aurora)
             fraction = Self.opening(of: first)
             plan = first
         }
         settled = true
+        showerIsClose = Self.showerIsClose(at: start)
         refreshAhead()
         // Every park's cached forecast, read off the main thread from the start. The list waits for
         // it, so no park's score changes once shown for want of a file already on this headset; the
@@ -317,10 +340,11 @@ nonisolated struct SkyMoment: Sendable {
                 let (fresh, layers, air, update) = await cached.value
                 readingCache = false
                 take(update)
-                if !merge(fresh, layers: layers, smoke: air) { refreshList() }
+                if !merge(fresh, layers: layers, smoke: air) { refreshList(); refreshShower() }
             }
         } else {
             refreshList()
+            refreshShower()
         }
     }
     /// One park's cached cloud forecast and summit layers, read where the services keep them.
@@ -352,8 +376,9 @@ nonisolated struct SkyMoment: Sendable {
         if !air.isEmpty { smoke.merge(air) { held, _ in held } }
     }
     /// Where the night's clock opens: the middle of true darkness, or DEBUG's `-nyx-vision-time`.
-    private static func opening(of plan: NightPlan) -> Double {
-        VisionDebug.time ?? SkyDome.fraction(of: SkyDome.darkest(plan.sky), in: plan.span)
+    /// `at`: a moment asked for with the night, a meteor shower's best.
+    private static func opening(of plan: NightPlan, at moment: Date? = nil) -> Double {
+        VisionDebug.time ?? SkyDome.fraction(of: moment ?? SkyDome.darkest(plan.sky), in: plan.span)
     }
     var park: Park? { parks.first { $0.id == selectedID } }
     /// Where the chosen park is remembered between launches (this headset's UserDefaults only).
@@ -374,7 +399,7 @@ nonisolated struct SkyMoment: Sendable {
     }
     var moment: Date? { plan.map { SkyDome.moment(fraction, in: $0.span) } }
     private func updateSkyMoment() {
-        skyMoment = plan.flatMap { plan in moment.map { SkyMoment(park: plan.park, at: $0) } }
+        skyMoment = plan.flatMap { plan in moment.map { SkyMoment(park: plan.park, at: $0, radiant: plan.radiant) } }
     }
 
     /// Moves "tonight" on to `date` once some park's night has turned over; otherwise nothing
@@ -382,6 +407,8 @@ nonisolated struct SkyMoment: Sendable {
     /// one step nearer; tonight becomes the new tonight, opening at its middle of darkness. A
     /// pinned clock never moves.
     func tick(_ date: Date = .now) {
+        // The shower's night over at its place before the night turns over anywhere: on to the next one.
+        if !pinned, let last = shower?.rows.first?.night.sky.darkEnd, last <= date { refreshShower() }
         guard !pinned, parks.contains(where: { $0.currentNight(at: now) != $0.currentNight(at: date) }) else { return }
         let before = now
         now = date
@@ -399,6 +426,7 @@ nonisolated struct SkyMoment: Sendable {
         refresh(resetTime: newNight)
         refreshList()
         refreshAhead()
+        refreshShower()
     }
     /// While a window is in use: the clock checked at once and every minute, so a night turning
     /// over at the chosen park's sunrise reaches the window within the minute.
@@ -429,9 +457,11 @@ nonisolated struct SkyMoment: Sendable {
     /// a moment later must not drop the reset, or a park opened by Handoff or Siri at launch would
     /// open at the previous park's clock.
     @ObservationIgnored private var pendingReset = false
+    /// The moment that night was asked for at (`openShower`), where it is not the middle of darkness.
+    @ObservationIgnored private var pendingMoment: Date?
     /// Recomputes the chosen night off the main thread; the sky opens at the middle of true darkness.
-    private func refresh(resetTime: Bool) {
-        if resetTime { pendingReset = true }
+    private func refresh(resetTime: Bool, at moment: Date? = nil) {
+        if resetTime { pendingReset = true; pendingMoment = moment }
         guard let park else { plan = nil; return }
         let night = night(for: park), tonight = nightOffset == 0, forecast = forecasts[park.id], layers = summitLayers[park.id], air = smoke[park.id], now = now, aurora = aurora
         planTask?.cancel()
@@ -443,7 +473,8 @@ nonisolated struct SkyMoment: Sendable {
             self.plan = plan
             if self.pendingReset {
                 self.pendingReset = false
-                self.fraction = Self.opening(of: plan)
+                self.fraction = Self.opening(of: plan, at: self.pendingMoment)
+                self.pendingMoment = nil
             }
         }
     }
@@ -484,6 +515,37 @@ nonisolated struct SkyMoment: Sendable {
             guard !Task.isCancelled else { return }
             self.ahead = ahead
         }
+    }
+    /// Works out where and when to watch the next meteor shower, off the main thread. Changes that arrive
+    /// together (a launch's forecasts, layers, smoke and alerts) are answered once: only the last one starts.
+    private func refreshShower() {
+        guard !readingCache, !parks.isEmpty else { return }
+        showerTask?.cancel()
+        showerTask = Task {
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            // A night whose darkness is over is no answer, so by the clock itself, not the night `now` was read in.
+            let parks = parks, now = pinned ? now : Date.now, forecasts = forecasts, layers = summitLayers, smoke = smoke, alerts = alerts
+            let plan = await Task.detached(priority: .utility) {
+                Self.nextShower(among: parks, now: now, forecasts: forecasts, layers: layers, smoke: smoke, alerts: alerts)
+            }.value
+            guard !Task.isCancelled else { return }
+            showerIsClose = plan.map { $0.state != .quiet } ?? false
+            shower = plan
+        }
+    }
+    /// Opens the next meteor shower's park on its night, the clock at the best moment, or in the middle of true
+    /// darkness at a park with no moment to name. Already there, the clock moves to it as "Middle of true darkness" does.
+    func openShower(_ row: ShowerPlan.Row, reduceMotion: Bool) {
+        let park = row.park, offset = Self.offset(for: row.night.id, park: park, now: now)
+        if let plan, plan.park.id == park.id, plan.night.id == row.night.id, selectedID == park.id, nightOffset == offset, !pendingReset {
+            move(to: Self.opening(of: plan, at: row.best), reduceMotion: reduceMotion)
+            return
+        }
+        cancelSweep()
+        selectedID = park.id
+        nightOffset = offset
+        refresh(resetTime: true, at: row.best)
     }
     /// Every park's detail as `NightPlanner` reads it: summit layers and smoke, as the night above.
     nonisolated static func details(layers: [String: HourlySeries], smoke: [String: HourlySeries]) -> [String: ForecastDetail] {

@@ -148,6 +148,8 @@ nonisolated struct Place: Codable, Identifiable, Hashable, Sendable {
     /// By name or alias alone, for an answer that takes the first match as the one place meant (Ask Nyx):
     /// "Arizona" is three parks, never the first of them.
     func isNamed(folded needle: String) -> Bool { !needle.isEmpty && searchTerms.names.contains { $0.contains(needle) } }
+    /// The words are the whole of a name this park also goes by ("St. John"), not only part of one.
+    func isAlias(folded needle: String) -> Bool { (Self.aliases[id] ?? []).contains { Self.folded($0) == needle } }
     /// What search matches, folded once per place and kept. A US place's region is its states.
     private struct SearchTerms { let names: [String], regions: [String], states: [String] }
     private var searchTerms: SearchTerms {

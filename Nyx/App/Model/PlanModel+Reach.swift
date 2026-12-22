@@ -23,6 +23,11 @@ extension PlanModel {
         reachMemo[key]=found
         return found
     }
+    /// Whether a place lies within the chosen straight-line radius, ranked there or not.
+    func isWithinRadius(_ park:Park)->Bool {
+        guard let latitude=reachOrigin?.latitude ?? location.latitude, let longitude=reachOrigin?.longitude ?? location.longitude else { return false }
+        return park.distanceMeters(latitude:latitude,longitude:longitude)<=radiusMeters
+    }
     private func reach(radiusMeters:Double?)->(places:[Park],world:Bool) {
         let parks=nearby(latitude:location.latitude,longitude:location.longitude,radiusMeters:radiusMeters)
         guard !catalog.isEmpty, let from=reachOrigin else { return (parks,false) }
@@ -82,6 +87,17 @@ extension PlanModel {
         guard !awaitingWorld, !cachesPending else { return nil }
         let places=placesInReach().places
         return TonightReach.waits(places,prepared:preparedReach) ? nil : places
+    }
+    /// What a ranking of the places in reach rests on: the places, the radius, the night (`today` moves at each
+    /// sunrise turnover) and the data. Nil while the places, or the caches behind their nights, are still to come.
+    /// Best nights and the next meteor shower are both kept by it, so one change redoes both.
+    var rankingKey:String? {
+        rankingReach.map { "\($0)-\(dataRevision)-\(Int(today.timeIntervalSince1970))" }
+    }
+    /// The part of `rankingKey` a new forecast leaves alone: the places and the radius.
+    var rankingReach:String? {
+        guard !cachesPending, !awaitingWorld else { return nil }
+        return "\(TonightReach.key(placesInReach().places))-\(Int(radiusMeters))"
     }
     /// Whether a forecast is old enough to say when it is from, and to refresh: older than the age at
     /// which clouds are asked for again (`ForecastReuse.clouds`), measured from `present`.

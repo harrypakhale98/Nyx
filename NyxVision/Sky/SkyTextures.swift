@@ -244,6 +244,27 @@ nonisolated enum SkyTextures {
         }
     }
 
+    /// The radiant's mark: ten short rays, long and short in turn, round an empty centre, as the iPhone's panorama
+    /// draws it (`PanoramaCanvas`).
+    static func burst(size: Int = 192) -> CGImage? {
+        image(width: size, height: size) { x, y in
+            let dx = (Double(x)+0.5)/Double(size)*2-1, dy = (Double(y)+0.5)/Double(size)*2-1
+            let r = sqrt(dx*dx+dy*dy), turn = atan2(dy, dx)-0.3, step = Double.pi/5
+            let ray = (turn/step).rounded(), off = abs(turn-ray*step)*r, outer = Int(ray+20)%2 == 0 ? 0.92 : 0.7
+            // Soft at both ends and across, so a thin ray far away stays smooth.
+            let along = SkyDome.smooth((r-0.3)/0.08)*SkyDome.smooth((outer-r)/0.12), across = SkyDome.smooth(1-off/0.028)
+            return (SIMD3(repeating: along*across), 1)
+        }
+    }
+    /// A meteor: from nothing at its tail to its light at the head, which ends quickly.
+    static func streak(width: Int = 256, height: Int = 16) -> CGImage? {
+        image(width: width, height: height) { x, y in
+            let u = (Double(x)+0.5)/Double(width), v = abs((Double(y)+0.5)/Double(height)*2-1)
+            let along = pow(u, 1.6)*SkyDome.smooth((1-u)/0.03)
+            return (SIMD3(repeating: along*SkyDome.smooth(1-v/(0.35+0.65*u))), 1)
+        }
+    }
+
     /// A hard-edged white disc for alpha testing.
     static func disc(size: Int = 64) -> CGImage? {
         image(width: size, height: size) { x, y in

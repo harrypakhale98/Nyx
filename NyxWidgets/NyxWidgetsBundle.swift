@@ -286,3 +286,27 @@ extension TonightProvider {
 #Preview("No true darkness · Denali in June",as:.systemLarge) { TonightWidget() } timeline:{ TonightProvider.polarSample ?? TonightProvider.notedSample(large:true) }
 #Preview("No true darkness · Denali in June",as:.accessoryRectangular) { TonightWidget() } timeline:{ TonightProvider.polarSample ?? TonightProvider.notedSample() }
 #endif
+#if DEBUG
+extension TonightProvider {
+    /// The large widget at `day` (park time, evening) among three saved places, for the shower line's previews; `closures`
+    /// illustrative only.
+    static func showerSample(_ day:String,saved:[String]=["bibe","jotr","acad"],closures:[String:String]=[:])->TonightEntry {
+        let parks=((try? ParkData.load()) ?? []).filter { saved.contains($0.id) }
+        var snapshot=SavedSkySnapshot(parks:parks,forecasts:[:],closures:closures)
+        snapshot.checkedParkIDs=saved
+        var builder=TonightTimeline(snapshot:snapshot,large:true)
+        let date=(try? Date("\(day)T20:00:00Z",strategy:.iso8601)) ?? .now
+        return builder.entry(at:date)
+    }
+}
+#Preview("Next meteor shower · Geminids, Quadrantids, Perseids, none",as:.systemLarge) { TonightWidget() } timeline:{
+    TonightProvider.showerSample("2026-12-10")
+    TonightProvider.showerSample("2026-12-31")
+    TonightProvider.showerSample("2027-08-09")
+    TonightProvider.showerSample("2027-02-20")
+}
+#Preview("Next meteor shower · a closure, a park that closes at night",as:.systemLarge) { TonightWidget() } timeline:{
+    TonightProvider.showerSample("2026-12-10",closures:["bibe":"Ross Maxwell Scenic Drive closed","jotr":"Keys View Road closed","acad":"Park Loop Road closed"])
+    TonightProvider.showerSample("2026-12-10",saved:["whsa"])
+}
+#endif

@@ -67,7 +67,7 @@ struct WeekStrip: View {
         guard let first=nights.first, let best=WeekStrip(nights:nights).best else { return nil }
         let line=WeekBest.ringed(nights) == nil ? Sentences.end(String(localized:"Best this week: every night"))
             : best.id==first.id ? String(localized:"Tonight is the best night this week.")
-            : String(localized:"Best night this week: \(best.park.dayLabel(best.id)), \(best.score.value).")
+            : String(localized:"Best night this week: \(best.park.dayLabel(best.id)), darkness score \(best.score.value).")
         return Sentences.join([line]+best.standaloneBasisLabels.map(Sentences.end))
     }
 }

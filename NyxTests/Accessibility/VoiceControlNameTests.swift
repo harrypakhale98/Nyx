@@ -64,7 +64,7 @@ struct VoiceControlNameTests {
         #expect(menu.inputNames == [Text("Map area"), Text(choice)])
         #expect(menu.inputNames.count == 2)
         let source = try String(contentsOf: Self.root.appending(path: "Nyx/Views/Tonight/TonightMapView.swift"), encoding: .utf8)
-        #expect(source.contains("control.accessibilityLabel(title).accessibilityValue(current).accessibilityInputLabels(inputNames)"),
+        #expect(source.contains("control.accessibilityLabel(title).accessibilityValue(value).accessibilityInputLabels(inputNames)"),
                 "The menu's names are not set on both of its forms")
     }
 

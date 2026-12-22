@@ -275,11 +275,17 @@ nonisolated struct NotificationScheduler {
         if let clouds=night.cloudCover, clouds<=10 { return String(localized:"Forecast \(Int(clouds.rounded()))% cloud") }
         return String(localized:"About \(Int(night.sky.darkHours.rounded())) hours of true darkness")
     }
-    /// A major shower's peak night at a saved park, when at least 20 an hour are expected at its
-    /// best moment with the Moon down (`WhatsUp.Events.reminderShower`), whatever the score. One per
-    /// night across all saved parks: an open park before a closed one (a closed road beats a higher
-    /// rate, as on every best surface), then the highest rate. Skipped when the forecast for that night
-    /// is mostly cloud, and never at a park that closes to the public every night. Fires at 16:00 park time that day, or in a minute when that has passed, as long
+    /// A major shower's peak night at a saved place, when at least 20 an hour are expected at its
+    /// best moment with the Moon down (`WhatsUp.Events.earnsReminder`), whatever the score. One a
+    /// night across all saved places, the place picked as every surface picks one for a shower
+    /// (`ShowerPlanner`): the Darkness Score decides, a closure costs its park `NightPlanner.closurePenalty`
+    /// points, and the meteor rate never ranks a place. Only nights that earn a reminder are weighed. So where the
+    /// planner's first place does not earn one (the Moon still up at its best moment, too few meteors, a far
+    /// clearer night beside the peak), the next that does is named: the peak of a shower this strong comes at most four
+    /// times a year, and "tonight, at a place you saved" is true there. The words never call it the best place.
+    ///
+    /// Left out: a night whose forecast is mostly cloud, and a park that closes to the public every night.
+    /// Fires at 16:00 park time that day, or in a minute when that has passed, as long
     /// as true darkness has not begun. A closed park's says the closure first, one with a danger alert says that. A night whose shower
     /// reminder was delivered gets no other, whichever park would now be picked (a closure since).
     func showerPlans(nights:[Night],now:Date,delivered:Set<String>,closures:[String:String]=[:],dangers:[String:String]=[:],table:SkyEvents = .shared,device:TimeZone = .current)->[NightReminder] {
@@ -288,11 +294,7 @@ nonisolated struct NotificationScheduler {
         for night in nights where !night.park.closesAtNight && night.sky.darkHours>0 && (night.cloudCover ?? 0)<70 {
             let day=night.park.isoDay(night.id)
             guard !told.contains(day), let shower=WhatsUp.Events(park:night.park,sky:night.sky,table:table).reminderShower else { continue }
-            let open=closures[night.park.id] == nil
-            if let held=best[day] {
-                let heldOpen=closures[held.night.park.id] == nil
-                guard open != heldOpen ? open : shower.hourlyRate>held.shower.hourlyRate else { continue }
-            }
+            if let held=best[day], !NightPlanner.better(night,held.night,closures:closures) { continue }
             best[day]=(night,shower)
         }
         return best.values.compactMap { night,shower in

@@ -23,22 +23,20 @@ import Foundation
         }
         return GoingCheck.alternative(to:night,sameplace:sameplace,nearby:nearby)
     }
-    /// The run under way, and what the next one reads.
+    /// The run under way, and what waits for it: one run for each list of nights.
     private static var inFlight:Task<Void,Never>?
-    private static var next:Run?
+    private static var next:[Run]=[]
     private struct Run { let model:PlanModel, now:Date, center:any LocalNotificationCenter, store:GoingNights, defaults:UserDefaults }
     /// One run at a time. A run suspended in a notification call could otherwise add a leave reminder for a
     /// night the user cancelled meanwhile; a call made during a run waits for it, then the run goes once
-    /// more from the state as it is by then, with the newest call's arguments.
+    /// more from the state as it is by then, with the newest call's arguments for that list of nights.
     static func check(_ model: PlanModel, now: Date = .now, center: any LocalNotificationCenter = SystemNotifications(),
                       store: GoingNights = .shared, defaults: UserDefaults = .standard) async {
-        next=Run(model:model,now:now,center:center,store:store,defaults:defaults)
+        next.removeAll { $0.store===store }
+        next.append(Run(model:model,now:now,center:center,store:store,defaults:defaults))
         if let running=inFlight { await running.value; return }
         let task=Task { @MainActor in
-            while let run=next {
-                next=nil
-                await perform(run)
-            }
+            while !next.isEmpty { await perform(next.removeFirst()) }
             inFlight=nil
         }
         inFlight=task

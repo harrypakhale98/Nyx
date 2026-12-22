@@ -287,7 +287,7 @@ private struct SkyNow: View {
     private func skyNow(_ plan: NightPlan, _ moment: SkyMoment) -> some View {
         let park = plan.park
         // The core by the immersive sky's own rule (`SkyDome.coreVisible`), as it labels the core and VoiceOver hears it there.
-        let bodies = ([moment.moon] + moment.visiblePlanets + (moment.coreShown ? [moment.core] : [])).filter(\.up)
+        let bodies = ([moment.moon] + moment.visiblePlanets + (moment.coreShown ? [moment.core] : []) + [moment.shownRadiant].compactMap { $0 }).filter(\.up)
         return VStack(alignment: .leading, spacing: 18) {
             VisionEyebrow(text: "The sky at \(park.time(moment.date))")
             Text(moment.twilight).font(.system(.title3, design: .serif))

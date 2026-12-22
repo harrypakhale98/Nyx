@@ -249,7 +249,8 @@ struct BestNightSnippetView: View {
             }.font(.caption).foregroundStyle(palette.muted)
             HStack(spacing:10) {
                 if total>1, detail == .full || detail == .brief {
-                    Button(intent:NextBestNightIntent(count:total)) { Label("Next best",systemImage:"arrow.forward") }
+                    // Not "best" beside a night the card does not call best (a park that closes every night).
+                    Button(intent:NextBestNightIntent(count:total)) { Label(BestNightsInReach.isRecommended(night) ? "Next best" : "Next",systemImage:"arrow.forward") }
                         .accessibilityInputLabels([Text("Next best"),Text("Next")])
                 }
                 // The park on the night the card names, not tonight.

@@ -94,18 +94,18 @@ final class ShortWindowUITests:XCTestCase {
     func testAParkThatClosesAtNightSaysSoAndNamesNoBestWindow() {
         let window=app.descendants(matching:.any).matching(NSPredicate(format:"label BEGINSWITH %@","Best window")).firstMatch
         let gate=app.staticTexts["Park closes at night."].firstMatch
-        parkPage("Mesa Verde",["-nyx-park","meve"])
+        parkPage("Mesa Verde",["-nyx-park","meve"]+Self.clear)
         XCTAssertTrue(window.waitForExistence(timeout:20),"An open park shows no best window, so this test proves nothing")
         XCTAssertFalse(gate.exists,"An open park says it closes at night")
         picture("open")
-        for (name,arguments) in [("gate",[]),("gate-closure",["-nyx-state","closure"]),("gate-danger",["-nyx-state","danger"])] {
+        for (name,arguments) in [("gate",Self.clear),("gate-closure",["-nyx-state","closure"]),("gate-danger",["-nyx-state","danger"])] {
             parkPage("Petrified Forest",["-nyx-park","pefo"]+arguments)
             XCTAssertTrue(gate.waitForExistence(timeout:20),"\(name): the line is missing")
             XCTAssertFalse(window.waitForExistence(timeout:3),"\(name): a best window")
             picture(name)
         }
         let largest=["-UIPreferredContentSizeCategoryName","UICTContentSizeCategoryAccessibilityXXXL"]
-        parkPage("Mesa Verde",["-nyx-park","meve"]+largest)
+        parkPage("Mesa Verde",["-nyx-park","meve"]+Self.clear+largest)
         picture("open-ax5")
         parkPage("Petrified Forest",["-nyx-park","pefo","-nyx-state","closure"]+largest)
         for _ in 0..<6 where !gate.isHittable { app.swipeUp(velocity:.slow) }
@@ -136,7 +136,7 @@ final class ShortWindowUITests:XCTestCase {
     func testNoNightIsRecommendedWhereTheParkClosesAtNight() {
         let best=app.buttons.matching(NSPredicate(format:"label BEGINSWITH %@","The best night")).firstMatch
         for (town,offered) in [("Las Cruces, NM",false),("Carlsbad, NM",true)] {
-            let place=["-nyx-place",town,"-nyx-date","2026-12-20","-radiusMeters","<real>160934</real>","-startChosen","YES"]
+            let place=["-nyx-place",town,"-nyx-date","2026-12-20","-radiusMeters","<real>160934</real>","-startChosen","YES"]+Self.clear
             launch(["-nyx-screen","tonight"]+place)
             XCTAssertTrue(button(offered ? "Carlsbad Caverns" : "White Sands").waitForExistence(timeout:30),"Tonight: \(town) has no park")
             XCTAssertEqual(button("Darker on").waitForExistence(timeout:8),offered,"Tonight: \(town)")
@@ -148,7 +148,7 @@ final class ShortWindowUITests:XCTestCase {
             XCTAssertEqual(best.exists,offered,"Plan: \(town)")
             picture("offer-plan-\(offered)")
         }
-        launch(["-nyx-screen","best","-nyx-place","Las Cruces, NM","-nyx-date","2026-12-20","-radiusMeters","<real>160934</real>","-startChosen","YES","-UIPreferredContentSizeCategoryName","UICTContentSizeCategoryAccessibilityXXXL"])
+        launch(["-nyx-screen","best","-nyx-place","Las Cruces, NM","-nyx-date","2026-12-20","-radiusMeters","<real>160934</real>","-startChosen","YES","-UIPreferredContentSizeCategoryName","UICTContentSizeCategoryAccessibilityXXXL"]+Self.clear)
         XCTAssertTrue(button("White Sands").waitForExistence(timeout:30))
         picture("offer-plan-ax5")
     }
@@ -203,7 +203,7 @@ final class ShortWindowUITests:XCTestCase {
     /// Within 100 miles of Holbrook the only national park closes at night: the dark places around Flagstaff are in reach too.
     func testNearAParkThatClosesAtNightTheDarkPlacesAreInReach() {
         // The radius as a number, which an argument is only as a property list.
-        launch(["-nyx-screen","tonight","-nyx-place","Holbrook, AZ","-nyx-date",Self.date,"-radiusMeters","<real>160934</real>","-startChosen","YES"])
+        launch(["-nyx-screen","tonight","-nyx-place","Holbrook, AZ","-nyx-date",Self.date,"-radiusMeters","<real>160934</real>","-startChosen","YES"]+Self.clear)
         XCTAssertTrue(button("Flagstaff").waitForExistence(timeout:30),"Nothing but the park that closes")
         XCTAssertTrue(button("within 100 mi").exists,"Not the radius asked for")
         picture("near-100")
@@ -212,7 +212,7 @@ final class ShortWindowUITests:XCTestCase {
     /// not the darkest. Pictures at the largest text and in the other languages.
     func testTheFirstChoiceIsNotCalledTheDarkest() throws {
         let closing="White Sands"
-        let night=["-nyx-screen","tonight","-nyx-place","Albuquerque, NM","-nyx-date","2027-01-07","-radiusMeters","<real>321869</real>","-startChosen","YES"]
+        let night=["-nyx-screen","tonight","-nyx-place","Albuquerque, NM","-nyx-date","2027-01-07","-radiusMeters","<real>321869</real>","-startChosen","YES","-nyx-state","no-forecast"]
         launch(night)
         let listed=row(closing)
         XCTAssertTrue(listed.waitForExistence(timeout:30),"\(closing) is not listed")
@@ -237,8 +237,10 @@ final class ShortWindowUITests:XCTestCase {
     }
     private func button(_ text:String)->XCUIElement { app.buttons.matching(NSPredicate(format:"label CONTAINS %@",text)).firstMatch }
     private func row(_ park:String)->XCUIElement { app.buttons.matching(NSPredicate(format:"label BEGINSWITH %@",park)).firstMatch }
-    /// A clear night with the Moon down before dawn.
+    /// A night with the Moon down before dawn.
     private static let date="2026-12-19"
+    /// Clear skies on whatever night a test names (`DebugForecasts`): the real forecast leaves a night behind once it is past.
+    private static let clear=["-nyx-state","agree"]
     /// A park's own page (`-nyx-screen detail`): its name in the bar and no tabs, which no other screen has.
     private func parkPage(_ park:String,_ arguments:[String],line:UInt=#line) {
         launch(["-nyx-screen","detail","-nyx-date",Self.date]+arguments)

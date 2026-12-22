@@ -29,15 +29,25 @@ final class VoiceControlNameUITests: XCTestCase {
         "journal": ["record a night"],
     ]
 
+    /// A mark on the parks map with its name beside it (`TonightMapView`, 44 points high) and the taller row under it.
+    /// Two marks, or two rows, that share a name are still a finding.
+    private static func markAndRow(_ group:[Seen])->Bool {
+        let marks=group.filter { $0.frame.height<=44.5 }
+        return group.count == 2 && marks.count == 1
+    }
+
     // MARK: Screens
 
     func testTonightNamesCanBeSaid() throws { try walk("tonight") }
     func testParksNamesCanBeSaid() throws {
         try walk("parks")
-        // The map pans under a drag, so it is read as it first appears.
-        try walk("parks-map",scroll:false)
+        // The map pans under a drag, so it is read as it first appears. On a tall screen a park's mark and its
+        // row under the map both show; both open that park (`ParksMapView`'s one `open`).
+        try walk("parks-map",scroll:false,sameAction:Self.markAndRow)
     }
     func testParkPageNamesCanBeSaid() throws { try walk("detail") }
+    /// The next meteor shower's page (`ShowerPage`): its places, each a different name, and the starting point.
+    func testShowerNamesCanBeSaid() throws { try walk("shower") }
     func testPlanNamesCanBeSaid() throws {
         try walk("plan")
         try walk("best")
@@ -78,6 +88,12 @@ final class VoiceControlNameUITests: XCTestCase {
         XCTAssertTrue(Self.sameNames([Seen(type:.button,label:"Close",frame:a),Seen(type:.button,label:"Close",frame:a.insetBy(dx:4,dy:4))]).isEmpty)
         XCTAssertEqual(Self.problems([Seen(type:.button,label:" ",frame:a)],allowed:[]).count,1)
         XCTAssertTrue(Self.problems([Seen(type:.button,label:"Record a night",frame:a),Seen(type:.button,label:"Record a night",frame:b)],allowed:["record a night"]).isEmpty)
+        // A map's mark and its row pass; two marks, or two rows, do not.
+        let mark=CGRect(x:200,y:200,width:180,height:44), row=CGRect(x:24,y:600,width:900,height:70)
+        func park(_ frames:CGRect...)->[Seen] { frames.map { Seen(type:.button,label:"Big Bend, 91",frame:$0) } }
+        XCTAssertTrue(Self.problems(park(mark,row),allowed:[],sameAction:Self.markAndRow).isEmpty)
+        XCTAssertEqual(Self.problems(park(mark,mark.offsetBy(dx:300,dy:0)),allowed:[],sameAction:Self.markAndRow).count,1)
+        XCTAssertEqual(Self.problems(park(row,row.offsetBy(dx:0,dy:90)),allowed:[],sameAction:Self.markAndRow).count,1)
     }
 
     // MARK: The walk
@@ -86,7 +102,7 @@ final class VoiceControlNameUITests: XCTestCase {
 
     /// `extra`: launch flags of the screen's own (`-nyx-night-sheet`). `ready`: a control's name to wait
     /// for before the walk starts, where the screen opens something over itself after it appears.
-    private func walk(_ screen:String,state:String="offline",scroll:Bool=true,extra:[String]=[],ready:String?=nil,file:StaticString=#filePath,line:UInt=#line) throws {
+    private func walk(_ screen:String,state:String="offline",scroll:Bool=true,extra:[String]=[],ready:String?=nil,sameAction:([Seen])->Bool={ _ in false },file:StaticString=#filePath,line:UInt=#line) throws {
         let app=XCUIApplication()
         app.launchArguments=["-nyx-red-off","-nyx-screen",screen,"-nyx-state",state,"-nyx-reduce-motion","-nyx-date",Self.date]+extra
         app.launch()
@@ -108,7 +124,7 @@ final class VoiceControlNameUITests: XCTestCase {
             if pagesSeen.contains(labels) { break }
             pagesSeen.append(labels)
             // Each finding confirmed against the live tree: only what XCUI calls hittable counts.
-            for problem in Self.problems(controls,allowed:Self.sameNameAllowed[screen] ?? []) where problem.elements.filter({ Self.hittable(app,$0) }).count>=problem.needed {
+            for problem in Self.problems(controls,allowed:Self.sameNameAllowed[screen] ?? [],sameAction:sameAction) where problem.elements.filter({ Self.hittable(app,$0) }).count>=problem.needed {
                 findings.append("page \(page): \(problem.text)")
             }
             guard scroll else { break }
@@ -141,14 +157,14 @@ final class VoiceControlNameUITests: XCTestCase {
 
     struct Problem { let text:String; let elements:[Seen]; let needed:Int }
     /// What a page gets wrong: an empty name, a symbol's file name, or a name two controls share.
-    static func problems(_ controls:[Seen],allowed:Set<String>)->[Problem] {
+    static func problems(_ controls:[Seen],allowed:Set<String>,sameAction:([Seen])->Bool={ _ in false })->[Problem] {
         var out:[Problem]=[]
         for control in controls {
             let name=control.label.trimmingCharacters(in:.whitespacesAndNewlines)
             if name.isEmpty { out.append(Problem(text:"a \(kind(control.type)) with no name at \(control.frame)",elements:[control],needed:1)) }
             else if looksLikeSymbolName(name) { out.append(Problem(text:"a \(kind(control.type)) named by its symbol, \"\(name)\", at \(control.frame)",elements:[control],needed:1)) }
         }
-        for (key,group) in sameNames(controls) where !allowed.contains(key) {
+        for (key,group) in sameNames(controls) where !allowed.contains(key) && !sameAction(group) {
             let places=group.map { "\(kind($0.type)) at \($0.frame)" }.joined(separator:", ")
             out.append(Problem(text:"\(group.count) controls named \"\(group[0].label)\": \(places)",elements:group,needed:2))
         }

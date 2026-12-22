@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// A park's page in three chapters on one scroll: **Tonight** (the score with any closure beside
+/// A park's page in three chapters on one scroll: **The night** (the score with any closure beside
 /// it, the best window, the river and what to check before you go), **The sky** (the real sky,
 /// the shape of the night, what's up, the Moon at size, clouds and air) and **The place** (sky
 /// glow, spots, ranger programs, what protects this sky, the park in the Park Service's words).
@@ -13,7 +13,9 @@ enum ParkChapter: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
     var title: LocalizedStringKey {
         switch self {
-        case .tonight: "Tonight"
+        // Not "Tonight": the river below it moves to other nights, and on iPad the tab above it has that name,
+        // so Voice Control heard one name for two controls.
+        case .tonight: "The night"
         case .sky: "The sky"
         case .place: "The place"
         }

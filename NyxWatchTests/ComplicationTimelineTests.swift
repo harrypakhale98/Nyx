@@ -204,7 +204,7 @@ import WidgetKit
 
     /// B4-6: a saved spot's old forecast asks for no refresh while the iPhone's "Clouds at your saved
     /// spots" is off; a park's still does.
-    @Test func aSpotsOldForecastAsksForNothingWhileItsSwitchIsOff() throws {
+    @Test(.enabled(if: inEnglish, "Reads the English words")) func aSpotsOldForecastAsksForNothingWhileItsSwitchIsOff() throws {
         let jotr = try watchPark("jotr"), pin = try spot(from: jotr, id: "pin:test"), now = try instant("2027-03-14T04:15:00Z")
         let old = hourlyForecast(updated: now.addingTimeInterval(-48*3600), start: now.addingTimeInterval(-50*3600), hours: 96)
         func notes(_ place: Park, off: Bool) -> [FaceNote]? {
@@ -242,7 +242,7 @@ import WidgetKit
     }
 
     /// The week's key names the marks the week draws and no others.
-    @Test func theWeeksKeyNamesOnlyTheMarksShown() throws {
+    @Test(.enabled(if: inEnglish, "Reads the English words")) func theWeeksKeyNamesOnlyTheMarksShown() throws {
         let jotr = try watchPark("jotr"), now = try instant("2027-03-14T04:15:00Z")
         func week(_ forecast: Forecast?) -> [Night] {
             (0..<7).map { WatchSky.night(jotr, evening: jotr.date(jotr.currentNight(at: now), addingDays: $0), forecast: forecast, detail: nil, now: now) }
@@ -457,6 +457,50 @@ import WidgetKit
                 }
             }
         }
+    }
+    /// A closure's or danger alert's words stay whole wherever they fit at 9 pt or more (`alertSteps`): the next moment, the
+    /// notes, the band, "Park closes at night" and then the park's name give way first, and the score never does. Two
+    /// alerts that differ only in their last letter, "d" for "b" (the same width, so the face lays out alike), draw two
+    /// faces on every Smart Stack card at every text size but those named below.
+    @MainActor @Test func anAlertIsWholeWhereverItFitsAtNinePoints() throws {
+        var cache: [String: SkyConditions] = [:]
+        var cut: [String] = []
+        for id in ["whsa", "jotr"] {
+            let usual = WatchTimeline.entry(at: .now, snapshot: SavedSkySnapshot(parks: [try watchPark(id)], forecasts: [:]), look: WristLook(choice: .standard, phone: nil), cache: &cache)
+            for (width, height) in [(133.0, 49.0), (146, 52), (154, 56), (157, 52), (165, 60), (175, 60), (130, 59), (191, 81)] {
+                for size in [DynamicTypeSize.xSmall, .large, .xxxLarge, .accessibility3] {
+                    for (kind, one, two) in [("closure", "Kolob Canyons Road closed beyond the trailhead", "Kolob Canyons Road closed beyond the trailheab"),
+                                             ("danger", "Flash Flood Warning for the slot canyons and the road", "Flash Flood Warning for the slot canyons and the roab")] {
+                        func face(_ line: String) throws -> Data {
+                            let entry = WatchSkyEntry(date: usual.date, night: usual.night, next: usual.next, nightVision: false, closure: kind == "closure" ? line : nil,
+                                                      danger: kind == "danger" ? line : nil, unchecked: false)
+                            let renderer = ImageRenderer(content: WatchComplicationView(previewFamily: .accessoryRectangular, entry: entry, clockTimes: true).environment(\.dynamicTypeSize, size).frame(width: width, height: height).background(.black))
+                            renderer.scale = 2
+                            return try #require(renderer.cgImage?.dataProvider?.data) as Data
+                        }
+                        if try face(one) == face(two) { cut.append("\(id) \(kind) \(Int(width))x\(Int(height)) \(size)") }
+                    }
+                }
+            }
+        }
+        #expect(cut.isEmpty, "cut: \(cut.joined(separator: "; "))")
+    }
+    /// Beside a closure or danger alert the card gives way in one order, and nothing given way comes back: the next moment,
+    /// the notes, the band, "Park closes at night", then the park's name. Every size is 9 pt or more, and the alert is cut
+    /// only after every whole layout.
+    @MainActor @Test func theCardGivesWayInOneOrderBesideAnAlert() throws {
+        for full in [12.0, 14, 16, 20] { for closes in [false, true] { for notes in [0, 1, 2] { for next in [false, true] {
+            let steps = WatchComplicationView.alertSteps(full: full, closes: closes, notes: notes, next: next)
+            #expect(steps.allSatisfy { $0.point >= 9 && $0.point <= full })
+            let whole = Array(steps.prefix { $0.lines == nil })
+            #expect(!whole.isEmpty && steps.dropFirst(whole.count).allSatisfy { $0.lines != nil })
+            let first = try #require(whole.first)
+            #expect(first.next == next && first.notes == notes && first.band && first.name && first.point == full && (first.closing == (closes ? false : nil)))
+            for (a, b) in zip(whole, whole.dropFirst()) {
+                #expect((a.next || !b.next) && b.notes <= a.notes && (a.band || !b.band) && (a.closing != nil || b.closing == nil) && (a.name || !b.name), "\(a) then \(b)")
+            }
+            #expect(whole.last?.name == false && whole.last?.band == false && whole.last?.closing == nil)
+        } } } }
     }
     /// The Week page never recommends a night above the reason not to go: that the park closes every night, its
     /// closure or danger alert stand before the best night, with the alerts note that explains them. Where none

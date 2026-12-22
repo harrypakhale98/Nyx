@@ -106,6 +106,42 @@
         }
       }
     },
+    "%@ %@ at %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ in %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ at %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ à %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）：%3$@"
+          }
+        }
+      },
+      "comment": "Short form for a widget: a meteor shower, \"tonight\" or \"on\" and a date, and the park. \"Geminids on Mon, Dec 14 at Big Bend\"."
+    },
     "%@ %@ at %@, %@": {
       "extractionState": "manual",
       "localizations": {
@@ -210,6 +246,42 @@
           }
         }
       }
+    },
+    "%@ %@: %@ at %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@: %@ in %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@: %@ at %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@: %@ en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ : %@ à %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）：%4$@で%3$@"
+          }
+        }
+      },
+      "comment": "A meteor shower on a night beside its peak: the shower, \"tonight\" or \"on\" and a date, the meteors an hour, the park. \"Geminids on Sun, Dec 13: 60–130 an hour at Big Bend\"."
     },
     "%@ %lld": {
       "extractionState": "manual",
@@ -1407,7 +1479,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maximum der %@"
+            "value": "Maximum: %@"
           }
         },
         "en": {
@@ -1436,13 +1508,49 @@
         }
       }
     },
+    "%@ peak %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, Maximum %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ peak %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máximo de las %@ %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum des %@ %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@の極大（%2$@）"
+          }
+        }
+      },
+      "comment": "A meteor shower and the night of its peak: \"Geminids peak tonight\", \"Geminids peak on Mon, Dec 14\". The second part is \"tonight\" or \"on\" and a date."
+    },
     "%@ peak %@: %@ at %@": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maximum der %@ %@: %@ in %@"
+            "value": "%@, Maximum %@: %@ in %@"
           }
         },
         "en": {
@@ -1477,7 +1585,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Radiant der %@"
+            "value": "Radiant (%@)"
           }
         },
         "en": {
@@ -1540,6 +1648,42 @@
           }
         }
       }
+    },
+    "%@ scores higher, but fewer meteors are expected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am %@ ist der Wert höher, doch es sind weniger Meteore zu erwarten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ scores higher, but fewer meteors are expected."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El %@ tiene un índice más alto, pero se esperan menos meteoros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le %@, l’indice est plus élevé, mais moins de météores sont attendus."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@はスコアがより高いものの、見込まれる流星は少なくなります。"
+          }
+        }
+      },
+      "comment": "Under the night Nyx picks for a meteor shower, where another night at the same place has a little higher darkness score. The value is that other night's date: \"Sun, Dec 13 scores higher, but fewer meteors are expected.\""
     },
     "%@ sets": {
       "extractionState": "manual",
@@ -2556,6 +2700,42 @@
           }
         }
       }
+    },
+    "%@, %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$lld %3$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$lld %3$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$lld（%3$@）"
+          }
+        }
+      },
+      "comment": "A park, its darkness score, and \"tonight\" or \"on\" and a date: \"Big Bend, 91 on Sun, Dec 13\"."
     },
     "%@, %lld of %lld": {
       "extractionState": "manual",
@@ -4166,6 +4346,42 @@
           }
         }
       }
+    },
+    "%@: not a notable shower, so Nyx plans no night for it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: kein nennenswerter Meteorstrom, deshalb plant Nyx dafür keine Nacht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: not a notable shower, so Nyx plans no night for it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: no es una lluvia notable, así que Nyx no planea ninguna noche para ella."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : ce n’est pas une pluie notable, Nyx ne prévoit donc aucune nuit pour elle."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：目立った流星群ではないため、Nyxでは見に行く夜を提案していません。"
+          }
+        }
+      },
+      "comment": "Ask Nyx was asked about a weak meteor shower. The shower's name leads. Notable is Nyx's word for a shower strong enough to plan a night for."
     },
     "%@; %@": {
       "extractionState": "manual",
@@ -7802,6 +8018,42 @@
         }
       }
     },
+    "%lld–%lld meteors an hour": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld–%2$lld Meteore pro Stunde"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld–%lld meteors an hour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld–%2$lld meteoros por hora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld à %2$lld météores par heure"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1時間に流星%1$lld〜%2$lld個"
+          }
+        }
+      },
+      "comment": "A meteor shower's expected rate on a line of its own under a darkness score. Elsewhere it is \"60–130 an hour\"."
+    },
     "%lld–%lld%%": {
       "extractionState": "manual",
       "localizations": {
@@ -8211,6 +8463,42 @@
           }
         }
       }
+    },
+    "A cloud marks an overcast night.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Wolke markiert eine Nacht mit bedecktem Himmel."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cloud marks an overcast night."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una nube marca una noche de cielo cubierto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nuage marque une nuit de ciel couvert."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雲のマークは曇り空の夜を示します。"
+          }
+        }
+      },
+      "comment": "Key under a week of dots on iPad, one sentence per mark. A small cloud stands in place of the score on an overcast night."
     },
     "A countdown to truly dark sky: the Sun far below the horizon and the Moon down.": {
       "extractionState": "manual",
@@ -9013,6 +9301,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "今夜は静かな空"
+          }
+        }
+      }
+    },
+    "A quiet stretch of sky": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine ruhige Zeit am Himmel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A quiet stretch of sky"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una época tranquila en el cielo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une période calme dans le ciel"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空が静かな時期"
           }
         }
       }
@@ -10071,6 +10394,42 @@
           }
         }
       }
+    },
+    "Active for weeks; its strongest nights are around the peak.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wochenlang aktiv; die stärksten Nächte liegen um das Maximum."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active for weeks; its strongest nights are around the peak."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa durante semanas; sus noches más intensas son las cercanas al máximo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active pendant des semaines ; ses nuits les plus fortes entourent le maximum."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数週間続く流星群です。最も活発なのは極大とその前後の夜です。"
+          }
+        }
+      },
+      "comment": "About a meteor shower active for a month or more (Perseids, Orionids). Beside one night or a list of nights."
     },
     "Adapted": {
       "extractionState": "manual",
@@ -11684,6 +12043,114 @@
         }
       }
     },
+    "Among places within %@ of %@, straight-line.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter den Orten im Umkreis von %1$@ um %2$@, Luftlinie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Among places within %@ of %@, straight-line."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre los lugares a menos de %1$@ de %2$@, en línea recta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parmi les lieux situés jusqu’à %1$@ depuis %2$@, à vol d’oiseau."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@から直線距離で%1$@以内の場所の中での結果です。"
+          }
+        }
+      },
+      "comment": "Said by Siri after the place to watch the next meteor shower, and shown in Ask Nyx: which places Nyx chose from. A distance and a town or park: \"Among places within 200 mi of Chicago, straight-line.\" Straight-line: as the crow flies, never a driving distance."
+    },
+    "Among places within %@ of you, straight-line.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter den Orten im Umkreis von %@ um dich, Luftlinie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Among places within %@ of you, straight-line."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre los lugares a menos de %@ de ti, en línea recta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parmi les lieux situés jusqu’à %@ de vous, à vol d’oiseau."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在地から直線距離で%@以内の場所の中での結果です。"
+          }
+        }
+      },
+      "comment": "Shown in Ask Nyx after the next meteor shower: which places Nyx chose from, measured from the device's location. A distance: \"Among places within 200 mi of you, straight-line.\" Straight-line: as the crow flies, never a driving distance."
+    },
+    "Among the US national parks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter den US-Nationalparks."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Among the US national parks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre los parques nacionales de EE. UU."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parmi les parcs nationaux des États-Unis."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "米国の国立公園の中での結果です。"
+          }
+        }
+      },
+      "comment": "Shown in Ask Nyx after the next meteor shower: which places Nyx chose from."
+    },
     "Among the brightest national parks": {
       "extractionState": "manual",
       "localizations": {
@@ -11753,6 +12220,42 @@
           }
         }
       }
+    },
+    "Among your saved places": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter deinen gespeicherten Orten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Among your saved places"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre tus lugares guardados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parmi vos lieux enregistrés"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存した場所の中での結果"
+          }
+        }
+      },
+      "comment": "Beside the best place for the next meteor shower on Apple Watch and in a widget: it was chosen from the places the person saved in Nyx, not from every park."
     },
     "An International Dark Sky Park, certified by DarkSky International.": {
       "extractionState": "manual",
@@ -13458,6 +13961,42 @@
         }
       }
     },
+    "At best %@, at %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestenfalls %@, in %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At best %@, at %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como mucho, %@, en %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au mieux %@, à %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多くても%1$@です（%2$@）。"
+          }
+        }
+      },
+      "comment": "The most meteors an hour any of the places can expect, and the place: \"At best 5–10 an hour, at Big Bend.\""
+    },
     "At dusk": {
       "extractionState": "manual",
       "localizations": {
@@ -14368,6 +14907,78 @@
         }
       }
     },
+    "Best in reach: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bester Ort in Reichweite: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best in reach: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor lugar a tu alcance: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meilleur lieu à portée : %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行ける範囲で最もよい場所：%@"
+          }
+        }
+      },
+      "comment": "In a calendar night's preview, under a meteor shower: the best place within the person's radius to watch it. The value is a phrase such as \"Big Bend, 91 · 60–130 an hour\", or \"Big Bend, 91 on Sun, Dec 13 · 60–130 an hour\"."
+    },
+    "Best moment": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beste Zeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best moment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor momento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meilleur moment"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見ごろ"
+          }
+        }
+      },
+      "comment": "In the key to the meteor shower's picture: the band of light at the best time of night to watch the shower."
+    },
     "Best night": {
       "extractionState": "manual",
       "localizations": {
@@ -14508,37 +15119,37 @@
         }
       }
     },
-    "Best night this week: %@, %lld.": {
+    "Best night this week: %@, darkness score %lld.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beste Nacht dieser Woche: %@, %lld."
+            "value": "Beste Nacht dieser Woche: %1$@, Dunkelheitswert %2$lld."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Best night this week: %@, %lld."
+            "value": "Best night this week: %@, darkness score %lld."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mejor noche de la semana: %@, %lld."
+            "value": "Mejor noche de la semana: %1$@, índice de oscuridad %2$lld."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meilleure nuit de la semaine : %@, %lld."
+            "value": "Meilleure nuit de la semaine : %1$@, indice d’obscurité %2$lld."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今週いちばんよい夜：%1$@、%2$lld点。"
+            "value": "今週いちばんよい夜：%1$@、暗さスコア%2$lld。"
           }
         }
       }
@@ -15020,13 +15631,13 @@
         }
       }
     },
-    "Best of the next %lld nights: %@, %lld.": {
+    "Best of the next %lld nights: %@, darkness score %lld.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%#@nights@: %2$@, %3$lld."
+            "value": "%#@nights@: %2$@, Dunkelheitswert %3$lld."
           },
           "substitutions": {
             "nights": {
@@ -15054,7 +15665,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Best of the next %#@nights@: %2$@, %3$lld."
+            "value": "Best of the next %#@nights@: %2$@, darkness score %3$lld."
           },
           "substitutions": {
             "nights": {
@@ -15082,7 +15693,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La mejor de %#@nights@: %2$@, %3$lld."
+            "value": "La mejor de %#@nights@: %2$@, índice de oscuridad %3$lld."
           },
           "substitutions": {
             "nights": {
@@ -15110,7 +15721,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meilleure des %#@nights@ : %2$@, %3$lld."
+            "value": "Meilleure des %#@nights@ : %2$@, indice d’obscurité %3$lld."
           },
           "substitutions": {
             "nights": {
@@ -15138,7 +15749,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この先%#@nights@夜でいちばんよい夜：%2$@、%3$lld点。"
+            "value": "この先%#@nights@夜でいちばんよい夜：%2$@、暗さスコア%3$lld。"
           },
           "substitutions": {
             "nights": {
@@ -23771,6 +24382,78 @@
         }
       }
     },
+    "Drawn here: about %lld minutes of meteors at the best moment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier gezeichnet: die Meteore von etwa %lld Minuten zur besten Zeit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drawn here: about %lld minutes of meteors at the best moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí se dibujan los meteoros de unos %lld minutos en el mejor momento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dessin montre environ %lld minutes de météores au meilleur moment."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見ごろの約%lld分間に見える流星を描いています。"
+          }
+        }
+      },
+      "comment": "Under a still picture of a meteor shower. The number is always 10."
+    },
+    "Drawn here: an hour of meteors at about the best moment's rate, in %lld minutes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier gezeichnet: eine Stunde mit etwa so vielen Meteoren wie zur besten Zeit, in %lld Minuten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drawn here: an hour of meteors at about the best moment's rate, in %lld minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí se dibuja una hora de meteoros, más o menos al ritmo del mejor momento, en %lld minutos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dessin montre, en %lld minutes, une heure de météores à peu près au rythme du meilleur moment."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見ごろとほぼ同じ割合で流れる1時間分の流星を、%lld分で描いています。"
+          }
+        }
+      },
+      "comment": "Under a moving picture of a meteor shower. The number is always 3: one hour of real meteors is shown in three minutes."
+    },
     "Drive time": {
       "extractionState": "manual",
       "localizations": {
@@ -27089,6 +27772,76 @@
         }
       }
     },
+    "Finds the place and night to watch the next notable meteor shower among the places within your radius of your starting point, ranked by darkness score, or says when the next one peaks. Leave the shower empty for the next one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Findet unter den Orten im Umkreis deines Ausgangspunkts, geordnet nach Dunkelheitswert, wo und in welcher Nacht du den nächsten nennenswerten Meteorstrom beobachten kannst, oder sagt, wann der nächste sein Maximum erreicht. Lass das Feld leer für den nächsten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finds the place and night to watch the next notable meteor shower among the places within your radius of your starting point, ranked by darkness score, or says when the next one peaks. Leave the shower empty for the next one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encuentra el lugar y la noche para ver la próxima lluvia de meteoros notable entre los lugares dentro de tu radio desde tu punto de partida, ordenados por índice de oscuridad, o dice cuándo alcanza su máximo la siguiente. Deja el campo vacío para la próxima."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouve le lieu et la nuit pour observer la prochaine pluie de météores notable parmi les lieux situés dans votre rayon autour de votre point de départ, classés par indice d’obscurité, ou indique quand la prochaine atteint son maximum. Laissez le champ vide pour la prochaine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出発地から設定した半径内の場所を暗さスコア順に比べて、次の目立った流星群を見る場所と夜を答えます。近い流星群がなければ、次の極大の日を答えます。流星群を空欄にすると、次のものについて答えます。"
+          }
+        }
+      }
+    },
+    "Finds the place and night to watch the next notable meteor shower among your saved places, ranked by darkness score, or says when the next one peaks. Leave the shower empty for the next one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Findet unter deinen gespeicherten Orten, geordnet nach Dunkelheitswert, wo und in welcher Nacht du den nächsten nennenswerten Meteorstrom beobachten kannst, oder sagt, wann der nächste sein Maximum erreicht. Lass das Feld leer für den nächsten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finds the place and night to watch the next notable meteor shower among your saved places, ranked by darkness score, or says when the next one peaks. Leave the shower empty for the next one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encuentra el lugar y la noche para ver la próxima lluvia de meteoros notable entre tus lugares guardados, ordenados por índice de oscuridad, o dice cuándo alcanza su máximo la siguiente. Deja el campo vacío para la próxima."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouve le lieu et la nuit pour observer la prochaine pluie de météores notable parmi vos lieux enregistrés, classés par indice d’obscurité, ou indique quand la prochaine atteint son maximum. Laissez le champ vide pour la prochaine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存した場所を暗さスコア順に比べて、次の目立った流星群を見る場所と夜を答えます。近い流星群がなければ、次の極大の日を答えます。流星群を空欄にすると、次のものについて答えます。"
+          }
+        }
+      }
+    },
     "First choice within %@": {
       "comment": "Over Tonight's answer, instead of \"Darkest within %@\", only when a park that closes at night scores higher on the same page. The place named leads the list but is not the darkest, so this says only that Nyx lists it first. The last placeholder is a distance. Keep it short: one small line.",
       "extractionState": "manual",
@@ -28400,6 +29153,42 @@
           }
         }
       }
+    },
+    "For the shower, %@ ranks lower because of its closure.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für den Meteorstrom liegt %@ wegen der Sperrung in der Rangliste weiter hinten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For the shower, %@ ranks lower because of its closure."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para la lluvia de meteoros, %@ queda más abajo en la clasificación por su cierre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour la pluie de météores, %@ recule dans le classement en raison de sa fermeture."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@は閉鎖情報があるため、流星群を見る場所としての順位が下がります。"
+          }
+        }
+      },
+      "comment": "Tonight, under a line that sends someone to one park for a meteor shower while the score above is another park's, which has a closure in its latest park alert. The value is that other park."
     },
     "Forecast %lld%% cloud": {
       "extractionState": "manual",
@@ -34261,6 +35050,41 @@
         }
       }
     },
+    "Leave empty for the next notable one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer lassen für den nächsten nennenswerten Meteorstrom."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave empty for the next notable one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjalo vacío para la próxima lluvia notable."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laissez vide pour la prochaine pluie notable."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空欄にすると、次の目立った流星群について答えます。"
+          }
+        }
+      }
+    },
     "Leave empty for the park on your Lock Screen now, or your starting park.": {
       "extractionState": "manual",
       "localizations": {
@@ -36864,6 +37688,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "水星"
+          }
+        }
+      }
+    },
+    "Meteor shower": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meteorstrom"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meteor shower"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lluvia de meteoros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pluie de météores"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流星群"
           }
         }
       }
@@ -41549,6 +42408,77 @@
         }
       }
     },
+    "Next meteor shower": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächster Meteorstrom"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next meteor shower"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima lluvia de meteoros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochaine pluie de météores"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の流星群"
+          }
+        }
+      },
+      "comment": "The feature's name everywhere: a page title on iPhone, a row on Apple Watch, a section on Vision Pro and Siri's card. Nyx picks the next shower worth planning for, and the place and night to watch it."
+    },
+    "Next meteor shower: ${shower}": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächster Meteorstrom: ${shower}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next meteor shower: ${shower}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima lluvia de meteoros: ${shower}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prochaine pluie de météores : ${shower}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の流星群：${shower}"
+          }
+        }
+      }
+    },
     "Next month": {
       "extractionState": "manual",
       "localizations": {
@@ -44084,6 +45014,42 @@
           }
         }
       }
+    },
+    "No notable meteor shower peaks in the next %lld days. Next: %@ %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In den nächsten %1$lld Tagen erreicht kein nennenswerter Meteorstrom sein Maximum. Der nächste: %2$@ %3$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No notable meteor shower peaks in the next %lld days. Next: %@ %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna lluvia de meteoros notable alcanza su máximo en los próximos %1$lld días. La siguiente: %2$@ %3$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune pluie de météores notable n’atteint son maximum dans les %1$lld prochains jours. La prochaine : %2$@ %3$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今後%1$lld日間に極大を迎える、目立った流星群はありません。次は%2$@（%3$@）です。"
+          }
+        }
+      },
+      "comment": "The number is always 45. Then the next notable shower and its night: \"April Lyrids on Thu, Apr 22\". Notable is Nyx's word for a shower strong enough to plan a trip around; weaker ones may peak sooner."
     },
     "No park or dark-sky place is close enough tonight. Ask someone to choose a starting point in Nyx.": {
       "extractionState": "manual",
@@ -49466,6 +50432,42 @@
         }
       }
     },
+    "Only national parks are ranked from this starting point.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von diesem Ausgangspunkt aus stehen nur Nationalparks in der Rangliste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only national parks are ranked from this starting point."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde este punto de partida solo se clasifican los parques nacionales."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis ce point de départ, seuls les parcs nationaux sont classés."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この出発地からは、国立公園だけに順位を付けています。"
+          }
+        }
+      },
+      "comment": "Under the dark-sky place the person came from, on the page for the next meteor shower: it is within their radius, but from a starting point in the US with only US places in range Nyx ranks national parks alone."
+    },
     "Only the Moon and darkness count.": {
       "extractionState": "manual",
       "localizations": {
@@ -51021,6 +52023,42 @@
         }
       }
     },
+    "Opens the best places in reach for this shower.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet die besten Orte in Reichweite für diesen Meteorstrom."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the best places in reach for this shower."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre los mejores lugares a tu alcance para esta lluvia de meteoros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre les meilleurs lieux à portée pour cette pluie de météores."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行ける範囲で、この流星群を見るのに最もよい場所を開きます。"
+          }
+        }
+      },
+      "comment": "VoiceOver hint on a line about a meteor shower that opens a page of places to watch it from."
+    },
     "Opens the darker night at the park.": {
       "extractionState": "manual",
       "localizations": {
@@ -51546,6 +52584,41 @@
         }
       }
     },
+    "Other places": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Orte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other places"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros lugares"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres lieux"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかの場所"
+          }
+        }
+      }
+    },
     "Other places, each at its best": {
       "extractionState": "manual",
       "localizations": {
@@ -51685,6 +52758,42 @@
           }
         }
       }
+    },
+    "Outside your radius, so not ranked here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Außerhalb deines Radius, daher hier nicht in der Rangliste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outside your radius, so not ranked here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuera de tu radio, así que aquí no entra en la clasificación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors de votre rayon, donc non classé ici."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定した範囲の外のため、ここでは順位に含めていません。"
+          }
+        }
+      },
+      "comment": "Under the park the person came from, on the page for the next meteor shower: it lies outside the distance they chose. The radius is the straight-line distance set in Nyx."
     },
     "Overcast": {
       "comment": "Calendar key, beside a small cloud: a night forecast to be overcast.",
@@ -53499,6 +54608,42 @@
         }
       }
     },
+    "Places where fewer than %lld meteors an hour are expected around the peak are left out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orte, an denen um das Maximum weniger als %lld Meteore pro Stunde zu erwarten sind, fehlen in der Liste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Places where fewer than %lld meteors an hour are expected around the peak are left out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No aparecen los lugares donde se esperan menos de %lld meteoros por hora en torno al máximo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les lieux où moins de %lld météores par heure sont attendus autour du maximum ne figurent pas dans la liste."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "極大の前後に見込まれる流星が1時間に%lld個未満の場所は、リストに含めていません。"
+          }
+        }
+      },
+      "comment": "Under the list of places for the next meteor shower. The number is always 10."
+    },
     "Places: %@": {
       "extractionState": "manual",
       "localizations": {
@@ -54899,6 +56044,42 @@
         }
       }
     },
+    "Radiant": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radiant"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radiant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radiante"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radiant"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放射点"
+          }
+        }
+      },
+      "comment": "In the key to the meteor shower's picture: the line showing how high the radiant stands, the point in the sky the meteors seem to come from."
+    },
     "Radiants, rates and patience": {
       "extractionState": "manual",
       "localizations": {
@@ -55213,6 +56394,42 @@
           }
         }
       }
+    },
+    "Rates vary from year to year.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Raten schwanken von Jahr zu Jahr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rates vary from year to year."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las tasas varían de un año a otro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les taux varient d’une année à l’autre."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出現数は年によって変わります。"
+          }
+        }
+      },
+      "comment": "About a meteor shower whose peak rate changes from one year to the next (Quadrantids, Orionids)."
     },
     "Read \"%@\"": {
       "extractionState": "manual",
@@ -62460,6 +63677,42 @@
         }
       }
     },
+    "Sky glow here hides more than half of the meteors.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Himmelsaufhellung verdeckt hier mehr als die Hälfte der Meteore."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sky glow here hides more than half of the meteors."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquí, el resplandor del cielo oculta más de la mitad de los meteoros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ici, le halo lumineux masque plus de la moitié des météores."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここでは、夜空の明るさのため流星の半分以上が見えません。"
+          }
+        }
+      },
+      "comment": "Why a park near a city is no place for the next meteor shower. Sky glow: the artificial light in the sky."
+    },
     "Sky glow here: %@. Level %lld of 5 on the national parks' scale.": {
       "extractionState": "manual",
       "localizations": {
@@ -66269,6 +67522,41 @@
         }
       }
     },
+    "That meteor shower could not be found in Nyx.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Meteorstrom wurde in Nyx nicht gefunden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That meteor shower could not be found in Nyx."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esa lluvia de meteoros no se encontró en Nyx."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette pluie de météores est introuvable dans Nyx."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その流星群はNyxでは見つかりませんでした。"
+          }
+        }
+      }
+    },
     "That place could not be found in Nyx.": {
       "extractionState": "manual",
       "localizations": {
@@ -67281,37 +68569,37 @@
         }
       }
     },
-    "The Milky Way's bright center is taken as the direction of Sagittarius A*, counted as up once it is 10° clear of the horizon. Planets use Paul Schlyter's low-precision orbital elements and agree with a professional ephemeris to within about a degree from 2026 to 2032; brightness is given in words, because Mercury's can be off by more than half a magnitude. A planet is listed once it is 8° up in a sky dark enough for its brightness: civil twilight for Venus and Jupiter at their brightest, the Sun 9° down for planets brighter than magnitude 0, 12° down for the rest; Mercury fainter than magnitude 1.5 is left out. Rise, set and best times are found to within a minute of the model, but hills, trees and haze can shift what you see by a few minutes or more. Meteor showers come from the International Meteor Organization's 2026 and 2027 Meteor Shower Calendars (IMO, edited by Jürgen Rendtel): dates, radiants and published peak rates. For later years, Nyx works out each peak from the 2027 figures, so those times are estimates. Nyx estimates an hourly rate for one observer from the radiant's height, the Moon and the park's estimated sky brightness, shown as a range: the upper figure is what a trained observer could count, and casual watchers see about half. It is a rough guide, and real showers vary from year to year. Lunar eclipse times: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx checks the Moon's height at the park itself and names the deepest stage you can see, so a Moon that rises during the partial phase is shown, not hidden. Satellites are counted as sunlit while the Sun is less than about 23° below the horizon, for a 550 km orbit overhead. The faintest-star figure is an estimate from the park's Bortle class, moonlight, twilight and haze. Aurora notes come from how far a place lies from Earth's magnetic pole, traced along the magnetic field itself with the International Geomagnetic Reference Field (IGRF-14), and appear only on nights dark enough to see one. For the next three nights, NOAA's Space Weather Prediction Center forecasts geomagnetic activity as the Kp index (0 to 9): when the highest Kp during true darkness puts the aurora's usual edge nearest the equator, near 66° minus twice the Kp of magnetic latitude (Kp 5 near 56°), at or beyond a place, What's up says aurora is possible there. Kp forecasts a day or more ahead often miss, and aurora comes and goes within a night. Highlights are worked out the same way as the planets: the Moon within 4° of a planet or two planets within 3° (said to the nearest degree, never closer than about 1°, since the planets are placed within about a degree), a Full Moon nearer than 360,000 km, Mercury or Venus within three days of its greatest distance from the Sun, the solstices, and the gegenschein, a faint glow opposite the Sun, under Bortle 3 or darker skies with the Moon down, at least 35° up and 25° from the Milky Way. Checked against NASA JPL's Horizons for 2026 to 2028. None of this changes the score.": {
+    "The Milky Way's bright center is taken as the direction of Sagittarius A*, counted as up once it is 10° clear of the horizon. Planets use Paul Schlyter's low-precision orbital elements and agree with a professional ephemeris to within about a degree from 2026 to 2032; brightness is given in words, because Mercury's can be off by more than half a magnitude. A planet is listed once it is 8° up in a sky dark enough for its brightness: civil twilight for Venus and Jupiter at their brightest, the Sun 9° down for planets brighter than magnitude 0, 12° down for the rest; Mercury fainter than magnitude 1.5 is left out. Rise, set and best times are found to within a minute of the model, but hills, trees and haze can shift what you see by a few minutes or more. Meteor showers come from the International Meteor Organization's 2026 and 2027 Meteor Shower Calendars (IMO, edited by Jürgen Rendtel): dates, radiants and published peak rates. For later years, Nyx works out each peak from the 2027 figures, so those times are estimates. Nyx estimates an hourly rate for one observer from the radiant's height, the Moon and the park's estimated sky brightness, shown as a range: the upper figure is what a trained observer could count, and casual watchers see about half. It is a rough guide, and real showers vary from year to year. Nyx plans for notable meteor showers, those with a published peak rate of 15 an hour or more: the next one, once its peak is within 45 days, or one you choose yourself, however far off. For the next meteor shower, Nyx looks at the peak night and the nights just before and after it, and leaves out any with fewer than 10 meteors an hour expected. At each place it picks the best scored of the rest, or one up to 10 points lower, but only when that one should bring more meteors once clouds are counted. Places are then ranked by the score of the night picked, as in Best nights. Lunar eclipse times: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx checks the Moon's height at the park itself and names the deepest stage you can see, so a Moon that rises during the partial phase is shown, not hidden. Satellites are counted as sunlit while the Sun is less than about 23° below the horizon, for a 550 km orbit overhead. The faintest-star figure is an estimate from the park's Bortle class, moonlight, twilight and haze. Aurora notes come from how far a place lies from Earth's magnetic pole, traced along the magnetic field itself with the International Geomagnetic Reference Field (IGRF-14), and appear only on nights dark enough to see one. For the next three nights, NOAA's Space Weather Prediction Center forecasts geomagnetic activity as the Kp index (0 to 9): when the highest Kp during true darkness puts the aurora's usual edge nearest the equator, near 66° minus twice the Kp of magnetic latitude (Kp 5 near 56°), at or beyond a place, What's up says aurora is possible there. Kp forecasts a day or more ahead often miss, and aurora comes and goes within a night. Highlights are worked out the same way as the planets: the Moon within 4° of a planet or two planets within 3° (said to the nearest degree, never closer than about 1°, since the planets are placed within about a degree), a Full Moon nearer than 360,000 km, Mercury or Venus within three days of its greatest distance from the Sun, the solstices, and the gegenschein, a faint glow opposite the Sun, under Bortle 3 or darker skies with the Moon down, at least 35° up and 25° from the Milky Way. Checked against NASA JPL's Horizons for 2026 to 2028. None of this changes the score.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Als helles Zentrum der Milchstraße gilt die Richtung von Sagittarius A*; es zählt als aufgegangen, sobald es 10° über dem Horizont steht. Planeten nutzen die Bahnelemente geringer Genauigkeit von Paul Schlyter und stimmen von 2026 bis 2032 auf etwa ein Grad mit einer professionellen Ephemeride überein; die Helligkeit wird in Worten angegeben, weil die des Merkur um mehr als eine halbe Größenklasse danebenliegen kann. Ein Planet wird aufgeführt, sobald er 8° hoch an einem Himmel steht, der für seine Helligkeit dunkel genug ist: bürgerliche Dämmerung für Venus und Jupiter in ihrer größten Helligkeit, die Sonne 9° unter dem Horizont für Planeten heller als Größenklasse 0, 12° für die übrigen; Merkur schwächer als Größenklasse 1,5 wird weggelassen. Auf- und Untergang sowie beste Zeiten werden auf eine Minute des Modells genau bestimmt, doch Hügel, Bäume und Dunst können das, was du siehst, um einige Minuten oder mehr verschieben. Die Meteorströme stammen aus den Meteor Shower Calendars 2026 und 2027 der International Meteor Organization (IMO, herausgegeben von Jürgen Rendtel): Daten, Radianten und veröffentlichte Maximalraten. Für spätere Jahre berechnet Nyx jedes Maximum aus den Angaben für 2027, daher sind diese Zeiten Schätzungen. Nyx schätzt eine stündliche Rate für eine Person aus der Höhe des Radianten, dem Mond und der geschätzten Himmelshelligkeit des Parks, angegeben als Spanne: Die obere Zahl ist, was eine geübte Person zählen könnte, Gelegenheitsbeobachter sehen etwa die Hälfte. Es ist eine grobe Orientierung, und echte Meteorströme schwanken von Jahr zu Jahr. Zeiten der Mondfinsternisse: Eclipse Predictions von Fred Espenak, GSFC der NASA. Nyx prüft die Höhe des Mondes am Park selbst und nennt die tiefste Phase, die du sehen kannst, sodass ein Mond, der während der partiellen Phase aufgeht, gezeigt und nicht verborgen wird. Satelliten gelten als sonnenbeschienen, solange die Sonne weniger als etwa 23° unter dem Horizont steht, für eine Umlaufbahn in 550 km Höhe direkt über dir. Die Angabe zum schwächsten Stern ist eine Schätzung aus Bortle-Klasse, Mondlicht, Dämmerung und Dunst des Parks. Die Hinweise zu Polarlichtern beruhen darauf, wie weit ein Ort vom Magnetpol der Erde entfernt ist, entlang des Magnetfelds selbst verfolgt mit dem International Geomagnetic Reference Field (IGRF-14), und erscheinen nur in Nächten, die dunkel genug sind, um eines zu sehen. Für die nächsten drei Nächte sagt das Space Weather Prediction Center der NOAA die geomagnetische Aktivität als Kp-Index (0 bis 9) vorher: Liegt der übliche äquatornahe Rand der Polarlichter beim höchsten Kp während der echten Dunkelheit, etwa bei 66° minus dem doppelten Kp an magnetischer Breite (Kp 5 bei etwa 56°), an einem Ort oder jenseits davon, sagt „Am Himmel“, dass dort Polarlichter möglich sind. Kp-Vorhersagen für einen Tag oder mehr im Voraus liegen oft daneben, und Polarlichter kommen und gehen im Lauf einer Nacht. Höhepunkte werden wie die Planeten berechnet: der Mond weniger als 4° von einem Planeten oder zwei Planeten weniger als 3° voneinander (auf ganze Grad genannt, nie unter etwa 1°, da die Planeten auf etwa ein Grad genau stehen), ein Vollmond näher als 360.000 km, Merkur oder Venus bis zu drei Tage um ihren größten Abstand von der Sonne, die Sonnenwenden und der Gegenschein, ein schwacher Schein gegenüber der Sonne, unter Himmeln der Bortle-Klasse 3 oder dunkler, bei untergegangenem Mond, mindestens 35° hoch und 25° von der Milchstraße entfernt. Geprüft mit Horizons des NASA JPL für 2026 bis 2028. Nichts davon ändert den Wert."
+            "value": "Als helles Zentrum der Milchstraße gilt die Richtung von Sagittarius A*; es zählt als aufgegangen, sobald es 10° über dem Horizont steht. Planeten nutzen die Bahnelemente geringer Genauigkeit von Paul Schlyter und stimmen von 2026 bis 2032 auf etwa ein Grad mit einer professionellen Ephemeride überein; die Helligkeit wird in Worten angegeben, weil die des Merkur um mehr als eine halbe Größenklasse danebenliegen kann. Ein Planet wird aufgeführt, sobald er 8° hoch an einem Himmel steht, der für seine Helligkeit dunkel genug ist: bürgerliche Dämmerung für Venus und Jupiter in ihrer größten Helligkeit, die Sonne 9° unter dem Horizont für Planeten heller als Größenklasse 0, 12° für die übrigen; Merkur schwächer als Größenklasse 1,5 wird weggelassen. Auf- und Untergang sowie beste Zeiten werden auf eine Minute des Modells genau bestimmt, doch Hügel, Bäume und Dunst können das, was du siehst, um einige Minuten oder mehr verschieben. Die Meteorströme stammen aus den Meteor Shower Calendars 2026 und 2027 der International Meteor Organization (IMO, herausgegeben von Jürgen Rendtel): Daten, Radianten und veröffentlichte Maximalraten. Für spätere Jahre berechnet Nyx jedes Maximum aus den Angaben für 2027, daher sind diese Zeiten Schätzungen. Nyx schätzt eine stündliche Rate für eine Person aus der Höhe des Radianten, dem Mond und der geschätzten Himmelshelligkeit des Parks, angegeben als Spanne: Die obere Zahl ist, was eine geübte Person zählen könnte, Gelegenheitsbeobachter sehen etwa die Hälfte. Es ist eine grobe Orientierung, und echte Meteorströme schwanken von Jahr zu Jahr. Nyx plant für nennenswerte Meteorströme, also solche mit einer veröffentlichten Maximalrate von mindestens 15 pro Stunde: für den nächsten, sobald es bis zu seinem Maximum höchstens 45 Tage sind, oder für einen, den du selbst auswählst, egal wie lange es bis dahin noch dauert. Für den nächsten Meteorstrom betrachtet Nyx die Nacht des Maximums sowie die Nächte unmittelbar davor und danach und lässt jene aus, in denen weniger als 10 Meteore pro Stunde zu erwarten sind. An jedem Ort wählt es von den übrigen die Nacht mit dem höchsten Wert oder eine mit bis zu 10 Punkten weniger, aber nur, wenn diese mit eingerechneten Wolken mehr Meteore bringen dürfte. Danach werden die Orte nach dem Wert der gewählten Nacht geordnet, wie unter „Beste Nächte“. Zeiten der Mondfinsternisse: Eclipse Predictions von Fred Espenak, GSFC der NASA. Nyx prüft die Höhe des Mondes am Park selbst und nennt die tiefste Phase, die du sehen kannst, sodass ein Mond, der während der partiellen Phase aufgeht, gezeigt und nicht verborgen wird. Satelliten gelten als sonnenbeschienen, solange die Sonne weniger als etwa 23° unter dem Horizont steht, für eine Umlaufbahn in 550 km Höhe direkt über dir. Die Angabe zum schwächsten Stern ist eine Schätzung aus Bortle-Klasse, Mondlicht, Dämmerung und Dunst des Parks. Die Hinweise zu Polarlichtern beruhen darauf, wie weit ein Ort vom Magnetpol der Erde entfernt ist, entlang des Magnetfelds selbst verfolgt mit dem International Geomagnetic Reference Field (IGRF-14), und erscheinen nur in Nächten, die dunkel genug sind, um eines zu sehen. Für die nächsten drei Nächte sagt das Space Weather Prediction Center der NOAA die geomagnetische Aktivität als Kp-Index (0 bis 9) vorher: Liegt der übliche äquatornahe Rand der Polarlichter beim höchsten Kp während der echten Dunkelheit, etwa bei 66° minus dem doppelten Kp an magnetischer Breite (Kp 5 bei etwa 56°), an einem Ort oder jenseits davon, sagt „Am Himmel“, dass dort Polarlichter möglich sind. Kp-Vorhersagen für einen Tag oder mehr im Voraus liegen oft daneben, und Polarlichter kommen und gehen im Lauf einer Nacht. Höhepunkte werden wie die Planeten berechnet: der Mond weniger als 4° von einem Planeten oder zwei Planeten weniger als 3° voneinander (auf ganze Grad genannt, nie unter etwa 1°, da die Planeten auf etwa ein Grad genau stehen), ein Vollmond näher als 360.000 km, Merkur oder Venus bis zu drei Tage um ihren größten Abstand von der Sonne, die Sonnenwenden und der Gegenschein, ein schwacher Schein gegenüber der Sonne, unter Himmeln der Bortle-Klasse 3 oder dunkler, bei untergegangenem Mond, mindestens 35° hoch und 25° von der Milchstraße entfernt. Geprüft mit Horizons des NASA JPL für 2026 bis 2028. Nichts davon ändert den Wert."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The Milky Way's bright center is taken as the direction of Sagittarius A*, counted as up once it is 10° clear of the horizon. Planets use Paul Schlyter's low-precision orbital elements and agree with a professional ephemeris to within about a degree from 2026 to 2032; brightness is given in words, because Mercury's can be off by more than half a magnitude. A planet is listed once it is 8° up in a sky dark enough for its brightness: civil twilight for Venus and Jupiter at their brightest, the Sun 9° down for planets brighter than magnitude 0, 12° down for the rest; Mercury fainter than magnitude 1.5 is left out. Rise, set and best times are found to within a minute of the model, but hills, trees and haze can shift what you see by a few minutes or more. Meteor showers come from the International Meteor Organization's 2026 and 2027 Meteor Shower Calendars (IMO, edited by Jürgen Rendtel): dates, radiants and published peak rates. For later years, Nyx works out each peak from the 2027 figures, so those times are estimates. Nyx estimates an hourly rate for one observer from the radiant's height, the Moon and the park's estimated sky brightness, shown as a range: the upper figure is what a trained observer could count, and casual watchers see about half. It is a rough guide, and real showers vary from year to year. Lunar eclipse times: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx checks the Moon's height at the park itself and names the deepest stage you can see, so a Moon that rises during the partial phase is shown, not hidden. Satellites are counted as sunlit while the Sun is less than about 23° below the horizon, for a 550 km orbit overhead. The faintest-star figure is an estimate from the park's Bortle class, moonlight, twilight and haze. Aurora notes come from how far a place lies from Earth's magnetic pole, traced along the magnetic field itself with the International Geomagnetic Reference Field (IGRF-14), and appear only on nights dark enough to see one. For the next three nights, NOAA's Space Weather Prediction Center forecasts geomagnetic activity as the Kp index (0 to 9): when the highest Kp during true darkness puts the aurora's usual edge nearest the equator, near 66° minus twice the Kp of magnetic latitude (Kp 5 near 56°), at or beyond a place, What's up says aurora is possible there. Kp forecasts a day or more ahead often miss, and aurora comes and goes within a night. Highlights are worked out the same way as the planets: the Moon within 4° of a planet or two planets within 3° (said to the nearest degree, never closer than about 1°, since the planets are placed within about a degree), a Full Moon nearer than 360,000 km, Mercury or Venus within three days of its greatest distance from the Sun, the solstices, and the gegenschein, a faint glow opposite the Sun, under Bortle 3 or darker skies with the Moon down, at least 35° up and 25° from the Milky Way. Checked against NASA JPL's Horizons for 2026 to 2028. None of this changes the score."
+            "value": "The Milky Way's bright center is taken as the direction of Sagittarius A*, counted as up once it is 10° clear of the horizon. Planets use Paul Schlyter's low-precision orbital elements and agree with a professional ephemeris to within about a degree from 2026 to 2032; brightness is given in words, because Mercury's can be off by more than half a magnitude. A planet is listed once it is 8° up in a sky dark enough for its brightness: civil twilight for Venus and Jupiter at their brightest, the Sun 9° down for planets brighter than magnitude 0, 12° down for the rest; Mercury fainter than magnitude 1.5 is left out. Rise, set and best times are found to within a minute of the model, but hills, trees and haze can shift what you see by a few minutes or more. Meteor showers come from the International Meteor Organization's 2026 and 2027 Meteor Shower Calendars (IMO, edited by Jürgen Rendtel): dates, radiants and published peak rates. For later years, Nyx works out each peak from the 2027 figures, so those times are estimates. Nyx estimates an hourly rate for one observer from the radiant's height, the Moon and the park's estimated sky brightness, shown as a range: the upper figure is what a trained observer could count, and casual watchers see about half. It is a rough guide, and real showers vary from year to year. Nyx plans for notable meteor showers, those with a published peak rate of 15 an hour or more: the next one, once its peak is within 45 days, or one you choose yourself, however far off. For the next meteor shower, Nyx looks at the peak night and the nights just before and after it, and leaves out any with fewer than 10 meteors an hour expected. At each place it picks the best scored of the rest, or one up to 10 points lower, but only when that one should bring more meteors once clouds are counted. Places are then ranked by the score of the night picked, as in Best nights. Lunar eclipse times: Eclipse Predictions by Fred Espenak, NASA's GSFC. Nyx checks the Moon's height at the park itself and names the deepest stage you can see, so a Moon that rises during the partial phase is shown, not hidden. Satellites are counted as sunlit while the Sun is less than about 23° below the horizon, for a 550 km orbit overhead. The faintest-star figure is an estimate from the park's Bortle class, moonlight, twilight and haze. Aurora notes come from how far a place lies from Earth's magnetic pole, traced along the magnetic field itself with the International Geomagnetic Reference Field (IGRF-14), and appear only on nights dark enough to see one. For the next three nights, NOAA's Space Weather Prediction Center forecasts geomagnetic activity as the Kp index (0 to 9): when the highest Kp during true darkness puts the aurora's usual edge nearest the equator, near 66° minus twice the Kp of magnetic latitude (Kp 5 near 56°), at or beyond a place, What's up says aurora is possible there. Kp forecasts a day or more ahead often miss, and aurora comes and goes within a night. Highlights are worked out the same way as the planets: the Moon within 4° of a planet or two planets within 3° (said to the nearest degree, never closer than about 1°, since the planets are placed within about a degree), a Full Moon nearer than 360,000 km, Mercury or Venus within three days of its greatest distance from the Sun, the solstices, and the gegenschein, a faint glow opposite the Sun, under Bortle 3 or darker skies with the Moon down, at least 35° up and 25° from the Milky Way. Checked against NASA JPL's Horizons for 2026 to 2028. None of this changes the score."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El centro brillante de la Vía Láctea se toma como la dirección de Sagitario A*, que se considera sobre el horizonte cuando supera los 10°. Los planetas usan los elementos orbitales de baja precisión de Paul Schlyter y coinciden con una efeméride profesional con un margen de alrededor de un grado entre 2026 y 2032; el brillo se da con palabras, porque el de Mercurio puede desviarse más de media magnitud. Un planeta aparece en la lista cuando está a 8° de altura en un cielo lo bastante oscuro para su brillo: crepúsculo civil para Venus y Júpiter en su máximo brillo, el Sol 9° bajo el horizonte para los planetas más brillantes que la magnitud 0 y 12° para los demás; Mercurio más tenue que la magnitud 1.5 se omite. Las horas de salida, puesta y mejor momento se calculan con un margen de un minuto respecto al modelo, pero las colinas, los árboles y la bruma pueden cambiar lo que ves en unos minutos o más. Las lluvias de meteoros provienen de los Meteor Shower Calendar 2026 y 2027 de la International Meteor Organization (IMO, editados por Jürgen Rendtel): fechas, radiantes y tasas máximas publicadas. Para los años siguientes, Nyx calcula cada máximo a partir de los datos de 2027, así que esas horas son estimaciones. Nyx estima una tasa por hora para un observador a partir de la altura del radiante, la Luna y el brillo estimado del cielo del parque, y la muestra como un rango: la cifra mayor es lo que podría contar un observador entrenado, y quien mira de forma casual ve más o menos la mitad. Es una guía aproximada, y las lluvias reales varían de un año a otro. Horarios de los eclipses de Luna: Eclipse Predictions de Fred Espenak, GSFC de la NASA. Nyx comprueba la altura de la Luna en el propio parque y nombra la fase más profunda que puedes ver, así que una Luna que sale durante la fase parcial se muestra, no se oculta. Los satélites se cuentan como iluminados por el Sol mientras el Sol está a menos de unos 23° bajo el horizonte, para una órbita de 550 km sobre ti. La cifra de la estrella más tenue es una estimación a partir de la clase Bortle del parque, la luz de la Luna, el crepúsculo y la bruma. Las notas de aurora dependen de lo lejos que está un lugar del polo magnético de la Tierra, siguiendo el propio campo magnético con el Campo Geomagnético Internacional de Referencia (IGRF-14), y solo aparecen en noches lo bastante oscuras para ver una. Para las próximas tres noches, el Space Weather Prediction Center de la NOAA pronostica la actividad geomagnética con el índice Kp (de 0 a 9): cuando el Kp más alto durante la oscuridad total sitúa el borde habitual de la aurora, cerca de 66° menos el doble del Kp en latitud magnética (Kp 5, cerca de 56°), en un lugar o más allá, En el cielo dice que la aurora es posible allí. Los pronósticos de Kp con un día o más de antelación a menudo fallan, y la aurora aparece y desaparece durante la noche. Los momentos destacados se calculan igual que los planetas: la Luna a menos de 4° de un planeta o dos planetas a menos de 3° (dicho al grado más cercano, nunca menos de unos 1°, porque los planetas se sitúan con un margen de un grado), una Luna llena a menos de 360,000 km, Mercurio o Venus a menos de tres días de su mayor distancia del Sol, los solsticios y el Gegenschein, un resplandor tenue opuesto al Sol, bajo cielos de Bortle 3 o más oscuros, con la Luna oculta, al menos a 35° de altura y a 25° de la Vía Láctea. Comprobado con Horizons del JPL de la NASA para 2026 a 2028. Nada de esto cambia el índice."
+            "value": "El centro brillante de la Vía Láctea se toma como la dirección de Sagitario A*, que se considera sobre el horizonte cuando supera los 10°. Los planetas usan los elementos orbitales de baja precisión de Paul Schlyter y coinciden con una efeméride profesional con un margen de alrededor de un grado entre 2026 y 2032; el brillo se da con palabras, porque el de Mercurio puede desviarse más de media magnitud. Un planeta aparece en la lista cuando está a 8° de altura en un cielo lo bastante oscuro para su brillo: crepúsculo civil para Venus y Júpiter en su máximo brillo, el Sol 9° bajo el horizonte para los planetas más brillantes que la magnitud 0 y 12° para los demás; Mercurio más tenue que la magnitud 1.5 se omite. Las horas de salida, puesta y mejor momento se calculan con un margen de un minuto respecto al modelo, pero las colinas, los árboles y la bruma pueden cambiar lo que ves en unos minutos o más. Las lluvias de meteoros provienen de los Meteor Shower Calendar 2026 y 2027 de la International Meteor Organization (IMO, editados por Jürgen Rendtel): fechas, radiantes y tasas máximas publicadas. Para los años siguientes, Nyx calcula cada máximo a partir de los datos de 2027, así que esas horas son estimaciones. Nyx estima una tasa por hora para un observador a partir de la altura del radiante, la Luna y el brillo estimado del cielo del parque, y la muestra como un rango: la cifra mayor es lo que podría contar un observador entrenado, y quien mira de forma casual ve más o menos la mitad. Es una guía aproximada, y las lluvias reales varían de un año a otro. Nyx planea noches para las lluvias de meteoros notables, las que tienen una tasa máxima publicada de 15 por hora o más: la próxima, cuando faltan 45 días o menos para su máximo, o una que elijas tú, por lejana que esté. Para la próxima lluvia de meteoros, Nyx considera la noche del máximo, la anterior y la siguiente, y descarta aquellas en las que se esperan menos de 10 meteoros por hora. En cada lugar elige, entre las restantes, la de mejor índice, o una hasta 10 puntos por debajo, pero solo si esa debería traer más meteoros una vez contadas las nubes. Después, los lugares se ordenan por el índice de la noche elegida, como en «Mejores noches». Horarios de los eclipses de Luna: Eclipse Predictions de Fred Espenak, GSFC de la NASA. Nyx comprueba la altura de la Luna en el propio parque y nombra la fase más profunda que puedes ver, así que una Luna que sale durante la fase parcial se muestra, no se oculta. Los satélites se cuentan como iluminados por el Sol mientras el Sol está a menos de unos 23° bajo el horizonte, para una órbita de 550 km sobre ti. La cifra de la estrella más tenue es una estimación a partir de la clase Bortle del parque, la luz de la Luna, el crepúsculo y la bruma. Las notas de aurora dependen de lo lejos que está un lugar del polo magnético de la Tierra, siguiendo el propio campo magnético con el Campo Geomagnético Internacional de Referencia (IGRF-14), y solo aparecen en noches lo bastante oscuras para ver una. Para las próximas tres noches, el Space Weather Prediction Center de la NOAA pronostica la actividad geomagnética con el índice Kp (de 0 a 9): cuando el Kp más alto durante la oscuridad total sitúa el borde habitual de la aurora, cerca de 66° menos el doble del Kp en latitud magnética (Kp 5, cerca de 56°), en un lugar o más allá, En el cielo dice que la aurora es posible allí. Los pronósticos de Kp con un día o más de antelación a menudo fallan, y la aurora aparece y desaparece durante la noche. Los momentos destacados se calculan igual que los planetas: la Luna a menos de 4° de un planeta o dos planetas a menos de 3° (dicho al grado más cercano, nunca menos de unos 1°, porque los planetas se sitúan con un margen de un grado), una Luna llena a menos de 360,000 km, Mercurio o Venus a menos de tres días de su mayor distancia del Sol, los solsticios y el Gegenschein, un resplandor tenue opuesto al Sol, bajo cielos de Bortle 3 o más oscuros, con la Luna oculta, al menos a 35° de altura y a 25° de la Vía Láctea. Comprobado con Horizons del JPL de la NASA para 2026 a 2028. Nada de esto cambia el índice."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le centre brillant de la Voie lactée est pris comme la direction de Sagittarius A*, considéré comme levé dès qu’il dépasse l’horizon de 10°. Les planètes utilisent les éléments orbitaux de faible précision de Paul Schlyter et concordent avec une éphéméride professionnelle à environ un degré près de 2026 à 2032 ; leur éclat est donné en mots, car celui de Mercure peut s’écarter de plus d’une demi-magnitude. Une planète est listée dès qu’elle est à 8° de hauteur dans un ciel assez sombre pour son éclat : le crépuscule civil pour Vénus et Jupiter à leur plus brillant, le Soleil 9° sous l’horizon pour les planètes plus brillantes que la magnitude 0, 12° pour les autres ; Mercure plus faible que la magnitude 1,5 est omis. Les heures de lever, de coucher et du meilleur moment sont calculées à une minute près selon le modèle, mais les collines, les arbres et la brume peuvent décaler ce que vous voyez de quelques minutes ou plus. Les pluies de météores viennent des Meteor Shower Calendars 2026 et 2027 de l’International Meteor Organization (IMO, sous la direction de Jürgen Rendtel) : dates, radiants et taux maximaux publiés. Pour les années suivantes, Nyx calcule chaque maximum à partir des données de 2027 : ces heures sont donc des estimations. Nyx estime un taux horaire pour un observateur à partir de la hauteur du radiant, de la Lune et de la luminosité estimée du ciel du parc, affiché comme une fourchette : le chiffre haut est ce qu’un observateur entraîné pourrait compter, et un observateur occasionnel en voit environ la moitié. C’est une indication grossière, et les pluies réelles varient d’une année à l’autre. Heures des éclipses de Lune : Eclipse Predictions de Fred Espenak, GSFC de la NASA. Nyx vérifie la hauteur de la Lune au parc même et nomme la phase la plus profonde que vous pouvez voir : une Lune qui se lève pendant la phase partielle est donc montrée, pas masquée. Les satellites sont comptés comme éclairés tant que le Soleil est à moins d’environ 23° sous l’horizon, pour une orbite de 550 km au zénith. L’étoile la plus faible visible est estimée à partir de la classe de Bortle du parc, du clair de lune, du crépuscule et de la brume. Les notes sur les aurores dépendent de la distance entre un lieu et le pôle magnétique terrestre, suivie le long du champ magnétique lui-même avec l’International Geomagnetic Reference Field (IGRF-14), et n’apparaissent que les nuits assez sombres pour en voir une . Pour les trois prochaines nuits, le Space Weather Prediction Center de la NOAA prévoit l’activité géomagnétique sous la forme de l’indice Kp (de 0 à 9) : quand le Kp le plus élevé pendant l’obscurité totale place le bord habituel de l’aurore, vers 66° moins deux fois le Kp de latitude magnétique (Kp 5 vers 56°), sur un lieu ou au-delà, « Dans le ciel » indique qu’une aurore y est possible. Les prévisions de Kp à un jour ou plus se trompent souvent, et l’aurore va et vient au cours d’une nuit. Les temps forts sont calculés comme les planètes : la Lune à moins de 4° d’une planète ou deux planètes à moins de 3° (au degré près, jamais moins d’environ 1°, puisque les planètes sont placées à un degré près), une pleine Lune à moins de 360 000 km, Mercure ou Vénus à moins de trois jours de leur plus grande distance au Soleil, les solstices et le Gegenschein, une faible lueur à l’opposé du Soleil, sous un ciel de Bortle 3 ou plus sombre, la Lune couchée, à au moins 35° de hauteur et à 25° de la Voie lactée. Vérifié avec Horizons du JPL de la NASA pour 2026 à 2028. Rien de tout cela ne modifie l’indice."
+            "value": "Le centre brillant de la Voie lactée est pris comme la direction de Sagittarius A*, considéré comme levé dès qu’il dépasse l’horizon de 10°. Les planètes utilisent les éléments orbitaux de faible précision de Paul Schlyter et concordent avec une éphéméride professionnelle à environ un degré près de 2026 à 2032 ; leur éclat est donné en mots, car celui de Mercure peut s’écarter de plus d’une demi-magnitude. Une planète est listée dès qu’elle est à 8° de hauteur dans un ciel assez sombre pour son éclat : le crépuscule civil pour Vénus et Jupiter à leur plus brillant, le Soleil 9° sous l’horizon pour les planètes plus brillantes que la magnitude 0, 12° pour les autres ; Mercure plus faible que la magnitude 1,5 est omis. Les heures de lever, de coucher et du meilleur moment sont calculées à une minute près selon le modèle, mais les collines, les arbres et la brume peuvent décaler ce que vous voyez de quelques minutes ou plus. Les pluies de météores viennent des Meteor Shower Calendars 2026 et 2027 de l’International Meteor Organization (IMO, sous la direction de Jürgen Rendtel) : dates, radiants et taux maximaux publiés. Pour les années suivantes, Nyx calcule chaque maximum à partir des données de 2027 : ces heures sont donc des estimations. Nyx estime un taux horaire pour un observateur à partir de la hauteur du radiant, de la Lune et de la luminosité estimée du ciel du parc, affiché comme une fourchette : le chiffre haut est ce qu’un observateur entraîné pourrait compter, et un observateur occasionnel en voit environ la moitié. C’est une indication grossière, et les pluies réelles varient d’une année à l’autre. Nyx propose des nuits pour les pluies de météores notables, celles dont le taux maximal publié est d’au moins 15 par heure : la prochaine, dès que son maximum est à 45 jours ou moins, ou celle que vous choisissez vous-même, aussi lointaine soit-elle. Pour la prochaine pluie de météores, Nyx examine la nuit du maximum, la précédente et la suivante, et écarte celles où moins de 10 météores par heure sont attendus. Pour chaque lieu, Nyx retient parmi les autres la nuit au meilleur indice, ou une nuit jusqu’à 10 points plus basse, mais seulement si celle-ci devrait apporter plus de météores une fois les nuages pris en compte. Les lieux sont ensuite classés selon l’indice de la nuit retenue, comme dans « Meilleures nuits ». Heures des éclipses de Lune : Eclipse Predictions de Fred Espenak, GSFC de la NASA. Nyx vérifie la hauteur de la Lune au parc même et nomme la phase la plus profonde que vous pouvez voir : une Lune qui se lève pendant la phase partielle est donc montrée, pas masquée. Les satellites sont comptés comme éclairés tant que le Soleil est à moins d’environ 23° sous l’horizon, pour une orbite de 550 km au zénith. L’étoile la plus faible visible est estimée à partir de la classe de Bortle du parc, du clair de lune, du crépuscule et de la brume. Les notes sur les aurores dépendent de la distance entre un lieu et le pôle magnétique terrestre, suivie le long du champ magnétique lui-même avec l’International Geomagnetic Reference Field (IGRF-14), et n’apparaissent que les nuits assez sombres pour en voir une . Pour les trois prochaines nuits, le Space Weather Prediction Center de la NOAA prévoit l’activité géomagnétique sous la forme de l’indice Kp (de 0 à 9) : quand le Kp le plus élevé pendant l’obscurité totale place le bord habituel de l’aurore, vers 66° moins deux fois le Kp de latitude magnétique (Kp 5 vers 56°), sur un lieu ou au-delà, « Dans le ciel » indique qu’une aurore y est possible. Les prévisions de Kp à un jour ou plus se trompent souvent, et l’aurore va et vient au cours d’une nuit. Les temps forts sont calculés comme les planètes : la Lune à moins de 4° d’une planète ou deux planètes à moins de 3° (au degré près, jamais moins d’environ 1°, puisque les planètes sont placées à un degré près), une pleine Lune à moins de 360 000 km, Mercure ou Vénus à moins de trois jours de leur plus grande distance au Soleil, les solstices et le Gegenschein, une faible lueur à l’opposé du Soleil, sous un ciel de Bortle 3 ou plus sombre, la Lune couchée, à au moins 35° de hauteur et à 25° de la Voie lactée. Vérifié avec Horizons du JPL de la NASA pour 2026 à 2028. Rien de tout cela ne modifie l’indice."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "天の川の明るい中心部は、いて座A*の方向とし、地平線から10°以上離れたら空にあるとみなしています。惑星はPaul Schlyterの低精度軌道要素を使い、2026年から2032年まで、専門的な天体暦とおよそ1度以内で一致します。明るさは言葉で示しています。水星の明るさは0.5等級以上ずれることがあるためです。惑星をリストに載せるのは、明るさに見合うほど空が暗く、高度8°以上のときです。最も明るいときの金星と木星は市民薄明、0等級より明るい惑星は太陽が9°下、それ以外は12°下が基準です。1.5等級より暗い水星は載せません。出、入り、見ごろの時刻はモデル上で1分以内まで求めていますが、丘や木、もやによって、実際の見え方は数分以上ずれることがあります。流星群のデータは国際流星機構（IMO）の2026年と2027年の流星群カレンダー（Jürgen Rendtel編）によるもので、日付、放射点、公表された極大時の出現数を使っています。それ以降の年は、2027年のデータからNyxが極大を計算しているため、その時刻は推定です。Nyxは放射点の高度、月、公園の推定の夜空の明るさから、一人の観察者が1時間に見る数を推定し、幅を持たせて表示します。大きいほうの数は訓練を積んだ観察者が数えられる数で、気軽に眺める人にはその約半分が見えます。目安であり、実際の流星群は年によって変わります。月食の時刻：Fred Espenak（NASA GSFC）によるEclipse Predictions。Nyxは公園での月の高度を確認し、見られる最も深い段階を示します。そのため、部分食の間に昇る月も隠さずに表示します。人工衛星は、太陽が地平線下約23°より浅いとき、頭上の高度550 kmの軌道で太陽光を反射しているものとして数えています。見える最も暗い星の値は、公園のボートルクラス、月明かり、薄明、もやからの推定です。オーロラについての記載は、その場所が地球の磁極からどれだけ離れているかを、国際標準地球磁場（IGRF-14）を使って磁力線に沿ってたどったもので、オーロラが見えるほど暗い夜にだけ表示します。この先3晩については、NOAAのSpace Weather Prediction Centerが地磁気活動をKp指数（0〜9）で予報します。完全に暗い時間帯の最大Kpで、オーロラが見えるふつうの赤道側の端（磁気緯度でおよそ66°からKpの2倍を引いた値。Kp 5なら約56°）がその場所かそれより赤道側まで届くとき、「空に見えるもの」にオーロラの可能性を表示します。1日以上先のKp予報はよく外れ、オーロラは一晩のうちに現れたり消えたりします。見どころは惑星と同じ方法で計算しています。月と惑星が4°以内、または2つの惑星が3°以内に近づくとき（惑星の位置は約1°の精度なので、1°単位で示し、約1°より近いとは言いません）、地球から36万km未満の満月、太陽から最も離れる日の前後3日以内の水星と金星、至点、そして対日照（太陽と反対側の淡い光。ボートル3以下の暗い空で、月が沈み、高度35°以上、天の川から25°以上離れているとき）です。2026〜2028年について、NASA JPLのHorizonsで確認しています。これらはどれもスコアを変えません。"
+            "value": "天の川の明るい中心部は、いて座A*の方向とし、地平線から10°以上離れたら空にあるとみなしています。惑星はPaul Schlyterの低精度軌道要素を使い、2026年から2032年まで、専門的な天体暦とおよそ1度以内で一致します。明るさは言葉で示しています。水星の明るさは0.5等級以上ずれることがあるためです。惑星をリストに載せるのは、明るさに見合うほど空が暗く、高度8°以上のときです。最も明るいときの金星と木星は市民薄明、0等級より明るい惑星は太陽が9°下、それ以外は12°下が基準です。1.5等級より暗い水星は載せません。出、入り、見ごろの時刻はモデル上で1分以内まで求めていますが、丘や木、もやによって、実際の見え方は数分以上ずれることがあります。流星群のデータは国際流星機構（IMO）の2026年と2027年の流星群カレンダー（Jürgen Rendtel編）によるもので、日付、放射点、公表された極大時の出現数を使っています。それ以降の年は、2027年のデータからNyxが極大を計算しているため、その時刻は推定です。Nyxは放射点の高度、月、公園の推定の夜空の明るさから、一人の観察者が1時間に見る数を推定し、幅を持たせて表示します。大きいほうの数は訓練を積んだ観察者が数えられる数で、気軽に眺める人にはその約半分が見えます。目安であり、実際の流星群は年によって変わります。Nyxが見に行く夜を提案するのは、目立った流星群、つまり公表されている極大時の出現数が1時間に15個以上のものです。次の流星群は極大まで45日以内になると対象になり、自分で選んだ流星群は、どれだけ先でも対象になります。次の流星群については、極大の夜とその前後の夜を比べ、見込まれる流星が1時間に10個未満の夜は除きます。場所ごとに、残った夜のうちスコアが最も高い夜を選びます。スコアが最大10点低い夜を選ぶのは、雲も考慮したうえで、その夜のほうが多くの流星を見込める場合だけです。場所の順位は「よい夜」と同じく、選んだ夜のスコアで決めます。月食の時刻：Fred Espenak（NASA GSFC）によるEclipse Predictions。Nyxは公園での月の高度を確認し、見られる最も深い段階を示します。そのため、部分食の間に昇る月も隠さずに表示します。人工衛星は、太陽が地平線下約23°より浅いとき、頭上の高度550 kmの軌道で太陽光を反射しているものとして数えています。見える最も暗い星の値は、公園のボートルクラス、月明かり、薄明、もやからの推定です。オーロラについての記載は、その場所が地球の磁極からどれだけ離れているかを、国際標準地球磁場（IGRF-14）を使って磁力線に沿ってたどったもので、オーロラが見えるほど暗い夜にだけ表示します。この先3晩については、NOAAのSpace Weather Prediction Centerが地磁気活動をKp指数（0〜9）で予報します。完全に暗い時間帯の最大Kpで、オーロラが見えるふつうの赤道側の端（磁気緯度でおよそ66°からKpの2倍を引いた値。Kp 5なら約56°）がその場所かそれより赤道側まで届くとき、「空に見えるもの」にオーロラの可能性を表示します。1日以上先のKp予報はよく外れ、オーロラは一晩のうちに現れたり消えたりします。見どころは惑星と同じ方法で計算しています。月と惑星が4°以内、または2つの惑星が3°以内に近づくとき（惑星の位置は約1°の精度なので、1°単位で示し、約1°より近いとは言いません）、地球から36万km未満の満月、太陽から最も離れる日の前後3日以内の水星と金星、至点、そして対日照（太陽と反対側の淡い光。ボートル3以下の暗い空で、月が沈み、高度35°以上、天の川から25°以上離れているとき）です。2026〜2028年について、NASA JPLのHorizonsで確認しています。これらはどれもスコアを変えません。"
           }
         }
       }
@@ -70630,6 +71918,42 @@
         }
       }
     },
+    "The night to go": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die empfohlene Nacht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The night to go"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La noche para ir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nuit pour y aller"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出かけるならこの夜"
+          }
+        }
+      },
+      "comment": "Small heading over the place, date and score Nyx recommends for watching a meteor shower. Never \"the best night\": another night there may score a little higher."
+    },
     "The night you were writing is back, without its photos.": {
       "extractionState": "manual",
       "localizations": {
@@ -70935,6 +72259,42 @@
         }
       }
     },
+    "The peak is over.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Maximum ist vorbei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The peak is over."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El máximo ya ha pasado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le maximum est passé."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "極大は過ぎました。"
+          }
+        }
+      },
+      "comment": "Why a park is no place for a meteor shower any more: the night of its peak has passed, and the night after brings too few."
+    },
     "The photo could not be loaded. Try choosing it again.": {
       "extractionState": "manual",
       "localizations": {
@@ -71005,6 +72365,42 @@
         }
       }
     },
+    "The place you were viewing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der zuvor angesehene Ort"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The place you were viewing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El lugar que estabas viendo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le lieu que vous consultiez"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見ていた場所"
+          }
+        }
+      },
+      "comment": "Beside one place in the list for the next meteor shower: the park or dark-sky place whose page the person opened this list from."
+    },
     "The published peak rate is %lld an hour under a clear, dark sky, with the radiant, the point the meteors seem to come from, overhead (International Meteor Organization).": {
       "extractionState": "manual",
       "localizations": {
@@ -71074,6 +72470,114 @@
           }
         }
       }
+    },
+    "The radiant is the point the meteors seem to come from. More of them show when it stands higher and when the shower is nearer its peak.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Radiant ist der Punkt, aus dem die Meteore zu kommen scheinen. Es sind mehr zu sehen, wenn er höher steht und wenn der Meteorstrom näher an seinem Maximum ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The radiant is the point the meteors seem to come from. More of them show when it stands higher and when the shower is nearer its peak."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El radiante es el punto del que parecen salir los meteoros. Se ven más cuando está más alto y cuando la lluvia de meteoros está más cerca de su máximo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le radiant est le point d’où semblent venir les météores. On en voit davantage quand il est plus haut et quand la pluie de météores est plus proche de son maximum."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放射点は、流星が飛び出してくるように見える点です。放射点が高いほど、また流星群が極大に近いほど、多くの流星が見えます。"
+          }
+        }
+      },
+      "comment": "Under the picture of a meteor shower's night. Radiant: the astronomical term, explained by this sentence."
+    },
+    "The radiant, the point the meteors seem to come from, is low here while the sky is darkest, so few meteors show.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Radiant, der Punkt, aus dem die Meteore zu kommen scheinen, steht hier tief, wenn der Himmel am dunkelsten ist, daher zeigen sich nur wenige Meteore."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The radiant, the point the meteors seem to come from, is low here while the sky is darkest, so few meteors show."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El radiante, el punto del que parecen salir los meteoros, está bajo aquí cuando el cielo está más oscuro, así que se ven pocos meteoros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le radiant, le point d’où semblent venir les météores, est bas ici quand le ciel est le plus sombre, si bien que peu de météores sont visibles."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここでは、空が最も暗い時間に放射点（流星が飛び出してくるように見える点）が低いため、流星はあまり見えません。"
+          }
+        }
+      },
+      "comment": "Why a park is no place for the next meteor shower."
+    },
+    "The radiant, the point the meteors seem to come from, then stands about %lld° above the horizon.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Radiant, der Punkt, aus dem die Meteore zu kommen scheinen, steht dann etwa %lld° über dem Horizont."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The radiant, the point the meteors seem to come from, then stands about %lld° above the horizon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El radiante, el punto del que parecen salir los meteoros, está entonces a unos %lld° sobre el horizonte."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le radiant, le point d’où semblent venir les météores, se trouve alors à environ %lld° au-dessus de l’horizon."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのとき放射点（流星が飛び出してくるように見える点）は、地平線から約%lld°の高さにあります。"
+          }
+        }
+      },
+      "comment": "VoiceOver, after the best time to watch a meteor shower. The value is an angle in degrees."
     },
     "The records": {
       "extractionState": "manual",
@@ -71387,6 +72891,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "一年で最も短い夜"
+          }
+        }
+      }
+    },
+    "The shower across the night": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Meteorstrom im Lauf der Nacht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shower across the night"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lluvia de meteoros a lo largo de la noche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pluie de météores au fil de la nuit"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一晩の流星群の見え方"
           }
         }
       }
@@ -73760,6 +75299,42 @@
           }
         }
       }
+    },
+    "Tonight scores higher, but fewer meteors are expected.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute Nacht ist der Wert höher, doch es sind weniger Meteore zu erwarten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonight scores higher, but fewer meteors are expected."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta noche tiene un índice más alto, pero se esperan menos meteoros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce soir, l’indice est plus élevé, mais moins de météores sont attendus."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今夜はスコアがより高いものの、見込まれる流星は少なくなります。"
+          }
+        }
+      },
+      "comment": "Under the later night Nyx picks for a meteor shower: tonight has a little higher darkness score at the same place."
     },
     "Tonight shows %@.": {
       "extractionState": "manual",
@@ -87920,6 +89495,42 @@
         }
       }
     },
+    "from %lld to %lld meteors an hour": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld bis %lld Meteore pro Stunde"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from %lld to %lld meteors an hour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de %lld a %lld meteoros por hora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de %lld à %lld météores par heure"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1時間に流星%lld個から%lld個"
+          }
+        }
+      },
+      "comment": "A meteor shower's expected rate, read aloud by VoiceOver and Siri. On screen it is \"60–130 an hour\"."
+    },
     "getting there: %@": {
       "extractionState": "manual",
       "localizations": {
@@ -91564,7 +93175,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@"
+            "value": "le %@"
           }
         },
         "ja": {
@@ -92099,6 +93710,42 @@
           }
         }
       }
+    },
+    "places in reach": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orte in Reichweite"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "places in reach"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lugares a tu alcance"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lieux à portée"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行ける範囲の場所"
+          }
+        }
+      },
+      "comment": "Ends a line of what Ask Nyx looked up: \"Next meteor shower · places in reach\". Reach: the places within the person's radius."
     },
     "right": {
       "extractionState": "manual",
