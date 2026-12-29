@@ -298,6 +298,8 @@ struct ParksMapView: View {
     /// The map's area for this window, by `SkyMap.Region` name; empty until chosen, which means the
     /// starting point's own (`SkyMap.defaultRegion`), so a new starting point moves the map with it.
     @SceneStorage("parksMapArea") private var areaChoice=""
+    /// A save from a row's menu could not be stored.
+    @State private var saveFailed=false
     /// Which catalogue places this map has asked forecasts for (held outside observation).
     @State private var forecasts=OnScreenForecasts()
     /// The pool whose nights have been worked out off the main thread (`warmKey`).
@@ -341,7 +343,7 @@ struct ParksMapView: View {
                 if !typeSize.isAccessibilitySize { legend(map,ring:ring != nil) }
                 Eyebrow(text:"Darkest tonight")
                 if !ready {
-                    ProgressView().frame(maxWidth:.infinity,minHeight:44)
+                    ProgressView().frame(maxWidth:.infinity,minHeight:44).accessibilityLabel("Working out tonight's scores.")
                 } else if map.darkest.isEmpty {
                     Text("No places in this part of the map. Choose another area above.").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
                 }
@@ -351,21 +353,23 @@ struct ParksMapView: View {
                         if let park=byID[mark.id] {
                             if park.id==last { ListedLastHeading() }
                             // A real button around real text, so its words wrap and are measured as they read; it speaks the map's label.
-                            Button { open(park) } label:{ row(mark,park:park) }.buttonStyle(.plain).hoverEffect(.highlight).draggable(park)
-                                .accessibilityLabel(mark.label)
+                            Button { open(park) } label:{ row(mark,park:park) }.buttonStyle(.plain)
+                                .accessibilityLabel(mark.label).accessibilityHint("Opens the park.")
+                                .parkRowActions(park) { saveFailed=true }
                             Divider().overlay(palette.rule)
                         }
                     }
                 }
                 if typeSize.isAccessibilitySize { legend(map,ring:ring != nil) }
-                // As on the Parks list and Tonight: said only when a row here reads "Estimate". The local date is
-                // explained in each night's score breakdown.
-                if let note=UsualCloudsNote(map.darkest.prefix(5).compactMap { byID[$0.id].map { model.night($0) } }) {
-                    Text(note.estimate).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+                // The rows say what a night rests on ("usual clouds"), so the note is Best nights', only where a row
+                // needs it. The local date is explained in each night's score breakdown.
+                if let note=UsualCloudsNote.plain(map.darkest.prefix(5).compactMap { byID[$0.id].map { model.night($0) } }) {
+                    Text(note).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
                 }
             }.padding(NyxMetrics.pagePadding).readableColumn(1100)
         }
         .background(NightBackground()).navigationTitle("Parks").navigationBarTitleDisplayMode(.inline)
+        .parkSaveAlert(isPresented:$saveFailed,journalUnavailable:model.journalUnavailable)
         // Clouds for the curated parks in one request, and the one bulk alerts request for the closure marks.
         .task { await model.refresh(model.parks) }
         .task(id:key) {
@@ -423,27 +427,17 @@ struct ParksMapView: View {
             }
         }.accessibilityElement(children:.ignore).accessibilityLabel(Phrase.sentences(items.map(\.1))).accessibilityAddTraits(.isStaticText)
     }
-    /// Score, name and line beside each other; at accessibility sizes the score sits above the words,
-    /// so a long name keeps the row's full width.
+    /// The place, where it is and what its night rests on, with the score trailing them (`RowScore`).
     private func row(_ mark:TonightMap.Mark,park:Park)->some View {
-        let score=Text("\(mark.score)").font(.system(.title2,design:.serif).monospacedDigit()).foregroundStyle(palette.accent)
-        let chevron=Image(systemName:"chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(palette.muted).accessibilityHidden(true)
-        let words=VStack(alignment:.leading,spacing:3) {
+        let night=model.night(park)
+        return RowScoreLayout(score:RowScore(score:mark.score,band:night.score.band.label)) { VStack(alignment:.leading,spacing:3) {
             Text(park.shortName).font(.system(.title3,design:.serif)).foregroundStyle(palette.ink)
             Group {
-                if park.rowLocality.isEmpty { Text(verbatim:model.night(park).bandWithBasis) }
-                else { Text("\(park.rowLocality) · \(model.night(park).bandWithBasis)") }
+                if !park.rowLocality.isEmpty { Text(verbatim:night.score.withBasis(park.rowLocality)) }
+                else if let basis=night.standaloneBasisLabel { Text(verbatim:basis) }
             }.font(.subheadline).foregroundStyle(palette.muted)
             AccessLabels(lines:AccessLine.lines(park,closure:mark.closure))
-        }.multilineTextAlignment(.leading).frame(maxWidth:.infinity,alignment:.leading)
-        return Group {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment:.leading,spacing:6) { HStack(alignment:.firstTextBaseline) { score; Spacer(minLength:8); chevron }; words }
-            } else {
-                // The words take the row's width, so a long name wraps in place rather than meeting the chevron.
-                HStack(alignment:.firstTextBaseline,spacing:14) { score.frame(minWidth:44,alignment:.leading); words; chevron }
-            }
-        }
+        }.multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true) }
         .padding(.vertical,12).frame(minHeight:44).contentShape(Rectangle())
     }
 }

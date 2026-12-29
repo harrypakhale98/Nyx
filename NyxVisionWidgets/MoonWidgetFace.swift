@@ -134,7 +134,7 @@ struct MoonWidgetFace: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Text("The next seven nights").textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.semibold)).kerning(Lettering.spaced ? 1.4 : 0).foregroundStyle(eyebrowInk)
+            Text("Next 7 nights").textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.semibold)).kerning(Lettering.spaced ? 1.4 : 0).foregroundStyle(eyebrowInk)
             HStack(alignment: .top, spacing: 0) {
                 ForEach(Array(week.nights.enumerated()), id: \.element.id) { index, night in
                     let newMoon = index == week.newMoonNight
@@ -162,12 +162,12 @@ struct MoonWidgetFace: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
-    /// "The next seven nights: Saturday, 48 percent lit; Sunday, 59 percent lit; …"
+    /// "Next 7 nights: Saturday, 48 percent lit; Sunday, 59 percent lit; …"
     static func spokenWeek(_ week: MoonWeek) -> String {
         let nights = week.nights.map { String(localized: "\($0.date.formatted(.dateTime.weekday(.wide))), \($0.percent) percent lit") }
         // "; " as each language writes it: Japanese parts the nights with "。".
         let list = nights.dropFirst().reduce(nights.first ?? "", Phrase.addition)
-        return String(localized: "The next seven nights: \(list).")
+        return String(localized: "Next 7 nights: \(list).")
     }
     /// Deep indigo to void black, Nyx's night.
     static var background: LinearGradient {

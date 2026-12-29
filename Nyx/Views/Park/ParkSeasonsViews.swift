@@ -52,7 +52,7 @@ struct AfterDarkPanel: View {
                 if let line = rule.monthLine(month) { Text(line).font(.caption.weight(.medium)).foregroundStyle(palette.ink) }
                 Text(rule.shownNote).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
                 if let url = rule.source {
-                    Button { openURL(url) } label: { Text("Park Service page").font(.caption).frame(minHeight: 44, alignment: .leading).contentShape(Rectangle()) }
+                    Button { openURL(url) } label: { Label("Park Service page", systemImage: "safari").font(.caption).frame(minHeight: 44, alignment: .leading).contentShape(Rectangle()) }
                         .foregroundStyle(palette.ink)
                         .accessibilityHint("Opens nps.gov in Safari.")
                 }

@@ -101,7 +101,7 @@ nonisolated enum WatchSky {
         switch rule {
         // Tonight's answer may be measured from a chosen city or park, not from where the iPhone is.
         case .iPhoneTonight: String(localized: "Tonight's pick on iPhone")
-        case .start: String(localized: "Starting park on iPhone")
+        case .start: String(localized: "Starting point on iPhone")
         case .pinned, .saved, nil: nil
         }
     }

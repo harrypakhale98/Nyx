@@ -53,7 +53,7 @@ struct LightPollution: View {
                 DisclosureGroup(isExpanded:$showsMeasurements) {
                     measurements.padding(.top,8)
                 } label:{
-                    Text("How this is measured").font(.subheadline).frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
+                    Text("How this is measured").font(.subheadline).frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
                 }
                 .tint(palette.ink)
             }
@@ -167,7 +167,7 @@ struct ViewingSpots: View {
     var body: some View {
         VStack(alignment:.leading,spacing:22) {
             Eyebrow(text:"Places to settle in")
-            if park.viewingSpots.isEmpty { Text(park.noViewingSpot).foregroundStyle(palette.muted) }
+            if park.viewingSpots.isEmpty { Text(park.noViewingSpot).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             ForEach(park.viewingSpots,id:\.name) { spot in
                 ViewingSpotRow(park:park,spot:spot)
                 if spot != park.viewingSpots.last { Divider().overlay(palette.rule) }
@@ -246,7 +246,7 @@ struct ViewingSpotRow: View {
             }
             CoordinateActions(latitude:spot.latitude,longitude:spot.longitude,shown:coordinates,copyHint:String(localized:"Copies \(coordinates), approximate."),spacing:10)
             if let access, access.summary != nil {
-                DisclosureGroup { AccessSource(access:access).padding(.top,6) } label:{ Text("Access source").font(.footnote).frame(maxWidth:.infinity,minHeight:44,alignment:.leading) }
+                DisclosureGroup { AccessSource(access:access).padding(.top,6) } label:{ Text("Access source").font(.subheadline).frame(maxWidth:.infinity,minHeight:44,alignment:.leading) }
                     .tint(palette.ink)
             }
         }
@@ -373,7 +373,7 @@ struct OpenMeteoCredit: View {
                 VStack(alignment:.leading,spacing:2) {
                     HStack(alignment:.firstTextBaseline,spacing:4) {
                         Text("Weather data by Open-Meteo.com").foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
-                        Image(systemName:"arrow.up.right").imageScale(.small).foregroundStyle(palette.ink).accessibilityHidden(true)
+                        Image(systemName:"safari").imageScale(.small).foregroundStyle(palette.ink).accessibilityHidden(true)
                     }
                     Text(issued).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
                 }
@@ -394,6 +394,7 @@ struct GlobeAtNightLink: View {
         if let url=BrowserLink.globeAtNight {
             VStack(alignment:.leading,spacing:8) {
                 Link(destination:url) { Label("Share your observation with Globe at Night",systemImage:"safari").frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle()) }.font(.body.weight(.medium)).foregroundStyle(palette.ink)
+                    .accessibilityHint(Text("Opens in Safari."))
                 Text("A citizen-science project. Observations like yours let scientists estimate that the night sky grew brighter by 7 to 10 percent a year from 2011 to 2022. It opens in Safari; Nyx sends nothing.").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
             }
         }

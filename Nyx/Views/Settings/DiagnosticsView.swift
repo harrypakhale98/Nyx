@@ -18,7 +18,7 @@ struct DiagnosticsView: View {
             if records.isEmpty {
                 Section { Text("No crash or hang reports on this device.").foregroundStyle(palette.muted) }.openRows(palette)
             } else {
-                Section("Reports") {
+                Section {
                     ForEach(records) { record in
                         LabeledContent {
                             Text(record.received.formatted(date:.abbreviated,time:.shortened)).foregroundStyle(palette.muted)
@@ -27,16 +27,16 @@ struct DiagnosticsView: View {
                         }
                         .accessibilityElement(children:.combine)
                     }
-                }.openRows(palette)
+                } header:{ FormHeading("Reports") }.openRows(palette)
                 Section {
                     Button { UIPasteboard.general.string=DiagnosticsStore.report(records); copied+=1 } label:{ Label("Copy diagnostic report",systemImage:"doc.on.doc").frame(minHeight:44) }
                     ShareLink(item:DiagnosticsStore.report(records)) { Label("Share diagnostic report",systemImage:"square.and.arrow.up").frame(minHeight:44) }
                     Button(role:.destructive) { confirmClear=true } label:{ Text("Delete reports").frame(minHeight:44) }
-                } footer:{ Text("A report describes where the app stopped, with the app and iOS versions. It contains no location, journal or account information.").foregroundStyle(palette.muted) }
+                } footer:{ Text("A report describes where the app stopped, with the app and iOS versions. It contains no location, journal or account information.").foregroundStyle(palette.muted).openFooter() }
                 .openRows(palette)
             }
         }
-        .readableForm().nightForm().navigationTitle("Diagnostics").navigationBarTitleDisplayMode(.inline)
+        .nightForm().navigationTitle("Diagnostics").navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.selection,trigger:copied)
         .confirmationDialog("Delete these reports?",isPresented:$confirmClear,titleVisibility:.visible) {
             Button("Delete reports",role:.destructive) { DiagnosticsStore.removeAll(); records=[] }

@@ -12,10 +12,6 @@ struct NightControls: View {
     /// so the thumb shows the hand and the time above it shows the sky.
     @State private var held: Double?
     @State private var editing = false
-    /// The height of the system's small slider track, for its outline (measured on visionOS 26).
-    private static let track: CGFloat = 16
-    /// The slider's fill and outline: 3:1 or more on the ornament, under the score's full strength.
-    private var strength: Color { palette.ink.opacity(palette.nightVision ? 0.8 : 0.6) }
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 16)) : AnyLayout(HStackLayout(spacing: 26))
         layout {
@@ -117,12 +113,7 @@ struct NightControls: View {
                 // Reduce Motion in the sky: one move, without a sweep, once the hand lets go.
                 if reduceMotion, model.immersiveOpen { model.move(to: target, reduceMotion: true) }
             }
-            // Starlight short of full strength and a step smaller, so the brightest thing in view stays the score.
-            // Amber is the score's and light's. The empty part of the system's track is as dark as the panel, so
-            // an outline shows how far the night still goes.
-            .tint(strength)
-            .controlSize(.small)
-            .overlay { Capsule().strokeBorder(strength, lineWidth: 2.5).frame(height: Self.track).allowsHitTesting(false).accessibilityHidden(true) }
+            .quietSlider(palette)
             .frame(minWidth: 280)
             .accessibilityValue(model.skyMoment.map { Text("\(park.time(now)), \($0.twilight)") } ?? Text(park.time(now)))
         }

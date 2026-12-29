@@ -15,6 +15,8 @@ nonisolated enum WideLayout {
     static let readableWidth=700.0
     /// Essays and forms read best a little narrower.
     static let proseWidth=680.0
+    /// How far an open form row's words stand inside the row (`openRows`, `FormHeading`, `openFooter`).
+    static let openRowInset=12.0
     /// A two-column page's widest: both columns and the gap between them, centred beyond it, so on a
     /// 13-inch iPad in landscape the eye never travels a whole window between a score and its reasons.
     static let twoColumnMaximum=1240.0
@@ -79,8 +81,9 @@ extension View {
         modifier(ReadableColumn(measure:measure))
     }
     /// A `Form` or `List` whose rows keep a readable width on a wide iPad. The scroll view still
-    /// spans the window, so its indicator stays at the edge.
-    func readableForm(_ measure:Double=WideLayout.proseWidth)->some View { modifier(ReadableForm(measure:measure)) }
+    /// spans the window, so its indicator stays at the edge. `open`: rows with no card (`openRows`), whose
+    /// words start on the page's own margin (`NyxMetrics.pagePadding`) on a narrow window, as a page's sections do.
+    func readableForm(_ measure:Double=WideLayout.proseWidth,open:Bool=false)->some View { modifier(ReadableForm(measure:measure,open:open)) }
     /// Reports this view's width in whole points, for pages that choose between one and two columns.
     /// Sub-point changes are ignored, so a layout can never chase its own rounding.
     func measuringWidth(_ width:Binding<Double>)->some View {
@@ -103,6 +106,7 @@ private struct ReadableColumn: ViewModifier {
 }
 private struct ReadableForm: ViewModifier {
     let measure:Double
+    let open:Bool
     @State private var width=0.0
     func body(content:Content)->some View {
         let margin=WideLayout.margin(width:width,measure:measure)
@@ -110,7 +114,10 @@ private struct ReadableForm: ViewModifier {
         // One branch, so a window resized across the threshold keeps the form (its scroll position
         // and focus): the narrow case sets a zero margin on the indicators, which is their default.
         let wide=margin>20
-        return content.contentMargins(.horizontal,wide ? margin : 0,for:wide ? ContentMarginPlacement.scrollContent : .scrollIndicators).measuringWidth($width)
+        // Open rows on a narrow window: the page's margin less the inset their words keep inside the row, which a
+        // press's highlight fills. A wide one keeps the readable margin, as other forms do.
+        let side=wide ? margin : open ? NyxMetrics.pagePadding-WideLayout.openRowInset : 0
+        return content.contentMargins(.horizontal,side,for:open || wide ? ContentMarginPlacement.scrollContent : .scrollIndicators).measuringWidth($width)
     }
 }
 

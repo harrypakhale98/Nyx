@@ -27,7 +27,7 @@ struct NyxWatchShortcuts: AppShortcutsProvider {
 /// iPhone last sent. Read only; a closure comes first.
 struct WristTonightIntent: AppIntent {
     static let title: LocalizedStringResource = "Tonight's darkness score"
-    static let description = IntentDescription("The darkness score tonight at the park Nyx follows on the wrist, from the last forecast your phone sent.")
+    static let description = IntentDescription("The darkness score tonight at the place Nyx follows on the wrist, from the last forecast your phone sent.")
     init() {}
     func perform() async throws -> some IntentResult & ProvidesDialog {
         .result(dialog: IntentDialog(stringLiteral: WristTonightAnswer.dialog(now: .now, voiceOnly: voiceOnly)))
@@ -39,7 +39,7 @@ struct WristTonightIntent: AppIntent {
 /// words (`DarkWindowAnswer`). A closure is said first.
 struct WristDarkTonightIntent: AppIntent {
     static let title: LocalizedStringResource = "When true darkness falls tonight"
-    static let description = IntentDescription("Says when true darkness begins and ends tonight at the park Nyx follows on the wrist, in the park's own time, worked out on this watch.")
+    static let description = IntentDescription("Says when true darkness begins and ends tonight at the place Nyx follows on the wrist, in the place's own time, worked out on this watch.")
     init() {}
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let now = Date.now
@@ -54,7 +54,7 @@ struct WristDarkTonightIntent: AppIntent {
 /// shows, in the iPhone's words (`WhatsUpAnswer`), with aurora from the Kp forecast the iPhone last sent.
 struct WristWhatsUpIntent: AppIntent {
     static let title: LocalizedStringResource = "What's up tonight"
-    static let description = IntentDescription("Names what is worth seeing tonight at the park Nyx follows on the wrist: the Milky Way core, bright planets, a meteor shower or an eclipse, with times in the park's own time.")
+    static let description = IntentDescription("Names what is worth seeing tonight at the place Nyx follows on the wrist: the Milky Way core, bright planets, a meteor shower or an eclipse, with times in the place's own time.")
     init() {}
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let now = Date.now

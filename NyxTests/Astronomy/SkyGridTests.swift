@@ -174,7 +174,7 @@ struct SkyGridTests {
         let bare = try home(SkyGrid(bundle: bundle, layers: []))
         #expect(bare.light == .assumed && bare.place.bortleEstimate == HomeSky.assumedBortle)
         #expect(bare.usualClouds == nil && bare.usualCloudsTitle == nil && bare.skyClass == nil && bare.skyLine == nil)
-        #expect(!bare.summary.contains("Usual clouds") && !bare.summary.contains("Sky brightness"))
+        #expect(!bare.summary.contains("Usual clouds") && !bare.summary.contains("Sky glow"))
         // The fixture night is December 13, the Geminids' peak: the shower is there to read.
         let shower = try #require(bare.shower)
         #expect(shower.detail.contains("suburban sky") && !shower.detail.contains("satellite"))
@@ -193,7 +193,7 @@ struct SkyGridTests {
         let lit = try home(grid)
         guard case .satellite(let magnitude) = lit.light else { Issue.record("expected the grid's sky"); return }
         #expect(abs(magnitude-21.9) < 1e-9 && lit.place.bortleEstimate == 2 && lit.skyClass == "Bortle 2")
-        #expect(lit.skyLine?.contains("Estimated from satellite data") == true && lit.summary.contains("Sky brightness: Bortle 2."))
+        #expect(lit.skyLine?.contains("Estimated from satellite data") == true && lit.summary.contains("Sky glow: Bortle 2."))
         #expect(abs((lit.usualClouds?.cloud ?? 0)-Self.decemberAtNewMoon) < 1e-6)
         let shower = try #require(lit.shower)
         #expect(shower.detail.contains("Bortle 2 sky, estimated from satellite data") && !shower.detail.contains("suburban"))

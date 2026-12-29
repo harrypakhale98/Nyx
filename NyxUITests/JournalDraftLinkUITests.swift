@@ -221,18 +221,19 @@ final class JournalDraftLinkUITests:XCTestCase {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone,"On a wide iPad the breakdown stands beside the month")
         launch("plan",["-nyx-night-sheet","-nyx-unasked","-goingRemindersOffered","NO","-notificationsEnabled","NO","-nyx-links","above wait "+Self.noFile])
         let going=app.switches.matching(NSPredicate(format:"label BEGINSWITH %@","I'm going to")).firstMatch
-        let kept=app.switches.matching(NSPredicate(format:"label BEGINSWITH %@","Not going to")).firstMatch
         XCTAssertTrue(app.navigationBars["Score breakdown"].waitForExistence(timeout:20),"Plan's night sheet did not open")
-        // Kept by an earlier run: let go first, so that the tap asks.
-        if kept.waitForExistence(timeout:2) { scrollDown(to:kept); kept.tap() }
         XCTAssertTrue(going.waitForExistence(timeout:10),"The night sheet does not offer I'm going")
         scrollDown(to:going)
+        // Kept by an earlier run: let go first, so that the tap asks.
+        if going.value as? String == "1" { going.tap() }
         going.tap()
-        let without=app.buttons["Continue without it"].firstMatch
-        XCTAssertTrue(without.waitForExistence(timeout:10),"The explainer did not open")
+        let explainer=app.staticTexts["Know if this night changes"].firstMatch
+        XCTAssertTrue(explainer.waitForExistence(timeout:10),"The explainer did not open")
         XCTAssertFalse(app.alerts["Journal import"].waitForExistence(timeout:8),"The Journal answered over the explainer")
-        XCTAssertTrue(without.isHittable,"The file closed the explainer")
-        without.tap()
+        // The night sheet behind has a Close too: the explainer's is the one that can be tapped.
+        let close=app.buttons.matching(identifier:"Close").allElementsBoundByIndex.first { $0.isHittable }
+        XCTAssertNotNil(close,"The file closed the explainer")
+        close?.tap()
         XCTAssertTrue(app.alerts["Journal import"].waitForExistence(timeout:15),"The file waits unseen behind the night sheet")
     }
     /// A file that is not there, so the Journal says it could not be read.

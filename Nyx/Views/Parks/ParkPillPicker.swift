@@ -56,14 +56,15 @@ struct ParkPillPicker: View {
                                 Text(other.shortName).font(.system(.body,design:.serif)).multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
                                 if !typeSize.isAccessibilitySize { Spacer(minLength:8) }
                                 HStack(spacing:10) {
-                                    Text("\(score(other))").font(.body.monospacedDigit()).foregroundStyle(palette.accent)
+                                    Text("\(score(other))").scoreNumeral(.body,accent:palette.accent)
                                     Image(systemName:"chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(palette.muted).accessibilityHidden(true)
                                 }
                             }.frame(maxWidth:.infinity,alignment:.leading)
                             .padding(.horizontal,18).frame(minHeight:44).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain).matchedTransitionSource(id:ZoomRoute.pillList(other).source,in:zoom)
-                        .accessibilityLabel(night.map { String(localized:"\(other.shortName), \(score(other)) on \($0)") } ?? String(localized:"\(other.shortName), \(score(other)) tonight"))
+                        .buttonStyle(.plain).matchedTransitionSource(id:ZoomRoute.pillList(other).source,in:zoom).hoverEffect(.highlight)
+                        // The night, the score and its band, as Your night's row says them.
+                        .accessibilityLabel(String(localized:"\(other.shortName), \(night ?? String(localized:"tonight")): \(score(other)), \(ScoreBand.band(score(other)).label)"))
                     }
                 }
                 .padding(.vertical,4)
@@ -110,8 +111,8 @@ extension ParkPillPicker {
                     .nyxGlass(Circle(),role:.pill,id:"toggle",in:glass)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Other parks within reach")
-            .accessibilityValue(open ? "Shown" : "Hidden")
+            .accessibilityLabel("Other parks in reach")
+            .accessibilityValue(open ? "Expanded" : "Collapsed")
             .accessibilityHint(open ? "Hides the list." : night == nil ? "Shows the other parks in reach and their scores tonight." : "Shows the other parks in reach and their scores that night.")
             .accessibilityInputLabels([Text("Other parks"),Text("More parks")])
         }

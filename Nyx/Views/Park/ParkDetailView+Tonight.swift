@@ -67,7 +67,7 @@ extension ParkDetailView {
             GoingButton(night:night,alignment:large ? .leading : .center)
             if GoingNights.shared.isGoing(park:park,night:night.id) {
                 VStack(alignment:.leading,spacing:0) {
-                    AddNightToCalendar(night:night)
+                    AddNightToCalendar(night:night,alignment:large ? .leading : .center)
                     // Tonight is followed from the hero, beside "I'm here tonight".
                     if !isTonight { FollowNightButton(night:night) }
                 }
@@ -158,7 +158,7 @@ extension ParkDetailView {
         // A place the Park Service does not run (a saved spot) has no alerts to show: said plainly, once.
         else if park.nps == nil {
             Panel { VStack(alignment:.leading,spacing:8) {
-                Label("Before you go",systemImage:"exclamationmark.shield").font(.subheadline.weight(.medium)).accessibilityAddTraits(.isHeader)
+                Eyebrow(text:"Before you go")
                 Text("Nyx has no alerts for this place. Check access, local rules and closures before you go.").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
             } }.id("alerts")
         } else { parkAlerts }
@@ -166,7 +166,7 @@ extension ParkDetailView {
     private var parkAlerts: some View {
         Panel { VStack(alignment:.leading,spacing:8) {
             // One count on the card, the one beside "All park alerts", so two numbers never seem to disagree.
-            Label("Before you go",systemImage:"exclamationmark.shield").font(.subheadline.weight(.medium)).accessibilityAddTraits(.isHeader)
+            Eyebrow(text:"Before you go")
             // A closure's headline is said under the score, and that line leads here: what it says
             // next is the closure's own details, not the headline again (`AlertRanking.summary`).
             // A danger alert's headline is said under the score the same way (`DangerLabel`): here, its details.
@@ -179,7 +179,7 @@ extension ParkDetailView {
             if let data=model.enrichments[park.id],!data.alerts.isEmpty {
                 DisclosureGroup {
                     ForEach(AlertRanking.ranked(data.alerts)) { alert in VStack(alignment:.leading,spacing:8) { Text(alert:alert.displayTitle(park:park)).font(.headline).accessibilityAddTraits(.isHeader);Text(alert:alert.description).font(.subheadline).foregroundStyle(palette.muted) }.padding(.vertical,8) }
-                } label:{ Text("All park alerts (\(data.alerts.count))").frame(maxWidth:.infinity,minHeight:44,alignment:.leading) }
+                } label:{ Text("All park alerts (\(data.alerts.count))").font(.subheadline).frame(maxWidth:.infinity,minHeight:44,alignment:.leading) }.tint(palette.ink)
                 // The Park Service writes in English: every alert, translated by iOS on this device.
                 TranslateButton(text:AlertRanking.ranked(data.alerts).map { "\($0.title)\n\($0.description)" }.joined(separator:"\n\n"))
             }

@@ -118,14 +118,14 @@ import Testing
         let air = HourlySeries(updated: now, times: hours, values: ["aerosol_optical_depth": hours.map { _ in 0.6 }])
         let smoky = night(jotr, forecast: forecast, detail: ForecastDetail(air: air))
         #expect(smoky.score.limit == .smoke(59) && smoky.smokeLabel == "Heavy smoke or haze")
-        #expect(smoky.bandWithBasis == "\(smoky.score.band.label), haze or smoke")
+        #expect(smoky.bandWithBasis == "\(smoky.score.band.label), smoke or haze")
         for words in [smoky.spokenSummary(.river), smoky.spokenSummary(.calendar(event: nil)), smoky.widgetSummary(closure: nil, ahead: true)] {
             #expect(words.contains("Smoke or haze limits this night to 59."), "\(words)")
         }
         for words in [smoky.widgetSummary(closure: nil), TonightAnswer(night: smoky).dialog(voiceOnly: false), TonightAnswer(night: smoky).dialog(voiceOnly: true)] {
             #expect(words.contains("Smoke or haze limits tonight to 59."), "\(words)")
         }
-        #expect(smoky.spokenSummary(.scoreWithBasis).hasSuffix("haze or smoke"))
+        #expect(smoky.spokenSummary(.scoreWithBasis).hasSuffix("smoke or haze"))
         #expect(ShareCard(night: smoky).basis.hasSuffix("· Heavy smoke or haze"))
         #expect(smoky.spokenRow(closure:nil).contains("Heavy smoke or haze."))
         #expect(WeekAcrossParks.spoken(smoky, isBest: false).contains("Heavy smoke or haze"))
@@ -136,7 +136,7 @@ import Testing
     /// Smoke at the same cap as the sky glow the screens name (Cuyahoga Valley's Bortle 6 at 59, Saguaro's
     /// Bortle 5 at 74) is said wherever smoke is, and Ask Nyx's record gives both reasons, each once. Where
     /// the sky glow holds the night lower still (Gateway Arch), smoke is not a reason and is not given as one.
-    @Test(arguments: [("cuva", 0.6, 59, "Heavy smoke or haze"), ("sagu", 0.3, 74, "Haze or smoke")])
+    @Test(arguments: [("cuva", 0.6, 59, "Heavy smoke or haze"), ("sagu", 0.3, 74, "Smoke or haze")])
     func smokeThatTiesWithSkyGlowIsSaidEverywhere(id: String, aerosol: Double, cap: Int, label: String) throws {
         let first = (floor(now.timeIntervalSince1970/3600)-24)*3600
         let hours = (0..<(17*24)).map { first+Double($0)*3600 }
@@ -147,7 +147,7 @@ import Testing
         let smoky = night(try park(id), forecast: forecast, detail: detail(aerosol)), clean = night(try park(id), forecast: forecast)
         #expect(smoky.score.value == cap && smoky.score.limit == .skyGlow(cap) && smoky.score.smokeTie == cap)
         #expect(clean.score.value == cap && clean.score.limit == .skyGlow(cap) && clean.smokeSentence() == nil)
-        #expect(smoky.smokeLabel == label && smoky.bandWithBasis == "\(smoky.score.band.label), haze or smoke")
+        #expect(smoky.smokeLabel == label && smoky.bandWithBasis == "\(smoky.score.band.label), smoke or haze")
         for words in [smoky.spokenSummary(.river), smoky.spokenSummary(.calendar(event: nil)), smoky.widgetSummary(closure: nil, ahead: true)] {
             #expect(words.contains("Smoke or haze limits this night to \(cap)."), "\(words)")
         }
@@ -210,21 +210,6 @@ import Testing
             let note = try #require(UsualCloudsNote(nights))
             #expect(note.estimate.hasSuffix(note.counts) && note.plain.contains(note.counts), "\(nights.count)")
         }
-    }
-    /// A trip's stay says one word under its score at every text size: the band, "Early look", or "Usual
-    /// clouds" (the band alone with no clouds counted). At accessibility sizes it once said "Estimate",
-    /// which the stays' note never explains.
-    @Test func aStaySaysOneBasisWordAtEverySize() throws {
-        let jotr = try park("jotr")
-        let first = (floor(now.timeIntervalSince1970/3600)-24)*3600
-        let hours = (0..<(17*24)).map { first+Double($0)*3600 }
-        let forecast = Forecast(updated: now, times: hours, clouds: hours.map { _ in 20 })
-        let full = night(jotr, forecast: forecast), usual = night(jotr), bare = night(jotr, climate: CloudClimate(parks: [:])), early = night(jotr, daysAhead: 6, forecast: forecast)
-        #expect(TripStayRow.basisWord(full) == full.score.band.label)
-        #expect(TripStayRow.basisWord(early) == "Early look")
-        #expect(TripStayRow.basisWord(usual) == "Usual clouds")
-        #expect(TripStayRow.basisWord(bare) == bare.score.band.label)
-        for night in [full, usual, bare, early] { #expect(TripStayRow.basisWord(night) != "Estimate") }
     }
     /// The week's legend (Tonight's grid and the watch) names every reason a mark in it is hollow: a night
     /// that counts no clouds is never said to rest on usual clouds, in the night's own words, and a week

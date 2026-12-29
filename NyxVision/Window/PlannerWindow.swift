@@ -72,6 +72,9 @@ struct PlannerWindow: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Toggle(isOn: $model.nightVision) { Label("Night vision", systemImage: model.nightVision ? "flashlight.on.circle.fill" : "flashlight.off.circle") }
                             .toggleStyle(QuietToggle(palette: palette))
+                            // The iPhone's names for Voice Control; "Flashlight" too, as it is the glyph on screen.
+                            .accessibilityInputLabels([Text("Night vision"), Text("Red light"), Text("Red screen"), Text("Flashlight")])
+                            .help(Text("Night vision"))
                             .accessibilityHint(Text("Turns the window and the sky a dim red that keeps your eyes adapted to the dark"))
                     }
                 }
@@ -325,9 +328,9 @@ struct ParkList: View {
                     }
                 } header: {
                     VStack(alignment: .leading, spacing: 4) {
-                        // In ink, as every word in the list: left to itself the system draws headings and names in a
-                        // dimmer colour of its own, 4.16:1 for protan eyes through night vision's red.
-                        Text(nightName).foregroundStyle(palette.ink).accessibilityAddTraits(.isHeader)
+                        // Nyx's own section heading, in ink: left to itself the system draws headings and names in
+                        // a dimmer colour of its own, 4.16:1 for protan eyes through night vision's red.
+                        VisionEyebrow(verbatim: nightName)
                         if !typeSize.isAccessibilitySize { notes(nights, uncounted: uncounted) }
                     }
                     .padding(.leading, Self.inset)
@@ -343,8 +346,7 @@ struct ParkList: View {
                     Section {
                         ForEach(parted.last) { park in row(park, inputs: inputs, smokeDrawn: smokeDrawn) }
                     } header: {
-                        // In the list's own heading style, as the night's name above.
-                        Text("Listed last").foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true).padding(.leading, Self.inset).accessibilityAddTraits(.isHeader)
+                        VisionEyebrow(text: "Listed last").padding(.leading, Self.inset)
                     }
                 }
             }

@@ -63,7 +63,7 @@ struct NightNotes<Alerts: View>: View {
         } else if let window=Self.partialWindow(night,window:model.clearWindow(night),now:model.present,partialOnly:partialWindowsOnly) {
             // At accessibility sizes the glyph would take a column of its own: the words alone. Under a
             // bright Moon the clear hours are not the night's best, and their glyph says so.
-            Label { Text(window.line(park:night.park)).fixedSize(horizontal:false,vertical:true) } icon:{ if !typeSize.isAccessibilitySize { Image(systemName:window.moonlit ? "moon" : "sparkles").accessibilityHidden(true) } }
+            Label { Text(window.line(park:night.park)).fixedSize(horizontal:false,vertical:true) } icon:{ if !typeSize.isAccessibilitySize { Image(systemName:window.moonlit ? "moon" : "clock").accessibilityHidden(true) } }
                 .font(.subheadline).foregroundStyle(palette.ink).multilineTextAlignment(align).padding(.horizontal,inset)
                 .accessibilityElement(children:.combine)
         } else if let spread=ForecastSpread.line(agreement:agreement,range:range,tonight:isTonight) {

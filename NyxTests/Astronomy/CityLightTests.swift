@@ -119,8 +119,8 @@ struct CityLightTests {
     @MainActor @Test func essayQuotesItsSources() {
         let text=Essay.darkness.content
         #expect(text.hasPrefix("A sky worth protecting\n\n"))
-        #expect(text.contains("“The Milky Way is hidden from more than one-third of humanity, including 60% of Europeans and nearly 80% of North Americans.”"))
-        #expect(text.contains("“The number of visible stars decreased by an amount that can be explained by an increase in sky brightness of 7 to 10% per year in the human visible band.”"))
+        #expect(text.contains("\"The Milky Way is hidden from more than one-third of humanity, including 60% of Europeans and nearly 80% of North Americans.\""))
+        #expect(text.contains("\"The number of visible stars decreased by an amount that can be explained by an increase in sky brightness of 7 to 10% per year in the human visible band.\""))
         #expect(text.contains("Las Vegas"))
         // Not every park: 5 of 63 have a light dome with no town named, and the brightest shows no comparison.
         #expect(!text.contains("Each park's page"))

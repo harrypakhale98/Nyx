@@ -76,7 +76,7 @@ import UserNotifications
             if let container { AssistiveAccessRoot().environment(model).modelContainer(container) }
             else { StorageFailure() }
         }
-        // iPad: a park in a window of its own ("Open in New Window", ⌘⇧N). Links and Spotlight keep
+        // iPad: a park in a window of its own ("Open in new window", ⌘⇧N). Links and Spotlight keep
         // landing in the main window, never in a new park window.
         WindowGroup("Park",id:"park",for:ParkWindow.self) { $value in
             if let container { ParkWindowRoot(value:$value).environment(model).modelContainer(container) } else { StorageFailure() }

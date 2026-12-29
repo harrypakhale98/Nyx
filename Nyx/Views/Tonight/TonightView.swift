@@ -12,6 +12,8 @@ struct TonightView: View {
     /// The pull's gathered star; only the meteor's overlay reads it.
     @State private var pull=PullGather()
     @State private var refreshed=0
+    /// "I'm going" turned off on Your night, felt here since that panel leaves with its night.
+    @State private var goingStops=0
     /// The subtle double tap: Tonight's answer is a night a reminder would announce.
     @State private var found=0
     /// The park, night and score the hero dial last settled on (`ScoreReveals.key`): the double tap
@@ -140,7 +142,7 @@ struct TonightView: View {
                     // The two columns meet at iPhone Duo's fold on its inner display, half open or flat.
                     FoldColumns(narrow:.trailing,narrowMax:500,spacing:NyxMetrics.columnGap) {
                         // On a fold the week's grid stays in the first column, so no night sits on the crease.
-                        VStack(spacing:26) { GoingPanel(hero:night); hero(night,others:Array(shown.dropFirst()),offset:offset,ready:ready).ownType(); if offset==0 { farther(than:park,shortlist:widerList).ownType() }; darkArea(all).ownType(); ahead(night.park,held:offset>0 ? night.id : nil).ownType(); if folded { weekAcross.ownType() } }.frame(maxWidth:.infinity)
+                        VStack(spacing:26) { GoingPanel(hero:night,stopped:letGo); hero(night,others:Array(shown.dropFirst()),offset:offset,ready:ready).ownType(); if offset==0 { farther(than:park,shortlist:widerList).ownType() }; darkArea(all).ownType(); ahead(night.park,held:offset>0 ? night.id : nil).ownType(); if folded { weekAcross.ownType() } }.frame(maxWidth:.infinity)
                         VStack(alignment:.leading,spacing:22) { StartingPointPanel(rule:false,askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID); more(shown,offset:offset).ownType(); fromHome(hero:park,darker:shownDarker(night,offset:offset)).ownType(); LookingBackPanel(); extras(hero:park).ownType() }.frame(maxWidth:.infinity,alignment:.leading)
                     }
                     // Where, then when: the week at every park in reach fills the window's lower half.
@@ -152,12 +154,12 @@ struct TonightView: View {
                     if !model.startChosen { firstRun }
                     // A night the person said they are going to leads: their own plan before tonight's answer.
                     // At accessibility sizes it follows the answer, so the score stays on the first screen.
-                    if !loading, !typeSize.isAccessibilitySize { GoingPanel(hero:shown.first) }
+                    if !loading, !typeSize.isAccessibilitySize { GoingPanel(hero:shown.first,stopped:letGo) }
                     if loading { ConstellationLoader().frame(maxWidth:.infinity) }
                     else if empty { CalmState(symbol:"moon.stars",title:"A little farther from here",message:emptyMessage);farther(than:nil,shortlist:widerList).ownType();darkArea(all).ownType();StartingPointPanel(askedAbove:!model.startChosen,choose:{ chooseHome=true },nearMe:nearMe).id(Self.startID);fromHome(hero:nil).ownType() }
                     else if let park=best.first, let night=shown.first {
                         hero(night,others:Array(shown.dropFirst()),offset:offset,ready:ready).ownType()
-                        if typeSize.isAccessibilitySize { GoingPanel(hero:night) }
+                        if typeSize.isAccessibilitySize { GoingPanel(hero:night,stopped:letGo) }
                         // "Darker within …" is weighed from tonight, so it waits while the dial holds a later night.
                         if offset==0 { farther(than:park,shortlist:widerList).ownType() }
                         darkArea(all).ownType()
@@ -289,6 +291,7 @@ struct TonightView: View {
             }
             .overlay(alignment:.top) { PullMeteor(progress:shooting,pull:pull,off:reduceMotion || access.reduceHighlighting).frame(height:170) }
             .sensoryFeedback(.selection,trigger:refreshed)
+            .sensoryFeedback(.selection,trigger:goingStops)
             .sensoryFeedback(.impact(weight:.light,intensity:0.8),trigger:found)
             // The double tap is the reveal's last beat, after the landing and any 70/90 pulses.
             .task(id:heroReady ? worthy : nil) { await feelFound(heroReady ? worthy : nil) }
@@ -310,10 +313,12 @@ struct TonightView: View {
                 NightListener.announce(line,priority:.low)
             }
     }
+    private func letGo() { goingStops+=1 }
     /// First run, until a starting point is chosen: the question, asked in place, with no permission
     /// up front. The answer below is labelled an example until then.
     private var firstRun: some View {
-        Panel { VStack(alignment:.leading,spacing:14) {
+        // First on the page, under the navigation bar: no horizon rule above it.
+        Panel(rule:false) { VStack(alignment:.leading,spacing:14) {
             Text("Where do you start from?").font(.system(.title3,design:.serif)).fixedSize(horizontal:false,vertical:true).accessibilityAddTraits(.isHeader)
             Text(location.denied ? "Location is off. Choose your city or the park closest to you." : "Nyx measures straight-line distances from there. Until you choose, the night below is an example.").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
             ViewThatFits(in:.horizontal) {
@@ -324,15 +329,15 @@ struct TonightView: View {
     }
     @ViewBuilder private var firstRunButtons: some View {
         if !location.denied {
-            Button { nearMe() } label:{ Label("Near me",systemImage:"location").frame(minHeight:30) }
+            Button { nearMe() } label:{ Label("Near me",systemImage:"location") }
                 .secondaryAction()
                 .accessibilityLabel("Use my location").accessibilityInputLabels([Text("Near me"),Text("Use my location")])
         } else {
             // The way back to location, as the starting-point panel offers once a place is chosen.
-            Button { if let url=URL(string:UIApplication.openSettingsURLString) { openURL(url) } } label:{ Label("Settings",systemImage:"location.slash").frame(minHeight:30) }
+            Button { if let url=URL(string:UIApplication.openSettingsURLString) { openURL(url) } } label:{ Label("Settings",systemImage:"gear") }
                 .secondaryAction().accessibilityLabel("Turn on location in Settings")
         }
-        Button { chooseHome=true } label:{ Label("Choose a starting point",systemImage:"mappin.and.ellipse").frame(minHeight:30) }
+        Button { chooseHome=true } label:{ Label("Choose a starting point",systemImage:"mappin.and.ellipse") }
             .secondaryAction().accessibilityInputLabels([Text("Choose a starting point"),Text("Choose a city"),Text("Choose a park")])
     }
     /// Where the starting point and its radius are set (`StartingPointPanel`), for the answer's line to lead to.
@@ -465,7 +470,7 @@ struct TonightView: View {
                         if typeSize.isAccessibilitySize {
                             Text("Within \(SearchRadius.label(wider)): \(far.shortName), \(model.night(far).score.value)",comment:"Button on Tonight at the largest text sizes, short for 'Darker within 500 mi: Big Bend, 91 tonight'. A distance, a place and its darkness score tonight. Tapping widens the search to that distance.").multilineTextAlignment(.leading)
                         } else {
-                            Image(systemName:"scope").imageScale(.small).accessibilityHidden(true)
+                            Image(systemName:"circle.dashed").imageScale(.small).accessibilityHidden(true)
                             Text("Darker within \(SearchRadius.label(wider)): \(far.shortName), \(model.night(far).score.value) tonight").multilineTextAlignment(.leading)
                         }
                         Image(systemName:"chevron.forward").imageScale(.small).font(.caption.weight(.semibold)).accessibilityHidden(true)
@@ -785,7 +790,7 @@ struct TonightView: View {
     }
     /// A step in the row of glyphs beside the dial: the glyph shown, its words its name.
     private func glyph(_ title:LocalizedStringKey,symbol:String)->some View {
-        Label(title,systemImage:symbol).labelStyle(.iconOnly).frame(maxWidth:.infinity,minHeight:30,maxHeight:.infinity)
+        Label(title,systemImage:symbol).labelStyle(.iconOnly).frame(maxWidth:.infinity,maxHeight:.infinity)
     }
     /// Previous and next night as buttons, side by side or stacked at accessibility sizes. A step that
     /// cannot be taken is set in the muted ink, which keeps its contrast in night vision. Side by side the two
@@ -795,8 +800,8 @@ struct TonightView: View {
         let first=offset<=0, last=offset>=TonightScrub.last
         let words:TextAlignment=typeSize.isAccessibilitySize ? .leading : .center
         return layout {
-            Button { stepDial(-1) } label:{ Label { Text("Previous night").multilineTextAlignment(words) } icon:{ Image(systemName:"chevron.backward") }.frame(maxWidth:.infinity,minHeight:30,maxHeight:.infinity).foregroundStyle(first ? palette.muted : palette.ink) }.disabled(first)
-            Button { stepDial(1) } label:{ Label { Text("Next night").multilineTextAlignment(words) } icon:{ Image(systemName:"chevron.forward") }.frame(maxWidth:.infinity,minHeight:30,maxHeight:.infinity).foregroundStyle(last ? palette.muted : palette.ink) }.disabled(last)
+            Button { stepDial(-1) } label:{ Label { Text("Previous night").multilineTextAlignment(words) } icon:{ Image(systemName:"chevron.backward") }.frame(maxWidth:.infinity,maxHeight:.infinity).foregroundStyle(first ? palette.muted : palette.ink) }.disabled(first)
+            Button { stepDial(1) } label:{ Label { Text("Next night").multilineTextAlignment(words) } icon:{ Image(systemName:"chevron.forward") }.frame(maxWidth:.infinity,maxHeight:.infinity).foregroundStyle(last ? palette.muted : palette.ink) }.disabled(last)
         }
         .fixedSize(horizontal:false,vertical:true)
         .secondaryAction().font(.subheadline.weight(.medium))
@@ -1132,6 +1137,8 @@ struct CaveatLine: View {
     static func sentence(_ fact:String)->String { fact.prefix(1).uppercased(with:.current)+fact.dropFirst() }
 }
 
+/// Why Nyx is about to ask iOS for something, before iOS asks: the reason, one button that goes on to the
+/// question, and the sheet's close button as the one way out, over the stars as every sheet is.
 struct PermissionExplainer: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -1144,25 +1151,23 @@ struct PermissionExplainer: View {
         NavigationStack {
             ScrollView {
                 CalmState(symbol:symbol,title:title,message:message).padding(.horizontal,NyxMetrics.pagePadding)
-                // At accessibility sizes the choices follow the reason down the page: pinned, they took
+                // At accessibility sizes the button follows the reason down the page: pinned, the way on took
                 // most of the screen and covered the reason (on an iPhone SE all but the title).
-                if typeSize.isAccessibilitySize { choices.padding(.bottom,24) }
-            }.defaultScrollAnchor(DebugScenario.isEnabled("bottom") ? .bottom : .top).background(Color.black)
+                if typeSize.isAccessibilitySize { choice.padding(.bottom,24) }
+            }.defaultScrollAnchor(DebugScenario.isEnabled("bottom") ? .bottom : .top).background(NightBackground(veil:0.5))
             // Otherwise the choice stays pinned under the message, so the sheet never shows only Close.
-            .safeAreaInset(edge:.bottom) { if !typeSize.isAccessibilitySize { choices.background(Color.black) } }
-            .toolbar { ToolbarItem(placement:.cancellationAction) { Button("Close") { dismiss() } } } }
-            // Three quarters, not half: on an iPhone SE half the screen held the pinned choice and only the
+            .safeAreaInset(edge:.bottom) { if !typeSize.isAccessibilitySize { choice.background { LinearGradient(stops:[.init(color:.clear,location:0),.init(color:.black.opacity(0.85),location:0.25)],startPoint:.top,endPoint:.bottom).ignoresSafeArea(edges:.bottom).accessibilityHidden(true) } } }
+            .toolbar { ToolbarItem(placement:.cancellationAction) { Button(role:.close) { dismiss() } } }.singleControlBar() }
+            // Three quarters, not half: on an iPhone SE half the screen held the pinned button and only the
             // title above it, so the reason was out of sight. The whole screen at accessibility sizes.
             .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.fraction(0.75),.large])
             // A form-sized card on iPad, never a page stretched across the window.
             .presentationSizing(.form)
     }
-    private var choices: some View {
-        VStack(spacing:14) {
-            // The label wraps rather than truncating ("Use my loca…" at AX5).
-            Button(action:proceed) { Text(action).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true) }.secondaryAction()
-            Button("Continue without it") { dismiss() }.frame(minHeight:44)
-        }.padding(.horizontal,NyxMetrics.pagePadding).padding(.vertical,12).frame(maxWidth:.infinity)
+    private var choice: some View {
+        // The label wraps rather than truncating ("Use my loca…" at AX5).
+        Button(action:proceed) { Text(action).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true) }.secondaryAction()
+            .padding(.horizontal,NyxMetrics.pagePadding).padding(.vertical,12).frame(maxWidth:.infinity)
     }
 }
 #Preview("Explainer") { PermissionExplainer(symbol:"location",title:"Find dark places near you",message:"Nyx compares distances on this iPhone. Your location is never sent to a service.",action:"Use my location") {}.preferredColorScheme(.dark) }

@@ -62,7 +62,7 @@ struct WhereToStayPanel: View {
     /// Why no campgrounds are here: switched off, a key the Park Service did not accept (which
     /// waiting will not mend, in the alerts line's terms: `MissingInput.refusal`), or not reached yet.
     private var unloaded: String {
-        guard model.npsEnabled else { return String(localized:"Park updates are off in Your privacy, so campgrounds are not loaded.") }
+        guard model.npsEnabled else { return String(localized:"Park alerts and programs are off in Your privacy, so campgrounds are not loaded.") }
         switch model.alertsRefusal {
         case .own: return String(localized:"The Park Service did not accept your key, so campgrounds could not be loaded.")
         case .shared: return String(localized:"This version of Nyx cannot load campgrounds.")
@@ -84,7 +84,7 @@ private struct CampgroundRow: View {
     let campground: Campground
     var body: some View {
         VStack(alignment:.leading,spacing:6) {
-            Text(campground.name).font(.system(.headline,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
+            Text(campground.name).font(.system(.title3,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
                 .accessibilityAddTraits(.isHeader)
             if let sites { Text(sites).font(.subheadline.monospacedDigit()).foregroundStyle(palette.ink.opacity(palette.nightVision ? 1 : 0.86)).fixedSize(horizontal:false,vertical:true) }
             if !campground.summary.isEmpty { Text(campground.summary).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }

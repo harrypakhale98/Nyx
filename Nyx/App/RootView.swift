@@ -37,7 +37,7 @@ struct RootView:View {
     @State private var promoHold=DebugScenario.number("-nyx-promo-hold") != nil
     /// The Tonight tab icon is today's real moon phase, drawn just after the first frame (the tab
     /// bar is still fading in) and again whenever Nyx returns.
-    @State private var moonIcon=Image(systemName:AppTab.tonight.symbol)
+    @State private var moonIcon=Self.icon(.tonight)
     /// The launch's own update of the saved parks has run: until then, becoming active (which
     /// also happens at launch) leaves it to that one rather than publishing twice.
     @State private var launchPublished=false
@@ -92,11 +92,11 @@ struct RootView:View {
                         }.modifier(TabChrome(tab:.tonight,tint:palette.ink))
                     } label:{ Label { Text(AppTab.tonight.title) } icon:{ moonIcon } }
                     // Parks becomes a list beside the park on a wide iPad; a stack in narrow windows and on iPhone.
-                    Tab(AppTab.parks.title,systemImage:AppTab.parks.symbol,value:.parks) { ParksTab().modifier(TabChrome(tab:.parks,tint:palette.ink)) }
-                    Tab(AppTab.plan.title,systemImage:AppTab.plan.symbol,value:.plan) { NavigationStack { PlanView().background(NavigationReader(holder:planNavigation).frame(width:0,height:0).accessibilityHidden(true)) }.modifier(TabChrome(tab:.plan,tint:palette.ink)) }
+                    Tab(value:AppTab.parks) { ParksTab().modifier(TabChrome(tab:.parks,tint:palette.ink)) } label:{ Self.label(.parks) }
+                    Tab(value:AppTab.plan) { NavigationStack { PlanView().background(NavigationReader(holder:planNavigation).frame(width:0,height:0).accessibilityHidden(true)) }.modifier(TabChrome(tab:.plan,tint:palette.ink)) } label:{ Self.label(.plan) }
                         // A park held over Plan's tab item or sidebar row opens Plan, whose screen takes the drop (its month).
                         .springLoadingBehavior(.enabled)
-                    Tab(AppTab.journal.title,systemImage:AppTab.journal.symbol,value:.journal) { NavigationStack { JournalView().background(NavigationReader(holder:journalNavigation).frame(width:0,height:0).accessibilityHidden(true)) }.modifier(TabChrome(tab:.journal,tint:palette.ink)) }
+                    Tab(value:AppTab.journal) { NavigationStack { JournalView().background(NavigationReader(holder:journalNavigation).frame(width:0,height:0).accessibilityHidden(true)) }.modifier(TabChrome(tab:.journal,tint:palette.ink)) } label:{ Self.label(.journal) }
                         // A night from Plan's month or a park held over the Journal's tab item or sidebar
                         // row opens the Journal, which takes the drop (`acceptsJournalDrop`). The tab item itself
                         // takes none: SwiftUI's tab drop destination did not fire on iPadOS 26 or 27.
@@ -518,11 +518,15 @@ struct RootView:View {
         else { commands.closeSettingsSheet() }
         #endif
     }
+    /// A tab's symbol in one colour, so the selected tab's takes the bar's amber with its title. Left to itself it
+    /// is drawn in the window's three styles (`foregroundStyle(_:_:_:)` below), which the bar's tint never reaches.
+    private static func icon(_ tab:AppTab)->Image { Image(systemName:tab.symbol).symbolRenderingMode(.monochrome) }
+    private static func label(_ tab:AppTab)->some View { Label { Text(tab.title) } icon:{ icon(tab) } }
     private static func currentMoonIcon()->Image {
         let moon=AstronomyEngine().moonPhase(at:.now)
         let renderer=ImageRenderer(content:MoonDisc(illumination:moon.illumination,waxing:moon.waxing,iconMode:true).frame(width:24,height:24))
         renderer.scale=3
-        return renderer.uiImage.map{Image(uiImage:$0).renderingMode(.template)} ?? Image(systemName:"moon")
+        return renderer.uiImage.map{Image(uiImage:$0).renderingMode(.template)} ?? Image(systemName:"moon").symbolRenderingMode(.monochrome)
     }
 }
 /// What a link, reminder or Spotlight asked the main window to open: the park, the night, and

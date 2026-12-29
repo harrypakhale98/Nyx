@@ -164,7 +164,7 @@ private struct NightPeekCard: View {
         VStack(alignment:alignment,spacing:2) {
             Text("\(night.score.value)").scoreNumeral(size:min(scoreSize,72),accent:palette.accent)
             // The band; what the score rests on is the line below, in full.
-            Text(night.score.band.label).font(.caption).foregroundStyle(palette.muted)
+            Text(night.score.band.label).bandWord(.footnote,ink:palette.muted)
         }
     }
 }
@@ -509,12 +509,13 @@ struct CalendarView: View {
                 } label:{
                     // The list is the accessibility-size layout: the count on a line of its own, no dot to break.
                     VStack(alignment:.leading,spacing:2) {
-                        Text("Past nights").font(.headline)
-                        Text("\(past.count) nights").font(.subheadline)
-                    }.foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+                        Text("Past nights")
+                        Text("\(past.count) nights").foregroundStyle(palette.muted)
+                    }.font(.subheadline).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
+                    .frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
                     .accessibilityElement(children:.combine)
                 }
-                .tint(palette.muted)
+                .tint(palette.ink)
             }
             let ahead=data.nights.filter { $0.id>=data.tonight }, captions=Self.listCaptions(ahead)
             ForEach(ahead) { night in
@@ -667,6 +668,7 @@ struct CalendarView: View {
                     Button { choose(night) } label:{ cell }.buttonStyle(.plain)
                         .hoverEffect(.highlight)
                         .accessibilityAddTraits(night.id==focusedNight ? .isSelected : [])
+                        .accessibilityHint(String(localized:"Opens the score breakdown."))
                         .accessibilityInputLabels(Self.spokenNames(night))
                         .modifier(ShowerAction(route:showerRoute(night)) { showerPage=$0 })
                         .contextMenu {
@@ -702,10 +704,10 @@ struct CalendarView: View {
                         Spacer(minLength:8)
                         if let first=past.first?.id, let last=past.last?.id { Text(Self.span(first,last,park:park)).monospacedDigit() }
                     }
-                    .font(.subheadline).foregroundStyle(palette.muted).frame(minHeight:44).contentShape(Rectangle())
+                    .font(.subheadline).foregroundStyle(palette.ink).frame(minHeight:44)
                     .accessibilityElement(children:.combine)
                 }
-                .tint(palette.muted)
+                .tint(palette.ink)
             }
             // Once the past weeks are open, theirs are the initials over one continuous month.
             if !(fold>0 && open) { LazyVGrid(columns:columns,spacing:6) { weekdays(park) } }
@@ -748,7 +750,7 @@ struct CalendarView: View {
     }
     @ViewBuilder private func showerItem(_ night:Night)->some View {
         if let route=showerRoute(night) { 
-            // The calendar's own mark for a shower: sparkles are Ask Nyx's.
+            // The calendar's own mark for a shower.
             Button { showerPage=route } label:{ Label { Text(route.title) } icon:{ SkyGlyph.menuMark(.meteors) } }
         }
     }
@@ -763,16 +765,16 @@ struct CalendarView: View {
     private func sheetActions(_ night:Night)->some View {
         ChosenNightActions(night:night) {
             // In the sheet, so its bar stays put on iOS 27 as a sheet's must (`SkyFullBleed`).
-            NavigationLink { ParkDetailView(park:night.park,initialDate:night.id).environment(\.parkInSheet,true) } label:{ Label("Open this night",systemImage:"arrow.up.right").frame(minHeight:30) }
+            NavigationLink { ParkDetailView(park:night.park,initialDate:night.id).environment(\.parkInSheet,true) } label:{ Label("Open this night",systemImage:"arrow.up.right") }
                 .secondaryAction()
                 .accessibilityHint("Opens that night at the park.")
         }
     }
-    /// "I'm going" in a night's menu, as `GoingButton` offers it on the night's page: kept, it reads "Not going".
+    /// "I'm going" in a night's menu, as `GoingButton` offers it on the night's page: a switch, whose check says the night is kept.
     @ViewBuilder private func goingItem(_ night:Night)->some View {
         if !FieldNight.isOver(night.sky,at:model.present) {
             let going=GoingNights.shared.going(park:night.park,night:night.id)
-            Button(going == nil ? "I'm going" : "Not going",systemImage:going == nil ? "checkmark.circle" : "checkmark.circle.fill") { toggleGoing(night,going) }
+            Toggle("I'm going",isOn:Binding(get:{ going != nil },set:{ _ in toggleGoing(night,going) }))
         }
     }
     /// `GoingButton`'s own steps: keep the night (or let it go), ask about reminders in context the
@@ -934,9 +936,9 @@ struct CalendarView: View {
                 }
             }.padding(.top,6).frame(maxWidth:.infinity,alignment:.leading)
         } label:{
-            Text("What the marks mean").font(.subheadline).foregroundStyle(palette.ink).frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
+            Text("What the marks mean").font(.subheadline).foregroundStyle(palette.ink).frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
         }
-        .tint(palette.muted)
+        .tint(palette.ink)
     }
     /// The chosen night beside the month: its breakdown, and the ways into that night (the park's
     /// page here or in a window of its own, and Calendar for nights still ahead).
@@ -1186,7 +1188,7 @@ private let previewClosure="Keys View Road closed at night for repairs through t
             let n=m.night(p)
             NavigationStack {
                 ScoreBreakdownView(night:n,isTonight:true,actions:AnyView(ChosenNightActions(night:n) {
-                    NavigationLink { EmptyView() } label:{ Label("Open this night",systemImage:"arrow.up.right").frame(minHeight:30) }.secondaryAction()
+                    NavigationLink { EmptyView() } label:{ Label("Open this night",systemImage:"arrow.up.right") }.secondaryAction()
                 }),closure:closure)
             }
         }

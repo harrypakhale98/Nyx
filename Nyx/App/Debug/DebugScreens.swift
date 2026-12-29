@@ -36,8 +36,8 @@ struct DebugScreen: View {
         case "places": StartingPointPicker(nearMe:nil) { _ in }
         case "privacy": PrivacyView()
         // Your privacy → Advanced on its own, both rows opened (`-nyx-nps-key-refused` for a refused key of one's own).
-        case "nps-key": Form { Section { NPSKeyField(); ForecastRequestsToday() } header:{ Eyebrow(text:"Advanced") }.openRows(palette) }
-            .readableForm().nightForm().navigationTitle("Your privacy").navigationBarTitleDisplayMode(.inline)
+        case "nps-key": Form { Section { NPSKeyField(); ForecastRequestsToday() } header:{ FormHeading("Advanced") }.openRows(palette) }
+            .nightForm().navigationTitle("Your privacy").navigationBarTitleDisplayMode(.inline)
         case "data": AboutDataView()
         // "The next six months" for the starting park (`-nyx-park` for another), for audits and captures.
         case "long-view": if let park=model.home { NavigationStack { LongViewPage(park:park) } }
@@ -80,7 +80,7 @@ struct DebugScreen: View {
         case "gauge": DebugGaugeSweep()
         case "river": if let park=model.home { let nights=DebugScenario.state=="empty" ? [] : model.nights(park,from:model.tonight(park),count:30); ScrollView { Panel { DebugRiverHost(nights:nights,start:model.tonight(park),outlooks:model.outlooks(nights),markers:model.markers(nights)) }.padding(24) }.background(NightBackground()).task { await model.refreshForecasts(watching:[park]) } }
         case "location-explainer": PermissionExplainer(symbol:"location",title:"Find dark places near you",message:"Nyx compares distances on this iPhone. Your location is never sent to a service.",action:"Use my location") {}
-        case "notification-explainer": PermissionExplainer(symbol:"bell",title:"A reminder before a very dark night",message:LocalizedStringKey(String("Local reminders use complete cloud forecasts. They are estimates, not confirmations of access.")),action:"Enable reminders") {}
+        case "notification-explainer": PermissionExplainer(symbol:"bell",title:"A reminder before a very dark night",message:LocalizedStringKey(String("Local reminders use complete cloud forecasts. They are estimates, not confirmations of access.")),action:"Turn on reminders") {}
         case "loader": ConstellationLoader().frame(maxWidth:.infinity,maxHeight:.infinity).background(NightBackground())
         case "field","field-compass": if let park=model.home { DebugField(park:park,model:model,compass:screen=="field-compass") }
         case "live-activity": if let park=model.home { FieldActivityReview(night:model.night(park)) }
@@ -273,7 +273,7 @@ private struct RaisedWindow: UIViewRepresentable {
     func updateUIView(_ view:Raiser,context:Context) {}
 }
 /// DEBUG captures: `-nyx-open-window deva` opens that park in a window of its own once the app is
-/// up, as "Open in New Window" would.
+/// up, as "Open in new window" would.
 private struct DebugOpenParkWindow: ViewModifier {
     @Environment(\.openWindow) private var openWindow
     @Environment(\.supportsMultipleWindows) private var multipleWindows

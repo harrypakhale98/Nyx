@@ -84,7 +84,7 @@ struct BestNightsView: View {
             CalmState(symbol:"moon.stars",title:"A little farther from here",message:"No parks or dark-sky places fall inside this radius. Widen it or choose a different starting point.")
         } else {
             // Gone at once when the answer lands: faded out beside the arriving rows it could be left behind.
-            ProgressView().frame(maxWidth:.infinity,minHeight:120).accessibilityLabel("Ranking the nights in reach").transition(.identity)
+            ConstellationLoader(caption:"Ranking the nights in reach").frame(maxWidth:.infinity,minHeight:320).transition(.identity)
         }
     }
     /// The hero is the first place; the list goes on from the second.
@@ -119,8 +119,7 @@ struct BestNightsView: View {
             if let note=UsualCloudsNote.plain(ranking.rows.map(\.best)) { Text(note) }
         }.font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
     }
-    /// The place and its night beside the score; at accessibility sizes the score goes underneath, as
-    /// the trip planner's stays do, so a long name keeps the width.
+    /// The place and its night, with the score trailing them (`RowScore`).
     /// `lowered`: this place scores higher than one above it, and its closure is why it stands here: said beside it.
     private func row(_ night:Night,closure:String?,lowered:Bool)->some View {
         let park=night.park
@@ -133,15 +132,8 @@ struct BestNightsView: View {
             if lowered { Text(BestNightsInReach.closureNote).font(.caption).foregroundStyle(palette.muted).multilineTextAlignment(.leading) }
             AccessNoteLabel(park:park,alignment:.leading)
         }.fixedSize(horizontal:false,vertical:true)
-        let score=HStack(alignment:.firstTextBaseline,spacing:6) {
-            Text("\(night.score.value)").scoreNumeral(.title,accent:palette.accent)
-            Text(night.score.band.label).font(.caption).foregroundStyle(palette.muted)
-        }
         return NavigationLink { ParkDetailView(park:park,initialDate:night.id).onAppear { ReviewPrompt.noteNightViewed(score:night.score.value) } } label:{
-            Group {
-                if typeSize.isAccessibilitySize { VStack(alignment:.leading,spacing:6) { words; score } }
-                else { HStack(alignment:.firstTextBaseline,spacing:12) { words; Spacer(minLength:8); score } }
-            }.padding(.vertical,12).frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
+            RowScoreLayout(score:RowScore(night)) { words }.padding(.vertical,12).frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
         }.buttonStyle(.plain)
         .accessibilityElement(children:.ignore)
         .accessibilityLabel(BestNightsInReach.spoken(night,closure:closure,lowered:lowered))

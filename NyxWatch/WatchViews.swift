@@ -125,12 +125,18 @@ private struct WatchRoutes: ViewModifier {
 private struct GoneNight: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.nyx) private var palette
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     var body: some View {
         Text("Nyx on iPhone no longer sends this place.").font(.footnote).foregroundStyle(palette.muted).multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true).padding()
-            // Long enough to read the line, then back.
+            // Long enough to read the line, then back; said aloud, with longer to hear it, under VoiceOver.
             .task {
-                try? await Task.sleep(for: .seconds(2))
+                if voiceOver {
+                    var line = AttributedString(String(localized: "Nyx on iPhone no longer sends this place."))
+                    line.accessibilitySpeechAnnouncementPriority = .high
+                    AccessibilityNotification.Announcement(line).post()
+                }
+                try? await Task.sleep(for: .seconds(voiceOver ? 6 : 2))
                 if !Task.isCancelled { dismiss() }
             }
     }
@@ -366,7 +372,7 @@ struct TonightFace: View {
                 }
                 // A later night's glance already names what its clouds rest on.
                 ForEach(cloudLines(shown, context: context, now: now, labelShown: looking && offset != 0), id: \.self) {
-                    Text($0).font(.caption2).foregroundStyle(palette.faint).multilineTextAlignment(.center).nonEssential()
+                    Text($0).font(.caption2).foregroundStyle(palette.muted).multilineTextAlignment(.center).nonEssential()
                 }
                 // Why no closure under the score may be known, in the iPhone's words (with a closure, under
                 // it); VoiceOver heard it with the short line under the score.
@@ -425,11 +431,11 @@ struct TonightFace: View {
             NextMoment(night: night, now: now, cloudsUnknown: night.basis == .usual, models: context?.modelRange(for: shown),
                        alertsNote: wraps || closure != nil || danger != nil ? nil : alertsNote, wraps: wraps).layoutPriority(1)
             if NightMilestone.next(after: now, in: night.sky) == nil, let note = WatchSky.forecastNote(night, context: context, short: true) {
-                Text(note).font(.caption2).foregroundStyle(palette.faint).lineLimit(lines).minimumScaleFactor(0.8)
+                Text(note).font(.caption2).foregroundStyle(palette.muted).lineLimit(lines).minimumScaleFactor(0.8)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: wraps).layoutPriority(1).nonEssential()
             }
         }
-        // Haze or smoke beside the score, as on the iPhone and Vision Pro (`Night.smokeCaveat`): the short
+        // Smoke or haze beside the score, as on the iPhone and Vision Pro (`Night.smokeCaveat`): the short
         // words where a line is all there is, the whole sentence for VoiceOver and at the large sizes.
         if let smoke = shown.smokeCaveat, let label = shown.smokeCaveatLabel {
             SmokeLine(text: wraps ? smoke : label, spoken: smoke, lines: wraps ? nil : 1).layoutPriority(1)
@@ -484,6 +490,8 @@ struct TonightFace: View {
                 @unknown default: break
                 }
             }
+            // The iPhone Moon's words for the same gesture (`MoonHero`), only where there is a night to move to.
+            .accessibilityHint(week.count > 1 ? String(localized: "Swipe up or down to move one night at a time.") : "")
     }
 }
 
@@ -525,7 +533,7 @@ struct AlertsNote: View {
     }
 }
 
-/// Haze or smoke thick enough to wash out the Milky Way, in ink with the iPhone's smoke mark.
+/// Smoke or haze thick enough to wash out the Milky Way, in ink with the iPhone's smoke mark.
 struct SmokeLine: View {
     @Environment(\.nyx) private var palette
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -929,11 +937,17 @@ struct WeekPage: View {
                     ForEach(nights) { night in
                         VStack(alignment: .leading, spacing: 0) {
                             // Clear of the scroll indicator at the trailing edge.
-                            HStack { Text(park.dayLabel(night.id)); Spacer(); Text(night.score.value, format: .number).foregroundStyle(palette.accent) }.padding(.trailing, 8)
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(park.dayLabel(night.id)).fontWeight(night.id == ringed?.id ? .bold : nil)
+                                Spacer()
+                                Text(night.score.value, format: .number).scoreNumeral(.body, accent: palette.accent)
+                            }.padding(.trailing, 8)
+                            // What the ring says in the row of dots, in words.
+                            if night.id == ringed?.id { Text("Best this week").font(.caption2) }
                             if shared == nil, let basis = night.standaloneBasisLabel { Text(basis).font(.caption2).foregroundStyle(palette.muted) }
                         }
                         .font(.footnote).fixedSize(horizontal: false, vertical: true)
-                        .accessibilityElement(children: .ignore).accessibilityLabel(label(night))
+                        .accessibilityElement(children: .ignore).accessibilityLabel(label(night, best: night.id == ringed?.id))
                     }
                 } else {
                     HStack(spacing: 0) { ForEach(nights) { night in column(night, best: night.id == ringed?.id, low: low, high: high) } }
@@ -963,6 +977,7 @@ struct WeekPage: View {
                     let kept = store.pinned == park.id
                     Button { store.pin(kept ? nil : park) } label: {
                         Label(kept ? "Follow iPhone again" : "Show on Tonight", systemImage: kept ? "pin.slash" : "pin")
+                            .multilineTextAlignment(.center).padding(.horizontal, 6)
                     }
                     .padding(.top, 4)
                 }
@@ -1055,11 +1070,11 @@ struct WeekPage: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label(night) + (best ? ". " + String(localized: "Best this week") : ""))
+        .accessibilityLabel(label(night, best: best))
     }
-    private func label(_ night: Night) -> String {
+    private func label(_ night: Night, best: Bool) -> String {
         let base = String(localized: "\(park.dayLabel(night.id)), \(night.score.value), \(night.score.band.label)")
-        return ([base]+[night.standaloneBasisLabel, night.smokeLabel].compactMap { $0 }).joined(separator: ", ")
+        return ([base]+[night.standaloneBasisLabel, night.smokeLabel].compactMap { $0 }).joined(separator: ", ") + (best ? ". " + String(localized: "Best this week") : "")
     }
 }
 
@@ -1171,7 +1186,7 @@ struct ParksList: View {
                 if !stacked { Spacer(minLength: 2) }
                 Text(store.palette.title).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
             }
-        } icon: { Image(systemName: "flashlight.on.circle") }
+        } icon: { Image(systemName: palette.nightVision ? "flashlight.on.circle" : "flashlight.off.circle") }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Night vision"))
         .accessibilityValue(Text(store.palette.title))
@@ -1231,7 +1246,7 @@ struct NightVisionPage: View {
                     .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
                 }
             // The option named in quotes, as the rows show it, so "At dusk is red" never reads as a slip.
-            } footer: { Text("“\(PaletteChoice.automatic.title)” is red from dusk to dawn at your iPhone's starting point. Night vision keeps your eyes adapted to the dark.",
+            } footer: { Text("\"\(PaletteChoice.automatic.title)\" is red from dusk to dawn at your iPhone's starting point. Night vision keeps your eyes adapted to the dark.",
                              comment: "Watch footer under the Night vision choices. The quoted word is the choice \"At dusk\"; use your language's quotation marks.") }
         }
         .nyxTitle(String(localized: "Night vision"))
@@ -1259,7 +1274,7 @@ struct ParkChooser: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Choose a place").font(.system(.title3, design: .serif))
+                    Text("Choose a place").font(.system(.title3, design: .serif)).accessibilityAddTraits(.isHeader)
                     Text("Nyx on iPhone sends your saved places and cloud forecasts. Until then, scores use each place's usual clouds.").font(.caption2).foregroundStyle(palette.muted)
                 }.listRowBackground(Color.clear)
                 // Nothing has come from the iPhone yet: ask for it here rather than wait.

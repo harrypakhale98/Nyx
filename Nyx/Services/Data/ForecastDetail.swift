@@ -202,7 +202,7 @@ nonisolated struct CloudLayers: Sendable, Equatable {
 }
 
 /// Aerosol optical depth at 550 nm, averaged over the dark window (CAMS global via Open-Meteo,
-/// CC BY 4.0). Bands: below 0.1 clean air; 0.1–0.25 light haze; 0.25–0.5 haze or smoke that
+/// CC BY 4.0). Bands: below 0.1 clean air; 0.1–0.25 light haze; 0.25–0.5 smoke or haze that
 /// washes out the Milky Way; 0.5 and above heavy smoke or haze that hides faint stars.
 nonisolated enum AirClarity: String, Sendable, Equatable {
     case clear, lightHaze, haze, heavy
@@ -215,7 +215,7 @@ nonisolated enum AirClarity: String, Sendable, Equatable {
         switch self {
         case .clear: String(localized:"Clear")
         case .lightHaze: String(localized:"Light haze")
-        case .haze: dusty ? String(localized:"Dust or haze") : String(localized:"Haze or smoke")
+        case .haze: dusty ? String(localized:"Dust or haze") : String(localized:"Smoke or haze")
         case .heavy: dusty ? String(localized:"Heavy dust or haze") : String(localized:"Heavy smoke or haze")
         }
     }
@@ -223,20 +223,20 @@ nonisolated enum AirClarity: String, Sendable, Equatable {
         switch self {
         case .clear: String(localized:"Clear air.")
         case .lightHaze: String(localized:"Light haze.")
-        case .haze: dusty ? String(localized:"Dust in the air: the Milky Way may look faint.") : String(localized:"Haze or smoke: the Milky Way may look faint.")
+        case .haze: dusty ? String(localized:"Dust in the air: the Milky Way may look faint.") : String(localized:"Smoke or haze: the Milky Way may look faint.")
         case .heavy: dusty ? String(localized:"Heavy dust in the air: faint stars hidden.") : String(localized:"Heavy smoke or haze: faint stars hidden.")
         }
     }
 }
 
 /// The smoke caveat beside a score, one rule for every device (iPhone, iPad, Apple Watch, Vision Pro):
-/// from the air the score itself counted, haze or smoke from 0.25 (`AirClarity.isCaveat`), whether or
+/// from the air the score itself counted, smoke or haze from 0.25 (`AirClarity.isCaveat`), whether or
 /// not it is what holds the score down. Smoke's words; dust is named only in the park's air details.
 nonisolated extension Night {
     var airClarity: AirClarity? { aerosol.map(AirClarity.band) }
-    /// "Haze or smoke: the Milky Way may look faint." or "Heavy smoke or haze: faint stars hidden."
+    /// "Smoke or haze: the Milky Way may look faint." or "Heavy smoke or haze: faint stars hidden."
     var smokeCaveat: String? { airClarity.flatMap { $0.isCaveat ? $0.sentence() : nil } }
-    /// "Haze or smoke" or "Heavy smoke or haze", where a line is short.
+    /// "Smoke or haze" or "Heavy smoke or haze", where a line is short.
     var smokeCaveatLabel: String? { airClarity.flatMap { $0.isCaveat ? $0.label() : nil } }
 }
 

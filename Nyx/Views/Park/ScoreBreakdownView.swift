@@ -57,7 +57,7 @@ struct ScoreBreakdownView: View {
             AccessLabels(lines:AccessLine.lines(night.park,closure:closure,danger:danger),prominence:.hero,centered:false,hangs:true,inkFont:.subheadline.weight(.medium))
             // The weakest link, said beside the number it sets, before the parts that add up to more.
             // In the readout's words (`ScoreReadout.limitLine`), by one rule on every surface.
-            if let limit=ScoreReadout.limitLine(night.score,tonight:isTonight) { figures(limit) }
+            if let limit=ScoreReadout.limitLine(night.score,tonight:isTonight) { plain(limit) }
             // With no true darkness the score counts the Moon by its phase alone (`ScoreEngine.score`).
             row("Moonlight",points:Double(shown.moon),of:40,fact:moonFact,detail:night.sky.darkHours>0 ? String(localized:"How bright the Moon is by phase and how high it stands, through true darkness. A low Moon counts for less than a high one.")
                 : String(localized:"With no true darkness, the Moon counts by how much of it is lit."))
@@ -68,7 +68,7 @@ struct ScoreBreakdownView: View {
             if let note=Self.basisNote(night) { Text(note).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             // What the score leaves out, said once and quietly: smoke switched off, or no smoke forecast reaching the night.
             if let smoke=model.smokeNote(night) { Text(smoke).font(.footnote).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
-            if let note=Self.darknessNote(night,tonight:isTonight) { figures(note) }
+            if let note=Self.darknessNote(night,tonight:isTonight) { plain(note) }
             if let event=model.events(night).item(park:night.park,sky:night.sky,isTonight:isTonight) {
                 // An eclipse or a shower peak is a reason to go, said beside the score, never in it.
                 HStack(alignment:.top,spacing:14) {
@@ -90,26 +90,10 @@ struct ScoreBreakdownView: View {
             }
         }
     }
-    /// A sentence about what holds the score down, in starlight with only its figures in amber: the
-    /// numbers are the score's, so they take its colour, and the words around them stay calm.
-    /// Through night vision both are the one red, which loses nothing: the words say it all.
-    private func figures(_ sentence:String)->some View {
-        Text(Self.figuresLit(sentence,accent:palette.accent)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
-    }
-    /// `sentence` with each run of digits coloured `accent`, as one attributed string so it wraps,
-    /// scales and reads to VoiceOver as the plain sentence does.
-    nonisolated static func figuresLit(_ sentence:String,accent:Color)->AttributedString {
-        var lit=AttributedString()
-        var rest=Substring(sentence)
-        while let first=rest.first {
-            let figure=first.isWholeNumber
-            let run=rest.prefix { $0.isWholeNumber==figure }
-            var part=AttributedString(run)
-            if figure { part.swiftUI.foregroundColor=accent }
-            lit+=part
-            rest=rest.dropFirst(run.count)
-        }
-        return lit
+    /// A sentence about what holds the score down, in plain starlight as the park page's readout sets it: a
+    /// reason, not a score.
+    private func plain(_ sentence:String)->some View {
+        Text(sentence).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
     }
     /// Whether the limit line above the parts already names the darkness cap.
     nonisolated private static func darknessSaid(_ night:Night,tonight:Bool)->Bool {
@@ -265,7 +249,15 @@ struct ScoreBreakdownView: View {
         .accessibilityElement(children:.combine)
     }
     @ViewBuilder private func amount(_ points:Double?,of maximum:Double)->some View {
-        if let points { Text("\(Int(points.rounded())) of \(Int(maximum.rounded()))").font(.system(.title3,design:.serif)).foregroundStyle(palette.accent) }
+        if let points {
+            // Drawn as the park page's readout draws it ("29/40") and spoken as it speaks it ("29 of 40").
+            HStack(alignment:.firstTextBaseline,spacing:2) {
+                Text("\(Int(points.rounded()))").font(.system(.title3,design:.serif)).foregroundStyle(palette.accent)
+                Text("/\(Int(maximum.rounded()))").font(.caption2.monospacedDigit()).foregroundStyle(palette.muted)
+            }
+            .accessibilityElement(children:.ignore)
+            .accessibilityLabel(Text("\(Int(points.rounded())) of \(Int(maximum.rounded()))"))
+        }
         else { Text("Unknown").font(.system(.title3,design:.serif)).foregroundStyle(palette.muted) }
     }
 }

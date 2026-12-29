@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// A park in a window of its own (iPad, and the iPad app on a Mac): "Open in New Window" from a
+/// A park in a window of its own (iPad, and the iPad app on a Mac): "Open in new window" from a
 /// park's row or page, or ⌘⇧N on the park in view. The system keeps the value with the window, so
 /// Joshua Tree beside Death Valley comes back after a relaunch. Only the park id and the night travel.
 nonisolated struct ParkWindow: Codable, Hashable, Sendable {
@@ -97,7 +97,7 @@ struct ParkWindowRoot: View {
         return candidate
     }
 }
-/// "Open in New Window", wherever the system offers more than one window, a second one can sit beside
+/// "Open in new window", wherever the system offers more than one window, a second one can sit beside
 /// this one and this is not already a park's own window (`SceneCommands.opensParkWindows`). Nothing on
 /// iPhone, nor on iPhone Duo's closed outer display.
 struct OpenParkWindowButton: View {
@@ -108,8 +108,8 @@ struct OpenParkWindowButton: View {
     var night: Date?=nil
     var body: some View {
         if SceneCommands.opensParkWindows(multipleWindows:multipleWindows,commands) {
-            Button("Open in New Window",systemImage:"macwindow.badge.plus") { openWindow(value:ParkWindow(parkID:park.id,night:night)) }
-                .accessibilityInputLabels([Text("Open in New Window"),Text("New window")])
+            Button("Open in new window",systemImage:"macwindow.badge.plus") { openWindow(value:ParkWindow(parkID:park.id,night:night)) }
+                .accessibilityInputLabels([Text("Open in new window"),Text("New window")])
         }
     }
 }

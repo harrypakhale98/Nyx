@@ -77,9 +77,9 @@ struct SiteVsAppTests {
     }
 
     /// Every shower row on every park page: the Moon lit at 10 PM park time on the named night, as the
-    /// app counts it (`AstronomyEngine.moonPhase(night:park:)`), within 1 point; "near new Moon" is 2% or less.
+    /// app counts it (`AstronomyEngine.moonPhase(night:park:)`), within 1 point; "near new moon" is 2% or less.
     @Test func showerRowsCarryTheAppsMoon() throws {
-        let item = try Regex(#"\(night of ([A-Z][a-z]+) (\d{1,2}), (?:Moon about (\d{1,3})% lit|near new Moon)\)"#)
+        let item = try Regex(#"\(night of ([A-Z][a-z]+) (\d{1,2}), (?:Moon about (\d{1,3})% lit|near new moon)\)"#)
         let engine = AstronomyEngine()
         var checked = 0, nearNew = 0
         for (park, html) in try Self.pages() {
@@ -90,13 +90,13 @@ struct SiteVsAppTests {
                 if let lit = match.output[3].substring.flatMap({ Int($0) }) {
                     #expect(abs(lit - app) <= 1, "\(park.id) night of \(month)/\(date): page \(lit)%, app \(app)%")
                 } else {
-                    #expect(app <= 3, "\(park.id) night of \(month)/\(date): page near new Moon, app \(app)%")
+                    #expect(app <= 3, "\(park.id) night of \(month)/\(date): page near new moon, app \(app)%")
                     nearNew += 1
                 }
                 checked += 1
             }
         }
-        #expect(checked >= 63 && nearNew >= 1, "checked \(checked) rows, \(nearNew) near new Moon")
+        #expect(checked >= 63 && nearNew >= 1, "checked \(checked) rows, \(nearNew) near new moon")
     }
 
     /// Each park page's new moons, in park time: the same park-local day as the app's
@@ -107,13 +107,13 @@ struct SiteVsAppTests {
         let start = try #require(Calendar(identifier: .gregorian).date(from: DateComponents(timeZone: .gmt, year: Self.year - 1, month: 12, day: 20)))
         var app: [Date] = [], from = start
         while app.count < 15 { let next = MoonWeek.newMoon(after: from); app.append(next); from = next.addingTimeInterval(86_400) }
-        let line = try Regex(#"<li>([A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2} at \d{1,2}:\d{2} [ap]m)</li>"#)
+        let line = try Regex(#"<li>([A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2} at \d{1,2}:\d{2} [AP]M)</li>"#)
         var checked = 0
         for (park, html) in try Self.pages() where ["jotr", "dena", "npsa", "acad", "hale"].contains(park.id) {
             let section = try #require(html.range(of: "New moons in \(Self.year), in park time").map { String(html[$0.upperBound...].prefix(2_000)) }, "\(park.id)")
             let formatter = DateFormatter()
             formatter.locale = Locale(identifier: "en_US_POSIX"); formatter.timeZone = park.timeZone
-            formatter.amSymbol = "am"; formatter.pmSymbol = "pm"
+            formatter.amSymbol = "AM"; formatter.pmSymbol = "PM"
             formatter.dateFormat = "EEEE, MMMM d 'at' h:mm a yyyy"
             let listed = section.matches(of: line).compactMap { $0.output[1].substring.flatMap { formatter.date(from: "\($0) \(Self.year)") } }
             #expect(listed.count >= 12, "\(park.id): read \(listed.count) new moons")

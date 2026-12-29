@@ -40,18 +40,18 @@ struct JournalView: View {
                 if model.journalUnavailable { JournalUnavailableBanner(needsSpace:model.journalNeedsSpace) }
                 // One way into the year: at the top in recap season (December, early January), else under the constellation.
                 let season=recapSeasonYear(nights) != nil
-                if season { recapCard() }
+                if season { recapCard(rule:false) }
                 if wide && !entries.isEmpty {
                     // The two columns meet at iPhone Duo's fold on its inner display, half open or flat.
                     FoldColumns(narrow:.trailing,narrowMax:min(440,(width*0.4).rounded()),spacing:NyxMetrics.columnGap) {
-                        YourSkyPanel(nights:nights) { id in opened=entries.first { $0.id==id } }.frame(maxWidth:.infinity)
+                        YourSkyPanel(nights:nights,rule:season) { id in opened=entries.first { $0.id==id } }.frame(maxWidth:.infinity)
                         VStack(alignment:.leading,spacing:24) { if !season && !nights.isEmpty { recapCard(rule:false) }; entryList }.frame(maxWidth:.infinity,alignment:.leading)
                     }
                 } else if wide {
                     // No nights yet: the constellation alone, centred, with its promise and the button inside.
                     YourSkyPanel(nights:nights,record:recordAction) { _ in }.frame(maxWidth:760).frame(maxWidth:.infinity)
                 } else {
-                    YourSkyPanel(nights:nights,record:recordAction) { id in opened=entries.first { $0.id==id } }
+                    YourSkyPanel(nights:nights,rule:season,record:recordAction) { id in opened=entries.first { $0.id==id } }
                     if !season && !nights.isEmpty { recapCard() }
                     entryList
                 }
@@ -87,7 +87,7 @@ struct JournalView: View {
             // here to start an entry for it (never into a journal that could not open).
             .acceptsJournalDrop("Record a night at this park",systemImage:"book.closed") { drop in record(drop) }
             .confirmationDialog("Delete this night?",isPresented:Binding(get:{deleting != nil},set:{if !$0 { deleting=nil }}),titleVisibility:.visible) { Button("Delete entry",role:.destructive) { if let deleting { context.delete(deleting);do { try context.save() } catch { context.rollback();saveError=true } };deleting=nil } } message:{ Text("The notes and photos are removed from this iPhone.") }
-            .alert("Unable to delete",isPresented:$saveError) { Button("OK",role:.cancel) {} } message:{ Text("The entry is still here. Try again when space is available.") }
+            .alert("Could not delete",isPresented:$saveError) { Button("OK",role:.cancel) {} } message:{ Text("The entry is still here. Try again when space is available.") }
             // The package gathered on disk is cleared once the exporter has copied it, or was cancelled.
             .fileExporter(isPresented:Binding(get:{ exporting != nil },set:{ if !$0 { exporting=nil } }),document:exporting,contentTypes:[.nyxJournal],
                           defaultFilename:String(localized:"Nyx Journal \(Date.now.formatted(Date.ISO8601FormatStyle(timeZone:.current).year().month().day()))")) { result in
@@ -199,7 +199,7 @@ struct JournalView: View {
     @ViewBuilder private var entryList: some View {
         // An empty journal's button sits inside the constellation, under its promise (`YourSkyPanel`).
         if !entries.isEmpty {
-            LazyVStack(spacing:24) { ForEach(entries) { entry in NavigationLink { JournalDetailView(entry:entry) } label:{ JournalCard(face:JournalCard.Face(entry)) }.buttonStyle(.plain).hoverEffect(.lift).contextMenu { Button("Delete entry",role:.destructive) { deleting=entry } }
+            LazyVStack(spacing:24) { ForEach(entries) { entry in NavigationLink { JournalDetailView(entry:entry) } label:{ JournalCard(face:JournalCard.Face(entry)) }.buttonStyle(.plain).hoverEffect(.lift).contextMenu { Button("Delete entry",systemImage:"trash",role:.destructive) { deleting=entry } }
                 .transition(reduceMotion ? AnyTransition.opacity : .opacity.combined(with:.scale(scale:0.96))) }
             }
             // A night recorded or deleted settles into the list instead of jumping it (at once under Reduce Motion).
@@ -227,20 +227,19 @@ struct JournalView: View {
     private func recapSeasonYear(_ nights:[LoggedNight])->Int? {
         JournalYear.recapSeason(model.today,zone:.current,nights:nights)
     }
-    /// `rule` off where it opens a column, level with the other column's first section.
+    /// `rule` off where it opens the page, or a column, level with the other column's first section.
     private func recapCard(rule:Bool=true)->some View {
         Button { recap=true } label:{
             Panel(rule:rule) { HStack(spacing:14) {
-                // A label, as the skies count above it is, so the two rows' icons and words line up.
-                Label { VStack(alignment:.leading,spacing:4) {
+                VStack(alignment:.leading,spacing:4) {
                     Text("Your year under the stars").font(.system(.title3,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
                     // Written on this iPhone when the system model is available; Nyx's own words otherwise.
                     Text(OnDeviceGuide.speaksYourLanguage ? "Nights out, your darkest sky, the moons you met, and a few words on the season, written on this iPhone." : "Nights out, your darkest sky, and the moons you met.").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
-                } } icon:{ Image(systemName:"sparkles").foregroundStyle(palette.ink).accessibilityHidden(true) }
+                }.multilineTextAlignment(.leading)
                 Spacer(minLength:0)
                 Image(systemName:"chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(palette.muted).accessibilityHidden(true)
             } }
-        }.buttonStyle(.plain).accessibilityElement(children:.combine).accessibilityAddTraits(.isButton)
+        }.buttonStyle(.plain).hoverEffect(.highlight).accessibilityElement(children:.combine).accessibilityAddTraits(.isButton)
     }
 }
 /// A stock spinner on a solid panel while the journal is exported or imported; solid, not glass,
@@ -654,7 +653,7 @@ private struct JournalEditorForm:View {
                 .padding(.horizontal,8).padding(.vertical,4)
                 .nyxCard(radius:NyxMetrics.chipRadius,fill:palette.panel.opacity(0.5))
                 .focused($writingNotes).id(Self.notesID).accessibilityLabel("Observation notes")
-        } header:{ Text("Notes") }.openRows(palette)
+        } header:{ FormHeading("Notes") }.openRows(palette)
     }
     /// Nyx leaves the screen with a new night half written: its words are kept (`JournalEditorModel.keep`).
     /// Words taken back out leave nothing kept, so a deleted line never returns with the next new night.
@@ -687,12 +686,12 @@ private struct JournalEditorForm:View {
             if editor.restored {
                 Section { Text("The night you were writing is back, without its photos.").font(.footnote).foregroundStyle(palette.muted) }.openRows(palette)
             }
-            Section("The night") {
+            Section {
                 datePicker
                 ParkMenuRow(parkID:$editor.parkID)
                 bortleStepper
                 Text("Your estimate on the Bortle scale of sky brightness: 1 is the darkest sky, 9 an inner-city sky.").font(.caption).foregroundStyle(palette.muted)
-            }.openRows(palette)
+            } header:{ FormHeading("The night") }.openRows(palette)
             // On an iPhone in landscape the keyboard leaves about a hundred points: while the notes are
             // being written they are short enough to sit whole above it and scroll within themselves, so
             // the line being written stays in sight (at 160 points it went behind the keyboard by the
@@ -710,11 +709,11 @@ private struct JournalEditorForm:View {
                 }
                 if editor.loadingPhotos { ProgressView("Adding photo") }
                 PhotosPicker(selection:$picker,maxSelectionCount:max(0,PhotoScaling.perEntry-editor.photos.count),matching:.images) { Label("Choose photos",systemImage:"photo") }.disabled(editor.photos.count>=PhotoScaling.perEntry || editor.loadingPhotos)
-            } header:{ Text("Photos") } footer:{ Text("Choose up to four photos. Nyx sees only the photos you select. They stay on this iPhone. A short description lets VoiceOver say what each one shows.").foregroundStyle(palette.muted) }
+            } header:{ FormHeading("Photos") } footer:{ Text("Choose up to four photos. Nyx sees only the photos you select. They stay on this iPhone. A short description lets VoiceOver say what each one shows.").foregroundStyle(palette.muted).openFooter() }
             .openRows(palette)
         }
         // The editor's controls in starlight and a neutral grey, never amber: amber is the score and light.
-        .tint(palette.ink).nightForm().readableForm().defaultScrollAnchor(DebugScenario.isEnabled("bottom") ? .bottom : .top)
+        .tint(palette.ink).nightForm().defaultScrollAnchor(DebugScenario.isEnabled("bottom") ? .bottom : .top)
         // The notes take Return as a new line, so a drag down the form is how the keyboard goes away.
         .scrollDismissesKeyboard(.interactively)
         // In landscape, once the keyboard is up, the form shows the notes from their top edge rather than
@@ -907,7 +906,7 @@ struct JournalDetailView:View {
                     do { try context.save(); dismiss() } catch { context.rollback(); removed=nil; deleteFailed=true }
                 }
             } message:{ Text("The notes and photos are removed from this iPhone.") }
-            .alert("Unable to delete",isPresented:$deleteFailed) { Button("OK",role:.cancel) {} } message:{ Text("The entry is still here. Try again when space is available.") }.sheet(isPresented:$editing) { NavigationStack { JournalEditorView(existing:entry) }.nyxPresentation() }
+            .alert("Could not delete",isPresented:$deleteFailed) { Button("OK",role:.cancel) {} } message:{ Text("The entry is still here. Try again when space is available.") }.sheet(isPresented:$editing) { NavigationStack { JournalEditorView(existing:entry) }.nyxPresentation() }
             .onChange(of:removed == nil ? "\(entry.parkID)|\(entry.date.timeIntervalSince1970)" : "") { if removed == nil { shown=(entry.parkID,entry.date) } }
             // Deleted elsewhere: the page and any edit under way close without reading the model again.
             .onReceive(NotificationCenter.default.publisher(for:ModelContext.didSave).receive(on:DispatchQueue.main)) { note in

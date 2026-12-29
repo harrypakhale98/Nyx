@@ -63,7 +63,7 @@ struct VisionSmokeAlertsTests {
         let iPhone = NightPlanner.night(park: jotr, sky: sky, forecast: clear, detail: ForecastDetail(models: HourlySeries(updated: now, times: times, values: spread), layers: layers, air: air), now: now)
         #expect(vision.score.value == iPhone.score.value && vision.score.limit == iPhone.score.limit && vision.basis == iPhone.basis && vision.aerosol == iPhone.aerosol)
         #expect(vision.score.isSmokeLimited && vision.score.value <= 59)
-        #expect(vision.bandWithBasis == iPhone.bandWithBasis && vision.bandWithBasis.hasSuffix(String(localized: "haze or smoke")))
+        #expect(vision.bandWithBasis == iPhone.bandWithBasis && vision.bandWithBasis.hasSuffix(String(localized: "smoke or haze")))
         #expect(vision.smokeSentence(tonight: true) == iPhone.smokeSentence(tonight: true))
         // Without the smoke the same night scores higher: the headset no longer shows a clean sky.
         let unsmoked = NightPlanner.night(park: jotr, sky: sky, forecast: clear, detail: ForecastDetail.vision(layers: nil, air: nil), now: now)
@@ -89,7 +89,7 @@ struct VisionSmokeAlertsTests {
         #expect(inputs.spoken(arch, night: nil).isEmpty)
         // No second line under a closure; where none stands, the iPhone's park-page line.
         #expect(inputs.accessNote(jotr) == nil)
-        #expect(inputs.accessNote(arch) == String(localized: "No alerts in the last park update. Confirm access before travel."))
+        #expect(inputs.accessNote(arch) == String(localized: "No alerts in the last park update. Confirm access before you go."))
         #expect(inputs.listNote([jotr, arch]) == nil)
         // Siri on either device: the closure first.
         let body = "Joshua Tree: 59 out of 100, Fair."

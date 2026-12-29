@@ -40,13 +40,13 @@ struct LongViewPage: View {
                             row(weekend)
                         }
                     } else {
-                        ProgressView().frame(maxWidth:.infinity,minHeight:120).accessibilityLabel("Working out the weekends")
+                        ConstellationLoader(caption:"Working out the weekends").frame(maxWidth:.infinity,minHeight:320).transition(.identity)
                     }
                 } }
                 if let weekends, !weekends.isEmpty {
                     let nights=weekends.flatMap { [$0.firstNight,$0.secondNight] }
                     Button { if CalendarWriter.undecided { explaining=true } else { addAll(nights) } } label:{
-                        Label("Add all to Calendar",systemImage:"calendar.badge.plus").font(.subheadline).frame(minHeight:44)
+                        Label("Add all to Calendar",systemImage:"calendar.badge.plus").font(.subheadline)
                     }
                     .secondaryAction().disabled(adding)
                     .accessibilityHint("Adds these nights to your calendar. Nyx can add events only; it never sees your calendar.")
@@ -57,7 +57,7 @@ struct LongViewPage: View {
                               preview:SharePreview(String(localized:"Dark weekends at \(park.shortName)"),image:Image(systemName:"calendar"))) {
                         Text("Share as a calendar file").font(.footnote).frame(minHeight:44,alignment:.leading)
                     }
-                    .foregroundStyle(palette.ink)
+                    .buttonStyle(.nyxAction).foregroundStyle(palette.ink)
                     .accessibilityHint("Shares an .ics file with these nights, for another calendar app or another person.")
                     .sheet(isPresented:$explaining) {
                         PermissionExplainer(symbol:"calendar.badge.plus",title:"Add these nights to your calendar",
@@ -128,7 +128,7 @@ struct LongViewPage: View {
                 else { HStack(alignment:.firstTextBaseline,spacing:12) { words; Spacer(minLength:8); scores } }
             }.padding(.vertical,12).frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).hoverEffect(.highlight)
         .accessibilityElement(children:.ignore)
         .accessibilityLabel(DarkWeekends.spoken(weekend))
         .accessibilityHint("Opens the darker night at the park.")
@@ -157,7 +157,7 @@ struct LongViewLink: View {
             }
             .frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).hoverEffect(.highlight)
     }
 }
 

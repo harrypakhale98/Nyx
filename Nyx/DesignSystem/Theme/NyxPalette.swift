@@ -10,8 +10,8 @@ nonisolated struct NyxPalette: Equatable, Sendable {
     let highContrast: Bool
     /// The person chose the brighter red (Settings › In the dark, or field mode's options).
     var brighterRed=false
-    /// Bold Text is on (`legibilityWeight == .bold`). Defaults to off so the widget, watch and
-    /// preview call sites keep building unchanged.
+    /// Bold Text is on (`legibilityWeight == .bold`). Every window and `NightLook` passes it;
+    /// off by default, for previews.
     var boldText=false
     /// How heavy drawn outlines and hairlines are: the honesty marks' rings, the week strip's and
     /// the calendar's outlines, the river's and the sky arc's hairlines, the gauge's track and ticks.

@@ -145,30 +145,30 @@ struct DarknessSnippetView:View {
     /// The park's danger alert, where no closure stands.
     var danger:String?=nil
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.legibilityWeight) private var legibility
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// The score at accessibility sizes, as the best-night card's: it follows Dynamic Type, held to what the card can carry.
+    @ScaledMetric(relativeTo:.largeTitle) private var numeral=56.0
     /// The app's night look, so a night-vision evening is not lit up by a white card.
-    private var palette:NyxPalette { NightLook(contrast:contrast).palette }
+    private var palette:NyxPalette { NightLook(contrast:contrast,legibility:legibility).palette }
+    /// How much the card holds within `SnippetHeight.limit`: the Moon's line gives way first, then the space between lines.
+    private enum Detail { case full, brief, tight }
     var body:some View {
-        HStack(alignment:.center,spacing:18) {
-            StaticScoreDial(score:night.score.value,hasForecast:night.score.hasForecast,palette:palette).frame(width:118,height:118)
-            VStack(alignment:.leading,spacing:6) {
-                Text("Tonight").textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.medium)).tracking(Lettering.spaced ? 1.4 : 0).foregroundStyle(palette.muted)
-                Text(night.park.shortName).font(.system(.title3,design:.serif)).fixedSize(horizontal:false,vertical:true)
-                Text(night.score.band.label).bandWord(.headline,ink:palette.ink)
-                // The one line that must never be lost: beside the score, as on the park's page.
-                SnippetAccessLines(lines:AccessLine.lines(night.park,closure:closure,danger:danger),font:.caption)
-                HStack(spacing:8) {
-                    MoonDisc(illumination:night.sky.moon.illumination,waxing:night.sky.moon.waxing,southern:night.park.latitude<0)
-                        .frame(width:22,height:22).accessibilityIgnoresInvertColors()
-                    Text("\(night.sky.moon.name), \(night.sky.moon.litText)").font(.caption).foregroundStyle(palette.muted)
-                }
-                Text(night.standaloneBasisLabel ?? String(localized:"Cloud forecast included")).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
-                // A place the Park Service does not run: Nyx cannot see its closures, and says so.
-                if let unknown=ClosureLine.unknown(night.park) { Text(unknown).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+        SnippetHeight {
+            // As the best-night card: only where even the least is too tall does the text itself step down,
+            // whole rather than cut off; Siri says it all.
+            ViewThatFits(in:.vertical) {
+                card(.full); card(.brief)
+                card(.tight)
+                card(.tight).dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                card(.tight).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                card(.tight).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                card(.tight).dynamicTypeSize(...DynamicTypeSize.large)
             }
-            Spacer(minLength:0)
+            .frame(maxWidth:.infinity,alignment:.leading)
+            .foregroundStyle(palette.ink)
+            .padding(18)
         }
-        .foregroundStyle(palette.ink)
-        .padding(18)
         .background(palette.snippetBackground,in:RoundedRectangle(cornerRadius:NyxMetrics.controlRadius))
         .environment(\.nyx,palette)
         .modifier(NightVisionFilter(enabled:palette.nightVision,red:palette.red))
@@ -176,9 +176,59 @@ struct DarknessSnippetView:View {
         .accessibilityElement(children:.ignore)
         .accessibilityLabel(Self.spoken(night,closure:closure,danger:danger))
     }
-    /// What VoiceOver reads for the card: the closure first, as the dialog says it.
+    /// The dial beside the words; at accessibility sizes the words take the whole width, the numeral under them.
+    @ViewBuilder private func card(_ detail:Detail)->some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment:.leading,spacing:detail == .tight ? 8 : 10) {
+                heading
+                access
+                VStack(alignment:.leading,spacing:2) {
+                    Text("\(night.score.value)").scoreNumeral(size:detail == .tight ? 40 : min(numeral,76),accent:palette.accent)
+                    band
+                }
+                facts(detail)
+            }
+        } else {
+            HStack(alignment:.center,spacing:18) {
+                StaticScoreDial(score:night.score.value,hasForecast:night.score.hasForecast,palette:palette).frame(width:118,height:118)
+                VStack(alignment:.leading,spacing:6) { heading; band; access; facts(detail) }
+                Spacer(minLength:0)
+            }
+        }
+    }
+    @ViewBuilder private var heading:some View {
+        Text("Tonight").textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.medium)).tracking(Lettering.spaced ? 1.4 : 0).foregroundStyle(palette.muted)
+        Text(night.park.shortName).font(.system(.title3,design:.serif)).fixedSize(horizontal:false,vertical:true)
+    }
+    private var band:some View { Text(night.score.band.label).bandWord(.headline,ink:palette.ink) }
+    /// The one line that must never be lost: beside the score, as on the park's page.
+    private var access:some View { SnippetAccessLines(lines:AccessLine.lines(night.park,closure:closure,danger:danger),font:.caption) }
+    @ViewBuilder private func facts(_ detail:Detail)->some View {
+        if detail == .full {
+            HStack(spacing:8) {
+                MoonDisc(illumination:night.sky.moon.illumination,waxing:night.sky.moon.waxing,southern:night.park.latitude<0)
+                    .frame(width:22,height:22).accessibilityIgnoresInvertColors()
+                Text("\(night.sky.moon.name), \(night.sky.moon.litText)").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+            }
+        }
+        Text(night.standaloneBasisLabel ?? String(localized:"Cloud forecast included")).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+        SnippetReachLine(park:night.park).font(.caption).foregroundStyle(palette.ink)
+        // A place the Park Service does not run: Nyx cannot see its closures, and says so.
+        if let unknown=ClosureLine.unknown(night.park) { Text(unknown).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+    }
+    /// What VoiceOver reads for the card: the closure first, as the dialog says it, and that the park takes a boat
+    /// or plane, as the card shows it.
     static func spoken(_ night:Night,closure:String?,danger:String?=nil)->String {
-        ClosureLine.around(night.spokenSummary(.snippet),park:night.park,closure:closure,danger:danger)
+        ClosureLine.around(Sentences.join([night.spokenSummary(.snippet),SnippetReachLine.words(night.park).map(Sentences.end) ?? ""]),park:night.park,closure:closure,danger:danger)
+    }
+}
+/// On Siri's cards, that a park's night sky takes a boat or plane, in the words of its row in Parks; Siri says how
+/// it is reached in full. Nothing for a park one can drive to.
+struct SnippetReachLine:View {
+    let park:Park
+    static func words(_ park:Park)->String? { park.boatOrPlaneNote == nil ? nil : String(localized:"Night sky by boat or plane") }
+    var body:some View {
+        if let words=Self.words(park) { Label(words,systemImage:"ferry").fixedSize(horizontal:false,vertical:true) }
     }
 }
 /// The lines about getting in on Siri's cards, in the order every device keeps (`AccessLine.lines`): only a
@@ -200,11 +250,13 @@ struct StaticScoreDial:View {
     let score:Int
     var hasForecast=true
     let palette:NyxPalette
+    private var width:CGFloat { 7*palette.stroke }
     var body:some View {
         ZStack {
-            // The dial's track without a fill, as in the app: the score is the numeral's alone.
+            // The dial's track without a fill, in the app's line colour: the score is the numeral's alone. Round caps
+            // reach half a width past each dash, so the gaps carry the width too: without it they closed.
             Circle().trim(from:0.125,to:0.875).rotation(.degrees(90))
-                .stroke(palette.ink.opacity(0.18),style:StrokeStyle(lineWidth:7,lineCap:.round,dash:hasForecast ? [] : [6,5]))
+                .stroke(palette.line,style:StrokeStyle(lineWidth:width,lineCap:.round,dash:hasForecast ? [] : [6,5+width]))
             VStack(spacing:0) {
                 Text("\(score)").scoreNumeral(size:44,accent:palette.accent)
                 Text("of 100").font(.caption2).foregroundStyle(palette.muted)
@@ -218,6 +270,15 @@ struct StaticScoreDial:View {
     let model=PlanModel()
     if let park=model.home { DarknessSnippetView(night:model.night(park)).padding() }
 }
+/// Dry Tortugas, whose night sky takes a boat or a plane, with a danger alert where asked.
+@MainActor @ViewBuilder private func previewDarkness(danger:String?=nil)->some View {
+    if let park=try? ParkData.load().first(where:{ $0.id=="drto" }) {
+        DarknessSnippetView(night:DarknessAnswer(park:park,forecast:nil,detail:nil,now:.now).night,danger:danger).padding()
+    }
+}
+#Preview("Darkness snippet, by boat or plane") { previewDarkness() }
+#Preview("Darkness snippet, by boat or plane, AX5") { previewDarkness(danger:"Extreme Heat Warning").dynamicTypeSize(.accessibility5) }
+#Preview("Darkness snippet, Bold Text") { previewDarkness().environment(\.legibilityWeight,.bold) }
 /// All ten App Shortcuts an app may offer: an eleventh fails the build, so a new one replaces one of these. Every
 /// phrase names Nyx; parks come from `ParkQuery.suggestedEntities` and showers from `ShowerQuery`'s, refreshed by `updateAppShortcutParameters()` at launch and when saved parks change.
 struct NyxShortcuts:AppShortcutsProvider {

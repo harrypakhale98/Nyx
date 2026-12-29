@@ -109,7 +109,7 @@ struct NightDetail: View {
             ForEach(AccessLine.lines(park, closure: inputs.closure(park), danger: inputs.danger(park)), id: \.self) { line in
                 VisionCaution(line: line).font(.headline)
             }
-            // Haze or smoke thick enough to wash out the Milky Way, in ink beside the score, by
+            // Smoke or haze thick enough to wash out the Milky Way, in ink beside the score, by
             // the iPhone's rule and words (`Night.smokeCaveat`), whether or not it holds the score down.
             if let smoke = plan.night.smokeCaveat {
                 Label(smoke, systemImage: "smoke").font(.callout).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
@@ -128,7 +128,8 @@ struct NightDetail: View {
             }
             GettingThere(park: park)
         }
-        .frame(maxWidth: 380, alignment: .leading)
+        // A column beside the Moon; at accessibility sizes the Moon stands below, and the words take the full width.
+        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 380, alignment: .leading)
         // Another night or park is there at once, words and numeral with its Moon: each fading on its own, one
         // night's date and score could stand beside another's Moon while the list was being sorted.
         .animation(nil, value: "\(park.id) \(plan.night.id.timeIntervalSince1970)")
@@ -153,8 +154,12 @@ struct NightDetail: View {
                         .accessibilityHidden(true)
                 }
                 .shadow(color: palette.ink.opacity(0.12*plan.moon.illumination), radius: 30)
-            Text(plan.sky.moon.name).font(.system(.headline, design: .serif))
-            Text(plan.sky.moon.litText).font(.subheadline).foregroundStyle(palette.muted)
+            // For the eye: VoiceOver hears both in the Moon's own label above, as on the iPhone (`MoonHero`).
+            Group {
+                Text(plan.sky.moon.name).font(.system(.headline, design: .serif))
+                Text(plan.sky.moon.litText).font(.subheadline).foregroundStyle(palette.muted)
+            }
+            .accessibilityHidden(true)
             if !MoonFeatures.shared.features.isEmpty {
                 Button { withAnimation(NyxMotion.spring(reduced: reduceMotion)) { names.toggle() } } label: { Label(names ? "Hide names" : "Show names", systemImage: names ? "tag.slash" : "tag") }
                     .quietAtNight(palette)
@@ -215,10 +220,10 @@ struct NightDetail: View {
             let layout = plan.whatsUp.layout
             ForEach(layout.first + plan.whatsUp.planets + layout.after) { item in
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    WordsRow(spacing: 10) {
                         Text(item.title).font(.system(.title3, design: .serif))
                         if let note = item.note { Text(note).font(.subheadline).foregroundStyle(palette.muted) }
-                        Spacer(minLength: 8)
+                        if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
                         // A planet's sentence below gives its times: no figure beside the name, as on the iPhone.
                         if item.kind != .planet, let value = item.value { Text(value).font(.headline).monospacedDigit().foregroundStyle(palette.ink) }
                     }
@@ -239,7 +244,7 @@ struct NightDetail: View {
     private func honesty(_ plan: NightPlan) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(VisionModel.honesty(plan))
-            Text("Times are park-local. Moonrise and moonset are good to within a few minutes, except where the Moon only skims the horizon in the far north. Planets are good to about a degree. In the sky, the Moon is drawn larger than life so its phase reads; its place is true.")
+            Text("Times are park-local. Moonrise and moonset agree with the U.S. Naval Observatory to within about a minute, except where the Moon only skims the horizon in the far north; terrain can shift what you see. Planets are good to about a degree. In the sky, the Moon is drawn larger than life so its phase reads; its place is true.")
         }
         .font(.footnote).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
     }
@@ -261,7 +266,7 @@ private struct ViewingSpots: View {
             } else {
                 ForEach(park.viewingSpots, id: \.name) { spot in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(spot.name).font(.body.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                        Text(spot.name).font(.system(.title3, design: .serif)).fixedSize(horizontal: false, vertical: true)
                         if let lead = spot.lead {
                             Text(lead).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
                         }
@@ -295,7 +300,7 @@ private struct SkyNow: View {
                 Text("No Moon or planets above the horizon. The stars have the sky to themselves.").foregroundStyle(palette.muted)
             }
             ForEach(bodies) { body in
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                WordsRow(spacing: 12) {
                     Text(body.name).font(.body.weight(.medium))
                     Text(body.place).foregroundStyle(palette.muted)
                     // The night's figure, as the Moon above gives it, so the window reads one percentage.
@@ -313,10 +318,24 @@ private struct SkyNow: View {
         let cloud = plan.cloud(at: moment.date), value = plan.cloudValue(at: moment.date)
         return HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: cloud == nil ? "cloud" : "cloud.fill").foregroundStyle(palette.muted).accessibilityHidden(true)
-            Text("Forecast clouds").font(.body.weight(.medium))
-            Text(value).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
+            WordsRow(spacing: 12) {
+                Text("Forecast clouds").font(.body.weight(.medium))
+                Text(value).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A name and what is said of it, on one line; stacked at accessibility sizes, where a line would squeeze each
+/// into a narrow column.
+private struct WordsRow<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let spacing: CGFloat
+    @ViewBuilder let content: Content
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: spacing))
+        layout { content }
     }
 }
 
@@ -355,14 +374,14 @@ private struct Fact: View {
             }
             .accessibilityElement(children: .combine)
             if let aside {
-                Rectangle().fill(palette.line).frame(height: 0.5).accessibilityHidden(true)
+                Rectangle().fill(palette.line).frame(height: palette.hairline).accessibilityHidden(true)
                 Text(aside).font(.footnote).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(18)
         .background(palette.cardFill, in: .rect(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(palette.line, lineWidth: 0.5))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(palette.line, lineWidth: palette.hairline))
     }
 }
 

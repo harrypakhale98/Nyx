@@ -59,7 +59,9 @@ struct MoonWidgetView: View {
     @Environment(\.widgetFamily) private var systemFamily
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.legibilityWeight) private var legibility
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     var previewFamily: WidgetFamily?=nil
     private var family: WidgetFamily { previewFamily ?? systemFamily }
     let entry: MoonEntry
@@ -67,10 +69,10 @@ struct MoonWidgetView: View {
     var shadesStars: Bool?=nil
     private var tinted: Bool { renderingMode != .fullColor }
     /// The app's night look: its red (brighter by choice or under Increase Contrast) and contrast.
-    private var look: NightLook { NightLook(contrast: contrast, nightVision: entry.nightVision && !tinted) }
+    private var look: NightLook { NightLook(contrast: contrast, legibility: legibility, nightVision: entry.nightVision && !tinted) }
     private var nightVision: Bool { look.nightVision }
     private var ink: Color { tinted ? .white : look.ink }
-    private var muted: Color { tinted ? ink.opacity(0.62) : look.muted }
+    private var muted: Color { tinted ? ink.opacity(look.mutedOpacity) : look.muted }
     /// The Moon's words, shared with the watch's Moon complication (`MoonRectangleText`): park time,
     /// with the park's zone where its clock is not this iPhone's.
     private var text: MoonRectangleText { MoonRectangleText(moon: entry.moon, park: entry.park, device: .current) }
@@ -90,7 +92,8 @@ struct MoonWidgetView: View {
     @ViewBuilder private var content: some View {
         switch family {
         case .accessoryInline:
-            Label { Text(verbatim: "\(entry.moon.phase.name) · \(percent)") } icon: { symbol }
+            // An inline face takes text and an SF Symbol only: a drawn Moon is left out.
+            Label { Text(verbatim: "\(entry.moon.phase.name) · \(percent)") } icon: { Image(systemName: entry.moon.phase.symbolName(southern: southern)) }
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
@@ -104,8 +107,11 @@ struct MoonWidgetView: View {
             // next rise or set in park time (the park's name dropped before the time is cut).
             let text=self.text
             VStack(alignment: .leading, spacing: 1) {
-                Label { Text(text.phase).lineLimit(1).minimumScaleFactor(0.8) } icon: { symbol.widgetAccentable() }
-                    .font(.headline)
+                // The Moon stays beside its name; a long name ("Abnehmender Mond") shrinks before it is cut.
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    symbol.font(.footnote).widgetAccentable()
+                    Text(text.phase).lineLimit(1).minimumScaleFactor(0.5)
+                }.font(.system(.headline, design: .serif))
                 Text(text.lit).font(.caption).lineLimit(1)
                 if let event=text.event, let short=text.shortEvent {
                     ViewThatFits(in: .horizontal) {
@@ -117,30 +123,57 @@ struct MoonWidgetView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .dynamicTypeSize(.small ... .xxxLarge)
         default:
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .top) {
-                    Text("The Moon").textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.medium)).tracking(Lettering.spaced ? 0.8 : 0).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.75).overSky()
-                    Spacer(minLength: 4)
-                }
-                disc.frame(width: 58, height: 58).frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 2)
-                Text(entry.moon.phase.name).font(.system(.subheadline, design: .serif)).lineLimit(1).minimumScaleFactor(0.75).overSky()
-                Text(text.litNow).font(.caption2).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.8).contentTransition(.counting(reduced:reduceMotion)).overSky()
-                if let event=text.event, let short=text.shortEvent, text.zoned {
-                    // With the park's zone the line is longer: the park's name goes before the time is cut.
-                    ViewThatFits(in: .horizontal) {
-                        Text(event).lineLimit(1)
-                        Text(short).lineLimit(1).minimumScaleFactor(0.75)
-                    }.font(.caption2).overSky()
-                } else if let event=text.event { Text(event).font(.caption2).lineLimit(1).minimumScaleFactor(0.75).overSky() }
+            Group {
+                if typeSize > .xLarge {
+                    // The reader's larger text first, where every line stands whole: the eyebrow goes and the disc gives
+                    // up size, then the park's name, then whether it is up; else the standard face at the largest size it holds.
+                    ViewThatFits(in: .vertical) {
+                        largeTextFace(text.litNow, text.event).ownType().dynamicTypeSize(.small ... .xxxLarge)
+                        largeTextFace(text.litNow, text.shortEvent).ownType().dynamicTypeSize(.small ... .xxxLarge)
+                        largeTextFace(text.lit, text.shortEvent).ownType().dynamicTypeSize(.small ... .xxxLarge)
+                        largeTextFace(text.lit, text.shortEvent, side: 30).ownType().dynamicTypeSize(.small ... .xxxLarge)
+                        largeTextFace(text.lit, text.shortEvent, side: 30).ownType().dynamicTypeSize(.small ... .xxLarge)
+                        smallFace.ownType().dynamicTypeSize(.small ... .xLarge)
+                    }
+                } else { smallFace.dynamicTypeSize(.small ... .xLarge) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .dynamicTypeSize(.small ... .xLarge)
+        }
+    }
+    private var smallFace: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .top) {
+                Text("The Moon").textCase(Lettering.spaced ? .uppercase : nil).font(.caption2.weight(.medium)).tracking(Lettering.spaced ? 0.8 : 0).foregroundStyle(muted).lineLimit(1).minimumScaleFactor(0.75).overSky()
+                Spacer(minLength: 4)
+            }
+            disc(58).frame(width: 58, height: 58).frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 2)
+            Text(entry.moon.phase.name).font(.system(.subheadline, design: .serif)).lineLimit(1).minimumScaleFactor(0.75).overSky()
+            // A line too long for the face loses a part before any letter is cut: whether it is up, then the park's name.
+            ViewThatFits(in: .horizontal) {
+                Text(text.litNow).lineLimit(1)
+                Text(text.lit).lineLimit(1).minimumScaleFactor(0.75)
+            }.font(.caption2).foregroundStyle(muted).contentTransition(.counting(reduced:reduceMotion)).overSky()
+            if let event=text.event, let short=text.shortEvent {
+                ViewThatFits(in: .horizontal) {
+                    Text(event).lineLimit(1)
+                    Text(short).lineLimit(1).minimumScaleFactor(0.75)
+                }.font(.caption2).overSky()
+            }
+        }
+    }
+    /// The small widget at larger text: the disc, then its three lines whole, wrapped between words, never shrunk or cut.
+    private func largeTextFace(_ lit: String, _ event: String?, side: CGFloat = 44) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            disc(side).frame(width: side, height: side).frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 2)
+            WholeWords(entry.moon.phase.name) { $0.font(.system(.subheadline, design: .serif)) }.fixedSize(horizontal: false, vertical: true).overSky()
+            WholeWords(lit) { $0.font(.caption2).foregroundStyle(muted) }.fixedSize(horizontal: false, vertical: true).contentTransition(.counting(reduced:reduceMotion)).overSky()
+            if let event { WholeWords(event) { $0.font(.caption2) }.fixedSize(horizontal: false, vertical: true).overSky() }
         }
     }
     /// The phase as Nyx draws it, turned for the southern sky.
     private var symbol: some View { MoonGlyph(phase: entry.moon.phase, southern: southern) }
-    private var disc: some View {
-        WidgetMoon(phase: entry.moon.phase, southern: southern, park: entry.park?.id, night: entry.night, side: 58, palette: look.palette)
+    private func disc(_ side: CGFloat) -> some View {
+        WidgetMoon(phase: entry.moon.phase, southern: southern, park: entry.park?.id, night: entry.night, side: side, palette: look.palette)
             .modifier(NightVisionFilter(enabled: nightVision, red: look.red))
     }
     /// "Waxing crescent, 23 percent lit. The Moon is up. Moonset at 11:40 PM, Joshua Tree."
@@ -152,6 +185,14 @@ struct MoonWidgetView: View {
         MoonWidgetView(previewFamily: .systemSmall, entry: MoonEntry(date: .now, park: park, nightVision: false)).frame(width: 158, height: 158).background(.black)
         MoonWidgetView(previewFamily: .accessoryCircular, entry: MoonEntry(date: .now, park: park, nightVision: false)).frame(width: 68, height: 68)
     }.padding().background(Color(white: 0.2))
+}
+#Preview("Moon widget, larger text") {
+    let park=(try? ParkData.load())?.first { $0.id == "jotr" }
+    HStack(spacing: 20) {
+        ForEach([DynamicTypeSize.xxLarge, .xxxLarge, .accessibility5], id: \.self) { size in
+            MoonWidgetView(previewFamily: .systemSmall, entry: MoonEntry(date: .now, park: park, nightVision: false)).frame(width: 138, height: 138).background(.black).dynamicTypeSize(size)
+        }
+    }.foregroundStyle(.white).padding().background(Color(white: 0.2))
 }
 #Preview("Moon widget, Lock Screen rectangle") {
     let library=(try? ParkData.load()) ?? []

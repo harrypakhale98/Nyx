@@ -11,11 +11,13 @@ struct AddNightToCalendar: View {
     @Environment(PlanModel.self) private var model
     @Environment(\.nyx) private var palette
     let night: Night
+    /// Centred under a centred column (a park page's night); leading in a list of actions.
+    var alignment=Alignment.leading
     @State private var editing=false
     var body: some View {
         Button { editing=true } label:{
             Label("Add to Calendar",systemImage:"calendar.badge.plus").font(.subheadline)
-                .frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
+                .frame(maxWidth:.infinity,minHeight:44,alignment:alignment).contentShape(Rectangle())
         }
         .buttonStyle(.nyxAction).foregroundStyle(palette.ink)
         .accessibilityLabel(String(localized:"Add \(night.park.shortName) on \(night.park.dayLabel(night.id)) to Calendar"))
@@ -170,7 +172,7 @@ struct KeepThisNightButton: View {
     @State private var editing: JournalPrefill?
     var body: some View {
         Button { editing=prefill } label:{
-            Label("Keep this night",systemImage:"book.closed").font(.headline).padding(.horizontal,10).frame(minHeight:44)
+            Label("Keep this night",systemImage:"book.closed").font(.headline).padding(.horizontal,10)
         }
         .secondaryAction(bordered:!prominent)
         .accessibilityHint("Opens a journal entry for this night, with the park, the date and the score filled in.")

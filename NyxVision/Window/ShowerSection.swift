@@ -28,8 +28,8 @@ struct ShowerSection: View {
                         .accessibilityLabel(Text(verbatim: plan?.message(spoken: true) ?? message))
                         .listRowHoverEffectDisabled()
                     if let later = model.laterShower, let row = later.recommended {
-                        Text("The next one to go out for", comment: "Small heading in the list of meteor showers, when no place in reach shows the coming shower well. Under it stands the next shower that has a place and night to go to. 'One' is a meteor shower.").font(.headline).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader).listRowHoverEffectDisabled()
+                        VisionEyebrow(Text("The next one to go out for", comment: "Small heading in the list of meteor showers, when no place in reach shows the coming shower well. Under it stands the next shower that has a place and night to go to. 'One' is a meteor shower."))
+                            .listRowHoverEffectDisabled()
                         ShowerRow(plan: later, row: row, isNext: false)
                     }
                 } else {
@@ -40,8 +40,7 @@ struct ShowerSection: View {
             }
             .padding(.leading, ParkList.inset)
         } header: {
-            Text(verbatim: ShowerPlan.title).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
-                .padding(.leading, ParkList.inset).accessibilityAddTraits(.isHeader)
+            VisionEyebrow(verbatim: ShowerPlan.title).padding(.leading, ParkList.inset)
         }
     }
 }

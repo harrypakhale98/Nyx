@@ -100,7 +100,8 @@ struct PlanView: View {
         .accessibilityLabel("Plan").accessibilityValue(Text(Self.name(shown)))
         return FittingPicker {
             // On the same glass as the menu, so the page scrolling under the bar never runs through its names.
-            control.pickerStyle(.segmented).padding(4).nyxGlass(Capsule(),role:.bar,holdsControls:true)
+            // The segments have their own edge, so the solid panel behind them takes no outline but Increase Contrast's.
+            control.pickerStyle(.segmented).padding(4).nyxGlass(Capsule(),role:.bar,holdsControls:true,outlined:false)
         } menu:{
             // A narrow phone at the largest sizes takes the menu a step smaller. Where even that is wider than
             // the bar (the longest name on a 375 pt phone at the largest size), its label wraps between words.

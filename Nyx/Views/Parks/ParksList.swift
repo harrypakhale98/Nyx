@@ -146,10 +146,9 @@ struct ParksView: View {
                 if !waiting { Eyebrow(text:eyebrow) }
                 if searchInPage { InlineSearchField(text:state.search,prompt:searchPrompt,focus:$searchFocused) }
                 // Only worth saying when a row actually reads "Estimate", in the rows' own words, and only once
-                // rows are drawn: over skeleton rows it said "unavailable" before anything was known. At
-                // accessibility sizes it follows the rows (`estimateLine`), as on Tonight, so the first screen holds places.
+                // rows are drawn: over skeleton rows it said "unavailable" before anything was known. It follows
+                // the rows (`estimateLine`), as on Tonight, so the first screen holds places.
                 let note:UsualCloudsNote?=waiting || DebugScenario.state=="loading" || nothing ? nil : estimateNote(shown:shown,own:own)
-                if !typeSize.isAccessibilitySize, let note { estimateLine(note) }
                 // Under Differentiate Without Color the rows' week strips draw the best nights as stars: said once,
                 // above the rows, where a listed row draws a strip. At accessibility sizes the strips give way to their sentence alone.
                 if access.differentiate, !typeSize.isAccessibilitySize, !waiting, !nothing, WorldBrowse.drawsWeeks(listed) { Text(NightMark.legend).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
@@ -162,7 +161,7 @@ struct ParksView: View {
                     } else { CalmState(symbol:"sparkle.magnifyingglass",title:"No parks in this sky",message:narrowed ? "Try another name or widen your filters." : "Try another name.") }
                 }
                 else { sections(shown:shown,spots:spots,found:found,savedWorld:savedWorld,savedListed:savedListed,groups:groups,own:own,others:others,abroad:abroad) }
-                if typeSize.isAccessibilitySize, let note { estimateLine(note) }
+                if let note { estimateLine(note) }
             }
             // A filter or the sort settles the rows on the shared spring (at once under Reduce Motion: rows would travel); typing in search stays instant.
             .animation(reduceMotion ? nil : NyxMotion.spring,value:[darkOnly,stepFreeOnly,savedOnly,byScore])
@@ -248,7 +247,7 @@ struct ParksView: View {
         if !abroad { Picker("Sort",selection:$byScore) { Label("Name",systemImage:"textformat").tag(false); Label("Darkest tonight",systemImage:"moon.stars").tag(true) } }
         Section { Toggle("Dark Sky designated only",isOn:state.darkOnly); Toggle("Step-free viewing",isOn:state.stepFreeOnly); Toggle("Saved places only",isOn:state.savedOnly) }
         Section {
-            Button { addingSpot=true } label:{ Label("Save a spot",systemImage:"plus") }
+            Button { addingSpot=true } label:{ Label("Save a spot",systemImage:"mappin.and.ellipse") }
                 .accessibilityInputLabels([Text("Save a spot"),Text("Add a spot"),Text("New spot")])
         }
     }
@@ -359,7 +358,7 @@ struct ParksView: View {
         return Self.countLine(shown:listed,of:world ? model.parks.count+model.catalog.count : model.parks.count,narrowed:narrowed)
     }
     private func estimateLine(_ note:UsualCloudsNote)->some View {
-        Text(note.estimate).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+        Text(note.estimate).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
     }
     /// "Estimate" is explained when a row on screen reads it: the parks as before, or abroad the first
     /// rows of the person's own country (already scored, being the first on screen; never the whole country).
@@ -463,9 +462,9 @@ struct ParksView: View {
     /// "Save another spot", under the spots already saved.
     private var addSpotRow: some View {
         Button { addingSpot=true } label:{
-            Label("Save another spot",systemImage:"plus.circle").font(.subheadline.weight(.medium)).foregroundStyle(palette.ink)
+            Label("Save another spot",systemImage:"plus").font(.subheadline.weight(.medium)).foregroundStyle(palette.ink)
                 .frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
-        }.buttonStyle(.plain)
+        }.buttonStyle(.plain).hoverEffect(.highlight)
     }
     /// Deletes a spot from the list's menu, after the person confirmed it.
     private func deleteSpot(_ spot:Park) {

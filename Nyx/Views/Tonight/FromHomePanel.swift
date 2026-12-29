@@ -63,7 +63,7 @@ struct FromHomePanel: View {
             }
             if let skyClass=sky.skyClass, let line=sky.skyLine {
                 Divider().overlay(palette.rule)
-                row(title:Text("Sky brightness"),value:skyClass,detail:line) {
+                row(title:Text("Sky glow"),value:skyClass,detail:line) {
                     Image(systemName:"light.max").resizable().scaledToFit().foregroundStyle(palette.ink)
                 }
             }
@@ -92,7 +92,7 @@ struct FromHomePanel: View {
                     }
                     // A disclosure label centres wrapped lines; the rows around it read from the leading edge.
                     .multilineTextAlignment(.leading)
-                    .frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
+                    .frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
                 }
                 .tint(palette.ink)
             }

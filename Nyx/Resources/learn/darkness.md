@@ -2,9 +2,9 @@ A sky worth protecting
 
 A dark sky is more than a place to see stars. It is a habitat. Long before electric light, plants and animals lived with a steady rhythm of bright days and dark nights, and they still do.
 
-Light scattered in the atmosphere creates sky glow. The faint band of the Milky Way is the first thing it hides; the brightest stars remain. A world atlas of night sky brightness, published in 2016, put the scale plainly: “The Milky Way is hidden from more than one-third of humanity, including 60% of Europeans and nearly 80% of North Americans.” A national park can be the first place someone sees what is missing.
+Light scattered in the atmosphere creates sky glow. The faint band of the Milky Way is the first thing it hides; the brightest stars remain. A world atlas of night sky brightness, published in 2016, put the scale plainly: "The Milky Way is hidden from more than one-third of humanity, including 60% of Europeans and nearly 80% of North Americans." A national park can be the first place someone sees what is missing.
 
-The change is also fast. From 2011 to 2022, people around the world matched the stars they could see against sky charts and reported what they saw to Globe at Night, a citizen-science project. A study of 51,351 of those observations, published in 2023, found that “The number of visible stars decreased by an amount that can be explained by an increase in sky brightness of 7 to 10% per year in the human visible band.” That is faster than satellites show, partly because the color of outdoor light has changed.
+The change is also fast. From 2011 to 2022, people around the world matched the stars they could see against sky charts and reported what they saw to Globe at Night, a citizen-science project. A study of 51,351 of those observations, published in 2023, found that "The number of visible stars decreased by an amount that can be explained by an increase in sky brightness of 7 to 10% per year in the human visible band." That is faster than satellites show, partly because the color of outdoor light has changed.
 
 Most parks' pages in Nyx name the towns whose light rises on their horizon, from NASA's satellite night lights. From Death Valley, the brightest glow lies east, toward Las Vegas. For every park darker than a city, the same page draws its sky twice, at its estimated class and at a city's, so the difference can be seen rather than imagined.
 
@@ -18,4 +18,4 @@ At the park, a modest red light is enough for moving around. Headlights can go o
 
 If you would like to add to the record, match the stars you can see on a clear night against Globe at Night's charts and report what you find. It takes a few minutes, from a park or from your own street, and each observation shows a little more of how the night is changing.
 
-Sources: F. Falchi and others, “The new world atlas of artificial night sky brightness,” Science Advances 2, e1600377 (2016). C. C. M. Kyba and others, “Citizen scientists report global rapid reductions in the visibility of stars from 2011 to 2022,” Science 379, 265–268 (2023). Light domes: NASA Black Marble night lights (VNP46A4), 2025.
+Sources: F. Falchi and others, "The new world atlas of artificial night sky brightness," Science Advances 2, e1600377 (2016). C. C. M. Kyba and others, "Citizen scientists report global rapid reductions in the visibility of stars from 2011 to 2022," Science 379, 265–268 (2023). Light domes: NASA Black Marble night lights (VNP46A4), 2025.

@@ -123,7 +123,7 @@ extension DarknessScore {
     /// The band with what its clouds rest on, wherever a score stands without room for a caption
     /// (a widget, the Live Activity, a spoken summary): "Excellent", "Excellent, early look",
     /// "Excellent, usual clouds", or "Good, Moon and darkness only" where no usual clouds are known,
-    /// then ", haze or smoke" when smoke or haze holds the score down. One place, so the basis
+    /// then ", smoke or haze" when smoke or haze holds the score down. One place, so the basis
     /// never drops off a surface again.
     nonisolated var bandWithBasis: String { withBasis(band.label) }
     /// The same phrases after another lead in the band's place: "Thu, Nov 5, usual clouds" for a list's
@@ -135,7 +135,7 @@ extension DarknessScore {
         // Without usual clouds the score counts no clouds at all, and never claims it does.
         case .usual: cloudPoints == nil ? String(localized: "\(lead), Moon and darkness only") : String(localized: "\(lead), usual clouds")
         }
-        return isSmokeLimited ? String(localized: "\(base), haze or smoke") : base
+        return isSmokeLimited ? String(localized: "\(base), smoke or haze") : base
     }
     /// The score smoke or haze holds the night to: its cap when it is the one named (`ScoreLimit.smoke`), or
     /// when it ties with the one that is (`smokeTie`); nil when smoke does not hold the score down.
@@ -186,10 +186,10 @@ extension Night {
     /// `noForecastSentence` as a value, with no full stop ("Cloud forecast unavailable"): nil for an
     /// early look too, whose forecast counts and says its own cover, or that it has none for an hour.
     nonisolated var noForecastLabel: String? { basis == .usual ? basisLabel : nil }
-    /// "Haze or smoke" (or "Heavy smoke or haze") when smoke or haze holds the score down; nil otherwise.
+    /// "Smoke or haze" (or "Heavy smoke or haze") when smoke or haze holds the score down; nil otherwise.
     nonisolated var smokeLabel: String? {
         guard let cap = score.smokeHold else { return nil }
-        return cap < 60 ? String(localized: "Heavy smoke or haze") : String(localized: "Haze or smoke")
+        return cap < 60 ? String(localized: "Heavy smoke or haze") : String(localized: "Smoke or haze")
     }
     /// "Smoke or haze limits this night to 59." when smoke or haze holds the score down, also where another
     /// cap that ties with it is the one named ("Sky glow limits this night to 59."): both are then true.
@@ -200,7 +200,7 @@ extension Night {
     /// names its basis (a list's spoken night, a chart point), so a night that counts no clouds says so.
     nonisolated var standaloneBasisLabels: [String] { [standaloneBasisLabel, smokeLabel].compactMap { $0 } }
     /// `standaloneBasisLabels` as one line, for the line under a band word that stands alone ("Early
-    /// look, Haze or smoke"; "Moon and darkness only" under a band that counts no clouds): nil with a
+    /// look, Smoke or haze"; "Moon and darkness only" under a band that counts no clouds): nil with a
     /// full forecast and clear air. Joined as `Phrase.clauses` joins, which the widget and watch targets do not compile.
     nonisolated var basisNote: String? {
         standaloneBasisLabels.reduce(nil) { line, part in line.map { String(localized: "\($0), \(part)") } ?? part }
@@ -301,7 +301,7 @@ extension Night {
     // MARK: One wording on every device
 
     /// A park row's VoiceOver label on the iPhone, Apple Watch and Vision Pro: "Zion. Darkness score
-    /// 88, Excellent." then haze or smoke that holds the score down ("Haze or smoke."), that the park
+    /// 88, Excellent." then smoke or haze that holds the score down ("Smoke or haze."), that the park
     /// closes every night ("Park closes at night.", `NightGate`) and any closure ("Closure alert: Kolob Canyons Road closed"). `withBasis` says what the clouds rest on
     /// with the band ("Excellent, early look", smoke included), for a row with no other place to say
     /// it (the watch, Vision Pro); the iPhone's rows say it a "More content" swipe away.
@@ -380,7 +380,7 @@ nonisolated struct TonightAnswer: Sendable {
         } else {
             let clouds = self.clouds ?? night.cloudSentence(forecastsOn: forecastsOn)
             // Where the Park Service has no alerts, the closing line (`ClosureLine.unknown`) already says to check access.
-            parts = [ClosureLine.unknown(park) == nil ? String(localized: "\(park.shortName): \(score.value) out of 100, \(score.band.label). \(clouds) Confirm conditions and park access before traveling.")
+            parts = [ClosureLine.unknown(park) == nil ? String(localized: "\(park.shortName): \(score.value) out of 100, \(score.band.label). \(clouds) Confirm conditions and park access before you go.")
                         : String(localized: "\(park.shortName): \(score.value) out of 100, \(score.band.label). \(clouds)"), smoke ?? ""]
         }
         parts.append(park.boatOrPlaneNote ?? "")
@@ -462,7 +462,7 @@ extension Night {
             let basis=basisCaption(typical:true) ?? String(localized:"Includes cloud forecast.")
             // Where the Park Service has no alerts, the answer ends by saying to check access (`ClosureLine.around`): not twice.
             if ClosureLine.unknown(park) != nil { return String(localized:"The best of the next \(count) nights: \(day) at \(park.shortName), \(score.value) out of 100, \(score.band.label). \(basis)") }
-            return String(localized:"The best of the next \(count) nights: \(day) at \(park.shortName), \(score.value) out of 100, \(score.band.label). \(basis) Confirm conditions and park access before traveling.")
+            return String(localized:"The best of the next \(count) nights: \(day) at \(park.shortName), \(score.value) out of 100, \(score.band.label). \(basis) Confirm conditions and park access before you go.")
         case .snippet:
             return String(localized:"\(park.shortName) tonight: \(score.value) out of 100, \(bandWithBasis). \(sky.moon.name), \(sky.moon.percentLit) percent lit.")
         }

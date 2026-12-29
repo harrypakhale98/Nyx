@@ -68,11 +68,11 @@ struct FieldAlarmLiveActivity: Widget {
             let presentation=context.attributes.presentation
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Text(presentation.alert.title).font(.subheadline).lineLimit(2).foregroundStyle(tint)
+                    Text(presentation.alert.title).font(.system(.subheadline,design:.serif)).lineLimit(2).foregroundStyle(tint)
                         .dynamicIsland(verticalPlacement:.belowIfTooWide)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    FieldAlarmClock(status:status).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth:90,alignment:.trailing).foregroundStyle(tint)
+                    FieldAlarmClock(status:status).font(.system(.body,design:.serif)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth:90,alignment:.trailing).foregroundStyle(tint)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     // Empty while it rings: the title above already names the park.

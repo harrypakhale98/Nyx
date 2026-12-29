@@ -26,13 +26,13 @@ extension ParkDetailView {
         }
         // A spot's own words are on its panel; the Park Service's are only for its parks.
         if !park.description.isEmpty, !park.isSavedSpot {
-            VStack(alignment:.leading,spacing:8) {
+            Panel { VStack(alignment:.leading,spacing:8) {
                 // The programs' gap under its heading, so the two sections read alike.
                 Eyebrow(text:"From the National Park Service").padding(.bottom,6)
                 ClampedText(text:park.description,lines:4)
                 // The Park Service writes in English: translated by iOS on this device, as alerts and programs are.
                 TranslateButton(text:park.description)
-            }.frame(maxWidth:.infinity,alignment:.leading)
+            }.frame(maxWidth:.infinity,alignment:.leading) }
         }
         if park.isCatalogPlace { worldSource }
         AboutDataLink().font(.subheadline)

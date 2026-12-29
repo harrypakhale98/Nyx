@@ -152,7 +152,7 @@ struct TripPlannerView: View {
     }
     /// The one starting point and radius, as Tonight shows them.
     private var startingPoint:some View {
-        StartingPointPanel(choose:{ choosingStart=true },nearMe:{ StartingPointSheets.nearMe(model) { explainLocation=true } })
+        StartingPointPanel(heading:true,choose:{ choosingStart=true },nearMe:{ StartingPointSheets.nearMe(model) { explainLocation=true } })
     }
     /// One element for VoiceOver, the menu: its title, its value and what the distance means. The words beside it are for the eye alone;
     /// read apart, the note came first and said nothing, and a sort order round a stock picker had the title said twice.
@@ -198,7 +198,7 @@ struct TripPlannerView: View {
                 }.font(.caption).foregroundStyle(palette.muted)
                 ShareLink(item:shareText(plan)) { Label("Share plan",systemImage:"square.and.arrow.up") }.secondaryAction()
             }
-        } else if planning || !prepared { ProgressView("Planning your nights").frame(maxWidth:.infinity).padding(.vertical,30) }
+        } else if planning || !prepared { ConstellationLoader(caption:"Planning your nights").frame(maxWidth:.infinity,minHeight:320).transition(.identity) }
     }
     private var noPlaces:PlanModel.NoTripPlaces {
         guard let point else { return .nothing }
@@ -264,8 +264,6 @@ struct TripStayRow: View {
     @Environment(\.nyx) private var palette
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanModel.self) private var model
-    @ScaledMetric(relativeTo:.title) private var scoreSize=40.0
-    @MotionReduced private var reduceMotion: Bool
     /// A save from the stop's menu could not be stored.
     @State private var saveFailed=false
     let stay: TripStay
@@ -279,25 +277,7 @@ struct TripStayRow: View {
             let park=stay.park, night=lead.night, several=stay.stops.count>1
             VStack(alignment:.leading,spacing:10) {
                 NavigationLink { ParkDetailView(park:park,initialDate:night.id) } label:{
-                    Group {
-                        if typeSize.isAccessibilitySize {
-                            // At accessibility sizes the lines and the score stack, as Ask Nyx's records do,
-                            // so neither the dates nor the park's name are squeezed beside the numeral.
-                            VStack(alignment:.leading,spacing:6) {
-                                lines(first:first,last:last,lead:lead)
-                                HStack(alignment:.firstTextBaseline,spacing:8) { scoreNumeral(night); Text(Self.basisWord(night)).font(.caption2).foregroundStyle(palette.muted) }
-                            }.frame(maxWidth:.infinity,alignment:.leading)
-                        } else {
-                            HStack(alignment:.top,spacing:14) {
-                                lines(first:first,last:last,lead:lead)
-                                Spacer(minLength:8)
-                                VStack(alignment:.trailing,spacing:0) {
-                                    scoreNumeral(night)
-                                    Text(Self.basisWord(night)).font(.caption2).foregroundStyle(palette.muted)
-                                }
-                            }
-                        }
-                    }.contentShape(Rectangle())
+                    RowScoreLayout(score:RowScore(night)) { lines(first:first,last:last,lead:lead) }.contentShape(Rectangle())
                 }.buttonStyle(.plain)
                 .accessibilityElement(children:.ignore)
                 .accessibilityLabel(spoken)
@@ -314,24 +294,22 @@ struct TripStayRow: View {
             .background { if stay.isBest { RoundedRectangle(cornerRadius:NyxMetrics.chipRadius).fill(palette.ink.opacity(palette.nightVision ? 0.05 : 0.06)).padding(.horizontal,-12) } }
         }
     }
-    /// The dates, the park, why, and what to check.
+    /// The park, the dates and what the score rests on, why, and what to check, in the order of Best nights' rows.
     private func lines(first:TripStop,last:TripStop,lead:TripStop)->some View {
         let park=stay.park, night=lead.night, several=stay.stops.count>1
         return VStack(alignment:.leading,spacing:4) {
+            Text(several ? String(localized:"\(stay.stops.count) nights at \(park.shortName)") : park.shortName).font(.system(.title3,design:.serif)).foregroundStyle(palette.ink).multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
             // At accessibility sizes the badge goes under the dates rather than squeezing them.
             dateRow {
-                (several ? Text("\(park.dayLabel(first.night.id)) – \(park.dayLabel(last.night.id))") : Text(verbatim:park.dayLabel(night.id))).font(.caption.weight(.medium)).foregroundStyle(palette.muted)
+                let dates=several ? String(localized:"\(park.dayLabel(first.night.id)) – \(park.dayLabel(last.night.id))") : park.dayLabel(night.id)
+                Text(verbatim:([dates]+[night.standaloneBasisLabel].compactMap { $0 }).joined(separator:" · ")).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
                 if stay.isBest { Text("Best night").font(.caption2.weight(.semibold)).padding(.horizontal,8).padding(.vertical,3).foregroundStyle(Color.black).background(Capsule().fill(palette.ink)) }
             }
-            Text(several ? String(localized:"\(stay.stops.count) nights at \(park.shortName)") : park.shortName).font(.system(.title3,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
             if several { Text(nightly).font(.caption.monospacedDigit()).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) }
             // The best stay's why is the hero's, said just above it; the row keeps its place in the itinerary.
             if !stay.isBest { Text(lead.reason).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             if let hop=first.hopMeters, hop>1000 { Label(String(localized:"\(distance(hop)) from the night before"),systemImage:"arrow.triangle.turn.up.right.diamond").font(.caption).foregroundStyle(palette.muted) }
-            // Not the word already under the score: "Early look" there (`basisWord`, at every text size)
-            // is not said again; "No cloud forecast yet" and "Moon and darkness only" say more.
-            if let label=night.standaloneBasisLabel, label != Self.basisWord(night) { Text(label).font(.caption).foregroundStyle(palette.muted) }
-            if saysPlace, let closure=stay.stops.compactMap(\.closure).first { ClosureLabel(closure,named:true) }
+            if saysPlace, let closure=stay.stops.compactMap(\.closure).first { ClosureLabel(closure) }
             if saysPlace { AccessNoteLabel(park:park) }
         }
     }
@@ -339,19 +317,6 @@ struct TripStayRow: View {
     private func dateRow<Content:View>(@ViewBuilder _ content:()->Content)->some View {
         let layout=typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment:.leading,spacing:4)) : AnyLayout(HStackLayout(spacing:8))
         return layout { content() }
-    }
-    private func scoreNumeral(_ night:Night)->some View {
-        Text("\(night.score.value)").scoreNumeral(size:min(scoreSize,64),accent:palette.accent).contentTransition(.counting(Double(night.score.value),reduced:reduceMotion))
-    }
-    /// The word under a stay's score in the three words every surface uses: the band on a full
-    /// forecast, "Early look", or "Usual clouds" (the band alone where the place has no usual clouds).
-    /// The same word at every text size: beside the score, or under it at accessibility sizes.
-    nonisolated static func basisWord(_ night:Night)->String {
-        switch night.basis {
-        case .forecast: night.score.band.label
-        case .blended: String(localized:"Early look")
-        case .usual: night.score.cloudPoints == nil ? night.score.band.label : String(localized:"Usual clouds")
-        }
     }
     /// "Tue 94 · Wed 97 · Thu 95", in the park's own days.
     private var nightly:String {

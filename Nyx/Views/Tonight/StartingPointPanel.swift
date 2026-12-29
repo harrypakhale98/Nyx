@@ -77,7 +77,7 @@ struct StartingPointPanel: View {
                     if location.latitude==nil { Label(String(localized:"From \(model.homePlace?.label ?? model.originName)"),systemImage:originSymbol) }
                     else { Label("From your location",systemImage:originSymbol) }
                 }.multilineTextAlignment(.leading).fixedSize(horizontal:!wraps,vertical:true)
-                Image(systemName:"chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(palette.muted).accessibilityHidden(true)
+                Image(systemName:"chevron.up.chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true)
             }
         }.font(.subheadline).frame(minHeight:44).contentShape(Rectangle()).accessibilityHint("Choose a city, town or park to start from")
     }
@@ -85,10 +85,10 @@ struct StartingPointPanel: View {
     @ViewBuilder private var locationControl:some View {
         if location.locating { ProgressView().accessibilityLabel("Finding your location") }
         else if askedAbove { EmptyView() }
-        else if location.denied { Button { if let url=URL(string:UIApplication.openSettingsURLString) { openURL(url) } } label:{ Label("Settings",systemImage:"location.slash").font(.subheadline).frame(minHeight:30) }.secondaryAction().fixedSize(horizontal:!typeSize.isAccessibilitySize,vertical:true).accessibilityLabel("Turn on location in Settings").accessibilityInputLabels([Text("Settings"),Text("Turn on location")]) }
-        else if location.latitude==nil { Button { nearMe() } label:{ Label("Near me",systemImage:"location").font(.subheadline).frame(minHeight:30) }.secondaryAction().fixedSize(horizontal:!typeSize.isAccessibilitySize,vertical:true).accessibilityLabel("Use my location").accessibilityInputLabels([Text("Near me"),Text("Use my location")]) }
+        else if location.denied { Button { if let url=URL(string:UIApplication.openSettingsURLString) { openURL(url) } } label:{ Label("Settings",systemImage:"gear").font(.subheadline) }.secondaryAction().fixedSize(horizontal:!typeSize.isAccessibilitySize,vertical:true).accessibilityLabel("Turn on location in Settings").accessibilityInputLabels([Text("Settings"),Text("Turn on location")]) }
+        else if location.latitude==nil { Button { nearMe() } label:{ Label("Near me",systemImage:"location").font(.subheadline) }.secondaryAction().fixedSize(horizontal:!typeSize.isAccessibilitySize,vertical:true).accessibilityLabel("Use my location").accessibilityInputLabels([Text("Near me"),Text("Use my location")]) }
     }
-    /// The radius as the distance itself in amber with the system's up-down chevrons; a menu of four
+    /// The radius as the distance itself in starlight with the system's up-down chevrons; a menu of four
     /// distances in the locale's unit (`SearchRadius`), and the current one too when it was set in the
     /// other unit. A plain label, so "200 mi" sits on the row's text with no control inset of its own.
     private var radiusMenu:some View {

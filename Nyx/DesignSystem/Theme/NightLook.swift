@@ -8,28 +8,30 @@ import SwiftUI
 // `NightVisionFilter`, the red itself, is in NyxPalette.swift, which Vision Pro compiles too.
 /// One night look for what Nyx draws outside its own windows: the widgets, the Live Activity, the
 /// alarm and Siri's cards. Night vision and the brighter-red choice come from the shared suite,
-/// where the app, Control Center and field mode write them; Increase Contrast comes from the view
-/// that draws, since an extension has no app root to read it once. Where nothing filters the
+/// where the app, Control Center and field mode write them; Increase Contrast and Bold Text come from
+/// the view that draws (`contrast`, `legibility`), since an extension has no app root to read them once. Where nothing filters the
 /// surface red (a widget, the Live Activity), `ink` and `accent` are the red itself; where Nyx
 /// draws a whole card (Siri), `palette` with `NightVisionFilter` reddens it as the app does.
 nonisolated struct NightLook: Equatable, Sendable {
     let nightVision: Bool
     let brighterRed: Bool
     let highContrast: Bool
+    /// Bold Text, so rings, outlines and hairlines grow with the letters (`NyxPalette.stroke`).
+    let boldText: Bool
     /// The night-vision switch's key in the shared defaults, the one name every iPhone, iPad and
     /// widget read and write it by (Vision Pro keeps the same key, `VisionModel.nightVisionKey`).
     static let nightVisionKey="nightVision"
     /// Starlight and moon-amber, gamma-encoded sRGB, from `NyxPalette`.
     static let starlight=NyxPalette.starlightRGB, amber=NyxPalette.amberRGB
-    init(nightVision: Bool, brighterRed: Bool=false, highContrast: Bool=false) {
-        self.nightVision=nightVision; self.brighterRed=brighterRed; self.highContrast=highContrast
+    init(nightVision: Bool, brighterRed: Bool=false, highContrast: Bool=false, boldText: Bool=false) {
+        self.nightVision=nightVision; self.brighterRed=brighterRed; self.highContrast=highContrast; self.boldText=boldText
     }
     /// From the shared settings. `nightVision` stands in for the stored switch on a surface that
     /// carries its own (a widget's entry, a Live Activity's state).
-    init(defaults: UserDefaults=SharedSettings.defaults, contrast: ColorSchemeContrast = .standard, nightVision: Bool?=nil) {
-        self.init(nightVision:nightVision ?? defaults.bool(forKey:Self.nightVisionKey),brighterRed:defaults.bool(forKey:NightTint.key),highContrast:contrast == .increased)
+    init(defaults: UserDefaults=SharedSettings.defaults, contrast: ColorSchemeContrast = .standard, legibility: LegibilityWeight?=nil, nightVision: Bool?=nil) {
+        self.init(nightVision:nightVision ?? defaults.bool(forKey:Self.nightVisionKey),brighterRed:defaults.bool(forKey:NightTint.key),highContrast:contrast == .increased,boldText:legibility == .bold)
     }
-    var palette: NyxPalette { NyxPalette(nightVision:nightVision,highContrast:highContrast,brighterRed:brighterRed) }
+    var palette: NyxPalette { NyxPalette(nightVision:nightVision,highContrast:highContrast,brighterRed:brighterRed,boldText:boldText) }
     /// The brighter red by choice or under Increase Contrast, as in the app.
     var red: NightTint { palette.red }
     var inkRGB: SIMD3<Double> { nightVision ? red.rgb : Self.starlight }

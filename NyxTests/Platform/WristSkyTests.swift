@@ -167,7 +167,7 @@ struct WristSkyTests {
         // A saved park whose clouds did not travel can be refreshed; a park never saved cannot.
         #expect(CloudSource.of(context: context, park: try park("deva"), now: updated) == .missing(followed: true))
         #expect(CloudSource.of(context: context, park: yell, now: updated) == .missing(followed: false))
-        #expect(CloudSource.missing(followed: false).line(for: yell) == "Save this park on \(device) for its clouds.")
+        #expect(CloudSource.missing(followed: false).line(for: yell) == "Save this place on \(device) for its clouds.")
         #expect(!CloudSource.missing(followed: false).isStale)
     }
 }

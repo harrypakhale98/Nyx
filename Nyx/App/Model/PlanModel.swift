@@ -744,7 +744,7 @@ import Observation
         SkyNotes.notes(park:night.park,sky:night.sky,core:whatsUp(night).coreNight,aerosol:night.aerosol,
                        auroraForecast:auroraEnabled && aurora?.usable(now:present) == true)
     }
-    /// The amber caveat beside a score: haze or smoke thick enough to hide the Milky Way.
+    /// The amber caveat beside a score: smoke or haze thick enough to hide the Milky Way.
     func smokeCaveat(_ night:Night)->String? { night.smokeCaveat }
     func nights(_ park:Park,from date:Date,count:Int)->[Night] { (0..<count).map { night(park,on:park.date(date,addingDays:$0)) } }
     func nearby(latitude:Double?,longitude:Double?,radiusMeters:Double?=nil)->[Park] {

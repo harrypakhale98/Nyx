@@ -6,7 +6,8 @@ import UserNotifications
 /// "I'm going" on a chosen night: Nyx keeps the night, with today's score as the one changes are
 /// measured from, and keeps watch (`GoingWatch`). On a park's page right under the verdict and the
 /// best window, with Add to Calendar under it once kept. A starlight capsule (`secondaryAction`):
-/// amber is the score's. A toggle, as Follow buttons are: kept, it reads "Going" with a filled mark,
+/// amber is the score's. A toggle, as Follow buttons are, and one to the accessibility tools too, so the system
+/// says on or off after one name that never changes: kept, it reads "Going" with a filled mark,
 /// and the line under it says how the night stood when chosen. The first time, with reminders not
 /// yet decided, it asks in context.
 struct GoingButton: View {
@@ -17,7 +18,7 @@ struct GoingButton: View {
     /// Centred under a centred hero; leading at accessibility sizes, where the hero reads from the edge.
     var alignment=HorizontalAlignment.center
     @State private var explaining=false
-    /// Offered once: after "Continue without it", a later "I'm going" does not ask again (Settings has the switch).
+    /// Offered once: closed without allowing them, a later "I'm going" does not ask again (Settings has the switch).
     @AppStorage("goingRemindersOffered") private var offered=false
     @State private var full=false
     @MotionReduced private var reduceMotion: Bool
@@ -28,14 +29,18 @@ struct GoingButton: View {
             VStack(alignment:alignment,spacing:6) {
                 Button { toggle(going) } label:{
                     Label(going == nil ? "I'm going" : "Going",systemImage:going == nil ? "checkmark.circle" : "checkmark.circle.fill")
-                        .font(.headline).padding(.horizontal,10).frame(minHeight:44)
+                        .font(.headline).padding(.horizontal,10)
+                        // One colour, so the kept mark's tick is cut out of its disc: in layers it was a red dot in night vision.
+                        .symbolRenderingMode(.monochrome)
                         .contentTransition(.symbolEffect(.replace))
                 }
                 .secondaryAction()
-                .accessibilityLabel(going == nil ? String(localized:"I'm going to \(night.park.shortName) on \(night.park.dayLabel(night.id))")
-                                                 : String(localized:"Not going to \(night.park.shortName) on \(night.park.dayLabel(night.id))"))
-                .accessibilityInputLabels(going == nil ? [Text("I'm going"),Text("Going")] : [Text("Not going")])
-                .accessibilityAddTraits(going == nil ? .isToggle : [.isToggle,.isSelected])
+                // The name on the button itself: in a representation's Toggle, the audit read it as text cut off in the capsule.
+                .accessibilityLabel(Text("I'm going to \(night.park.shortName) on \(night.park.dayLabel(night.id))"))
+                // A switch's "1" and "0", which the system reads as on and off in its own language.
+                .accessibilityValue(Text(verbatim:going == nil ? "0" : "1"))
+                .accessibilityInputLabels([Text("I'm going"),Text("Going")])
+                .accessibilityAddTraits(.isToggle)
                 // Read in its own right, straight after the button: hidden as the button's value, it was text on
                 // screen that no element covered (the iPad park page's audit, 2026-10-24), outside the capsule's frame.
                 Text(caption(going)).font(.caption).foregroundStyle(palette.muted).multilineTextAlignment(alignment == .center ? .center : .leading)
@@ -78,7 +83,7 @@ struct GoingExplainer: View {
     @Environment(\.dismiss) private var dismiss
     let decided: (Bool) -> Void
     var body: some View {
-        PermissionExplainer(symbol:"bell",title:"Know if this night changes",message:"Nyx can tell you if a night you are going to gets clearly worse, with a better choice nearby when there is one, and remind you when to leave. The same switch allows the evening-before reminders for Pristine nights at places you save. Everything is scheduled on this iPhone. iOS decides how often Nyx can check while it is closed, so open Nyx before you set off.",action:"Enable reminders") {
+        PermissionExplainer(symbol:"bell",title:"Know if this night changes",message:"Nyx can tell you if a night you are going to gets clearly worse, with a better choice nearby when there is one, and remind you when to leave. The same switch allows the evening-before reminders for Pristine nights at places you save. Everything is scheduled on this iPhone. iOS decides how often Nyx can check while it is closed, so open Nyx before you set off.",action:"Turn on reminders") {
             dismiss()
             Task { decided(await NotificationScheduler().requestAuthorization()) }
         }
@@ -96,10 +101,13 @@ struct GoingPanel: View {
     /// what is its own. A closure is the park's, not the night's, so it is said once whenever the dial
     /// shows the kept park, on any night.
     var hero: Night?=nil
+    /// Turned off from the menu: Tonight answers with the tick, since the panel leaves with its night.
+    var stopped: ()->Void={}
     @Environment(PlanModel.self) private var model
     @Environment(\.nyx) private var palette
     @AppStorage("notificationsEnabled") private var notificationsEnabled=false
     @State private var editingDrive: GoingNight?
+    @State private var saveFailed=false
     private var store: GoingNights { .shared }
     /// The nights kept; DEBUG captures and audits (`-nyx-going`, `-nyx-screen going`) show the starting park
     /// tomorrow, chosen 18 points higher, with a drive.
@@ -132,37 +140,34 @@ struct GoingPanel: View {
             let repeated=hero?.park.id==park.id && hero?.id==night.id
             if !repeated {
             NavigationLink { ParkDetailView(park:park,initialDate:night.id) } label:{
-                HStack(alignment:.firstTextBaseline,spacing:12) {
+                RowScoreLayout(score:RowScore(night)) {
                     VStack(alignment:.leading,spacing:2) {
-                        Text(park.shortName).font(.system(.title3,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
+                        Text(park.shortName).font(.system(.title3,design:.serif)).foregroundStyle(palette.ink)
                         Text(park.dayLabel(night.id)).font(.subheadline).foregroundStyle(palette.muted)
-                    }
-                    Spacer(minLength:8)
-                    VStack(alignment:.trailing,spacing:0) {
-                        Text("\(night.score.value)").scoreNumeral(.title,accent:palette.accent)
-                        Text(night.score.band.label).bandWord(.footnote,ink:palette.muted)
-                    }
+                    }.multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
                 }.contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityElement(children:.ignore)
             .accessibilityLabel(String(localized:"\(park.shortName), \(park.dayLabel(night.id)): \(night.score.value), \(night.score.band.label)"))
             .accessibilityHint("Opens that night at the park.")
+            .parkRowActions(park) { saveFailed=true }
             }
+            // The marks under the night stand in one column, so the words beside them start together.
             Label { Text(statusLine(status,going:going,night:night,agreement:outlook?.agreement,spreadShown:repeated)).fixedSize(horizontal:false,vertical:true) } icon:{
                 // A fall is a caution: the glyph in its own red, the words in starlight, amber left to the score.
                 Image(systemName:status == .worse ? "exclamationmark.circle" : status == .uncertain ? "questionmark.circle" : "checkmark.circle").foregroundStyle(status == .worse ? palette.caution : palette.ink).accessibilityHidden(true)
             }
-            .font(.subheadline).foregroundStyle(palette.ink)
+            .font(.subheadline).foregroundStyle(palette.ink).labelStyle(IconColumnLabelStyle())
             if hero?.park.id != park.id {
-                AccessLabels(lines:AccessLine.lines(park,closure:closure,danger:model.danger(park)))
+                AccessLabels(lines:AccessLine.lines(park,closure:closure,danger:model.danger(park)),prominence:.hero,centered:false,hangs:true,font:.subheadline).labelStyle(IconColumnLabelStyle())
             }
             // The time to leave is also the way to the drive time: one row, no extra button.
             if night.sky.sunset != nil {
                 Button { editingDrive=going } label:{
                     HStack(alignment:.firstTextBaseline,spacing:8) {
                         Label { Text(LeaveBy.line(park:park,sky:night.sky,driveMinutes:going.driveMinutes) ?? String(localized:"Add your drive time to know when to leave.")).fixedSize(horizontal:false,vertical:true) }
-                            icon:{ Image(systemName:"car").accessibilityHidden(true) }
+                            icon:{ Image(systemName:"car").accessibilityHidden(true) }.labelStyle(IconColumnLabelStyle())
                         Spacer(minLength:4)
                         Image(systemName:"chevron.forward").font(.caption.weight(.semibold)).foregroundStyle(palette.muted).accessibilityHidden(true)
                     }
@@ -181,6 +186,7 @@ struct GoingPanel: View {
             actions(going,night,closure:closure)
         } }
         .sheet(item:$editingDrive) { going in DriveTimeSheet(going:going,park:park).nyxPresentation() }
+        .parkSaveAlert(isPresented:$saveFailed,journalUnavailable:model.journalUnavailable)
     }
     /// `spreadShown`: the dial above shows this very night, and its notes already give the models' spread
     /// (`ForecastSpread`), so an uncertain night recalls the score it was chosen at instead (which it may sit a few
@@ -201,17 +207,17 @@ struct GoingPanel: View {
             return String(localized:"Unchanged so far: \(going.chosenScore), \(ScoreBand.band(going.chosenScore).label), as when you chose it.")
         }
     }
-    /// Tell someone, and "Not going" in the menu beside it.
+    /// Tell someone, and in the menu beside it the drive time and "I'm going", which turned off lets the night go.
     private func actions(_ going: GoingNight, _ night: Night, closure: String?) -> some View {
         HStack(spacing:10) {
             ShareLink(item:TellSomeone.message(night:night,spot:MapsLink.spot(for:night.park)?.spot,closure:closure,danger:model.danger(night.park))) {
-                Label("Tell someone",systemImage:"person.wave.2").font(.subheadline).frame(minHeight:44)
+                Label("Tell someone",systemImage:"person.wave.2").font(.subheadline)
             }
             .secondaryAction().accessibilityHint("Shares where you will be and when you expect to be back. You choose who it goes to.")
             Spacer(minLength:0)
             Menu {
                 Button("Drive time",systemImage:"car") { editingDrive=going }
-                Button("Not going",systemImage:"xmark",role:.destructive) { store.stop(going); Task { await GoingWatch.check(model) } }
+                Toggle("I'm going",isOn:Binding(get:{ true },set:{ _ in store.stop(going); stopped(); Task { await GoingWatch.check(model) } }))
             } label:{ Image(systemName:"ellipsis").frame(minWidth:44,minHeight:44).contentShape(Rectangle()) }
             .accessibilityLabel("More for this night")
         }
@@ -244,17 +250,17 @@ struct DriveTimeSheet: View {
                         Text(line).foregroundStyle(palette.muted)
                     }
                 } footer:{
-                    Text("Take it from Maps or from your own trips. Nyx asks no routing service, so the time stays yours.")
-                }.listRowBackground(palette.panel)
+                    Text("Take it from Maps or from your own trips. Nyx asks no routing service, so the time stays yours.").openFooter()
+                }.openRows(palette)
                 if going.driveMinutes != nil {
-                    Section { Button("Remove drive time",role:.destructive) { GoingNights.shared.setDrive(nil,for:going); finish() } }.listRowBackground(palette.panel)
+                    Section { Button("Remove drive time",role:.destructive) { GoingNights.shared.setDrive(nil,for:going); finish() } }.openRows(palette)
                 }
             }
-            .scrollContentBackground(.hidden).background(Color.black)
+            .nightForm()
             .navigationTitle("Drive time").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement:.cancellationAction) { Button(role:.cancel) { dismiss() } }
-                ToolbarItem(placement:.confirmationAction) { Button(role:.confirm) { GoingNights.shared.setDrive(minutes,for:going); finish() }.accessibilityLabel("Save") }
+                ToolbarItem(placement:.confirmationAction) { Button(role:.confirm) { GoingNights.shared.setDrive(minutes,for:going); finish() }.tint(palette.controlTint).accessibilityLabel("Save") }
             }
         }
         .presentationDetents([.medium,.large]).presentationSizing(.form)

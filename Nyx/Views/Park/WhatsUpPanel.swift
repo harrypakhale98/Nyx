@@ -72,7 +72,7 @@ struct WhatsUpPanel: View {
                     }.padding(.top,14)
                 } label:{
                     Text(isTonight ? "More up tonight (\(hidden))" : "More up this night (\(hidden))").font(.subheadline)
-                        .frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
+                        .frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
                 }
                 .tint(palette.ink)
             }

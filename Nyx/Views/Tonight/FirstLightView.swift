@@ -51,7 +51,7 @@ struct FirstLightView: View {
                     Text(park.shortName).font(.system(typeSize.isAccessibilitySize ? .title : .largeTitle,design:.serif)).multilineTextAlignment(.center).foregroundStyle(palette.ink)
                         .fixedSize(horizontal:false,vertical:true)
                     Text("Your first night under this sky. These are the stars above you now, facing \(park.latitude<0 ? String(localized:"north") : String(localized:"south")).").font(.body).foregroundStyle(palette.muted).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true)
-                    Button("Continue",action:dismiss).buttonStyle(.bordered).padding(.top,10).keyboardShortcut(.cancelAction)
+                    Button("Continue",action:dismiss).secondaryAction().padding(.top,10).keyboardShortcut(.cancelAction)
                 }
                 .padding(.horizontal,32).padding(.top,compact ? 20 : 32).padding(.bottom,compact ? 28 : 86)
                 .frame(maxWidth:.infinity,minHeight:viewport,alignment:.bottom)

@@ -53,7 +53,7 @@ nonisolated struct TonightMap: Sendable {
             var parts=[String(localized:"\(park.shortName), \(night.score.value), \(night.score.band.label)")]
             parts+=night.standaloneBasisLabels
             if park.closesAtNight { parts.append(NightGate.line) }
-            if let closure { parts.append(String(localized:"Closure: \(closure)")) }
+            if let closure { parts.append(String(localized:"Closure alert: \(closure)")) }
             return (night,Mark(id:park.id,name:park.shortName,latitude:park.latitude,longitude:park.longitude,point:point,region:SkyMap.region(park) ?? .world,
                                score:night.score.value,band:night.score.band,fill:night.basis.fill,closure:closure,closesAtNight:park.closesAtNight,label:Phrase.sentences(parts)))
         }
@@ -94,7 +94,7 @@ nonisolated struct TonightMap: Sendable {
         // What stands in the way of the darkest place is said with it, as beside every score. One that
         // closes every night leads only where no other place is in view.
         if best.closesAtNight { lines.append(AccessLine.closesAtNight.spoken) }
-        if let closure=best.closure { lines.append(Sentences.end(String(localized:"Closure: \(closure)"))) }
+        if let closure=best.closure { lines.append(Sentences.end(String(localized:"Closure alert: \(closure)"))) }
         if closed>0 { lines.append(String(localized:"\(closed) parks have a closure.")) }
         if inView>marks.count { lines.append(String(localized:"Showing \(marks.count) of \(inView) places in view, the darkest where they crowd together.")) }
         return Sentences.join(lines)

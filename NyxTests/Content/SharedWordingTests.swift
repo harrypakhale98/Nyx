@@ -27,7 +27,7 @@ import Testing
         // Smoke that holds the score down is said once: as its own word, or with the band.
         let smoky = try night("jotr", "2026-10-08", 55, limit: .smoke(55))
         #expect(smoky.spokenRow(closure: nil) == "Joshua Tree. Darkness score 55, Fair. Heavy smoke or haze.")
-        #expect(smoky.spokenRow(closure: nil, withBasis: true) == "Joshua Tree. Darkness score 55, Fair, haze or smoke.")
+        #expect(smoky.spokenRow(closure: nil, withBasis: true) == "Joshua Tree. Darkness score 55, Fair, smoke or haze.")
     }
 
     /// The iPhone widget and the watch's complications: the closure with its full stop right after the

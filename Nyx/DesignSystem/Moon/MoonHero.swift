@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The Moon at size for the selected night: NASA's map on the lit sphere, about 280 pt and never
 /// wider than the column, tilted as it stands over the park at its highest that night, with its
-/// phase, how much is lit and when it rises and sets in park time. It follows the night chosen on
+/// phase and how much is lit; when it rises and sets is the sky arc's to write, above it on the page, and
+/// is spoken here in the Moon's value. It follows the night chosen on
 /// the river, and a horizontal drag across the Moon itself turns the nights one by one; the
 /// terminator sweeps on the shared spring (at once under Reduce Motion).
 struct MoonHero: View {
@@ -67,10 +68,6 @@ struct MoonHero: View {
                     Text(night.sky.moon.name).font(.system(.title2,design:.serif)).foregroundStyle(palette.ink).contentTransition(.opacity)
                     Text(night.sky.moon.litText).font(.subheadline).foregroundStyle(palette.muted).contentTransition(.counting(reduced:reduceMotion))
                 }.multilineTextAlignment(.center).accessibilityHidden(true)
-                ViewThatFits(in:.horizontal) {
-                    HStack(spacing:28) { times }
-                    VStack(spacing:10) { times }
-                }.accessibilityHidden(true)
                 Text(Self.tiltLine(night:night,moment:target.moment)).font(.caption).foregroundStyle(palette.muted).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true)
                     // The words are for the eye; VoiceOver hears the Moon's value, as before.
                     .accessibilityHidden(true)
@@ -91,14 +88,6 @@ struct MoonHero: View {
         // The page holds still during a sideways scrub, as it does for the river's.
         .preference(key:RiverScrubbingKey.self,value:scrubbing==true)
         .onChange(of:target.geometry,initial:true) { _,geometry in follow(geometry) }
-    }
-    @ViewBuilder private var times: some View {
-        ForEach(Self.events(night),id:\.label) { event in
-            VStack(spacing:2) {
-                Text(event.label).eyebrow().foregroundStyle(palette.muted)
-                Text(event.time).font(.system(.title3,design:.serif)).monospacedDigit().foregroundStyle(palette.ink)
-            }
-        }
     }
     /// Drag sideways across the Moon: one night per 36 pt, later to the right as on the river.
     /// The axis is chosen once per drag, as on the river; the detent is felt only when the night
@@ -125,7 +114,7 @@ struct MoonHero: View {
     nonisolated static func nearest(_ angle:Double,to reference:Double)->Double {
         angle+2*Double.pi*((reference-angle)/(2*Double.pi)).rounded()
     }
-    /// Moonrise and moonset within the night, in the order they happen.
+    /// Moonrise and moonset within the night, in the order they happen, for the Moon's spoken value.
     nonisolated static func events(_ night:Night)->[(label:String,time:String,date:Date)] {
         let park=night.park
         let list:[(String,Date?)]=[(String(localized:"Rises"),night.sky.moonrise),(String(localized:"Sets"),night.sky.moonset)]

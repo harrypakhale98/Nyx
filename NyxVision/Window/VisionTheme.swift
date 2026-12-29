@@ -51,6 +51,9 @@ struct VisionPalette: Equatable {
     /// Hairlines, tracks and outlines at 3:1 for graphics, the iPhone's rule (`NyxPalette.line`):
     /// heavier under Increase Contrast and through night vision's red, which dims them.
     var line: Color { base.line }
+    /// A card's edge and the rule inside it: the iPhone's half point (`NyxCard`), 1.6 times as heavy under
+    /// Increase Contrast or Bold Text (`NyxPalette.stroke`).
+    var hairline: CGFloat { 0.5*base.stroke }
     /// The fill of a quiet button: ink, faint. Through night vision's red a word on it must reach 4.5:1 for
     /// protan eyes, so the fill as shown may be no lighter than #280E0A; 6% was too faint to be seen as a button.
     var quietFill: Color { ink.opacity(nightVision ? 0.08 : 0.1) }
@@ -118,6 +121,36 @@ extension View {
     func quietAtNight(_ palette: VisionPalette, mark: Bool = false) -> some View { modifier(QuietNightButton(palette: palette, mark: mark)) }
 }
 
+/// Every slider in Nyx on Vision Pro: starlight short of full strength and a step smaller, so the brightest thing in
+/// view stays the score (amber is the score's and light's). The empty part of the system's track is as dark as the
+/// panel, so an outline shows how far there is still to go.
+private struct QuietSlider: ViewModifier {
+    let palette: VisionPalette
+    /// The height of the system's small slider track, for its outline (measured on visionOS 26).
+    private static let track: CGFloat = 16
+    /// The slider's fill and outline: 3:1 or more on the ornament, under the score's full strength.
+    private var strength: Color { palette.ink.opacity(palette.nightVision ? 0.8 : 0.6) }
+    func body(content: Content) -> some View {
+        content.tint(strength).controlSize(.small)
+            .overlay { Capsule().strokeBorder(strength, lineWidth: 2.5).frame(height: Self.track).allowsHitTesting(false).accessibilityHidden(true) }
+    }
+}
+extension View {
+    /// Nyx's slider on Vision Pro (`QuietSlider`). Goes on the slider itself, inside any frame.
+    func quietSlider(_ palette: VisionPalette) -> some View { modifier(QuietSlider(palette: palette)) }
+}
+
+#Preview("Sliders: starlight, Increase Contrast, night vision") {
+    VStack(spacing: 20) {
+        ForEach(0..<3, id: \.self) { index in
+            let palette = [VisionPalette(), VisionPalette(highContrast: true, solid: true), VisionPalette(nightVision: true)][index]
+            Slider(value: .constant(0.4)) { Text("Night") }.quietSlider(palette).frame(width: 320)
+                .padding(24).background(palette.nightVision ? palette.nightPanel : palette.solidPanel)
+                .modifier(NightVisionFilter(enabled: palette.nightVision, red: palette.base.red))
+        }
+    }
+}
+
 #Preview("Buttons in night vision: live and disabled, then with Increase Contrast") {
     VStack(spacing: 20) {
         ForEach([false, true], id: \.self) { contrast in
@@ -146,6 +179,8 @@ struct VisionEyebrow: View {
     init(text: LocalizedStringKey, meta: Bool = false) { self.text = Text(text); self.meta = meta }
     /// A heading already in the reader's language (the credits' sections, `Credits.Section.title`).
     init(verbatim: String, meta: Bool = false) { self.text = Text(verbatim: verbatim); self.meta = meta }
+    /// A heading whose words carry a comment for their translators.
+    init(_ text: Text) { self.text = text }
     var body: some View {
         if meta {
             let spaced = Lettering.spaced && !typeSize.isAccessibilitySize

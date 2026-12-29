@@ -12,6 +12,8 @@ struct ParkRowMenu: View {
     let park: Park
     /// A save that could not be stored: the screen says "Saved places unavailable" (`parkSaveAlert`).
     let failed: ()->Void
+    /// Saved or removed, and stored: the row answers with a tick (`ParkRowActions`), as every save does.
+    var stored: ()->Void={}
     /// Offered only where the list can ask before deleting a spot.
     var deleteSpot: ((Park)->Void)?=nil
     /// "Show in Plan", left out where Plan could not come forward: Ask Nyx is pushed on Plan's own
@@ -30,6 +32,7 @@ struct ParkRowMenu: View {
         if let item=saved.first(where:{ $0.parkID==park.id }) { context.delete(item) } else { context.insert(SavedPark(parkID:park.id)) }
         do {
             try context.save()
+            stored()
             // A followed place abroad joins Spotlight (`SpotlightIndexer.remember`).
             if !isSaved, park.isCatalogPlace { let followed=Set(saved.map(\.parkID)).union([park.id]); Task { await SpotlightIndexer.remember(park,followed:followed) } }
         } catch { context.rollback(); failed() }
@@ -42,12 +45,24 @@ extension View {
     /// `showsPlan` false leaves out "Show in Plan" (`ParkRowMenu.showsPlan`); `deleteSpot` offers deleting a
     /// saved spot where the list confirms it (`ParkRowMenu.deleteSpot`).
     func parkRowActions(_ park:Park,showsPlan:Bool=true,deleteSpot:((Park)->Void)?=nil,failed:@escaping ()->Void)->some View {
-        contextMenu { ParkRowMenu(park:park,failed:failed,deleteSpot:deleteSpot,showsPlan:showsPlan) }.hoverEffect(.highlight).draggable(park)
+        modifier(ParkRowActions(park:park,showsPlan:showsPlan,deleteSpot:deleteSpot,failed:failed))
     }
     /// "Saved places unavailable", after saving or removing a park, place or spot could not be stored.
     func parkSaveAlert(isPresented:Binding<Bool>,journalUnavailable:Bool)->some View {
         alert("Saved places unavailable",isPresented:isPresented) { Button("OK",role:.cancel) {} } message:{
             Text(journalUnavailable ? "Your saved places are stored with your journal on this iPhone, and that storage could not be opened. Nothing was changed. The Journal tab says more." : "The change could not be stored. Nothing was changed. If this iPhone is nearly full, free some space and try again.")
         }
+    }
+}
+/// `parkRowActions`, with the tick a saved or removed place is felt with: on the row, since the menu is gone by then.
+private struct ParkRowActions: ViewModifier {
+    let park: Park
+    let showsPlan: Bool
+    let deleteSpot: ((Park)->Void)?
+    let failed: ()->Void
+    @State private var changes=0
+    func body(content:Content)->some View {
+        content.contextMenu { ParkRowMenu(park:park,failed:failed,stored:{ changes+=1 },deleteSpot:deleteSpot,showsPlan:showsPlan) }.hoverEffect(.highlight).draggable(park)
+            .sensoryFeedback(.selection,trigger:changes)
     }
 }

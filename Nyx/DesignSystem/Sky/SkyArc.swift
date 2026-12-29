@@ -192,9 +192,9 @@ struct SkyArc: View {
     private var stepButtons:some View {
         let hours=Self.hours(window:window,park:night.park)
         return HStack(spacing:12) {
-            Button { step(-1) } label:{ Label("Previous hour",systemImage:"chevron.backward").frame(maxWidth:.infinity,minHeight:44) }
+            Button { step(-1) } label:{ Label("Previous hour",systemImage:"chevron.backward").frame(maxWidth:.infinity) }
                 .disabled(steppedHour != nil && steppedHour == hours.first)
-            Button { step(1) } label:{ Label("Next hour",systemImage:"chevron.forward").frame(maxWidth:.infinity,minHeight:44) }
+            Button { step(1) } label:{ Label("Next hour",systemImage:"chevron.forward").frame(maxWidth:.infinity) }
                 .disabled(steppedHour != nil && steppedHour == hours.last)
         }
         .secondaryAction().font(.subheadline.weight(.medium))

@@ -178,10 +178,11 @@ struct BestNightSnippetView: View {
     /// The heading calls these the best nights; false leaves it out (`BestNightSearch.recommends`).
     var recommended=true
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.legibilityWeight) private var legibility
     /// The hero numeral follows Dynamic Type, held to a size the card can carry.
     @ScaledMetric(relativeTo:.largeTitle) private var numeral=56.0
     /// The app's night look, so a night-vision evening is not lit up by a white card.
-    private var palette: NyxPalette { NightLook(contrast:contrast).palette }
+    private var palette: NyxPalette { NightLook(contrast:contrast,legibility:legibility).palette }
     /// How much the card holds. It stays within `SnippetHeight.limit`, so what matters least gives way first:
     /// following the night and its usual clouds, then the Moon's line and the runners-up. A closure or danger
     /// alert, the score with what it rests on, that a park takes a boat or plane and the way into Nyx stay;
@@ -222,6 +223,8 @@ struct BestNightSnippetView: View {
                 Spacer(minLength:8)
                 MoonDisc(illumination:night.sky.moon.illumination,waxing:night.sky.moon.waxing,southern:night.park.latitude<0)
                     .frame(width:44,height:44).accessibilityIgnoresInvertColors()
+                    // Heard once: the Moon's line below says the same, where the card has room for it.
+                    .accessibilityHidden(detail == .full || detail == .brief)
             }
             // A closure is the one line that must never be lost: beside the score, as on the park's page.
             SnippetAccessLines(lines:AccessLine.lines(night.park,closure:closure,danger:danger),font:.subheadline)
@@ -240,12 +243,9 @@ struct BestNightSnippetView: View {
                     if detail == .full || detail == .brief { Text("\(night.sky.moon.name), \(Percent.text(night.sky.moon.percentLit)) lit") }
                     Text(unknown).fixedSize(horizontal:false,vertical:true)
                 } else if detail == .full || detail == .brief {
-                    Text("\(night.sky.moon.name), \(Percent.text(night.sky.moon.percentLit)) lit. Confirm conditions and park access before traveling.").fixedSize(horizontal:false,vertical:true)
+                    Text("\(night.sky.moon.name), \(Percent.text(night.sky.moon.percentLit)) lit. Confirm conditions and park access before you go.").fixedSize(horizontal:false,vertical:true)
                 }
-                // In the words of its row in Parks; Siri says how it is reached in full.
-                if night.park.boatOrPlaneNote != nil {
-                    Label("Night sky by boat or plane",systemImage:"ferry").foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
-                }
+                SnippetReachLine(park:night.park).foregroundStyle(palette.ink)
             }.font(.caption).foregroundStyle(palette.muted)
             HStack(spacing:10) {
                 if total>1, detail == .full || detail == .brief {
@@ -265,10 +265,13 @@ struct BestNightSnippetView: View {
                         Button(intent:UnfollowNightIntent(park:ParkEntity(night.park),night:night.id)) { Label("Following. Stop",systemImage:"moon.stars.fill") }
                             .accessibilityLabel("Stop following this night")
                             .accessibilityHint("Removes the night from your Lock Screen.")
+                            // The app's names for it (`FollowNightButton`), and what the button shows.
+                            .accessibilityInputLabels([Text("Stop following"),Text("Unfollow"),Text("Following. Stop")])
                     } else {
                         Button(intent:FollowNightIntent(park:ParkEntity(night.park),night:night.id)) { Label("Follow this night",systemImage:"moon.stars") }
                             .accessibilityLabel("Follow this night")
                             .accessibilityHint("Puts the night's countdown on your Lock Screen before sunset.")
+                            .accessibilityInputLabels([Text("Follow this night"),Text("Follow")])
                     }
                 }
                 .buttonStyle(.bordered).tint(palette.ink).font(.subheadline)
@@ -292,11 +295,12 @@ nonisolated struct SnippetHeight: Layout {
 struct BestNightEmptySnippetView: View {
     var parkID: String?=nil
     @Environment(\.colorSchemeContrast) private var contrast
-    private var palette: NyxPalette { NightLook(contrast:contrast).palette }
+    @Environment(\.legibilityWeight) private var legibility
+    private var palette: NyxPalette { NightLook(contrast:contrast,legibility:legibility).palette }
     var body: some View {
         VStack(alignment:.leading,spacing:10) {
             HStack(alignment:.firstTextBaseline,spacing:8) {
-                Image(systemName:"moon").foregroundStyle(palette.ink).accessibilityHidden(true)
+                Image(systemName:"moon.stars").foregroundStyle(palette.ink).accessibilityHidden(true)
                 Text("No night to show").font(.system(.headline,design:.serif))
             }
             Text("Nyx could not find those nights. They may have passed; ask again for the nights ahead.")

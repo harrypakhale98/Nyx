@@ -5,9 +5,9 @@ import SwiftUI
 /// contrast: Reduce Transparency, Increase Contrast and night vision (`solid`). Each role keeps its tint.
 struct NyxGlass<S: Shape>: ViewModifier {
     enum Role {
-        /// A floating control (the sky's buttons and panels): glass lightly tinted with the panel.
+        /// A floating control (the sky's buttons and panels): glass lightly darkened.
         case control
-        /// The park pill, its list and the Ask Nyx bar: tinted more, so a name keeps its contrast over a
+        /// The park pill, its list and the Ask Nyx bar: darkened more, so a name keeps its contrast over a
         /// bright stretch of the Milky Way, and interactive, so it answers the finger (but see `holdsControls`).
         case pill
         /// A control in a bar the page scrolls under (Plan's mode menu at large text sizes): tinted nearly
@@ -23,6 +23,9 @@ struct NyxGlass<S: Shape>: ViewModifier {
     /// rather than being one button's label. It is then never interactive: interactive glass takes the touch
     /// itself, and on iOS 27.3 the segments behind it answered no tap, press or drag.
     var holdsControls=false
+    /// Off where what stands on the solid panel already has an edge of its own (Plan's segments), so it is not
+    /// outlined twice; Increase Contrast draws the hairline all the same.
+    var outlined=true
     /// A pill's glass id, so the list grows out of the pill (`glassEffectID`).
     var id: String?=nil
     var namespace: Namespace.ID?=nil
@@ -30,26 +33,28 @@ struct NyxGlass<S: Shape>: ViewModifier {
     static func solid(_ palette: NyxPalette, reduceTransparency: Bool) -> Bool { reduceTransparency || palette.nightVision || palette.highContrast }
     @ViewBuilder func body(content: Content) -> some View {
         if Self.solid(palette,reduceTransparency:reduceTransparency) {
-            content.background(shape.fill(palette.panel)).overlay(shape.stroke(palette.line,lineWidth:0.5*palette.stroke))
+            content.background(shape.fill(palette.panel)).overlay { if outlined || palette.highContrast { shape.stroke(palette.line,lineWidth:0.5*palette.stroke) } }
         } else if let id, let namespace {
             content.glassEffect(glass,in:shape).glassEffectID(id,in:namespace).glassEffectTransition(.matchedGeometry)
         } else {
             content.glassEffect(glass,in:shape)
         }
     }
+    /// Tinted black, neutral as the system's own glass in the bars beside it, not the panel's indigo. Only the
+    /// standard palette reaches here: night vision and Increase Contrast are solid (`solid`).
     private var glass: Glass {
         switch role {
-        case .control: .regular.tint(palette.panel.opacity(0.35))
-        case .pill: .regular.tint(palette.panel.opacity(0.5)).interactive(!holdsControls)
-        case .bar: .regular.tint(palette.panel.opacity(0.85)).interactive(!holdsControls)
+        case .control: .regular.tint(Color.black.opacity(0.35))
+        case .pill: .regular.tint(Color.black.opacity(0.5)).interactive(!holdsControls)
+        case .bar: .regular.tint(Color.black.opacity(0.85)).interactive(!holdsControls)
         }
     }
 }
 extension View {
     /// `NyxGlass`: system glass, or a solid panel where glass would cost contrast.
     /// `holdsControls` where the glass stands behind controls instead of being a button's label.
-    func nyxGlass<S: Shape>(_ shape: S, role: NyxGlass<S>.Role = .control, holdsControls: Bool=false, id: String?=nil, in namespace: Namespace.ID?=nil) -> some View {
-        modifier(NyxGlass(shape:shape,role:role,holdsControls:holdsControls,id:id,namespace:namespace))
+    func nyxGlass<S: Shape>(_ shape: S, role: NyxGlass<S>.Role = .control, holdsControls: Bool=false, outlined: Bool=true, id: String?=nil, in namespace: Namespace.ID?=nil) -> some View {
+        modifier(NyxGlass(shape:shape,role:role,holdsControls:holdsControls,outlined:outlined,id:id,namespace:namespace))
     }
 }
 

@@ -34,7 +34,7 @@ struct FollowNightButton: View {
                                           : String(localized:"Follow \(night.park.shortName) on \(night.park.dayLabel(night.id))"))
             .accessibilityValue(FollowNight.caption(night,following:following,now:model.present))
             .accessibilityHint(following ? "Removes the night from your Lock Screen." : "Puts the night's countdown on your Lock Screen before sunset, without opening Nyx.")
-            .accessibilityInputLabels(following ? [Text("Stop following"),Text("Unfollow")] : [Text("Follow this night"),Text("Follow")])
+            .accessibilityInputLabels(following ? [Text("Stop following"),Text("Following this night"),Text("Unfollow")] : [Text("Follow this night"),Text("Follow")])
             .sensoryFeedback(.selection,trigger:following)
             .task { NightFollowing.shared.reload() }
         }
@@ -238,7 +238,7 @@ struct NightInProgressStrip: View {
             .accessibilityHint("Opens field mode.")
             .accessibilityInputLabels([Text("Field mode"),Text(followed.attributes.parkName)])
             .contextMenu {
-                Button("Stop following",systemImage:"moon.stars") {
+                Button("Stop following",systemImage:"moon.stars.fill") {
                     Task {
                         for activity in FieldActivities.Item.activities where activity.attributes.covers(parkID:followed.attributes.parkID,night:followed.attributes.nightID ?? followed.attributes.dusk) {
                             await activity.end(nil,dismissalPolicy:.immediate)

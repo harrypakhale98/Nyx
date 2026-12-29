@@ -72,8 +72,8 @@ struct SentencesTests {
         let time=try date("2026-12-19 02:14", park: whsa).formatted(clock)
         #expect(time.hasSuffix("."))
         let spanish=try #require(Bundle.main.path(forResource: "es", ofType: "lproj").flatMap(Bundle.init(path:)))
-        for key in ["Rises already in Earth's shadow; partial phase visible %@–%@. Totality is over before moonrise here.",
-                    "Sets during the partial phase; visible %@–%@. Totality comes after moonset here."] {
+        for key in ["Rises already in Earth's shadow; partial phase visible %@ – %@. Totality is over before moonrise here.",
+                    "Sets during the partial phase; visible %@ – %@. Totality comes after moonset here."] {
             let words=spanish.localizedString(forKey: key, value: "missing", table: nil)
             #expect(words != "missing" && words != key, "\(key)")
             let said=String(format: words, time, time)

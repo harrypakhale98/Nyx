@@ -359,7 +359,7 @@ private struct AdaptationInfo: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Dark adaptation").font(.system(.headline, design: .serif))
+                    Text("Dark adaptation").font(.system(.headline, design: .serif)).accessibilityAddTraits(.isHeader)
                     Text("Eyes take 20 to 30 minutes to adapt to the dark. A bright screen or a white light resets them.")
                     Group {
                         // Only reminders it may schedule tap with the screen off; until notifications are

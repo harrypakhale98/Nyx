@@ -1045,7 +1045,7 @@ import WidgetKit
             let days = entry.week.enumerated().map { index, day in
                 String(localized: "\(index == 0 ? String(localized: "tonight") : day.id.formatted(day.park.nightStyle().weekday(.wide))) \(day.score.value)")
             }
-            let sentence = Sentences.end(String(localized: "\(String(localized: "Next seven nights")): \(days.formatted(.list(type: .and)))"))
+            let sentence = Sentences.end(String(localized: "\(String(localized: "Next 7 nights")): \(days.formatted(.list(type: .and)))"))
             #expect(spoken.hasSuffix(sentence), "\(family): \(spoken)")
             if family == .systemMedium, let best = WeekBest.label(entry.week) {
                 let said = try #require(spoken.range(of: Sentences.end(best))), week = try #require(spoken.range(of: sentence))

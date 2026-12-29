@@ -198,15 +198,8 @@ struct ShowerPage: View {
             if row.lowered { Text(BestNightsInReach.closureNote).font(.caption).foregroundStyle(palette.muted) }
             AccessNoteLabel(park:park,alignment:.leading)
         }.multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
-        let score=HStack(alignment:.firstTextBaseline,spacing:6) {
-            Text("\(night.score.value)").scoreNumeral(.title,accent:palette.accent)
-            Text(night.score.band.label).font(.caption).foregroundStyle(palette.muted)
-        }
         return NavigationLink { ParkDetailView(park:park,initialDate:night.id).environment(\.parkInSheet,inSheet).onAppear { ReviewPrompt.noteNightViewed(score:night.score.value) } } label:{
-            Group {
-                if typeSize.isAccessibilitySize { VStack(alignment:.leading,spacing:6) { words; score } }
-                else { HStack(alignment:.firstTextBaseline,spacing:12) { words; Spacer(minLength:8); score } }
-            }.padding(.vertical,12).frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
+            RowScoreLayout(score:RowScore(night)) { words }.padding(.vertical,12).frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
         }.buttonStyle(.plain)
         .accessibilityElement(children:.ignore)
         .accessibilityLabel(Phrase.sentences((shower.map { [$0] } ?? [])+[row.spoken(inList:inList,unchecked:unchecked)]+(marked ? [Self.cameFrom] : [])))

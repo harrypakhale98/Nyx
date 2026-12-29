@@ -1059,41 +1059,6 @@
         }
       }
     },
-    "%@, haze or smoke": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@, Dunst oder Rauch"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@, haze or smoke"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@, bruma o humo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@, brume ou fumée"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@、もやまたは煙"
-          }
-        }
-      }
-    },
     "%@, in %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1160,6 +1125,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@、%2$@の夜"
+          }
+        }
+      }
+    },
+    "%@, smoke or haze": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, Rauch oder Dunst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, smoke or haze"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, humo o bruma"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, fumée ou brume"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@、煙またはもや"
           }
         }
       }
@@ -1444,7 +1444,7 @@
         }
       }
     },
-    "%@: %lld out of 100, %@. %@ Confirm conditions and park access before traveling.": {
+    "%@: %lld out of 100, %@. %@ Confirm conditions and park access before you go.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1456,7 +1456,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@: %lld out of 100, %@. %@ Confirm conditions and park access before traveling."
+            "value": "%@: %lld out of 100, %@. %@ Confirm conditions and park access before you go."
           }
         },
         "es": {
@@ -2081,7 +2081,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Ort mit einer Sperrung in der letzten Parkmeldung steht weiter unten. Sein Wert bleibt gleich."
+            "value": "Ein Ort mit einer Sperrung im neuesten Parkhinweis steht weiter unten. Sein Wert bleibt gleich."
           }
         },
         "en": {
@@ -2105,7 +2105,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最新の公園のお知らせに閉鎖がある場所は、順位が下がります。スコアは変わりません。"
+            "value": "最新の公園のアラートに閉鎖がある場所は、順位が下がります。スコアは変わりません。"
           }
         }
       }
@@ -2180,7 +2180,7 @@
         }
       }
     },
-    "About %@ away, so a little larger and brighter than most Full Moons. Its light hides all but the brightest stars.": {
+    "About %@ away, so a little larger and brighter than most full moons. Its light hides all but the brightest stars.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2192,7 +2192,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "About %@ away, so a little larger and brighter than most Full Moons. Its light hides all but the brightest stars."
+            "value": "About %@ away, so a little larger and brighter than most full moons. Its light hides all but the brightest stars."
           }
         },
         "es": {
@@ -2656,7 +2656,7 @@
         }
       }
     },
-    "Among the US national parks.": {
+    "Among the U.S. national parks.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2668,7 +2668,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Among the US national parks."
+            "value": "Among the U.S. national parks."
           }
         },
         "es": {
@@ -3804,13 +3804,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dégagé"
+            "value": "Pur"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "晴れ"
+            "value": "澄んでいる"
           }
         }
       }
@@ -5915,6 +5915,41 @@
         }
       }
     },
+    "Flashlight": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taschenlampe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flashlight"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linterna"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lampe"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "懐中電灯"
+          }
+        }
+      }
+    },
     "Fog possible, mostly in low ground": {
       "extractionState": "manual",
       "localizations": {
@@ -6301,41 +6336,6 @@
         }
       }
     },
-    "Full Moon at its nearest": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vollmond in Erdnähe"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Full Moon at its nearest"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Luna llena en su punto más cercano"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pleine Lune au plus près"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "地球に最も近づく満月"
-          }
-        }
-      }
-    },
     "Full moon": {
       "extractionState": "manual",
       "localizations": {
@@ -6367,6 +6367,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "満月"
+          }
+        }
+      }
+    },
+    "Full moon at its nearest": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vollmond in Erdnähe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full moon at its nearest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luna llena en su punto más cercano"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pleine lune au plus près"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地球に最も近づく満月"
           }
         }
       }
@@ -6577,76 +6612,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Handoffは、画面上の公園と夜を、同じApple Accountでサインインしている自分のデバイスに渡し、そこで続けられるようにします。"
-          }
-        }
-      }
-    },
-    "Haze or smoke": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dunst oder Rauch"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Haze or smoke"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bruma o humo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brume ou fumée"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "もやまたは煙"
-          }
-        }
-      }
-    },
-    "Haze or smoke: the Milky Way may look faint.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dunst oder Rauch: Die Milchstraße kann blass wirken."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Haze or smoke: the Milky Way may look faint."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bruma o humo: la Vía Láctea puede verse tenue."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brume ou fumée : la Voie lactée peut paraître pâle."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "もやまたは煙：天の川がかすんで見えることがあります。"
           }
         }
       }
@@ -7252,7 +7217,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Letzte Parkmeldung: %@"
+            "value": "Letzte Meldung des Parks: %@"
           }
         },
         "en": {
@@ -9872,6 +9837,76 @@
         }
       }
     },
+    "Next 7 nights": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste 7 Nächte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next 7 nights"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximas 7 noches"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 prochaines nuits"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この先7夜"
+          }
+        }
+      }
+    },
+    "Next 7 nights: %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste 7 Nächte: %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next 7 nights: %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximas 7 noches: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 prochaines nuits : %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この先7夜：%@。"
+          }
+        }
+      }
+    },
     "Next meteor shower": {
       "extractionState": "manual",
       "localizations": {
@@ -10259,7 +10294,7 @@
         }
       }
     },
-    "No alerts in the last park update. Confirm access before travel.": {
+    "No alerts in the last park update. Confirm access before you go.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -10271,7 +10306,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No alerts in the last park update. Confirm access before travel."
+            "value": "No alerts in the last park update. Confirm access before you go."
           }
         },
         "es": {
@@ -10686,7 +10721,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch keine Parkmeldung auf diesem Gerät."
+            "value": "Noch keine Meldung des Parks auf diesem Gerät."
           }
         },
         "en": {
@@ -12818,6 +12853,76 @@
         }
       }
     },
+    "Red light": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotlicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red light"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luz roja"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumière rouge"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "赤色ライト"
+          }
+        }
+      }
+    },
+    "Red screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roter Bildschirm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red screen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla roja"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran rouge"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "赤い画面"
+          }
+        }
+      }
+    },
     "Requests go to air-quality-api.open-meteo.com, the same provider's air-quality service, for all %lld parks together, up to 50 in each request, using only the same public coordinates as the cloud forecasts. It returns the CAMS aerosol forecast that warns when smoke or haze will hide faint stars. The service receives network information such as your IP address.": {
       "extractionState": "manual",
       "localizations": {
@@ -12848,7 +12953,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リクエストは、同じ提供元の大気質サービスであるair-quality-api.open-meteo.comに、全%lldか所の公園についてまとめて送ります。1回のリクエストには最大50か所を含め、雲の予報と同じ公開座標だけを使います。返ってくるのはCAMSのエアロゾル予報で、煙やもやが暗い星を隠しそうなときに注意を表示します。サービス側には、IPアドレスなどのネットワーク情報が届きます。"
+            "value": "リクエストは、同じ提供元の大気質サービスであるair-quality-api.open-meteo.comに、全%lldか所の公園についてまとめて送ります。1回のリクエストには最大50か所を含め、雲予報と同じ公開座標だけを使います。返ってくるのはCAMSのエアロゾル予報で、煙やもやが暗い星を隠しそうなときに注意を表示します。サービス側には、IPアドレスなどのネットワーク情報が届きます。"
           }
         }
       }
@@ -12958,19 +13063,19 @@
         }
       }
     },
-    "Rises already in Earth's shadow; partial phase visible %@–%@. Totality is over before moonrise here.": {
+    "Rises already in Earth's shadow; partial phase visible %@ – %@. Totality is over before moonrise here.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geht bereits im Erdschatten auf; partielle Phase sichtbar %@–%@. Die Totalität endet hier vor dem Mondaufgang."
+            "value": "Geht bereits im Erdschatten auf; partielle Phase sichtbar %@ – %@. Die Totalität endet hier vor dem Mondaufgang."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rises already in Earth's shadow; partial phase visible %@–%@. Totality is over before moonrise here."
+            "value": "Rises already in Earth's shadow; partial phase visible %@ – %@. Totality is over before moonrise here."
           }
         },
         "es": {
@@ -13484,19 +13589,19 @@
         }
       }
     },
-    "Sets during the partial phase; visible %@–%@. Totality comes after moonset here.": {
+    "Sets during the partial phase; visible %@ – %@. Totality comes after moonset here.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geht während der partiellen Phase unter; sichtbar %@–%@. Die Totalität kommt hier erst nach dem Monduntergang."
+            "value": "Geht während der partiellen Phase unter; sichtbar %@ – %@. Die Totalität kommt hier erst nach dem Monduntergang."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sets during the partial phase; visible %@–%@. Totality comes after moonset here."
+            "value": "Sets during the partial phase; visible %@ – %@. Totality comes after moonset here."
           }
         },
         "es": {
@@ -13729,37 +13834,37 @@
         }
       }
     },
-    "Shows park closures beside every score": {
+    "Shows park closures and safety alerts beside every score": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt Sperrungen im Park neben jedem Wert"
+            "value": "Zeigt Sperrungen und Sicherheitswarnungen des Parks neben jedem Wert"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shows park closures beside every score"
+            "value": "Shows park closures and safety alerts beside every score"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Muestra los cierres del parque junto a cada índice"
+            "value": "Muestra los cierres y las alertas de seguridad del parque junto a cada índice"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Affiche les fermetures du parc à côté de chaque indice"
+            "value": "Affiche les fermetures et les alertes de sécurité du parc à côté de chaque indice"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "公園の閉鎖を各スコアの横に表示します"
+            "value": "公園の閉鎖と安全に関するアラートを各スコアの横に表示します"
           }
         }
       }
@@ -14185,6 +14290,41 @@
         }
       }
     },
+    "Smoke or haze": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rauch oder Dunst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smoke or haze"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Humo o bruma"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fumée ou brume"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "煙またはもや"
+          }
+        }
+      }
+    },
     "Smoke or haze limits this night to %lld.": {
       "extractionState": "manual",
       "localizations": {
@@ -14251,6 +14391,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "煙やもやのため、今夜は最大%lld点です。"
+          }
+        }
+      }
+    },
+    "Smoke or haze: the Milky Way may look faint.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rauch oder Dunst: Die Milchstraße kann blass wirken."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smoke or haze: the Milky Way may look faint."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Humo o bruma: la Vía Láctea puede verse tenue."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fumée ou brume : la Voie lactée peut paraître pâle."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "煙またはもや：天の川がかすんで見えることがあります。"
           }
         }
       }
@@ -16077,76 +16252,6 @@
         }
       }
     },
-    "The next seven nights": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die nächsten sieben Nächte"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The next seven nights"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las próximas siete noches"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les sept prochaines nuits"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この先7夜"
-          }
-        }
-      }
-    },
-    "The next seven nights: %@.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die nächsten sieben Nächte: %@."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The next seven nights: %@."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las próximas siete noches: %@."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les sept prochaines nuits : %@."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この先7夜：%@。"
-          }
-        }
-      }
-    },
     "The peak falls in daylight or twilight here, so only the edges of it reach a dark sky.": {
       "extractionState": "manual",
       "localizations": {
@@ -16674,37 +16779,37 @@
         }
       }
     },
-    "This copy of Nyx has no park service key, so park alerts are not requested.": {
+    "This copy of Nyx has no National Park Service key, so park alerts are not requested.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Nyx-Kopie hat keinen Schlüssel des Park Service, daher werden keine Parkhinweise abgefragt."
+            "value": "Diese Nyx-Kopie hat keinen Schlüssel des National Park Service, daher werden keine Parkhinweise abgefragt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This copy of Nyx has no park service key, so park alerts are not requested."
+            "value": "This copy of Nyx has no National Park Service key, so park alerts are not requested."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta copia de Nyx no tiene clave del servicio de parques, así que no se piden alertas de los parques."
+            "value": "Esta copia de Nyx no tiene clave del National Park Service, así que no se piden alertas de los parques."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette copie de Nyx n’a pas de clé du service des parcs : les alertes des parcs ne sont donc pas demandées."
+            "value": "Cette copie de Nyx n’a pas de clé du National Park Service : les alertes des parcs ne sont donc pas demandées."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このNyxには公園サービスのキーがないため、公園のアラートは要求しません。"
+            "value": "このNyxにはNational Park Serviceのキーがないため、公園のアラートは要求しません。"
           }
         }
       }
@@ -16954,37 +17059,37 @@
         }
       }
     },
-    "Times are park-local. Moonrise and moonset are good to within a few minutes, except where the Moon only skims the horizon in the far north. Planets are good to about a degree. In the sky, the Moon is drawn larger than life so its phase reads; its place is true.": {
+    "Times are park-local. Moonrise and moonset agree with the U.S. Naval Observatory to within about a minute, except where the Moon only skims the horizon in the far north; terrain can shift what you see. Planets are good to about a degree. In the sky, the Moon is drawn larger than life so its phase reads; its place is true.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Zeiten sind Ortszeit des Parks. Mondaufgang und Monduntergang sind auf wenige Minuten genau, außer wo der Mond im hohen Norden nur knapp am Horizont entlangstreift. Planeten sind auf etwa ein Grad genau. Am Himmel ist der Mond größer gezeichnet, als er ist, damit seine Phase erkennbar ist; sein Ort stimmt."
+            "value": "Die Zeiten sind Ortszeit des Parks. Mondaufgang und Monduntergang stimmen auf etwa eine Minute mit dem U.S. Naval Observatory überein, außer wo der Mond im hohen Norden nur knapp am Horizont entlangstreift; das Gelände kann verschieben, was du siehst. Planeten sind auf etwa ein Grad genau. Am Himmel ist der Mond größer gezeichnet, als er ist, damit seine Phase erkennbar ist; sein Ort stimmt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Times are park-local. Moonrise and moonset are good to within a few minutes, except where the Moon only skims the horizon in the far north. Planets are good to about a degree. In the sky, the Moon is drawn larger than life so its phase reads; its place is true."
+            "value": "Times are park-local. Moonrise and moonset agree with the U.S. Naval Observatory to within about a minute, except where the Moon only skims the horizon in the far north; terrain can shift what you see. Planets are good to about a degree. In the sky, the Moon is drawn larger than life so its phase reads; its place is true."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las horas son las locales del parque. La salida y la puesta de la Luna tienen un margen de pocos minutos, salvo donde la Luna apenas roza el horizonte en el extremo norte. Los planetas tienen un margen de alrededor de un grado. En el cielo, la Luna se dibuja más grande de lo real para que se lea su fase; su posición es la verdadera."
+            "value": "Las horas son las locales del parque. La salida y la puesta de la Luna coinciden con el U.S. Naval Observatory con un margen de alrededor de un minuto, salvo donde la Luna apenas roza el horizonte en el extremo norte; el terreno puede cambiar lo que ves. Los planetas tienen un margen de alrededor de un grado. En el cielo, la Luna se dibuja más grande de lo real para que se lea su fase; su posición es la verdadera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les heures sont celles du parc. Le lever et le coucher de la Lune sont précis à quelques minutes près, sauf là où la Lune ne fait que frôler l’horizon dans le Grand Nord. Les planètes le sont à environ un degré. Dans le ciel, la Lune est dessinée plus grande que nature pour que sa phase se lise ; sa position est exacte."
+            "value": "Les heures sont celles du parc. Le lever et le coucher de la Lune concordent avec l’U.S. Naval Observatory à environ une minute près, sauf là où la Lune ne fait que frôler l’horizon dans le Grand Nord ; le relief peut décaler ce que vous voyez. Les planètes sont précises à environ un degré. Dans le ciel, la Lune est dessinée plus grande que nature pour que sa phase se lise ; sa position est exacte."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "時刻は公園の現地時間です。月の出と月の入りの誤差は数分以内です。ただし、北の高緯度で月が地平線をかすめるだけのときは除きます。惑星の位置の誤差は約1度です。空の中の月は、満ち欠けがわかるように実際より大きく描いていますが、位置は正確です。"
+            "value": "時刻は公園の現地時間です。月の出と月の入りは、米国海軍天文台の値とおよそ1分以内で一致します。ただし、北の高緯度で月が地平線をかすめるだけのときは除きます。地形によって、実際に見える時刻はずれることがあります。惑星の位置の誤差は約1度です。空の中の月は、満ち欠けがわかるように実際より大きく描いていますが、位置は正確です。"
           }
         }
       }
@@ -17199,41 +17304,6 @@
         }
       },
       "comment": "Under the later night Nyx picks for a meteor shower: tonight has a little higher darkness score at the same place."
-    },
-    "Tonight's Moon": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Mond heute Nacht"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tonight's Moon"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La Luna de esta noche"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La Lune de ce soir"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今夜の月"
-          }
-        }
-      }
     },
     "Tonight's darkness score": {
       "extractionState": "manual",
@@ -17830,37 +17900,37 @@
         }
       }
     },
-    "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Capitol Reef and Denali, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20).": {
+    "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Capitol Reef, Cuyahoga Valley and Denali, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20).": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Übliche Nachttemperaturen: enthält veränderte Informationen des Copernicus Climate Change Service (2026): ERA5, 2015 bis 2024, CC BY 4.0. In Capitol Reef und Denali aus dem Research Data Archive des NSF NCAR gelesen (DOI 10.5065/BH6N-5N20)."
+            "value": "Übliche Nachttemperaturen: enthält veränderte Informationen des Copernicus Climate Change Service (2026): ERA5, 2015 bis 2024, CC BY 4.0. In Capitol Reef, Cuyahoga Valley und Denali aus dem Research Data Archive des NSF NCAR gelesen (DOI 10.5065/BH6N-5N20)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Capitol Reef and Denali, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20)."
+            "value": "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Capitol Reef, Cuyahoga Valley and Denali, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temperaturas habituales de noche: contiene información modificada del Copernicus Climate Change Service (2026): ERA5, de 2015 a 2024, CC BY 4.0. En Capitol Reef y Denali, leído del Research Data Archive de NSF NCAR (DOI 10.5065/BH6N-5N20)."
+            "value": "Temperaturas habituales de noche: contiene información modificada del Copernicus Climate Change Service (2026): ERA5, de 2015 a 2024, CC BY 4.0. En Capitol Reef, Cuyahoga Valley y Denali, leído del Research Data Archive de NSF NCAR (DOI 10.5065/BH6N-5N20)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Températures nocturnes habituelles : contient des informations modifiées du Copernicus Climate Change Service (2026) : ERA5, de 2015 à 2024, CC BY 4.0. À Capitol Reef et Denali, lu dans le Research Data Archive du NSF NCAR (DOI 10.5065/BH6N-5N20)."
+            "value": "Températures nocturnes habituelles : contient des informations modifiées du Copernicus Climate Change Service (2026) : ERA5, de 2015 à 2024, CC BY 4.0. À Capitol Reef, Cuyahoga Valley et Denali, lu dans le Research Data Archive du NSF NCAR (DOI 10.5065/BH6N-5N20)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "夜のふだんの気温：Copernicus Climate Change Serviceの情報（2026）を加工して含みます。ERA5、2015〜2024年、CC BY 4.0。Capitol ReefとDenaliでは、NSF NCARのResearch Data Archive（DOI 10.5065/BH6N-5N20）から読み取っています。"
+            "value": "夜のふだんの気温：Copernicus Climate Change Serviceの情報（2026）を加工して含みます。ERA5、2015〜2024年、CC BY 4.0。Capitol Reef、Cuyahoga Valley、Denaliでは、NSF NCARのResearch Data Archive（DOI 10.5065/BH6N-5N20）から読み取っています。"
           }
         }
       }

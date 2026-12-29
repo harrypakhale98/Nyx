@@ -2,7 +2,7 @@
 
 A dark-sky planner for iPhone, iPad, Apple Watch and Apple Vision Pro.
 
-Nyx gives every night a darkness score from 0 to 100 so you can pick where to go and which night to take off. It looks at the Moon, cloud cover, sky glow and how long true darkness lasts. It covers the 63 US national parks, about 3,400 national parks and dark-sky places around the world, and any spot you save.
+Nyx gives every night a darkness score from 0 to 100 so you can pick where to go and which night to take off. It looks at the Moon, cloud cover, sky glow and how long true darkness lasts. It covers the 63 U.S. national parks, about 3,400 national parks and dark-sky places around the world, and any spot you save.
 
 No account, no ads, no tracking, no backend. Everything is computed on the device and the core app works offline.
 
@@ -39,7 +39,7 @@ Nyx only talks to four hosts, each with its own switch in Settings › Your priv
 - `air-quality-api.open-meteo.com` – smoke and haze
 - `services.swpc.noaa.gov` – NOAA's aurora (Kp) forecast, one global file
 
-Your location isn't sent anywhere, except a spot you choose to save: its coordinates are rounded to 0.1° (about 11 km) before its forecast is requested. Notifications are local. The App Store privacy label is "Data Not Collected". Full details in [PRIVACY.md](PRIVACY.md).
+Your location isn't sent anywhere, except a spot you choose to save: its coordinates are rounded to 0.1° (about 7 miles, or 11 km) before its forecast is requested. Notifications are local. The App Store privacy label is "Data Not Collected". Full details in [PRIVACY.md](PRIVACY.md).
 
 ## Building
 
@@ -95,12 +95,12 @@ No third-party packages.
 ## Data sources
 
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Smoke and haze contain modified Copernicus Atmosphere Monitoring Service information, via Open-Meteo.
-- Usual cloud cover and night temperatures: ERA5 reanalysis 2015–2024 (Hersbach et al. 2020), modified Copernicus Climate Change Service information, CC BY 4.0. Neither the European Commission nor ECMWF is responsible for any use of it. Night temperatures at Denali and Capitol Reef are taken from ERA5 hourly data in the NSF NCAR Research Data Archive ([doi:10.5065/BH6N-5N20](https://doi.org/10.5065/BH6N-5N20), CC BY 4.0).
+- Usual cloud cover and night temperatures: ERA5 reanalysis 2015–2024 (Hersbach et al. 2020), modified Copernicus Climate Change Service information, CC BY 4.0. Neither the European Commission nor ECMWF is responsible for any use of it. Night temperatures at Capitol Reef, Cuyahoga Valley and Denali are taken from ERA5 hourly data in the NSF NCAR Research Data Archive ([doi:10.5065/BH6N-5N20](https://doi.org/10.5065/BH6N-5N20), CC BY 4.0).
 - Sky glow: NASA Black Marble nighttime lights (VNP46A4), public domain.
 - Parks, alerts, events, night access and visitor statistics: National Park Service. Measured night skies: NPS Night Skies Program.
 - World parks and dark-sky places: [Wikidata](https://www.wikidata.org/) (CC0).
-- Towns: [GeoNames](https://www.geonames.org/) (CC BY 4.0) and the US Census Bureau.
-- World map: Natural Earth. US outline: US Census Bureau.
+- Towns: [GeoNames](https://www.geonames.org/) (CC BY 4.0) and the U.S. Census Bureau.
+- World map: Natural Earth. US outline: U.S. Census Bureau.
 - Terrain horizons: USGS 3D Elevation Program (public domain); produced using Copernicus WorldDEM-30 and WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30 and WorldDEM-90.
 - Stars: Yale Bright Star Catalogue, via NASA HEASARC; star names from the IAU Working Group on Star Names.
 - Deep-sky objects: Wikidata (CC0), the SIMBAD database (CDS, Strasbourg) and the Harris globular cluster catalog.

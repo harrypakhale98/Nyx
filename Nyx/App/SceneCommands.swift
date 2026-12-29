@@ -127,7 +127,7 @@ nonisolated enum AppTab: Int, CaseIterable, Hashable, Sendable {
     }
     /// Whether the tabs stand in an iPad sidebar, where the selected row is white text on the tint.
     var sidebar=false
-    /// Whether a second window can sit beside this one, so "Open in New Window" and ⌘⇧N are offered:
+    /// Whether a second window can sit beside this one, so "Open in new window" and ⌘⇧N are offered:
     /// the screen it is on is regular both ways (an iPad, iPhone Duo's open inner display). Not on iPhone
     /// Duo's closed outer display, where the system's multiple windows (app-wide) could only replace this
     /// one. True until the window's scene is known (`WindowSceneReader`).
@@ -141,7 +141,7 @@ nonisolated enum AppTab: Int, CaseIterable, Hashable, Sendable {
     nonisolated static func roomBeside(horizontal:UIUserInterfaceSizeClass,vertical:UIUserInterfaceSizeClass)->Bool {
         horizontal != .compact && vertical != .compact
     }
-    /// "Open in New Window" for a park: where the system offers more than one window, a second one can
+    /// "Open in new window" for a park: where the system offers more than one window, a second one can
     /// sit beside this one, and this is not already a park's own window.
     static func opensParkWindows(multipleWindows:Bool,_ commands:SceneCommands?)->Bool {
         multipleWindows && commands?.parkWindow != true && commands?.roomBeside != false
@@ -297,7 +297,7 @@ struct NyxCommands: Commands {
         CommandGroup(before:.newItem) {
             Button("Record a Night") { scene?.ask(.record) }.keyboardShortcut("n",modifiers:.command).disabled(scene == nil || menu?.record != true)
         }
-        // The park on screen, beside the one you are reading: ⌘⇧N, as "Open in New Window" on its row.
+        // The park on screen, beside the one you are reading: ⌘⇧N, as "Open in new window" on its row.
         CommandGroup(after:.newItem) {
             Button("Open Park in New Window") { if let id=scene?.visiblePark { openWindow(value:ParkWindow(parkID:id,night:scene?.visibleNight)) } }
                 .keyboardShortcut("n",modifiers:[.command,.shift])
@@ -472,7 +472,8 @@ private struct RefreshNote: View {
     }.frame(maxWidth:.infinity,maxHeight:.infinity).background(Color.black).preferredColorScheme(.dark)
 }
 
-/// Each tab's content keeps the amber tint; the tab chrome around it learns whether it is a sidebar.
+/// Each tab's content is tinted starlight, and only its selected item in the bar amber; the tab chrome learns
+/// whether that bar is a sidebar.
 /// The sidebar marks its selected row with white text on the tint, which amber cannot carry
 /// (about 1.8:1), so there the chrome takes the deeper control tint (about 5:1).
 /// Every tab's content waits behind the launch's score gate (`ScoreGate`) unless that tab is one

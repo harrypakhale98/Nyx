@@ -56,7 +56,7 @@ struct GuideView:View {
             let lookup=lookup
             let start=model.location.latitude != nil ? String(localized:"Starting point: the device location. Distances are straight-line estimates.")
                 : model.homePlace.map { String(localized:"Starting point: \($0.label). Distances are straight-line estimates.") }
-                ?? String(localized:"Starting park: \(home.shortName). Distances are straight-line estimates.")
+                ?? String(localized:"Starting point: \(home.shortName). Distances are straight-line estimates.")
             return best.flatMap { park in model.nights(park,from:model.tonight(park),count:3).map { night in
                 var fact=lookup.fact(night)
                 fact.text=Phrase.sentences([fact.text]+[closures(park,lookup:lookup)].compactMap { $0 })
@@ -529,7 +529,7 @@ struct GuideRecordRow: View {
                     badge
                     lines
                     if let score=record.score {
-                        HStack(alignment:.firstTextBaseline,spacing:8) { scoreNumeral(score); bandLabel }
+                        rowScore(score)
                             .accessibilityElement(children:.combine).accessibilityLabel(String(localized:"\(score) out of 100, \(record.band ?? "")"))
                     }
                 }.frame(maxWidth:.infinity,alignment:.leading)
@@ -539,7 +539,7 @@ struct GuideRecordRow: View {
                     lines
                     Spacer(minLength:8)
                     if let score=record.score {
-                        VStack(alignment:.trailing,spacing:0) { scoreNumeral(score); bandLabel.multilineTextAlignment(.trailing) }
+                        rowScore(score)
                             .accessibilityElement(children:.combine).accessibilityLabel(String(localized:"\(score) out of 100, \(record.band ?? "")"))
                     }
                 }
@@ -552,25 +552,20 @@ struct GuideRecordRow: View {
     private var badge:some View {
         Text("\(number)").font(.caption.monospacedDigit().weight(.semibold)).foregroundStyle(quiet)
             .frame(minWidth:24,minHeight:24).padding(.horizontal,typeSize.isAccessibilitySize ? 8 : 0)
-            .overlay(Capsule().stroke(palette.line,lineWidth:0.8)).fixedSize()
+            .overlay(Capsule().stroke(palette.line,lineWidth:0.8*palette.stroke)).fixedSize()
             .accessibilityLabel(String(localized:"Record \(number)"))
     }
     private var lines:some View {
         VStack(alignment:.leading,spacing:4) {
             if let park=record.park {
-                Text(park.shortName).font(.system(.headline,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
+                Text(park.shortName).font(.system(.title3,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
                 if let night=record.night { Text(park.dayLabel(night)).font(.caption).foregroundStyle(quiet) }
             }
             if let night { nightLines(night) }
             else if !record.line.isEmpty { Text(record.line).font(.subheadline).foregroundStyle(record.park == nil ? palette.ink : quiet).lineLimit(typeSize.isAccessibilitySize ? nil : 3).fixedSize(horizontal:false,vertical:true) }
         }
     }
-    private func scoreNumeral(_ score:Int)->some View {
-        Text("\(score)").scoreNumeral(.title2,accent:palette.accent)
-    }
-    @ViewBuilder private var bandLabel:some View {
-        if let band=record.band { Text(band).font(.caption2).foregroundStyle(quiet) }
-    }
+    private func rowScore(_ score:Int)->some View { RowScore(score:score,band:record.band ?? "",inkBand:onFill) }
     /// A scored night: a "parks near" record's distance (its second part, the only thing the row
     /// cannot work out itself), the Moon and the basis, the closure, and how to get there.
     @ViewBuilder private func nightLines(_ night:Night)->some View {
@@ -578,20 +573,13 @@ struct GuideRecordRow: View {
         let moon=night.sky.moon
         let line=showsBasis ? "\(moon.litText) · \(Self.basis(night))" : moon.litText
         Label { Text(line).fixedSize(horizontal:false,vertical:true) } icon:{ Self.moonGlyph(night).accessibilityHidden(true) }
-            .font(.subheadline).foregroundStyle(quiet).labelStyle(GuideLineLabelStyle())
+            .font(.subheadline).foregroundStyle(quiet).labelStyle(IconColumnLabelStyle(column:18,spacing:6))
             .accessibilityElement(children:.ignore)
             .accessibilityLabel(showsBasis ? Phrase.sentences([moon.spoken,Self.basis(night)]) : moon.spoken)
         // Said as every closure is, on screen and to VoiceOver ("Closure alert: …").
         // On the place's first record only, as its access note is; a closure or danger alert comes with that one alone.
         AccessLabels(lines:AccessLine.lines(closesAtNight:showsAccess && night.park.closesAtNight,closure:closure,danger:danger),font:.subheadline.weight(.medium))
         if showsAccess, let park=record.park { AccessNoteLabel(park:park).environment(\.nyx,onFill ? NyxPalette(nightVision:true,highContrast:true,brighterRed:palette.brighterRed) : palette) }
-    }
-}
-/// An icon and its line on one baseline, the icon in a fixed column so lines align.
-private struct GuideLineLabelStyle: LabelStyle {
-    @ScaledMetric(relativeTo:.subheadline) private var column=18
-    func makeBody(configuration:Configuration)->some View {
-        HStack(alignment:.firstTextBaseline,spacing:6) { configuration.icon.frame(width:column); configuration.title }
     }
 }
 /// What Ask Nyx looked up for this answer, one line per lookup as it happens, in the tool's own
@@ -605,7 +593,7 @@ struct GuideLookups: View {
             Text("Looked up").font(.caption.weight(.medium)).foregroundStyle(palette.muted)
             ForEach(Array(lines.enumerated()),id:\.offset) { _,line in
                 Label { Text(line).fixedSize(horizontal:false,vertical:true) } icon:{ Image(systemName:"magnifyingglass") }
-                    .font(.footnote).foregroundStyle(palette.muted).labelStyle(GuideLineLabelStyle())
+                    .font(.footnote).foregroundStyle(palette.muted).labelStyle(IconColumnLabelStyle(column:18,spacing:6))
             }
         }
         .frame(maxWidth:.infinity,alignment:.leading)
@@ -656,7 +644,7 @@ struct FlowLayout: Layout {
 #Preview("Records • cited first, the rest folded") {
     @Previewable @State var open=false
     let model=PlanModel()
-    let texts=model.parks.prefix(5).map { park in "\(park.shortName); tonight; score 80/100 Excellent" }+["Starting park: Arches. Distances are straight-line estimates."]
+    let texts=model.parks.prefix(5).map { park in "\(park.shortName); tonight; score 80/100 Excellent" }+["Starting point: Arches. Distances are straight-line estimates."]
     ScrollView {
         GuideRecords(all:texts.map { GuideRecord($0,parks:model.parks,tonight:{ model.tonight($0) }) },citations:[3],othersOpen:$open).padding(24)
     }.background(.black).environment(model).preferredColorScheme(.dark)

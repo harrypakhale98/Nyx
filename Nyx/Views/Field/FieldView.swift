@@ -78,7 +78,7 @@ struct FieldView: View {
                     let split=foldSplit
                     HStack(spacing:0) {
                         nightPager.frame(width:split?.leading).frame(maxWidth:split == nil ? .infinity : nil)
-                        Rectangle().fill(palette.rule).frame(width:split == nil ? 0.5 : 0).padding(.vertical,24).frame(width:split?.gap).accessibilityHidden(true)
+                        Rectangle().fill(palette.rule).frame(width:split == nil ? 0.5*palette.stroke : 0).padding(.vertical,24).frame(width:split?.gap).accessibilityHidden(true)
                         FieldCompassView(session:session,fixedPose:fixedPose).frame(maxWidth:.infinity)
                     }
                 } else {
@@ -622,7 +622,7 @@ struct FieldEntry: View {
         VStack(spacing:6) {
             if FieldPresenter.supported {
                 Button { FieldPresenter.present(park:park,model:model,in:commands) } label:{
-                    Label("I'm here tonight",systemImage:"scope").font(.headline).padding(.horizontal,10).frame(minHeight:44)
+                    Label("I'm here tonight",systemImage:"scope").font(.headline).padding(.horizontal,10)
                 }
                 .secondaryAction()
                 .accessibilityHint("Opens field mode: a dark red screen with tonight's milestones and where to look.")

@@ -134,7 +134,7 @@ struct WatchGauge: View {
     /// What follows "Darkness score", the same things in the same order and words as the iPhone's
     /// dial (`CelestialGauge`): the night when it is not tonight (said here, so a turn of the Crown
     /// says which night it reached), the score and its band, what the clouds rest on, the forecast
-    /// models' range, haze or smoke that caps the score, the night the track shows (`ring`), and
+    /// models' range, smoke or haze that caps the score, the night the track shows (`ring`), and
     /// whose time it is where the park's clock is not the watch's. Never the Moon or a closure:
     /// each has its own element.
     private func spoken(ring: NightRing?) -> String {

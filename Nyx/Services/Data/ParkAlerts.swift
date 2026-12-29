@@ -88,7 +88,7 @@ nonisolated enum AlertRanking {
     /// "Park closes at night" (`NightGate`), where "No closures" would read as the opposite: only the cue to
     /// read the park's alerts is said there.
     static func nothingListed(_ alerts: [ParkAlert], park: Park) -> String {
-        if alerts.isEmpty { return String(localized: "No alerts in the last park update. Confirm access before travel.") }
+        if alerts.isEmpty { return String(localized: "No alerts in the last park update. Confirm access before you go.") }
         if park.closesAtNight { return String(localized: "Check all park alerts before you go.") }
         return String(localized: "No closures in the last park update. Check all park alerts before you go.")
     }

@@ -63,10 +63,13 @@ nonisolated struct WristLook: Sendable {
     func nightVision(park: Park?, at date: Date) -> Bool { choice.nightVision(phone: phone, park: park, dusk: dusk, at: date) }
 }
 
-/// Colours every Nyx complication shares. In full colour they follow the palette; in the tinted
+/// Colours every Nyx complication shares. In full colour they follow the palette: amber for the score's
+/// number and a live countdown alone; the gauge's ring, the Moon, the marks and all other words are
+/// starlight, as on the iPhone's Lock Screen. In the tinted
 /// (accented) and vibrant face modes there are no opacity levels, because the system maps
-/// luminance itself and stacked opacities turn to mud: everything is one ink, and only the score,
-/// its gauge and a park's closure join the accent group. Increase Contrast lifts the quieter text
+/// luminance itself and stacked opacities turn to mud: everything is one ink, and the score with its
+/// gauge, a face's one mark or countdown and a park's closure join the accent group (`widgetAccentable`),
+/// whatever their full-colour ink. Increase Contrast lifts the quieter text
 /// as the app's palette does (`NyxPalette.muted`): 0.9 instead of 0.72, and red at full strength.
 /// The red itself is the app's (`NightLook`): the brighter one under Increase Contrast or when
 /// chosen on iPhone (`WatchSky.brighterRed`), as on every other surface.
@@ -313,7 +316,7 @@ struct WatchComplicationView: View {
             Text(night.score.value, format: .number).scoreNumeral(.title3, accent: accent).minimumScaleFactor(0.6).widgetAccentable()
                 .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(night.score.value)))
         }
-        .gaugeStyle(.accessoryCircular).tint(accent).foregroundStyle(ink).widgetAccentable()
+        .gaugeStyle(.accessoryCircular).tint(ink).foregroundStyle(ink).widgetAccentable()
     }
     private func corner(_ night: Night) -> some View {
         // The numeral once, in the corner; the curved gauge alone carries the fill, without end labels.
@@ -325,7 +328,7 @@ struct WatchComplicationView: View {
                 if let line = entry.access.first {
                     Text("\(mark(line)) \(Text(access: line))").foregroundStyle(ink).widgetAccentable()
                 } else {
-                    Gauge(value: Double(night.score.value), in: 0...100) { Text(night.score.band.label) }.tint(accent).widgetAccentable()
+                    Gauge(value: Double(night.score.value), in: 0...100) { Text(night.score.band.label) }.tint(ink).widgetAccentable()
                 }
             }
     }

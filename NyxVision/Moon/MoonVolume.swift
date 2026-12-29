@@ -107,7 +107,8 @@ nonisolated struct MoonVolumeNight: Sendable, Equatable {
         // The night's phase and lit fraction; the globe itself is turned and lit as at `moment`.
         phase = sky.moon
     }
-    static func == (a: MoonVolumeNight, b: MoonVolumeNight) -> Bool { a.park.id == b.park.id && a.moment == b.moment }
+    /// `isTonight` too: a stepped-to night that becomes tonight keeps its Moon but changes its spoken name.
+    static func == (a: MoonVolumeNight, b: MoonVolumeNight) -> Bool { a.park.id == b.park.id && a.moment == b.moment && a.isTonight == b.isTonight }
 
     /// The Sun's direction as seen from the Moon, in the volume's frame (x right, y up, z toward
     /// the viewer): the same vector the Moon shader lights the disc with.
@@ -213,7 +214,8 @@ nonisolated struct MoonVolumeNight: Sendable, Equatable {
             var access = AccessibilityComponent()
             access.isAccessibilityElement = true
             access.label = LocalizedStringResource(stringLiteral: view.phase.spoken)
-            access.value = LocalizedStringResource(stringLiteral: MoonControls.caption(view))
+            // The night first, so adjusting the globe says which night it now shows (as the iPhone's `MoonHero`).
+            access.value = LocalizedStringResource(stringLiteral: Sentences.join([Sentences.end(MoonControls.title(view)), MoonControls.caption(view)]))
             access.systemActions = [.increment, .decrement]
             sphere.components.set(access)
         }
@@ -325,9 +327,9 @@ struct MoonControls: View {
             Slider(value: Binding(get: { Double(nights) }, set: { nights = Int($0.rounded()) }), in: 0...Double(MoonVolumeNight.lastNight), step: 1) {
                 Text("Night")
             }
+            // The time slider's look (`NightControls`).
+            .quietSlider(palette)
             .frame(minWidth: 320)
-            // Starlight, as the iPhone's controls: amber is the score's and light's.
-            .tint(palette.ink)
             .accessibilityValue(Text(title))
             // Kept at every size: the ornament's fixed width (below) lets it measure the wrapped caption at
             // the width it lays it out, so the title and buttons above and below it stay whole. At the
@@ -374,7 +376,11 @@ struct MoonControls: View {
     }
     private var title: String {
         guard let view else { return nights == 0 ? String(localized: "Tonight") : "" }
-        return view.isTonight ? String(localized: "Tonight") : view.park.dayLabel(view.night)
+        return Self.title(view)
+    }
+    /// The night by name, over the slider and first in what the globe says.
+    static func title(_ view: MoonVolumeNight) -> String {
+        view.isTonight ? String(localized: "Tonight") : view.park.dayLabel(view.night)
     }
     /// "As seen from Joshua Tree at 10:42 PM. Drag it to turn it."
     static func caption(_ view: MoonVolumeNight) -> String {

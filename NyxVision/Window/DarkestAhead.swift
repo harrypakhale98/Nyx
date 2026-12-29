@@ -22,7 +22,9 @@ struct DarkestAhead: View {
                 layout { ForEach(ahead.picks) { pick in row(pick) } }.fixedSize(horizontal: false, vertical: true)
                 footnote(ahead)
             } else {
-                ProgressView().frame(maxWidth: .infinity, alignment: .leading)
+                ProgressView()
+                    .accessibilityLabel(Text("Darkest of the next \(NightPlanner.horizon) nights")).accessibilityValue(Text("Computing"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -41,7 +43,10 @@ struct DarkestAhead: View {
                     MoonGlyph(phase: night.sky.moon, southern: night.park.latitude < 0).foregroundStyle(palette.ink)
                     Text(night.sky.moon.litText).font(.subheadline).foregroundStyle(palette.muted)
                 }
-                if let smoke = night.smokeLabel { Text(smoke).font(.subheadline).foregroundStyle(palette.muted) }
+                // Its mark and ink, as the smoke line beside the score above.
+                if let smoke = night.smokeLabel {
+                    Label(smoke, systemImage: "smoke").font(.subheadline).foregroundStyle(palette.ink).fixedSize(horizontal: false, vertical: true)
+                }
                 // The closure's own words stand above the score; each night carries the mark, after the
                 // park's nightly closing where it has one (`AccessLine`'s order).
                 ForEach(AccessLine.lines(park, closure: inputs.closure(park)), id: \.self) { line in
@@ -52,7 +57,7 @@ struct DarkestAhead: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(18)
             .background(palette.cardFill, in: .rect(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).stroke(chosen ? palette.ink : palette.line, lineWidth: chosen ? 2 : 0.5))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(chosen ? palette.ink : palette.line, lineWidth: chosen ? 2 : palette.hairline))
             .contentShape(.hoverEffect, .rect(cornerRadius: 20))
         }
         .buttonStyle(.plain)

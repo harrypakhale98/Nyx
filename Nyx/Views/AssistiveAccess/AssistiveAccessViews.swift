@@ -56,7 +56,7 @@ struct AssistiveHome: View {
     var body: some View {
         List {
             NavigationLink { AssistiveTonight() } label:{ Label("Tonight",systemImage:"moon.stars") }
-            NavigationLink { AssistiveSaved() } label:{ Label("Saved places",systemImage:"star") }
+            NavigationLink { AssistiveSaved() } label:{ Label("Saved places",systemImage:"bookmark") }
             // Night vision, shared with the full app, widgets, the Live Activity and the watch. Reads
             // the palette, so what the switch says is what the screen shows.
             Toggle(isOn:Binding(get:{ palette.nightVision },set:{ NightVisionMode.turnedByHand($0); nightVision=$0 })) { Label("Night vision",systemImage:"flashlight.on.circle") }
@@ -154,7 +154,7 @@ struct AssistiveSaved: View {
             }.padding(20).readableColumn()
         }
         .navigationTitle("Saved places")
-        .assistiveAccessNavigationIcon(systemImage: "star")
+        .assistiveAccessNavigationIcon(systemImage: "bookmark")
         .task { await model.refresh(saved.compactMap { model.park($0.parkID) }) }
     }
 }

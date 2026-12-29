@@ -37,11 +37,11 @@ struct AppIconPicker: View {
     var body: some View {
         Form {
             Section { ForEach(NyxIcon.allCases) { icon in row(icon) } } footer:{
-                Text("The icon stays in the phase you choose; it does not follow the Moon.").foregroundStyle(palette.muted)
+                Text("The icon stays in the phase you choose; it does not follow the Moon.").foregroundStyle(palette.muted).openFooter()
             }.openRows(palette)
             if failed { Section { Text("The icon could not be changed right now. Try again in a moment.").foregroundStyle(palette.ink) }.openRows(palette) }
         }
-        .nightForm().readableForm().navigationTitle("App icon").navigationBarTitleDisplayMode(.inline)
+        .nightForm().navigationTitle("App icon").navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.selection,trigger:changed)
     }
     private func row(_ icon:NyxIcon)->some View {

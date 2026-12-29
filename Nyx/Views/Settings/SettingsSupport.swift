@@ -27,13 +27,13 @@ struct CreditsView: View {
                 .openRows(palette)
             // Every device's list (`Credits`), the iPhone's lines; Open-Meteo's credit links to its site, as its licence asks.
             ForEach(Credits.Section.allCases,id:\.self) { section in
-                Section(section.title) {
+                Section {
                     if section == .weather, let url=SupportLink.openMeteo {
                         Link(destination:url) { ExternalRow(title:"Weather data by Open-Meteo.com") }
                             .accessibilityHint("Opens open-meteo.com in Safari.")
                     }
                     ForEach(section.lines(for:.phone),id:\.self) { credit($0) }
-                }.openRows(palette)
+                } header:{ FormHeading("\(section.title)") }.openRows(palette)
             }
             Section {
                 credit(Credits.notAffiliated)
@@ -44,26 +44,40 @@ struct CreditsView: View {
     }
     private func credit(_ text:String)->some View { Text(text).font(.subheadline).fixedSize(horizontal:false,vertical:true).textSelection(.enabled) }
 }
-/// A row that leaves Nyx: its title, and a small arrow that says so.
+/// A row that leaves Nyx: its title, and a small mark that says so. Safari's compass for a web page, as every
+/// link that opens one carries; an arrow for another app (Mail, the App Store).
 struct ExternalRow: View {
     @Environment(\.nyx) private var palette
     let title:LocalizedStringKey
     var symbol:String?=nil
+    var web=true
     var body: some View {
         HStack(spacing:12) {
             if let symbol { Image(systemName:symbol).foregroundStyle(palette.ink).frame(width:24).accessibilityHidden(true) }
             Text(title).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
             Spacer(minLength:8)
-            Image(systemName:"arrow.up.right").font(.caption.weight(.semibold)).foregroundStyle(palette.muted).accessibilityHidden(true)
+            Image(systemName:web ? "safari" : "arrow.up.right").font(web ? .subheadline : .caption.weight(.semibold)).foregroundStyle(palette.muted).accessibilityHidden(true)
         }.frame(minHeight:44).contentShape(Rectangle())
     }
 }
 extension View {
-    /// A form over the night sky: the system's grouped background hidden, rows on Nyx's solid panel
-    /// (each section sets `listRowBackground(palette.panel)`), the sky veiled so text stays calm.
-    func nightForm()->some View { scrollContentBackground(.hidden).background(NightBackground(veil:0.65)) }
-    /// Rows open to the night: clear where the indigo card was, a starlight hairline between them.
-    func openRows(_ palette:NyxPalette)->some View { listRowBackground(Color.clear).listRowSeparatorTint(palette.rule) }
+    /// A form over the night sky: the system's grouped background hidden, the sky veiled so text stays calm, and
+    /// the page's margins (`readableForm`). Each section is `openRows` under a `FormHeading`.
+    func nightForm(veil:Double=0.65)->some View { scrollContentBackground(.hidden).background(NightBackground(veil:veil)).readableForm(open:true) }
+    /// Rows open to the night: clear where the indigo card was, a starlight hairline between them, their words on
+    /// the page's margin with the headings.
+    func openRows(_ palette:NyxPalette)->some View { listRowBackground(Color.clear).listRowSeparatorTint(palette.rule).listRowInsets(.horizontal,WideLayout.openRowInset) }
+    /// For a row with a switch: the switch stands past the width it reports, and the hairline stopped short of it.
+    /// Never on a row of text, whose hairline would then end where its words do.
+    func ruleUnderSwitch()->some View { alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] } }
+    /// A section's note under open rows, on their margin.
+    func openFooter()->some View { listRowInsets(.horizontal,WideLayout.openRowInset) }
+}
+/// A form section's heading, as `Eyebrow` sets one on a page: serif, sentence case, starlight, on the rows' margin.
+struct FormHeading: View {
+    let text:LocalizedStringKey
+    init(_ text:LocalizedStringKey) { self.text=text }
+    var body: some View { Eyebrow(text:text).textCase(nil).padding(.top,8).listRowInsets(.horizontal,WideLayout.openRowInset) }
 }
 #Preview("Credits") { NavigationStack { CreditsView() }.environment(PlanModel()).preferredColorScheme(.dark) }
 #Preview("Credits AX5") { NavigationStack { CreditsView() }.environment(PlanModel()).dynamicTypeSize(.accessibility5).preferredColorScheme(.dark) }

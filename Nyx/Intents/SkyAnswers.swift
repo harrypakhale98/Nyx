@@ -82,7 +82,7 @@ nonisolated enum WhatsUpAnswer {
 /// `ShowerPlan.answer`, with the park's closing, closure or danger alert first.
 nonisolated enum NextShowerAnswer {
     /// The scope of an answer that weighed every national park: Vision Pro's Siri always, Ask Nyx with no starting point.
-    static var amongParks: String { String(localized: "Among the US national parks.", comment: "After the next meteor shower, in Ask Nyx and from Siri on Vision Pro: which places Nyx chose from.") }
+    static var amongParks: String { String(localized: "Among the U.S. national parks.", comment: "After the next meteor shower, in Ask Nyx and from Siri on Vision Pro: which places Nyx chose from.") }
     /// `later`: the first later shower with somewhere to go, where `plan` has nowhere (`ShowerPlanner.later`); said after the answer.
     /// `scope`: which places were weighed, as a sentence of its own after the answer ("Among your saved places."), or
     /// why there were none. Left out with only a date to give (`ShowerPlan.State.quiet` and no `later`), which rests on no place.

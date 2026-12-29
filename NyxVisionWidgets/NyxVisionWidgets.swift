@@ -11,7 +11,7 @@ import WidgetKit
 struct MoonWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "moon", provider: MoonProvider()) { entry in MoonWidgetView(entry: entry) }
-            .configurationDisplayName(Text("Tonight's Moon"))
+            .configurationDisplayName(Text("The Moon"))
             .description(Text("The Moon's phase and the next new moon, when the darkest nights begin."))
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
             .supportedMountingStyles([.elevated, .recessed])

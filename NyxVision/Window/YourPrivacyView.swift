@@ -47,7 +47,7 @@ struct YourPrivacyView: View {
                         Text(auroraStatus).font(.callout).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
                             .id("aurora")
                         Toggle("Park alerts", isOn: $model.alertsOn)
-                            .accessibilityHint(Text("Shows park closures beside every score"))
+                            .accessibilityHint(Text("Shows park closures and safety alerts beside every score"))
                         Text("Alerts for all \(model.parks.count) U.S. national parks arrive in one request to developer.nps.gov, at most every six hours, so it never reveals which parks interest you. Your coordinates are never sent. The service receives network information such as your IP address.")
                             .font(.callout).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
                         Text(alertsStatus).font(.callout).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
@@ -57,7 +57,7 @@ struct YourPrivacyView: View {
                             .font(.callout).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
                             .id("paces")
                     } header: {
-                        Text("Optional data updates")
+                        VisionEyebrow(text: "Optional data updates")
                     }
                     .listRowBackground(palette.rowFill)
                     Section {
@@ -111,7 +111,7 @@ struct YourPrivacyView: View {
         let refused = model.alertsRefusal.map { MissingInput.refusal($0, cached: model.alerts != nil) } ?? ""
         if let last = model.alerts?.updated { return Sentences.join([Sentences.end(String(localized: "Last park update: \(last.formatted(date: .abbreviated, time: .shortened))")), refused]) }
         return ParkStore.usable(VisionModel.npsKey) ? Sentences.join([String(localized: "No park update on this device yet."), refused])
-            : String(localized: "This copy of Nyx has no park service key, so park alerts are not requested.")
+            : String(localized: "This copy of Nyx has no National Park Service key, so park alerts are not requested.")
     }
 }
 

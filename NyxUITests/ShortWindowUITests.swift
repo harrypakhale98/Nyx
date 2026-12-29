@@ -14,7 +14,8 @@ final class ShortWindowUITests:XCTestCase {
     func testPlanInAShortWideWindow() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone,"An iPad window is never this short")
         XCUIDevice.shared.orientation = .landscapeLeft
-        launch(["-nyx-screen","best"])
+        // Mid-month, so weeks of nights are still to come whatever today is: past ones are folded away.
+        launch(["-nyx-screen","best","-nyx-date","2026-12-13"])
         // The picker stands in the bar's own row, so nothing is pinned under it.
         let segment=app.segmentedControls.buttons["One park"].firstMatch
         XCTAssertTrue(segment.waitForExistence(timeout:20),"No picker in the bar")

@@ -325,7 +325,7 @@ struct TimeRiver: View {
         Group {
             if typeSize.isAccessibilitySize { Text(title).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true) }
             else { Label(title,systemImage:systemImage) }
-        }.frame(maxWidth:.infinity,minHeight:44).foregroundStyle(disabled ? palette.muted : palette.ink)
+        }.frame(maxWidth:.infinity).foregroundStyle(disabled ? palette.muted : palette.ink)
     }
     /// The river's default action: the chosen night opens, or is spoken.
     private func activate() {
@@ -380,7 +380,7 @@ struct TimeRiver: View {
     /// Words alone: at these sizes a glyph would take a column of its own.
     private func bestLabel(_ title:LocalizedStringKey)->some View {
         Text(title).multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true)
-            .frame(maxWidth:.infinity,minHeight:44)
+            .frame(maxWidth:.infinity)
     }
     /// The large-text caption, a part to a line: each part on one line whenever it fits, so a phrase
     /// such as "models 55–83" is never split; a part too long for the width wraps within itself,

@@ -224,8 +224,11 @@ extension ButtonStyle where Self == CapsuleActionStyle {
 /// A secondary action ("Tell someone", "Near me", "Add all to Calendar"): clear glass with a starlight
 /// label, so amber stays with the score and light and no action reads as a tinted web button. Bordered
 /// in starlight where glass would not read: night vision, Reduce Transparency, Increase Contrast. One look
-/// for every such button, "I'm here tonight" and "Keep this night" too.
+/// for every such button, "I'm here tonight" and "Keep this night" too, and one least height, 44 pt with the
+/// style's own padding (`labelMinimum`), set here so no caller sets its own: it grows with the text.
 struct SecondaryAction: ViewModifier {
+    /// The label's least height: the regular glass and bordered styles add about 7 pt above and below it.
+    static let labelMinimum=30.0
     @Environment(\.nyx) private var palette
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -233,9 +236,18 @@ struct SecondaryAction: ViewModifier {
     private var shape: ButtonBorderShape { typeSize.isAccessibilitySize ? .roundedRectangle(radius:22) : .capsule }
     /// Bordered always: a quieter action beside a glass one ("Keep this night" under another answer).
     var bordered=false
-    @ViewBuilder func body(content:Content)->some View {
-        if bordered || NyxGlass<Capsule>.solid(palette,reduceTransparency:reduceTransparency) { content.buttonStyle(.bordered).buttonBorderShape(shape).tint(palette.ink) }
-        else { content.buttonStyle(.glass).buttonBorderShape(shape).tint(palette.ink) }
+    func body(content:Content)->some View {
+        content.buttonStyle(SecondaryActionStyle(bordered:bordered || NyxGlass<Capsule>.solid(palette,reduceTransparency:reduceTransparency)))
+            .buttonBorderShape(shape).tint(palette.ink)
+    }
+}
+/// The system's glass or bordered button around the same label, held to `SecondaryAction.labelMinimum`: a frame
+/// outside a system button makes room around its capsule and never grows the capsule itself.
+private struct SecondaryActionStyle: PrimitiveButtonStyle {
+    let bordered: Bool
+    @ViewBuilder func makeBody(configuration:Configuration)->some View {
+        let button=Button(role:configuration.role) { configuration.trigger() } label:{ configuration.label.frame(minHeight:SecondaryAction.labelMinimum) }
+        if bordered { button.buttonStyle(.bordered) } else { button.buttonStyle(.glass) }
     }
 }
 extension View {

@@ -63,7 +63,7 @@ nonisolated struct WeekAcrossParks: Sendable {
         var parts=[night.park.shortName,night.park.dayLabel(night.id),String(localized:"\(night.score.value), \(night.score.band.label)")]
         parts+=night.standaloneBasisLabels
         if night.park.closesAtNight { parts.append(NightGate.line) }
-        if let closure { parts.append(String(localized:"Closure: \(closure)")) }
+        if let closure { parts.append(ClosureLine.spoken(closure)) }
         if isBest { parts.append(String(localized:"The best night this week")) }
         return Phrase.sentences(parts)
     }

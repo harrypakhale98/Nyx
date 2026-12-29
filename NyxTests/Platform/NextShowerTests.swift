@@ -293,7 +293,7 @@ import UIKit
     /// Until the places in reach are known, the national parks answer, and the record says which were weighed.
     @Test func withNoReachYetTheNationalParksAnswer() throws {
         let facts = try lookup([], at: geminids, reach: false).showerFacts(place: "any", shower: "next")
-        #expect(facts.first?.text.contains("Among the US national parks.") == true)
+        #expect(facts.first?.text.contains("Among the U.S. national parks.") == true)
         #expect(facts.dropFirst().compactMap { $0.place?.id } == (try plan(TestData.parks.map(\.id), at: geminids)).rows.prefix(NightLookup.showerRows).map(\.id))
     }
     /// Short enough for the model's window: about three characters a token, as `OnDeviceGuide.fit` counts without the system.

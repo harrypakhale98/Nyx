@@ -17,7 +17,7 @@ struct ClosureLabel: View {
     /// Centred, as under a centred answer (every hero, and a row's line under one); leading otherwise.
     var centered: Bool
     /// "Closure alert: …" in words on screen too, where the glyph alone may not be enough (Assistive
-    /// Access, a stay in a trip's plan that is not under its score).
+    /// Access, a share card).
     var named=false
     /// A park page's closure is the way to its other alerts: a chevron says so, but not at
     /// accessibility sizes, where the words need the whole width.
@@ -162,23 +162,27 @@ struct AccessLabel: View {
 /// Every line that stands beside a place's score, in the one order every device keeps (`AccessLine.lines`).
 /// No screen orders them, or chooses one of them, itself. Nothing where none stands.
 struct AccessLabels: View {
+    @Environment(\.nyx) private var palette
+    @Environment(\.nyxAccess) private var access
     @Environment(\.dynamicTypeSize) private var typeSize
     let lines: [AccessLine]
     var prominence: ClosureLabel.Prominence = .row
     var centered: Bool?
     var named=false
     /// On a page read from its leading edge, a closure's scrim hangs into the margin, so every mark starts
-    /// on the column the headings start on (`hangingScrim`).
+    /// on the column the headings start on. Where the scrim is solid with an outline (night
+    /// vision, Increase Contrast, Reduce Transparency), its outline is what shows, so that stands on the column.
     var hangs=false
     var font: Font?
     var inkFont: Font?
     var body: some View {
         if !lines.isEmpty {
+            let scrimHangs=hangs && !NyxGlass<RoundedRectangle>.solid(palette,reduceTransparency:access.reduceTransparency)
             let middle=(centered ?? (prominence == .hero)) && !typeSize.isAccessibilitySize
             VStack(alignment:middle ? .center : .leading,spacing:prominence == .hero ? 8 : 4) {
                 ForEach(lines,id:\.self) { line in
                     AccessLabel(line:line,prominence:prominence,centered:centered,named:named,font:font,inkFont:inkFont)
-                        .padding(.leading,hangs && line.isClosure ? -NyxMetrics.chipInset : 0)
+                        .padding(.leading,scrimHangs && line.isClosure ? -NyxMetrics.chipInset : 0)
                 }
             }
         }
@@ -243,6 +247,10 @@ struct ListedLastHeading: View {
     }.frame(width:320).padding(24).background(.black).preferredColorScheme(.dark)
 }
 #Preview("Closes every night • leading page") { AccessLabels(lines:AccessLine.lines(closesAtNight:true,closure:previewClosure),prominence:.hero,centered:false,hangs:true).frame(width:320,alignment:.leading).padding(24).background(.black).preferredColorScheme(.dark) }
+#Preview("Leading page • night vision, outline on the column") {
+    AccessLabels(lines:AccessLine.lines(closesAtNight:true,closure:previewClosure),prominence:.hero,centered:false,hangs:true).environment(\.nyx,NyxPalette(nightVision:true,highContrast:false)).frame(width:320,alignment:.leading).padding(24).background(.black)
+        .modifier(NightVisionFilter(enabled:true)).preferredColorScheme(.dark)
+}
 #Preview("Closes every night • AX5") { ScrollView { AccessLabels(lines:AccessLine.lines(closesAtNight:true,closure:previewClosure),prominence:.hero).padding(24) }.dynamicTypeSize(.accessibility5).background(.black).preferredColorScheme(.dark) }
 #Preview("Closes every night • night vision") {
     AccessLabels(lines:AccessLine.lines(closesAtNight:true,closure:previewClosure),prominence:.hero).environment(\.nyx,NyxPalette(nightVision:true,highContrast:false)).frame(width:320).padding(24).background(.black)

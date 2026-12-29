@@ -106,7 +106,7 @@ struct NightDetailsTests {
         #expect(dusty.airSentence=="Dust in the air: the Milky Way may look faint.")
         var smoky=dusty
         smoky.dust=40
-        #expect(!smoky.dusty && smoky.airLabel=="Haze or smoke")
+        #expect(!smoky.dusty && smoky.airLabel=="Smoke or haze")
         smoky.dust=80; smoky.fineParticles=90
         #expect(!smoky.dusty)
         smoky.aerosol=0.6; smoky.dust=200
@@ -116,7 +116,7 @@ struct NightDetailsTests {
         #expect(smoky.airLabel=="Clear")
         // Without a dust series nothing changes.
         let plain=outlook(ForecastDetail(air:HourlySeries(updated:updated,times:hours(8),values:["aerosol_optical_depth":Array(repeating:0.4,count:8)])))
-        #expect(!plain.dusty && plain.airLabel=="Haze or smoke")
+        #expect(!plain.dusty && plain.airLabel=="Smoke or haze")
     }
     /// Extras are kept when whole and skipped otherwise; a missing extra never costs the series.
     @Test func extrasNeverCostTheSeries() {
@@ -210,7 +210,7 @@ struct SmokeCaveatTests {
         night.aerosol=0.2
         #expect(night.smokeCaveat==nil && night.smokeCaveatLabel==nil)
         night.aerosol=0.3
-        #expect(night.smokeCaveat=="Haze or smoke: the Milky Way may look faint." && night.smokeCaveatLabel=="Haze or smoke")
+        #expect(night.smokeCaveat=="Smoke or haze: the Milky Way may look faint." && night.smokeCaveatLabel=="Smoke or haze")
         night.aerosol=0.6
         #expect(night.smokeCaveat=="Heavy smoke or haze: faint stars hidden." && night.smokeCaveatLabel=="Heavy smoke or haze")
     }

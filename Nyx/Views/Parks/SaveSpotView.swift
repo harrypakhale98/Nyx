@@ -74,8 +74,8 @@ struct SaveSpotView: View {
                         Label("A city or town",systemImage:"building.2").tag(Source.place)
                     }
                     .pickerStyle(.inline).labelsHidden()
-                } header:{ Text("Where is it?") }
-                .listRowBackground(palette.panel)
+                } header:{ FormHeading("Where is it?") }
+                .openRows(palette)
                 switch source {
                 case .here: hereSection
                 case .coordinates: coordinatesSection
@@ -87,26 +87,26 @@ struct SaveSpotView: View {
                             .lineLimit(1...3).textInputAutocapitalization(.words).submitLabel(.done).focused($focus,equals:.name)
                             .strippingReturn($name) { focus=nil }
                             .accessibilityLabel("Name")
-                    } header:{ Text("Name") } footer:{
-                        Text("Leave it empty to use \"\(offeredName)\".").foregroundStyle(palette.muted)
+                    } header:{ FormHeading("Name") } footer:{
+                        Text("Leave it empty to use \"\(offeredName)\".").foregroundStyle(palette.muted).openFooter()
                     }
-                    .listRowBackground(palette.panel)
+                    .openRows(palette)
                 }
                 Section {
                     ForEach(privacyLines,id:\.self) { line in
                         Text(line).font(.subheadline).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true)
                     }
-                } header:{ Text("On this iPhone") }
-                .listRowBackground(palette.panel)
+                } header:{ FormHeading("On this iPhone") }
+                .openRows(palette)
             }
-            .nightForm().readableForm()
+            .nightForm()
             // Over half an iPhone's screen in landscape is keyboard: a drag down the form puts it away.
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Save a spot").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement:.cancellationAction) { Button(role:.cancel) { dismiss() } }
                 // iOS 26's confirm glyph, which the system dims until there is a place to save.
-                ToolbarItem(placement:.confirmationAction) { Button(role:.confirm) { save() }.accessibilityLabel("Save").accessibilityInputLabels([Text("Save"),Text("Save a spot")]).disabled(point == nil) }
+                ToolbarItem(placement:.confirmationAction) { Button(role:.confirm) { save() }.tint(palette.controlTint).accessibilityLabel("Save").accessibilityInputLabels([Text("Save"),Text("Save a spot")]).disabled(point == nil) }
             }
             .sheet(isPresented:$explainLocation) {
                 PermissionExplainer(symbol:"location",title:"Save where you are",message:"Nyx reads where you are once, to save this spot. Nothing is sent unless you save it.",action:"Use my location") {
@@ -148,10 +148,10 @@ struct SaveSpotView: View {
                 Button { locator.locate() } label:{ Text("Try again").frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle()) }
                     .foregroundStyle(palette.ink)
             }
-        } header:{ Text("Where I am now") } footer:{
-            Text("Nyx reads your location once, on this iPhone, only when you ask.").foregroundStyle(palette.muted)
+        } header:{ FormHeading("Where I am now") } footer:{
+            Text("Nyx reads your location once, on this iPhone, only when you ask.").foregroundStyle(palette.muted).openFooter()
         }
-        .listRowBackground(palette.panel)
+        .openRows(palette)
     }
     /// Nyx's explainer first, the first time; the system's question follows from it.
     private func useLocation() {
@@ -164,10 +164,10 @@ struct SaveSpotView: View {
         Section {
             coordinateField("Latitude",example:"34.01",text:$latitudeText,field:.latitude,axis:.latitude)
             coordinateField("Longitude",example:"-116.18",text:$longitudeText,field:.longitude,axis:.longitude)
-        } header:{ Text("Coordinates") } footer:{
-            Text("In decimal degrees, such as 34.01, -116.18. South and west are negative. You can paste both at once.").foregroundStyle(palette.muted)
+        } header:{ FormHeading("Coordinates") } footer:{
+            Text("In decimal degrees, such as 34.01, -116.18. South and west are negative. You can paste both at once.").foregroundStyle(palette.muted).openFooter()
         }
-        .listRowBackground(palette.panel)
+        .openRows(palette)
     }
     private func coordinateField(_ title:LocalizedStringKey,example:String,text:Binding<String>,field:Field,axis:CoordinateText.Axis)->some View {
         VStack(alignment:.leading,spacing:6) {
@@ -212,10 +212,10 @@ struct SaveSpotView: View {
             if !search.trimmingCharacters(in:.whitespaces).isEmpty, results.isEmpty {
                 Text("No city or town by that name. Try a nearby larger one.").font(.subheadline).foregroundStyle(palette.muted)
             }
-        } header:{ Text("A city or town") } footer:{
-            Text("The spot sits at the town's point on Nyx's list, not at a particular field or hill. For somewhere outside town, use coordinates.").foregroundStyle(palette.muted)
+        } header:{ FormHeading("A city or town") } footer:{
+            Text("The spot sits at the town's point on Nyx's list, not at a particular field or hill. For somewhere outside town, use coordinates.").foregroundStyle(palette.muted).openFooter()
         }
-        .listRowBackground(palette.panel)
+        .openRows(palette)
     }
 
     // MARK: Saving

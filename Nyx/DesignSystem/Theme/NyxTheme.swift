@@ -56,7 +56,7 @@ enum NyxMetrics {
     static let chipRadius=12.0
     /// The scrim's inner margin either side of a closure under a score (`ClosureLabel`'s hero). Where the
     /// closure stands in a leading column, under a numeral and eyebrow that start on the column's edge,
-    /// the scrim hangs out by this much so its glyph starts on that edge too (`hangingScrim`).
+    /// the scrim hangs out by this much so its glyph starts on that edge too (`ClosureLabel`'s `hangs`).
     static let chipInset=12.0
     /// A card that stands as a row or a note: a journal field, a working note, a tile.
     static let rowRadius=18.0
@@ -152,10 +152,6 @@ struct EyebrowLettering: ViewModifier {
     }
 }
 extension View {
-    /// A line on a scrim (a closure under a score) in a leading column: hung out into the margin by the
-    /// scrim's inner margin (`NyxMetrics.chipInset`), so its glyph starts on the column's edge, with the
-    /// numeral and eyebrow above it, and the scrim alone reaches past.
-    func hangingScrim() -> some View { padding(.leading, -NyxMetrics.chipInset) }
     /// An eyebrow's lettering (`EyebrowLettering`), at the caption size unless another is named.
     func eyebrow(_ style: Font.TextStyle = .caption) -> some View { modifier(EyebrowLettering(style:style)) }
     /// A card's surface, one rule everywhere: continuous corners at one of `NyxMetrics`' radii, an
@@ -246,8 +242,8 @@ struct CalmState: View {
                 if let mark { mark.frame(width:40,height:40) }
                 else { Image(systemName:symbol).font(.system(size:36,weight:.ultraLight)).foregroundStyle(palette.ink) }
             }.padding(26)
-                .background(Circle().stroke(palette.line,lineWidth:0.5)).accessibilityHidden(true)
-            Text(title).font(.system(.title2,design:.serif)).multilineTextAlignment(.center)
+                .background(Circle().stroke(palette.line,lineWidth:0.5*palette.stroke)).accessibilityHidden(true)
+            Text(title).font(.system(.title2,design:.serif)).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
             Text(message).font(.body).foregroundStyle(palette.muted).multilineTextAlignment(.center)
         }.frame(maxWidth:.infinity).padding(.vertical,38).padding(.horizontal,NyxMetrics.pagePadding)
     }

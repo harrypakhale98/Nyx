@@ -35,37 +35,37 @@ struct StartingPointPicker: View {
         let parks=model.parks.filter { search.isEmpty || $0.matches(search) }
         List {
             // The bar's search field fails at accessibility sizes on iOS 27 (see `SystemSearch`).
-            if searchInPage { InlineSearchField(text:$search,prompt:"City, town or park",focus:$searchFocused,label:"Search cities, towns and parks").listRowBackground(Color.clear).listRowInsets(EdgeInsets(top:8,leading:16,bottom:8,trailing:16)) }
-            if locationOff { Section { Text("Location is off. Choose your city or the park closest to you.").font(.subheadline).foregroundStyle(palette.ink) }.listRowBackground(palette.panel) }
+            if searchInPage { InlineSearchField(text:$search,prompt:"City, town or park",focus:$searchFocused,label:"Search cities, towns and parks").openRows(palette).listRowSeparator(.hidden) }
+            if locationOff { Section { Text("Location is off. Choose your city or the park closest to you.").font(.subheadline).foregroundStyle(palette.ink) }.openRows(palette) }
             if let nearMe, search.isEmpty, !locationOff {
-                Section { Button { dismiss(); nearMe() } label:{ Label("Near me",systemImage:"location").frame(minHeight:44,alignment:.leading) }.accessibilityLabel("Use my location").accessibilityInputLabels([Text("Near me"),Text("Use my location")]) }.listRowBackground(palette.panel)
+                Section { Button { dismiss(); nearMe() } label:{ Label("Near me",systemImage:"location").frame(minHeight:44,alignment:.leading) }.accessibilityLabel("Use my location").accessibilityInputLabels([Text("Near me"),Text("Use my location")]) }.openRows(palette)
             }
             if search.isEmpty {
-                Section { Text("Search for your city or town, such as Paris or Denver, or choose a park.").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }.listRowBackground(palette.panel)
+                Section { Text("Search for your city or town, such as Paris or Denver, or choose a park.").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }.openRows(palette)
             }
             if !towns.isEmpty {
-                Section("Cities and towns") {
+                Section {
                     ForEach(towns) { place in
                         PlaceRow(title:place.name,detail:place.regionName,selected:place==selectedPlace) { choose(.place(place)); dismiss() }
                             // A town can be kept as a spot of its own too: scored and followed like a park.
                             .contextMenu { Button("Save as a spot",systemImage:"mappin.and.ellipse") { savingSpot=SpotRequest(place:place) } }
                             .accessibilityAction(named:Text("Save as a spot")) { savingSpot=SpotRequest(place:place) }
                     }
-                }.listRowBackground(palette.panel)
+                } header:{ FormHeading("Cities and towns") }.openRows(palette)
             }
             if !parks.isEmpty {
-                Section("US national parks") {
+                Section {
                     ForEach(parks) { park in PlaceRow(title:park.shortName,detail:park.statesLine,selected:selectedPlace == nil && park.id==selectedParkID) { choose(.park(park.id)); dismiss() } }
-                }.listRowBackground(palette.panel)
+                } header:{ FormHeading("US national parks") }.openRows(palette)
             } else if places.isEmpty {
-                Section { Text("No city, town or park by that name. Try a nearby larger city.").font(.subheadline).foregroundStyle(palette.muted) }.listRowBackground(palette.panel)
+                Section { Text("No city, town or park by that name. Try a nearby larger city.").font(.subheadline).foregroundStyle(palette.muted) }.openRows(palette)
             }
             // A place of the person's own, kept beside the parks: from here, from coordinates or a town.
             Section {
                 Button { savingSpot=SpotRequest(place:nil) } label:{ Label("Save a spot of your own",systemImage:"mappin.and.ellipse").frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle()) }
                     .foregroundStyle(palette.ink)
-            } footer:{ Text("A backyard, a pullout or a field you know, scored night by night like the parks. It stays on this iPhone.").foregroundStyle(palette.muted) }
-            .listRowBackground(palette.panel)
+            } footer:{ Text("A backyard, a pullout or a field you know, scored night by night like the parks. It stays on this iPhone.").foregroundStyle(palette.muted).openFooter() }
+            .openRows(palette)
         }
         .nightForm()
         // On an iPhone in landscape the keyboard hides all but the first place: a drag down puts it away.

@@ -104,7 +104,7 @@ struct EssayView:View {
     let essay:Essay
     var body:some View {
         let figure=EssayFigure(essay)
-        ScrollView { VStack(alignment:.leading,spacing:28) { EssayIcon(essay:essay,size:48);Text(essay.title).font(.system(.largeTitle,design:.serif));ForEach(Array(essay.content.components(separatedBy:"\n\n").dropFirst().enumerated()),id:\.offset) { index,paragraph in
+        ScrollView { VStack(alignment:.leading,spacing:28) { EssayIcon(essay:essay,size:48);Text(essay.title).font(.system(.largeTitle,design:.serif)).accessibilityAddTraits(.isHeader);ForEach(Array(essay.content.components(separatedBy:"\n\n").dropFirst().enumerated()),id:\.offset) { index,paragraph in
             if Essay.isSources(paragraph) {
                 // The essay's sources: a quiet footnote, after the Globe at Night invitation's link.
                 if essay == .darkness { GlobeAtNightLink() }

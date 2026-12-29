@@ -311,6 +311,7 @@ struct TonightWidgetView:View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
+    @Environment(\.legibilityWeight) private var legibility
     var previewFamily:WidgetFamily?=nil
     private var family:WidgetFamily { previewFamily ?? systemFamily }
     let entry:TonightEntry
@@ -324,12 +325,13 @@ struct TonightWidgetView:View {
     /// its luminance. There, Nyx speaks in white and opacity only (amber and red would read as
     /// mid-grey) and leaves the night-vision red to the system.
     private var tinted:Bool { renderingMode != .fullColor }
-    /// The app's night look: its red (brighter by choice or under Increase Contrast) and contrast.
-    private var look:NightLook { NightLook(contrast:contrast,nightVision:entry.nightVision && !tinted) }
+    /// The app's night look: its red (brighter by choice or under Increase Contrast), contrast and Bold Text.
+    private var look:NightLook { NightLook(contrast:contrast,legibility:legibility,nightVision:entry.nightVision && !tinted) }
     private var nightVision:Bool { look.nightVision }
     private var ink:Color { tinted ? .white : look.ink }
     private var accent:Color { tinted ? ink : look.accent }
-    private var muted:Color { tinted ? ink.opacity(0.62) : look.muted }
+    private var muted:Color { tinted ? ink.opacity(look.mutedOpacity) : look.muted }
+    /// Rings and outlines grow with Bold Text and Increase Contrast, as in the app (`NyxPalette.stroke`).
     private var palette:NyxPalette { look.palette }
     /// The warning glyph's warm red in full colour, as in the app (`NyxPalette.cautionColor`); ink in
     /// night vision and on tinted faces, where the system draws the accented group in its own tint.
@@ -558,15 +560,15 @@ struct TonightWidgetView:View {
         } else if family == .accessoryRectangular {
             VStack(alignment:.leading,spacing:2) {
                 Label("Nyx",systemImage:"moon.stars").font(.headline)
-                Text("Save a place in Nyx").font(.caption).lineLimit(2)
+                Text("Save a place in Nyx").font(.caption).foregroundStyle(muted).lineLimit(2)
             }.frame(maxWidth:.infinity,alignment:.leading).dynamicTypeSize(.small ... .xxxLarge)
                 .summarized(String(localized:"Save a place in Nyx. Your next dark sky will appear here."))
         } else {
             ViewThatFits(in:.vertical) {
                 VStack(alignment:.leading,spacing:8) {
-                    Image(systemName:"moon.stars")
+                    Image(systemName:"moon.stars").foregroundStyle(muted)
                     Text("Save a place in Nyx").font(.system(.subheadline,design:.serif)).fixedSize(horizontal:false,vertical:true)
-                    if family != .systemSmall { Text("Your next dark sky will appear here.").font(.caption).fixedSize(horizontal:false,vertical:true) }
+                    if family != .systemSmall { Text("Your next dark sky will appear here.").font(.caption).foregroundStyle(muted).fixedSize(horizontal:false,vertical:true) }
                 }.overSky()
                 Text("Save a place in Nyx").font(.caption).dynamicTypeSize(.small ... .xxxLarge).fixedSize(horizontal:false,vertical:true).overSky()
             }.summarized(String(localized:"Save a place in Nyx. Your next dark sky will appear here."))
@@ -680,13 +682,9 @@ struct TonightWidgetView:View {
     }
     /// The small and medium widgets' eyebrow, never cut: spaced capitals where they fit, then a
     /// little smaller (English, as before), then set solid on two lines where one is not enough
-    /// ("PRÓXIMAS SIETE / NOCHES", "NÄCHSTE SIEBEN / NÄCHTE"). Each step is measured whole, where a
-    /// shrinking single line used to end in "…". Japanese is set solid throughout (`Lettering`).
-    /// `shorter`, where given, is tried on one line before the two-line form ("Next 7 nights").
-    private func eyebrow(_ text:LocalizedStringKey,shorter:LocalizedStringKey?=nil)->some View { eyebrow(Text(text),shorter:shorter.map { Text($0) }) }
-    private func eyebrow(_ text:Text,shorter:Text?=nil)->some View {
-        EyebrowLine(text:text,brief:shorter ?? text).foregroundStyle(muted).overSky()
-    }
+    /// ("7 PROCHAINES / NUITS"). Each step is measured whole, where a shrinking single line used to end in "…". Japanese is set solid throughout (`Lettering`).
+    private func eyebrow(_ text:LocalizedStringKey)->some View { eyebrow(Text(text)) }
+    private func eyebrow(_ text:Text)->some View { EyebrowLine(text:text).foregroundStyle(muted).overSky() }
     /// The band word as the iPhone dial sets it (serif, in ink, a step quieter than the numeral). `whole`: a layout that
     /// would break the word inside does not fit (`WholeWords`); the layouts after it keep it whole.
     private func band(_ night:Night,_ style:Font.TextStyle,whole:Bool=false)->some View {
@@ -697,7 +695,7 @@ struct TonightWidgetView:View {
     private func placeName(_ night:Night,_ style:Font.TextStyle,whole:Bool=false)->some View {
         WholeWords(night.park.shortName,refuses:whole,shrinks:!whole) { $0.font(.system(style,design:.serif)) }.fixedSize(horizontal:false,vertical:true).overSky()
     }
-    /// What the score rests on ("Early look", "Haze or smoke"), muted, on a line of its own; nothing
+    /// What the score rests on ("Early look", "Smoke or haze"), muted, on a line of its own; nothing
     /// on a night with a full forecast.
     /// `keyed` draws the month's hollow dot before it, where the note is also the hollow nights' key
     /// (`keysHollow`), so the same words are not said again at the foot of the month.
@@ -705,7 +703,7 @@ struct TonightWidgetView:View {
     @ViewBuilder private func basisNote(_ night:Night,_ font:Font,keyed:Bool=false,whole:Bool=false)->some View {
         if let note=night.faceBasis(entry.notes).line {
             HStack(alignment:.center,spacing:5) {
-                if keyed { Circle().stroke(accent,lineWidth:1).frame(width:6,height:6).accessibilityHidden(true) }
+                if keyed { Circle().stroke(accent,lineWidth:palette.stroke).frame(width:6,height:6).accessibilityHidden(true) }
                 WholeWords(note,refuses:whole) { $0.font(font).foregroundStyle(muted) }.fixedSize(horizontal:false,vertical:true)
             }.overSky().modifier(NightTurn(reduceMotion:reduceMotion))
         }
@@ -908,7 +906,7 @@ struct TonightWidgetView:View {
             HStack(spacing:0) {
                 // With night buttons, they lead the row and the week's columns say the rest.
                 if entry.stepScope != nil, let night=entry.shown { nightStepper(night) }
-                else { eyebrow("Next seven nights",shorter:"Next 7 nights").accessibilityHidden(true) }
+                else { eyebrow("Next 7 nights").accessibilityHidden(true) }
                 // Room for the "2 of 3" button laid over the top corner.
                 Spacer(minLength:entry.savedCount>1 ? 62 : 0)
             }.frame(minHeight:entry.savedCount>1 ? 24 : nil)
@@ -917,9 +915,9 @@ struct TonightWidgetView:View {
                     VStack(spacing:tight ? 2 : 5) {
                         Text(night.park.weekdayInitial(night.id)).font(.caption2.weight(night.id==best ? .bold : .regular)).foregroundStyle(night.id==best || entry.marks(night) ? ink : muted)
                         ZStack {
-                            if night.id==best { Circle().stroke(accent.opacity(0.8),lineWidth:0.8).frame(width:22,height:22) }
+                            if night.id==best { Circle().stroke(accent.opacity(0.8),lineWidth:0.8*palette.stroke).frame(width:22,height:22) }
                             // 8 pt at most, so the 11 pt ring stays just outside the largest dot, as in the app.
-                            let d=2*NightMark.drawnRadius(NightMark.radius(score:night.score.value,low:low,high:high,largest:8),fill:night.basis.fill,lineWidth:1,stroke:1)
+                            let d=2*NightMark.drawnRadius(NightMark.radius(score:night.score.value,low:low,high:high,largest:8),fill:night.basis.fill,lineWidth:1,stroke:palette.stroke)
                             NightDot(fill:night.basis.fill,color:accent,fillOpacity:palette.markOpacity(score:night.score.value),lineWidth:palette.stroke,mark:NightMark.mark(night,differentiate:differentiate)).frame(width:d,height:d).widgetAccentable()
                         }.frame(height:tight ? 22 : 24)
                         if scores { Text("\(night.score.value)").font(.caption2.monospacedDigit()).foregroundStyle(entry.marks(night) ? ink : muted).lineLimit(1).minimumScaleFactor(0.8) }
@@ -1071,7 +1069,7 @@ struct TonightWidgetView:View {
                         }
                         Spacer(minLength:4)
                         if let hollow {
-                            Circle().stroke(accent,lineWidth:1).frame(width:6,height:6)
+                            Circle().stroke(accent,lineWidth:palette.stroke).frame(width:6,height:6)
                             Text(hollow).font(.caption2).foregroundStyle(muted).lineLimit(1).overSky()
                         }
                     }
@@ -1134,7 +1132,7 @@ struct TonightWidgetView:View {
                 Color.clear.frame(height:entry.savedCount>1 ? 18 : 0)
                 monthGrid(night.park,month:month)
                 if let hollow=hollowKey(month,night:night) {
-                    HStack(spacing:6) { Circle().stroke(accent,lineWidth:1).frame(width:6,height:6); Text(hollow).font(.caption2).foregroundStyle(muted).overSky() }
+                    HStack(spacing:6) { Circle().stroke(accent,lineWidth:palette.stroke).frame(width:6,height:6); Text(hollow).font(.caption2).foregroundStyle(muted).overSky() }
                 }
             }
         }.dynamicTypeSize(.small ... .xLarge)
@@ -1179,7 +1177,7 @@ struct TonightWidgetView:View {
                 }
                 Spacer(minLength:4)
                 if let hollow=hollowKey(month,night:night) {
-                    Circle().stroke(accent,lineWidth:1).frame(width:6,height:6)
+                    Circle().stroke(accent,lineWidth:palette.stroke).frame(width:6,height:6)
                     Text(hollow).font(.caption2).foregroundStyle(muted).lineLimit(1).overSky()
                 }
             }
@@ -1217,7 +1215,7 @@ struct TonightWidgetView:View {
             Text(night.park.calendar.component(.day,from:night.id),format:.number).font((scale>1 ? Font.caption : .caption2).weight(tonight ? .bold : .regular)).monospacedDigit()
                 .foregroundStyle(tonight || shown ? ink : muted)
             ZStack {
-                if best { Circle().stroke(accent.opacity(0.85),lineWidth:0.9).frame(width:17*scale,height:17*scale) }
+                if best { Circle().stroke(accent.opacity(0.85),lineWidth:0.9*palette.stroke).frame(width:17*scale,height:17*scale) }
                 NightDot(fill:night.basis.fill,color:accent.opacity(night.basis.fill == .full ? 1 : 0.85),fillOpacity:palette.markOpacity(score:night.score.value),lineWidth:0.9*palette.stroke,mark:NightMark.mark(night,differentiate:differentiate)).frame(width:d,height:d).widgetAccentable()
                 // Beside the dot, never on it: the dot's size is the score and must stay readable.
                 if let event { SkyGlyph(event == .eclipse ? .eclipse : .meteors,color:ink).frame(width:12*scale,height:12*scale).offset(x:13*scale,y:-3*scale) }
@@ -1267,7 +1265,7 @@ struct TonightWidgetView:View {
         guard family == .systemMedium,let week=WeekBest.label(entry.week) else { return tonight }
         return Sentences.join([tonight,night.park.closesAtNight ? "" : Sentences.end(week)]+[weekSpoken(entry.week)].compactMap { $0 })
     }
-    /// The week's nights as the strip draws them, each day with its score, in one short sentence: "Next seven nights:
+    /// The week's nights as the strip draws them, each day with its score, in one short sentence: "Next 7 nights:
     /// tonight 62, Saturday 70, Sunday 81, …". A day's name stands before every score, so no two numbers are read
     /// back to back. Nil unless there are seven, which the words say.
     static func weekSpoken(_ week:[Night])->String? {
@@ -1276,7 +1274,7 @@ struct TonightWidgetView:View {
             let day=night.id == first.id ? String(localized:"tonight") : night.id.formatted(night.park.nightStyle().weekday(.wide))
             return String(localized:"\(day) \(night.score.value)")
         }
-        return Sentences.end(String(localized:"\(String(localized:"Next seven nights")): \(days.formatted(.list(type:.and)))"))
+        return Sentences.end(String(localized:"\(String(localized:"Next 7 nights")): \(days.formatted(.list(type:.and)))"))
     }
 }
 private extension View {
@@ -1437,6 +1435,7 @@ struct WidgetReviewView:View {
         ScrollView { VStack(alignment:.leading,spacing:20) {
             Text(verbatim:notes ? "Widget notes review" : stepped || steppedLarge ? "Night buttons review" : portrait ? "Portrait extra-large widget review" : newer ? "New widgets review" : extraLarge ? "Extra-large widget review" : large ? "Large widget review" : "Widget content review").font(.system(size:20,design:.serif))
             if notes {
+                VStack(alignment:.leading,spacing:20) {
                 Text(verbatim:"Closures not checked: small, medium, Lock Screen").font(.caption)
                 card(.systemSmall,noted(unchecked:true),height:158)
                 card(.systemMedium,noted(unchecked:true),height:158)
@@ -1477,7 +1476,9 @@ struct WidgetReviewView:View {
                     TonightWidgetView(previewFamily:.accessoryRectangular,entry:polar).frame(width:160,height:72).foregroundStyle(.white)
                     card(.systemExtraLarge,polar,height:330).frame(maxWidth:715+32)
                 }
+                }.ownType()
             } else if stepped {
+                VStack(alignment:.leading,spacing:20) {
                 let sample="Keys View Road closed at night"
                 Text(verbatim:"Medium: tonight, three nights ahead, the last night").font(.caption)
                 card(.systemMedium,steppedEntry(entry,offset:0,family:"medium"),height:158)
@@ -1486,17 +1487,23 @@ struct WidgetReviewView:View {
                 Text(verbatim:"Medium with a closure; night vision").font(.caption)
                 card(.systemMedium,steppedEntry(entry,offset:2,family:"medium",closure:sample),height:158)
                 card(.systemMedium,steppedEntry(entry,offset:2,family:"medium",nightVision:true),height:158)
+                }.ownType()
             } else if steppedLarge {
+                VStack(alignment:.leading,spacing:20) {
                 let sample="Keys View Road closed at night"
                 Text(verbatim:"Large: a night ahead with a closure, tonight, tinted").font(.caption)
                 card(.systemLarge,steppedEntry(entry,offset:4,family:"large",closure:sample),height:338)
                 card(.systemLarge,steppedEntry(entry,offset:0,family:"large"),height:338)
                 card(.systemLarge,steppedEntry(entry,offset:6,family:"large"),height:338,mode:.vibrant).saturation(0).colorMultiply(Color(white:0.85))
+                }.ownType()
             } else if portrait {
+                VStack(alignment:.leading,spacing:20) {
                 if #available(iOS 27.0,*) {
                     card(.systemExtraLargePortrait,with(entry,closure:"Keys View Road closed at night"),height:740).frame(maxWidth:380+32)
                 } else { Text(verbatim:"Portrait extra-large needs iOS 27.").font(.caption) }
+                }.ownType()
             } else if newer {
+                VStack(alignment:.leading,spacing:20) {
                 let sample="Keys View Road closed at night"
                 Text(verbatim:"Lock Screen: inline, Tonight and the Moon").font(.caption)
                 HStack(spacing:24) {
@@ -1523,17 +1530,23 @@ struct WidgetReviewView:View {
                 card(.systemLarge,with(entry,closure:sample),height:338)
                 Text(verbatim:"Set to one park: no \"2 of 3\"").font(.caption)
                 card(.systemMedium,with(entry,closure:nil,pinned:true),height:158)
+                }.ownType()
             } else if extraLarge {
+                VStack(alignment:.leading,spacing:20) {
                 card(.systemExtraLarge,entry,height:330).frame(maxWidth:715+32)
                 Text("Night vision").font(.caption)
                 card(.systemExtraLarge,TonightEntry(date:entry.date,night:entry.night,nightVision:true,week:entry.week,month:entry.month,position:entry.position,savedCount:entry.savedCount),height:330).frame(maxWidth:715+32)
+                }.ownType()
             } else if large {
+                VStack(alignment:.leading,spacing:20) {
                 card(.systemLarge,entry,height:338)
                 Text("Night vision").font(.caption)
                 card(.systemLarge,TonightEntry(date:entry.date,night:entry.night,nightVision:true,week:entry.week,month:entry.month,position:entry.position,savedCount:entry.savedCount),height:338)
                 Text(verbatim:"Tinted Home Screen (vibrant rendering, simulated)").font(.caption)
                 card(.systemLarge,entry,height:338,mode:.vibrant).saturation(0).colorMultiply(Color(red:0.75,green:0.85,blue:1))
+                }.ownType()
             } else {
+                VStack(alignment:.leading,spacing:20) {
                 card(.systemSmall,entry,height:158)
                 card(.systemMedium,entry,height:158)
                 HStack(spacing:24) {
@@ -1543,6 +1556,7 @@ struct WidgetReviewView:View {
                 Text(verbatim:"StandBy at night (vibrant rendering, red tint, simulated)").font(.caption)
                 standBy(HStack(spacing:12) { card(.systemSmall,entry,height:158,mode:.vibrant); card(.systemSmall,TonightEntry(date:entry.date,night:entry.night,nightVision:true),height:158,mode:.vibrant) })
                 standBy(card(.systemMedium,entry,height:158,mode:.vibrant))
+                }.ownType()
             }
             Text(verbatim:"Content preview. Check the actual Home Screen, Lock Screen and StandBy hosts on device.").font(.caption)
         }.padding(24) }.defaultScrollAnchor(ProcessInfo.processInfo.arguments.contains("-nyx-bottom") ? .bottom : .top).background(Color.black)
@@ -1553,7 +1567,7 @@ struct WidgetReviewView:View {
 /// caps the text size around it ("the lines keep the default size") caps the eyebrow too, and never meets one set for
 /// the larger size outside.
 private struct EyebrowLine:View {
-    let text:Text,brief:Text
+    let text:Text
     /// The eyebrow's smaller step: about four fifths of caption 2, following Dynamic Type.
     @ScaledMetric(relativeTo:.caption2) private var small=8.8
     var body:some View {
@@ -1561,8 +1575,6 @@ private struct EyebrowLine:View {
         ViewThatFits(in:.horizontal) {
             text.textCase(caps ? .uppercase : nil).tracking(caps ? 0.8 : 0).font(regular).lineLimit(1)
             text.textCase(caps ? .uppercase : nil).tracking(caps ? 0.8 : 0).font(smaller).lineLimit(1)
-            brief.textCase(caps ? .uppercase : nil).tracking(caps ? 0.8 : 0).font(regular).lineLimit(1)
-            brief.textCase(caps ? .uppercase : nil).tracking(caps ? 0.8 : 0).font(smaller).lineLimit(1)
             text.textCase(caps ? .uppercase : nil).font(smaller).lineLimit(2).minimumScaleFactor(0.8)
         }
     }

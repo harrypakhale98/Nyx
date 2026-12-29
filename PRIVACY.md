@@ -11,7 +11,7 @@ All requests go through `SafeHTTP`. It only allows HTTPS to these four hosts and
 | Host | Used for | What's sent |
 |---|---|---|
 | `developer.nps.gov` | Alerts, ranger programs, campgrounds | Alerts and campgrounds: all 63 park codes in one request, so it says nothing about which park you care about. Programs: the code of the park page you have open. |
-| `api.open-meteo.com` | Cloud forecasts | Public coordinates of all 63 parks together. For saved spots, a separate request with coordinates rounded to 0.1° (about 11 km). For world places, every place in a 10°×10° tile. |
+| `api.open-meteo.com` | Cloud forecasts | Public coordinates of all 63 parks together. For saved spots, a separate request with coordinates rounded to 0.1° (about 7 miles, or 11 km). For world places, every place in a 10°×10° tile. |
 | `air-quality-api.open-meteo.com` | Smoke and haze | Public coordinates of the 63 parks. For world places, once one of their pages has been opened, the same 10°×10° tiles as their clouds. Nothing for saved spots. |
 | `services.swpc.noaa.gov` | Aurora forecast (NOAA's Kp index for the next three days) | Nothing: one global file, at most every three hours, or every hour when you pull to refresh. |
 
@@ -25,7 +25,7 @@ Links to nps.gov, recreation.gov, Wikidata, Globe at Night and similar sites ope
 
 ## On the device
 
-- **Journal, saved parks and saved spots** – SwiftData. Photos come from `PhotosPicker` only, so Nyx sees just the ones you pick. A journal export (`.nyxjournal`) leaves the device only if you share it.
+- **Journal, saved places and saved spots** – SwiftData. Photos come from `PhotosPicker` only, so Nyx sees just the ones you pick. A journal export (`.nyxjournal`) leaves the device only if you share it.
 - **Location** – When In Use, asked in context with an explainer first. Used on the device for distances, to notice when you are at a U.S. national park, to turn the star map to true north and for night vision at dusk. It is only kept if you save where you stand as a spot. The app is fully usable with location off.
 - **Calendar** – add-only access, asked when you choose to add dark nights to your calendar. Nyx never reads the calendar.
 - **Photo descriptions** – "Suggest a description" runs on the device, with Apple's on-device model or Vision. Nothing is saved unless you keep it.
@@ -41,7 +41,7 @@ Links to nps.gov, recreation.gov, Wikidata, Globe at Night and similar sites ope
 
 ## Apple Watch and Vision Pro
 
-The watch makes no network requests; the network code isn't compiled into the watch targets. The iPhone sends it saved places, its starting point (a park or the town you chose, never your location), night vision, which network services are off, cached forecasts, known park closures and the aurora forecast over WatchConnectivity.
+The watch makes no network requests; the network code isn't compiled into the watch targets. The iPhone sends it saved places, its starting point (a park or the town you chose, never your location), night vision, which network services are off, cached forecasts, known park closures and safety alerts, and the aurora forecast over WatchConnectivity.
 
 The Vision Pro app reaches the same four hosts as the iPhone, with the same requests and pacing, each behind its own switch in its Your privacy screen: `api.open-meteo.com` (clouds), `air-quality-api.open-meteo.com` (smoke and haze), `developer.nps.gov` (park alerts, all 63 park codes in one request) and `services.swpc.noaa.gov` (the aurora forecast, one global file). They carry only the parks' public coordinates and codes, or nothing at all. It requests no permissions.
 

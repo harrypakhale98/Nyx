@@ -62,7 +62,7 @@ nonisolated enum NightVerdict {
     }
     /// A night's score as a line may name it, with what it rests on in the words every list uses
     /// (`DarknessScore.withBasis`): "82" on a full forecast, "82, early look", "82, usual clouds" (or
-    /// "82, Moon and darkness only" where the place has no usual clouds), and ", haze or smoke" when
+    /// "82, Moon and darkness only" where the place has no usual clouds), and ", smoke or haze" when
     /// smoke holds it down. A later night is never set beside tonight's as if both were forecasts.
     static func scored(_ night: Night) -> String { night.score.withBasis(String(night.score.value)) }
     /// The park page's "Darker on…": the place's best night (`best` over its nights from tonight),

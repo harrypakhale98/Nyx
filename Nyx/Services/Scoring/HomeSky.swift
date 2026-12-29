@@ -155,7 +155,7 @@ nonisolated struct HomeSky: Sendable {
                    hasDarkness ? Sentences.end(String(localized: "True darkness: \(darkness)")) : darkness]
         if let moonlightLine { parts.append(moonlightLine) }
         if let usualCloudsTitle, let usualCloudsLine { parts.append(Phrase.sentences([usualCloudsTitle, usualCloudsLine])) }
-        if let skyClass, let skyLine { parts.append(Sentences.join([String(localized: "Sky brightness: \(skyClass)."), skyLine])) }
+        if let skyClass, let skyLine { parts.append(Sentences.join([String(localized: "Sky glow: \(skyClass)."), skyLine])) }
         if let eclipse { parts.append(eclipse.spoken) }
         if let shower { parts.append(shower.spoken) }
         parts.append(planets.isEmpty ? String(localized: "No bright planets up in true darkness.") : Sentences.join(planets.map(\.spoken)))

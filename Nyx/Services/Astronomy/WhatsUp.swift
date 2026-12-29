@@ -401,8 +401,8 @@ nonisolated struct WhatsUp: Sendable {
         if eclipse.type=="total", night.stage == .umbral {
             let range=String(localized: "\(park.time(visible.start)) – \(park.time(visible.end))")
             let rises=eclipse.u1.map { visible.start.timeIntervalSince($0)>120 } ?? false
-            let detail=Sentences.oneStop(rises ? String(localized: "Rises already in Earth's shadow; partial phase visible \(park.time(visible.start))–\(park.time(visible.end)). Totality is over before moonrise here.")
-                : String(localized: "Sets during the partial phase; visible \(park.time(visible.start))–\(park.time(visible.end)). Totality comes after moonset here."))
+            let detail=Sentences.oneStop(rises ? String(localized: "Rises already in Earth's shadow; partial phase visible \(park.time(visible.start)) – \(park.time(visible.end)). Totality is over before moonrise here.")
+                : String(localized: "Sets during the partial phase; visible \(park.time(visible.start)) – \(park.time(visible.end)). Totality comes after moonset here."))
             return Item(id: "eclipse", kind: .eclipse, title: title, note: String(localized: "partial phase here"), value: range, detail: detail, spoken: Phrase.sentences([title, detail]), timed: true)
         }
         let engine=AstronomyEngine()
@@ -466,10 +466,10 @@ nonisolated struct WhatsUp: Sendable {
             spoken: Phrase.sentences([Phrase.clauses([title, note]), String(localized: "Closest around \(when), \(place). A fine sight by eye or in binoculars.")]), timed: true)
     }
     static func nearFullMoonItem(distance: Double) -> Item {
-        let title=String(localized: "Full Moon at its nearest")
+        let title=String(localized: "Full moon at its nearest")
         let km=Measurement(value: (distance/1000).rounded()*1000, unit: UnitLength.kilometers)
             .formatted(.measurement(width: .abbreviated, usage: .road, numberFormatStyle: .number.precision(.fractionLength(0))))
-        let detail=String(localized: "About \(km) away, so a little larger and brighter than most Full Moons. Its light hides all but the brightest stars.")
+        let detail=String(localized: "About \(km) away, so a little larger and brighter than most full moons. Its light hides all but the brightest stars.")
         return Item(id: "moon-near", kind: .moon, title: title, detail: detail, spoken: Phrase.sentences([title, detail]))
     }
     static func planetBestItem(_ night: SkyAlmanac.PlanetNight, day: Date, park: Park, sky: SkyConditions) -> Item {

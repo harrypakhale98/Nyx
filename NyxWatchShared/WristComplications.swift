@@ -100,7 +100,7 @@ struct MoonComplicationView: View {
                     }
                 }
             case .accessoryCorner:
-                glyph.font(.title2).foregroundStyle(colors.accent).widgetAccentable()
+                glyph.font(.title2).foregroundStyle(colors.ink).widgetAccentable()
                     .widgetLabel { Text(line(zoned: false)) }
             case .accessoryInline:
                 // Lit and the next rise or set; short of room, the rise or set alone, then how much is lit.
@@ -113,7 +113,7 @@ struct MoonComplicationView: View {
                 }
             default:
                 HStack(spacing: 8) {
-                    glyph.font(.title).foregroundStyle(colors.accent).widgetAccentable()
+                    glyph.font(.title).foregroundStyle(colors.ink).widgetAccentable()
                     VStack(alignment: .leading, spacing: 0) {
                         Text(entry.moon.phase.name).font(.system(.headline, design: .serif)).lineLimit(1).minimumScaleFactor(0.7)
                         // Short of room, "up now" goes whole rather than cut ("72 % beleuchtet · jetzt…").
@@ -188,7 +188,7 @@ struct NextDarkComplicationView: View {
                     .padding(.horizontal, 4)
                 }
             case .accessoryCorner:
-                Image(systemName: symbol).font(.title3).foregroundStyle(colors.accent).widgetAccentable()
+                Image(systemName: symbol).font(.title3).foregroundStyle(colors.ink).widgetAccentable()
                     .widgetLabel { headline }
             case .accessoryInline:
                 // Short of room, the mark stands for the words before the park's time is cut.
@@ -209,7 +209,7 @@ struct NextDarkComplicationView: View {
                         lines(headlineSize: .body)
                         lines(headlineSize: .footnote)
                         lines(headlineSize: .caption)
-                        headline.font(.system(.caption, design: .serif)).foregroundStyle(colors.accent).widgetAccentable()
+                        headline.font(.system(.caption, design: .serif)).foregroundStyle(headlineInk).widgetAccentable()
                             .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -234,10 +234,11 @@ struct NextDarkComplicationView: View {
         guard entry.park != nil else { return "moon.stars" }
         return switch entry.moment {
         case .darkNow: "moon.stars.fill"
-        case .begins(_, true): "moonset.fill"
+        case .begins(_, true): "moonset"
         case .begins: "moon.stars"
         case .moonlit: "moon.haze"
-        case .none: "sun.horizon"
+        // The Sun stays too high all night: its own mark, since the Sun on the horizon is dawn (`NightMilestone.symbol`).
+        case .none: "sun.max"
         }
     }
     /// A self-updating relative time, "in 1 hr, 10 min".
@@ -247,13 +248,22 @@ struct NextDarkComplicationView: View {
     /// The headline on one line at `headlineSize`, and the clock-time line under it.
     private func lines(headlineSize: Font.TextStyle) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            headline.font(.system(headlineSize, design: .serif)).foregroundStyle(colors.accent).widgetAccentable().lineLimit(1)
+            headline.font(.system(headlineSize, design: .serif)).foregroundStyle(headlineInk).widgetAccentable().lineLimit(1)
             // No place yet, "Choose a place" says it: where would be cut on a 40 mm face, and VoiceOver hears it (`summary`).
             // Zero ideal width: only the headline decides which step fits; the clock time shrinks to its row.
             if entry.park != nil {
                 Text(detail).font(.caption2).foregroundStyle(colors.muted).lineLimit(1).minimumScaleFactor(0.8)
                     .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
+        }
+    }
+    /// Amber for a live countdown only; what is so now ("Truly dark now"), "No true darkness" and "Choose a place" are starlight.
+    private var headlineInk: Color {
+        guard entry.park != nil else { return colors.ink }
+        return switch entry.moment {
+        case .begins: colors.accent
+        case .moonlit(let from, _) where from > entry.date: colors.accent
+        case .moonlit, .darkNow, .none: colors.ink
         }
     }
     @ViewBuilder private var headline: some View {

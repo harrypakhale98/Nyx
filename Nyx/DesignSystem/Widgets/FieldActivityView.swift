@@ -272,7 +272,8 @@ struct FieldActivitySmallView: View {
                 else { FieldActivityClock(date:attributes.dawn) }
             }
             .font(.system(.title2,design:.serif).weight(.medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            .foregroundStyle(colors.accent)
+            // Amber for a live countdown only; "Dawn" and sunrise's clock time are starlight, as their mark is.
+            .foregroundStyle(mark.milestone == nil ? colors.ink : colors.accent)
             // The park's zone where a clock time stands for the countdown (sunrise, once stale).
             HStack(spacing:4) {
                 Text(attributes.parkName).lineLimit(1)
@@ -328,7 +329,7 @@ struct FieldActivityMark {
 }
 /// The Dynamic Island's compact and minimal faces, spoken as the moment they stand for. Beside a
 /// countdown (the compact island) it is silent when the countdown names the moment, so VoiceOver
-/// hears the name once.
+/// hears the name once. In starlight, as on the Lock Screen: amber is the countdown's.
 struct FieldActivitySymbol: View {
     let mark: FieldActivityMark
     let nightVision: Bool
@@ -340,7 +341,7 @@ struct FieldActivitySymbol: View {
     }
     var body: some View {
         Image(systemName:mark.symbol)
-            .foregroundStyle(FieldActivityColors(nightVision:nightVision,contrast:contrast).accent)
+            .foregroundStyle(FieldActivityColors(nightVision:nightVision,contrast:contrast).ink)
             .accessibilityLabel(mark.title)
             .accessibilityHidden(besideCountdown && mark.namedByCountdown)
     }
@@ -370,7 +371,8 @@ struct FieldActivityCountdown: View {
             }
         }
         .monospacedDigit().lineLimit(1).minimumScaleFactor(0.8).multilineTextAlignment(.trailing)
-        .font(font).foregroundStyle(colors.accent)
+        // Amber for a live countdown only, as on the small family.
+        .font(font).foregroundStyle(attributes.shown(state,isStale:isStale) == nil ? colors.ink : colors.accent)
         .environment(\.timeZone,attributes.timeZone)
     }
     @ViewBuilder fileprivate func face(showsHours:Bool=true)->some View {

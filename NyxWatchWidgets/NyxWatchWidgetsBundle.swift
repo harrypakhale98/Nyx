@@ -129,7 +129,7 @@ struct WristParkQuery: EntityQuery {
 struct MoonComplication: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "NyxMoon", provider: MoonProvider()) { entry in MoonComplicationView(entry: entry) }
-            .configurationDisplayName("Moon")
+            .configurationDisplayName("The Moon")
             .description("The Moon's phase and light, and when it next rises or sets at the place Tonight shows.")
             .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryCorner, .accessoryInline])
     }
@@ -179,7 +179,7 @@ struct NextDarkProvider: TimelineProvider {
 /// near a saved park's main viewing spot.
 struct DuskNight: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Dark night"
-    static let description = IntentDescription("A dark night at a park Nyx follows.")
+    static let description = IntentDescription("A dark night at a place Nyx follows.")
     @Parameter(title: "Park") var park: String?
     /// Nil: whichever night is current when the card is shown (the at-the-park card).
     @Parameter(title: "Evening") var evening: Date?

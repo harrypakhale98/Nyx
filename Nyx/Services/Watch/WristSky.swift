@@ -381,7 +381,7 @@ nonisolated enum CloudSource: Equatable, Sendable {
             format.timeZone = park.timeZone
             return String(localized: "Clouds from \(updated.formatted(format))")
         case .expired, .missing(followed: true): return String(localized: "No recent forecast. Open Nyx on iPhone to refresh.")
-        case .missing(followed: false): return String(localized: "Save this park on iPhone for its clouds.")
+        case .missing(followed: false): return String(localized: "Save this place on iPhone for its clouds.")
         // Drops can come from Tonight's pick or the watch's own places, not only saved ones.
         case .dropped: return String(localized: "Too many places to send all their forecasts.")
         case .wanted: return String(localized: "Open Nyx on iPhone for clouds.")

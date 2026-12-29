@@ -62,6 +62,8 @@ struct ParkDetailView: View {
     @Environment(\.supportsMultipleWindows) private var multipleWindows
     @Environment(SceneCommands.self) private var commands: SceneCommands?
     @State private var persistenceError=false
+    /// Saved or removed, and stored: felt as one tick, as from a row's menu (`parkRowActions`).
+    @State private var saveChanges=0
     @State private var scrubbing=false
     /// The night the sky behind the page and the sky chapter keep while the river is scrubbed: the
     /// last one the finger rested on. Nil otherwise, when they follow the river's night. Released
@@ -335,9 +337,9 @@ struct ParkDetailView: View {
         if SceneCommands.opensParkWindows(multipleWindows:multipleWindows,commands) {
             // A window of its own is a convenience: the first to overflow when a side bar runs short.
             if #available(iOS 27.0,*) {
-                ToolbarItem(placement:.topBarTrailing) { OpenParkWindowButton(park:park,night:isTonight ? nil : night.id).labelStyle(.iconOnly).help("Open in New Window") }.visibilityPriority(.low)
+                ToolbarItem(placement:.topBarTrailing) { OpenParkWindowButton(park:park,night:isTonight ? nil : night.id).labelStyle(.iconOnly).help("Open in new window") }.visibilityPriority(.low)
             } else {
-                ToolbarItem(placement:.topBarTrailing) { OpenParkWindowButton(park:park,night:isTonight ? nil : night.id).labelStyle(.iconOnly).help("Open in New Window") }
+                ToolbarItem(placement:.topBarTrailing) { OpenParkWindowButton(park:park,night:isTonight ? nil : night.id).labelStyle(.iconOnly).help("Open in new window") }
             }
         }
         // The breakdown beside the page, while it is open, as Plan's toggle hides the one beside the month.
@@ -354,10 +356,11 @@ struct ParkDetailView: View {
         } else { ToolbarItem(placement:.topBarTrailing) { saveButton } }
     }
     private var saveButton:some View {
-        Button { guard !model.journalUnavailable else { persistenceError=true; return }; if let item=saved.first(where:{$0.parkID==park.id}) { context.delete(item) } else { context.insert(SavedPark(parkID:park.id)) }; do { try context.save() } catch { context.rollback();persistenceError=true } } label:{ Label(SaveWords.title(saved:isSaved,spot:park.isSavedSpot,place:park.isCatalogPlace),systemImage:isSaved ? "bookmark.fill" : "bookmark").contentTransition(.symbolEffect(.replace)) }
+        Button { guard !model.journalUnavailable else { persistenceError=true; return }; if let item=saved.first(where:{$0.parkID==park.id}) { context.delete(item) } else { context.insert(SavedPark(parkID:park.id)) }; do { try context.save(); saveChanges+=1 } catch { context.rollback();persistenceError=true } } label:{ Label(SaveWords.title(saved:isSaved,spot:park.isSavedSpot,place:park.isCatalogPlace),systemImage:isSaved ? "bookmark.fill" : "bookmark").contentTransition(.symbolEffect(.replace)) }
             .modifier(SaveButtonWords(saved:isSaved,spot:park.isSavedSpot,place:park.isCatalogPlace))
             // The bookmark fills in place (the store's change carries no animation of its own).
             .animation(NyxMotion.spring(reduced:reduceMotion),value:isSaved)
+            .sensoryFeedback(.selection,trigger:saveChanges)
     }
 }
 /// What the river's skies are built ahead for: the place and the river's first night.

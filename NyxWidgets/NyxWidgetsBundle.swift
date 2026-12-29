@@ -161,7 +161,7 @@ struct NightVisionControl:ControlWidget {
             ControlWidgetToggle(isOn:value,action:NightVisionIntent()) { Text("Night vision") } valueLabel:{ isOn in
                 if isOn { Label("On",systemImage:"flashlight.on.circle.fill") } else { Label("Off",systemImage:"flashlight.off.circle") }
             }
-        }.displayName("Night vision").description("Use Nyx's red palette to reduce glare at night.")
+        }.displayName("Night vision").description("Turns Nyx red to keep your eyes used to the dark.")
     }
 }
 /// Opens field mode for the last park used in the field, or the starting park.

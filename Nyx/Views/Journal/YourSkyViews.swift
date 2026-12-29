@@ -95,6 +95,8 @@ struct YourSkyPanel: View {
     @Environment(SceneCommands.self) private var commands: SceneCommands?
     @Environment(\.horizontalSizeClass) private var sizeClass
     let nights: [LoggedNight]
+    /// A line above it, where the year's recap opens the page (`JournalView.recapCard`).
+    var rule=false
     /// Records a first night, offered inside the empty constellation beside its promise.
     var record: (()->Void)? = nil
     let open: (UUID)->Void
@@ -117,8 +119,8 @@ struct YourSkyPanel: View {
         let hold: Double?=nil
         let arriving=arrival ?? ConstellationArrivals.waiting(in:ids)
         #endif
-        // The page's first section: the navigation bar is its edge, so no rule of its own.
-        Panel(rule:false) { VStack(alignment:.leading,spacing:16) {
+        // The page's first section, unless `rule`: the navigation bar is its edge, so no rule of its own.
+        Panel(rule:rule) { VStack(alignment:.leading,spacing:16) {
             HStack(alignment:.center) {
                 Eyebrow(text:"Your constellation")
                 Spacer(minLength:8)
@@ -183,9 +185,9 @@ struct SkiesSeenSection: View {
                 Text("Bortle as you observed it: the darkest of your nights there.").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
             }.padding(.top,10)
         } label:{
-            Label { Text(seen.line).font(.system(.body,design:.serif)).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) } icon:{ Image(systemName:"sparkles").foregroundStyle(palette.ink).accessibilityHidden(true) }
+            Label { Text(seen.line).font(.subheadline).foregroundStyle(palette.ink).fixedSize(horizontal:false,vertical:true) } icon:{ Image(systemName:"mountain.2").foregroundStyle(palette.ink).accessibilityHidden(true) }
                 .frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
-        }.tint(palette.muted)
+        }.tint(palette.ink)
     }
     private func detail(_ place:SkiesSeen.Place)->some View {
         Text(String(localized:"Bortle \(place.darkestBortle) · \(place.nights) nights"))
@@ -279,7 +281,11 @@ struct YearRecapView: View {
                     .lineLimit(1).minimumScaleFactor(0.5)
                 Spacer(minLength:8)
                 if years.count>1 {
-                    Menu { Picker("Year",selection:$year) { ForEach(years,id:\.self) { Text(JournalYear.label($0)).tag($0) } } } label:{ Label("Year",systemImage:"calendar").frame(minHeight:44) }
+                    Menu { Picker("Year",selection:$year) { ForEach(years,id:\.self) { Text(JournalYear.label($0)).tag($0) } } } label:{
+                        // The year itself stands beside it, so the control says only what it changes, with every menu's chevrons.
+                        HStack(spacing:4) { Text("Year"); Image(systemName:"chevron.up.chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true) }
+                            .font(.subheadline).foregroundStyle(palette.ink).frame(minWidth:44,minHeight:44).contentShape(Rectangle())
+                    }
                         .accessibilityLabel("Choose a year").accessibilityValue(JournalYear.label(year))
                 }
             }

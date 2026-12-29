@@ -258,6 +258,7 @@ struct TonightSkyView: View {
     private var closeButton: some View {
         Button { dismiss() } label:{ Image(systemName:"xmark").font(.body.weight(.semibold)).frame(width:44,height:44) }
             .nyxGlass(Circle())
+            .keyboardShortcut(.cancelAction)
             .accessibilityLabel("Close")
     }
     private var titleBlock: some View {
@@ -606,9 +607,9 @@ struct SkyWindowCard: View {
             }
             .clipShape(shape)
             .overlay(shape.stroke(palette.line,lineWidth:0.5*palette.stroke))
-            .contentShape(shape)
+            .contentShape(shape).contentShape(.hoverEffect,shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).hoverEffect(.highlight)
         .accessibilityElement(children:.ignore)
         .accessibilityLabel(isTonight ? String(localized:"Tonight's sky over \(night.park.shortName)") : String(localized:"The sky over \(night.park.shortName), \(night.park.dayLabel(night.id))"))
         .accessibilityHint("Opens the sky for this night, hour by hour.")

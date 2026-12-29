@@ -114,7 +114,7 @@ import Testing
                 else {
                     let caption=night.basisCaption() ?? String(localized:"Includes cloud forecast.")
                     // A place the Park Service does not run ends on `ClosureLine.unknown`, which says to check access itself.
-                    body=ClosureLine.unknown(park) == nil ? String(localized:"\(park.shortName): \(score.value) out of 100, \(score.band.label). \(caption) Confirm conditions and park access before traveling.")
+                    body=ClosureLine.unknown(park) == nil ? String(localized:"\(park.shortName): \(score.value) out of 100, \(score.band.label). \(caption) Confirm conditions and park access before you go.")
                         : String(localized:"\(park.shortName): \(score.value) out of 100, \(score.band.label). \(caption)")
                 }
                 // One answer on every device (`TonightAnswer`), which the iPhone's intent says.
@@ -144,7 +144,7 @@ import Testing
         }
         let basis=night.basisCaption(typical:true) ?? String(localized:"Includes cloud forecast.")
         if ClosureLine.unknown(park) != nil { return String(localized:"The best of the next \(answer.count) nights: \(day) at \(park.shortName), \(night.score.value) out of 100, \(night.score.band.label). \(basis)") }
-        return String(localized:"The best of the next \(answer.count) nights: \(day) at \(park.shortName), \(night.score.value) out of 100, \(night.score.band.label). \(basis) Confirm conditions and park access before traveling.")
+        return String(localized:"The best of the next \(answer.count) nights: \(day) at \(park.shortName), \(night.score.value) out of 100, \(night.score.band.label). \(basis) Confirm conditions and park access before you go.")
     }
 
     // MARK: Colours

@@ -162,7 +162,7 @@ struct FieldCompassView: View {
             }.buttonStyle(.bordered)
         }
         if sensing {
-            Button { listed = !showsList } label:{ Label(showsList ? "Sky" : "List",systemImage:showsList ? "scope" : "list.bullet") }.buttonStyle(.bordered)
+            Button { listed = !showsList } label:{ Label(showsList ? "Sky" : "List",systemImage:showsList ? "location.north.line" : "list.bullet") }.buttonStyle(.bordered)
         }
         // DEBUG captures pin the pose; `-nyx-beacon` shows the switch there too.
         if sensing && SkyBeacon.supported && (fixedPose == nil || DebugScenario.isEnabled("beacon")) {

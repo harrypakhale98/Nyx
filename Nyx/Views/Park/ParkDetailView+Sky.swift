@@ -35,7 +35,7 @@ extension ParkDetailView {
                 Eyebrow(text:"Moonlight")
                 MoonHero(night:night) { delta in step(delta) }
                 // The glance words: the full sentence is the verdict's, under the dial. Not when they would
-                // only repeat a time the Moon's own "Rises" and "Sets" just gave ("Moon down at 11:40 PM").
+                // only repeat a time the sky arc above has written ("Moon down at 11:40 PM").
                 if night.sky.darkHours>0, !Self.repeatsMoonTimes(night.sky.moonInDarkness), case let line=night.sky.moonShort(park:park) {
                     Text(line).font(.caption).foregroundStyle(palette.muted).frame(maxWidth:.infinity)
                         .multilineTextAlignment(.center).fixedSize(horizontal:false,vertical:true)
@@ -73,8 +73,8 @@ extension ParkDetailView {
             }
         } }
     }
-    /// The glance words that are only a moonrise or moonset time, which the Moonlight panel's Moon
-    /// (`MoonHero.events`) has just written out.
+    /// The glance words that are only a moonrise or moonset time, which the sky arc above
+    /// (`SkyArc`) has written out.
     nonisolated static func repeatsMoonTimes(_ moon:MoonInDarkness)->Bool {
         switch moon {
         case .setsAt,.risesAt: true
