@@ -243,7 +243,7 @@ struct TimeRiver: View {
     func caption(_ night:Night,separator:String=" · ",basis:Bool=true)->String {
         var parts=basis ? [night.standaloneBasisLabel ?? String(localized:"Cloud forecast")]+[night.smokeLabel].compactMap { $0 }
             : night.basis == .forecast ? [String(localized:"Cloud forecast")] : []
-        if let outlook=outlooks[night.id], outlook.agreement.map({ $0.band != .agree }) == true, let range=outlook.scoreRange, range.upperBound>range.lowerBound {
+        if let range=outlooks[night.id]?.apartRange {
             parts.append(separator == "\n" ? String(localized:"models \(range.lowerBound)–\(range.upperBound)") : String(localized:"models range \(range.lowerBound)–\(range.upperBound)"))
         }
         if let marker=markers[night.id] { parts.append(marker.name) }
@@ -516,7 +516,7 @@ struct TimeRiver: View {
         context.drawLayer { glow in
             glow.addFilter(.blur(radius:1.5))
             for i in nights.indices {
-                guard let range=outlooks[nights[i].id]?.scoreRange, range.upperBound>range.lowerBound else { continue }
+                guard let range=outlooks[nights[i].id]?.apartRange else { continue }
                 let cx=x(i,width:size.width)
                 let upper=bottom-span*Double(range.upperBound)/100-4, lower=bottom-span*Double(range.lowerBound)/100+4
                 let strength=palette.highContrast ? 0.45 : 0.26

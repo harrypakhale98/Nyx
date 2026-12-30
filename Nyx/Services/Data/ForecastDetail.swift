@@ -56,7 +56,8 @@ nonisolated struct HourlySeries: Codable, Sendable, Equatable {
 /// three forecast models' clouds, cloud layers, cold, dew, wind, visibility, rain, fog and water
 /// vapour (Open-Meteo, seven days), and aerosol optical depth and dust (CAMS global via
 /// Open-Meteo, about five days).
-/// None of it changes the score. It is context, and every part is optional.
+/// Context, and every part is optional. Two parts reach the score: smoke caps it (`aerosol`), and at a summit above the
+/// inversion the cloud layers are its clouds (`NightPlanner`).
 nonisolated struct ForecastDetail: Codable, Sendable, Equatable {
     /// `hourly=cloud_cover&models=gfs_seamless,ecmwf_ifs025,icon_seamless`
     var models: HourlySeries?
@@ -65,6 +66,10 @@ nonisolated struct ForecastDetail: Codable, Sendable, Equatable {
     var layers: HourlySeries?
     /// `hourly=aerosol_optical_depth,pm2_5` from the air-quality host, plus `airExtras`.
     var air: HourlySeries?
+    /// The last whole layers, kept beside a newer answer that holds only what the score reads (a summit's
+    /// own request, `ForecastDetailService.Kind.summit`): the score reads `layers`, and the night's cold,
+    /// dew, wind, rain and fog still come from here. nil while `layers` are whole themselves.
+    var wholeLayers: HourlySeries?
     static let modelKeys=["cloud_cover_gfs_seamless","cloud_cover_ecmwf_ifs025","cloud_cover_icon_seamless"]
     static let layerKeys=["cloud_cover_low","cloud_cover_mid","cloud_cover_high","temperature_2m","dew_point_2m","wind_gusts_10m","visibility"]
     static let airKeys=["aerosol_optical_depth","pm2_5"]
@@ -84,7 +89,21 @@ nonisolated struct ForecastDetail: Codable, Sendable, Equatable {
             guard let kept, kept.updated>other.updated else { return other }
             return Forecast.newer(other.updated, than: kept.updated, now: now) ? other : kept
         }
-        return ForecastDetail(models: pick(models, fresh.models), layers: pick(layers, fresh.layers), air: pick(air, fresh.air))
+        let layers=pick(self.layers, fresh.layers)
+        return ForecastDetail(models: pick(models, fresh.models), layers: layers, air: pick(air, fresh.air),
+                              wholeLayers: Self.scoreOnly(layers) ? pick(contextLayers, fresh.contextLayers) : nil)
+    }
+    /// Layers holding only what the score reads (`layerRequired`).
+    static func scoreOnly(_ layers: HourlySeries?) -> Bool {
+        layers.map { $0.values.keys.allSatisfy(layerRequired.contains) } ?? false
+    }
+    /// The layers a night's cold, dew, wind, rain and fog are read from: the newest whole ones.
+    var contextLayers: HourlySeries? { Self.scoreOnly(layers) ? wholeLayers : layers }
+    /// Puts just-arrived layers in place. Whole ones stand alone; ones holding only what the score
+    /// reads leave the whole ones kept so far in `wholeLayers`.
+    mutating func keep(layers fresh: HourlySeries) {
+        wholeLayers=Self.scoreOnly(fresh) ? contextLayers : nil
+        layers=fresh
     }
     /// Asked for with the layers and kept when they come back whole, but never required: a series
     /// without them is still a series. Ten variables in all, so the request still counts as one
@@ -117,6 +136,9 @@ nonisolated struct ForecastDetail: Codable, Sendable, Equatable {
             if let low=layers.mean("cloud_cover_low",from:start,to:end,valid:0...100),
                let mid=layers.mean("cloud_cover_mid",from:start,to:end,valid:0...100),
                let high=layers.mean("cloud_cover_high",from:start,to:end,valid:0...100) { outlook.layers=CloudLayers(low:low,mid:mid,high:high) }
+        }
+        // Never the cloud layers from here: beside a newer answer they would not be what the score counted.
+        if let layers=contextLayers, layers.usable(now:now) {
             if let temperatures=layers.values["temperature_2m"],
                let found=HourlyWindow.samples(times:layers.times,values:temperatures,from:start,to:end,valid:-90...60),
                let coldest=found.map(\.value).min() {
@@ -257,7 +279,7 @@ nonisolated struct NightWeather: Sendable, Equatable {
     }
 }
 
-/// One night's context. Nothing here changes the score.
+/// One night's context, as the screens show it. The score reads smoke and summit layers itself (`NightPlanner`).
 nonisolated struct NightOutlook: Sendable, Equatable {
     var agreement: ModelAgreement?
     var layers: CloudLayers?
@@ -327,13 +349,17 @@ nonisolated extension NightOutlook {
         } else { outlook.agreement=nil }
         return outlook.isEmpty ? nil : outlook
     }
+    /// The models' range where they are apart: nil where they agree, so no surface draws, charts or says a spread beside
+    /// "Forecast models agree". The time river's glow and caption and the night chart show it as it is.
+    var apartRange: ClosedRange<Int>? {
+        guard let agreement, agreement.band != .agree, let scoreRange, scoreRange.upperBound>scoreRange.lowerBound else { return nil }
+        return scoreRange
+    }
     /// The models' range a dial draws around a score: only on a night whose clouds are a full
-    /// forecast, only when the models do not agree (where the time river and the Clouds tile say
-    /// "Forecast models agree", the dial never shows a spread), and only when it spans more than
+    /// forecast, only when the models are apart (`apartRange`), and only when it spans more than
     /// 4 points, below which a band would read as noise around the tip.
     func dialRange(basis: CloudBasis) -> ClosedRange<Int>? {
-        guard basis == .forecast, let agreement, agreement.band != .agree,
-              let models=scoreRange, models.upperBound-models.lowerBound>4 else { return nil }
+        guard basis == .forecast, let models=apartRange, models.upperBound-models.lowerBound>4 else { return nil }
         return models
     }
 }

@@ -149,6 +149,26 @@ struct SharedSentencesTests {
         #expect(read > 0)
     }
 
+    /// Every step-free note a viewing spot shows is read in each language, under its exact English, and says
+    /// what it means to a visitor rather than to whoever wrote the record ("Same page:", "Evidence covers…").
+    @Test func stepFreeNotesAreTranslatedFromTheirExactEnglish() throws {
+        let catalog = try #require(try JSONSerialization.jsonObject(with: Data(Self.source("Nyx/Resources/Localizable.xcstrings").utf8)) as? [String: Any])
+        let strings = try #require(catalog["strings"] as? [String: [String: Any]])
+        struct File: Decodable { let spots: [SpotAccess] }
+        let shown = try JSONDecoder().decode(File.self, from: Data(Self.source("Nyx/Resources/accessible-spots.json").utf8)).spots.filter { $0.summary != nil }
+        var read = 0
+        for access in shown {
+            guard let english = access.note else { continue }
+            for draft in ["Same page", "Same section", "Evidence", "NPS"] { #expect(!english.contains(draft), "\(access.spot): \(english)") }
+            let entry = try #require(strings["step.\(english)"]?["localizations"] as? [String: [String: Any]], "\(access.spot) has no key: \(english)")
+            func value(_ language: String) -> String? { (entry[language]?["stringUnit"] as? [String: String])?["value"] }
+            #expect(value("en") == english, "\(access.spot)")
+            for language in ["es", "de", "fr", "ja"] { #expect(value(language)?.isEmpty == false && value(language) != english, "\(access.spot) \(language)") }
+            read += 1
+        }
+        #expect(read > 0)
+    }
+
     /// Vision Pro's night keeps its two sky sections together, the viewing spots after them; and its
     /// park list moves to a new ranking on the shared spring, not at all under Reduce Motion. No
     /// test target runs the headset's views, so these read the source.

@@ -38,14 +38,17 @@ extension PlanModel {
     /// True while the answer for the places in reach still waits on the world catalogue: until it is
     /// ready, from a starting point outside the US, or one whose reach crosses the US edge, where a
     /// place across a border (or the catalogue's kept forecasts) would change a parks-only answer a
-    /// moment after it was shown, or where every national park in reach closes at night (`TonightReach.candidates`). Tonight and Plan's best nights show their loader meanwhile.
+    /// moment after it was shown, or where no national park in reach is open at night, or none is in reach at all: the
+    /// catalogue's places are then the answer (`TonightReach.candidates`). Tonight and Plan's best nights show their loader meanwhile.
     var awaitingWorld:Bool {
         guard !catalogIsReady, let from=reachOrigin else { return false }
-        return !USOutline.contains(latitude:from.latitude,longitude:from.longitude) || reachCrossesUSEdge(from:from) || onlyClosingParks(from:from)
+        return !USOutline.contains(latitude:from.latitude,longitude:from.longitude) || reachCrossesUSEdge(from:from) || noParkOpenAtNight(from:from)
     }
-    private func onlyClosingParks(from:(latitude:Double,longitude:Double))->Bool {
-        let parks=nearby(latitude:from.latitude,longitude:from.longitude)
-        return !parks.isEmpty && parks.allSatisfy(\.closesAtNight)
+    /// True while what is in reach, or the caches behind its nights, is still to come: a screen that ranks
+    /// or plans the places in reach shows its loader, never "nothing in reach".
+    var awaitingReach:Bool { awaitingWorld || cachesPending }
+    private func noParkOpenAtNight(from:(latitude:Double,longitude:Double))->Bool {
+        nearby(latitude:from.latitude,longitude:from.longitude).allSatisfy(\.closesAtNight)
     }
     /// Whether the circle of the chosen radius around `from` leaves the US outline anywhere (a border,
     /// or a coast, which is treated alike): tested at 36 bearings on three rings, once per origin and radius.
@@ -84,7 +87,7 @@ extension PlanModel {
     /// border (`awaitingWorld`), the launch's cache reads (`cachesPending`), or abroad while their tonight
     /// is still being worked out (`prepareReach`), as a shortlist's leader could give way to a place beyond it.
     var wholeReach:[Park]? {
-        guard !awaitingWorld, !cachesPending else { return nil }
+        guard !awaitingReach else { return nil }
         let places=placesInReach().places
         return TonightReach.waits(places,prepared:preparedReach) ? nil : places
     }
@@ -96,7 +99,7 @@ extension PlanModel {
     }
     /// The part of `rankingKey` a new forecast leaves alone: the places and the radius.
     var rankingReach:String? {
-        guard !cachesPending, !awaitingWorld else { return nil }
+        guard !awaitingReach else { return nil }
         return "\(TonightReach.key(placesInReach().places))-\(Int(radiusMeters))"
     }
     /// Whether a forecast is old enough to say when it is from, and to refresh: older than the age at

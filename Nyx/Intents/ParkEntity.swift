@@ -32,11 +32,11 @@ struct ParkEntity:IndexedEntity {
         let place=Self.locality(state:state,country:country)
         return DisplayRepresentation(title:"\(name)",subtitle:place.isEmpty ? nil : "\(place)",image:.init(systemName:darkSky ? "moon.stars" : "mountain.2"))
     }
-    /// "CA" for a curated park, as before; "Catalonia, Spain" for a place abroad, the country in the reader's language.
+    /// "CA · NV" for a curated park (`Park.statesLine`); "Catalonia, Spain" for a place abroad, the country in the reader's language.
     static func locality(state:String,country:String)->String {
-        guard !country.isEmpty else { return state }
+        let region=Park.statesLine(state)
+        guard !country.isEmpty else { return region }
         let name=Locale.current.localizedString(forRegionCode:country) ?? country
-        let region=state.replacingOccurrences(of:",",with:" · ")
         return region.isEmpty || region==name ? name : PlaceNames.joined(region, name)
     }
     /// The state or states, or a region abroad, also Spotlight's state-or-province field.

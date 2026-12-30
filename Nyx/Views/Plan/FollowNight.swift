@@ -251,21 +251,25 @@ struct NightInProgressStrip: View {
     }
 }
 /// What the strip says at a moment of a followed night, worked out from the activity's own
-/// milestones: sunset before it, then each milestone, then sunrise. Counted in whole minutes.
+/// milestones: sunset before it, then each milestone, then sunrise. Counted in whole minutes. A night
+/// without a sunset or a sunrise says what it has instead (`FieldActivityAttributes.ending`, `allNight`).
 nonisolated struct NightStatus: Equatable, Sendable {
     let line: String
     let short: String
     let symbol: String
     init(_ attributes: FieldActivityAttributes, at now: Date) {
         func until(_ date: Date) -> String { NightStatus.duration(date.timeIntervalSince(now)) }
-        if now<attributes.dusk {
-            line=String(localized:"Sunset in \(until(attributes.dusk))"); short=until(attributes.dusk); symbol="sunset"
+        if let sunset=attributes.sunset, now<sunset {
+            line=String(localized:"Sunset in \(until(sunset))"); short=until(sunset); symbol="sunset"
         } else if let next=attributes.milestones.first(where:{ $0.date>now }) {
             line=String(localized:"\(next.title) in \(until(next.date))"); short=until(next.date); symbol=next.symbol
-        } else {
+        } else if let ending=attributes.ending {
             var format=Date.FormatStyle.dateTime.hour().minute()
             format.timeZone=attributes.timeZone
-            line=String(localized:"Sunrise at \(attributes.dawn.formatted(format))"); short=attributes.dawn.formatted(format); symbol="sunrise"
+            let time=ending.date.formatted(format)
+            line=attributes.sunrise == nil ? "\(ending.title) \(time)" : String(localized:"Sunrise at \(time)"); short=time; symbol=ending.symbol
+        } else {
+            line=attributes.allNight.line; short=attributes.allNight.title; symbol=attributes.allNight.symbol
         }
     }
     /// "14 min", "1 hr, 20 min": rounded up to the minute, never seconds.

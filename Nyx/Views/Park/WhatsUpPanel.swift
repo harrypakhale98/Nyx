@@ -115,7 +115,7 @@ struct WhatsUpPanel: View {
                 itemBody(item,opens:true).frame(maxWidth:.infinity,minHeight:44,alignment:.leading).contentShape(Rectangle())
             }.buttonStyle(.plain).hoverEffect(.highlight)
             .accessibilityElement(children:.ignore)
-            .accessibilityLabel(item.spoken+(Self.gloss(whatsUp,item:item).map { " "+$0 } ?? ""))
+            .accessibilityLabel(whatsUp.spoken(item))
             .accessibilityInputLabels([Text(item.title)])
             .accessibilityHint(ShowerRowLink.hint)
             .accessibilityAddTraits(.isButton)
@@ -124,7 +124,7 @@ struct WhatsUpPanel: View {
         } else {
             itemBody(item)
                 .accessibilityElement(children:.ignore)
-                .accessibilityLabel(item.spoken+(Self.gloss(whatsUp,item:item).map { " "+$0 } ?? ""))
+                .accessibilityLabel(whatsUp.spoken(item))
         }
     }
     /// Whether a night's shower is a return still worth planning for, so its row opens a page about that very return: a
@@ -141,7 +141,7 @@ struct WhatsUpPanel: View {
                 VStack(alignment:.leading,spacing:4) { heading(item,event:event,opens:opens); figure(item,event:event) }
             }
             Text(item.detail).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
-            if let gloss=Self.gloss(whatsUp,item:item) { Text(gloss).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
+            if let gloss=whatsUp.gloss(item) { Text(gloss).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             if let footnote=item.footnote { Text(footnote).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true).padding(.top,2) }
         }
     }
@@ -149,32 +149,17 @@ struct WhatsUpPanel: View {
     private func mention(_ item:WhatsUp.Item)->some View {
         HStack(alignment:.firstTextBaseline,spacing:10) {
             if !typeSize.isAccessibilitySize { SkyGlyph(SkyGlyph.Kind(item.kind),color:palette.muted).frame(width:glyphSize*0.7,height:glyphSize*0.7) }
-            Text(Self.mentionLine(item,gloss:Self.gloss(whatsUp,item:item)))
+            Text(WhatsUp.mentionLine(item,gloss:whatsUp.gloss(item)))
                 .font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
         }
         .accessibilityElement(children:.ignore)
-        .accessibilityLabel(item.spoken+(Self.gloss(whatsUp,item:item).map { " "+$0 } ?? ""))
+        .accessibilityLabel(whatsUp.spoken(item))
         // Text to read, not a control: one line tall, it would otherwise be taken for a too-small target.
         .accessibilityAddTraits(.isStaticText)
     }
     /// The shared rule (`WhatsUp.layout`), as the watch page uses it.
     static func layout(_ whatsUp:WhatsUp)->WhatsUp.Layout { whatsUp.layout }
     static let showerRow=WhatsUp.showerRow
-    /// One plain line for the eclipse words a newcomer may not know.
-    /// "October Draconids · about 2 an hour", then the gloss as a sentence of its own ("…。" in Japanese).
-    static func mentionLine(_ item:WhatsUp.Item,gloss:String?,language:String = Sentences.language)->String {
-        let line=[item.title,item.value ?? item.note].compactMap { $0 }.joined(separator:" · ")
-        guard let gloss else { return line }
-        return Sentences.join([Sentences.end(line,language:language),gloss],language:language)
-    }
-    static func gloss(_ whatsUp:WhatsUp,item:WhatsUp.Item)->String? {
-        guard item.kind == .eclipse, let night=whatsUp.events.eclipse, night.visible != nil else { return nil }
-        switch night.eclipse.type {
-        case "total": return String(localized:"Totality: the whole Moon in Earth's shadow, often a deep red.")
-        case "partial": return String(localized:"Partial: part of the Moon in Earth's darkest shadow.")
-        default: return String(localized:"Penumbral: the Moon dims slightly; easy to miss.")
-        }
-    }
     /// The planets under one heading, brightest first: a name, a word for brightness, one sentence.
     private var planets:some View {
         glyphed(nil,color:palette.ink) {

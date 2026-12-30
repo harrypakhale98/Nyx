@@ -126,6 +126,17 @@ struct WorldPlacesTests {
         #expect(Set(cordoba.map(\.countryCode)).isSuperset(of: ["AR", "ES", "MX"]))
         #expect(StartingPlaces.search("").isEmpty && StartingPlaces.search("zzqx").isEmpty && StartingPlaces.named("Brigadoon") == nil)
     }
+    /// Every mark typed for an ʻokina or an apostrophe finds a park and a town alike: "Hawai’i" is what an iPhone's keyboard types.
+    @Test func everyApostropheFindsParksAndTowns() throws {
+        let volcanoes=try park("havo")
+        #expect(Park.apostrophes.count == 6)
+        for mark in Park.apostrophes {
+            let typed="Hawai\(mark)i"
+            #expect(volcanoes.matches(typed) && volcanoes.isNamed(folded: Park.folded(typed)), "\(typed)")
+            #expect(Park.folded(typed) == "hawaii" && StartingPlaces.normalized(typed) == "hawaii", "\(typed)")
+            #expect(StartingPlaces.search("Xi\(mark)an").first?.name == "Xi’an", "\(mark)")
+        }
+    }
     /// A park's gateway town is a starting point, though it is far below the Census cut: Moab for
     /// Arches, Springdale for Zion, Estes Park for Rocky Mountain, each on its own state's time.
     @Test func gatewayTownsAreFound() throws {

@@ -264,6 +264,12 @@ nonisolated struct SkyAlmanac: Sendable {
         /// year's Perseids keep their own. The one rate every use reads (the hourly guide, the
         /// sentence, `WhatsUp.Events.isNotable` and `isMajor`).
         var zhr: Double { shower.zhr(in: SkyAlmanac.year(of: peak)) }
+        /// Where the radiant stands among the stars (radians) on the night that begins at `evening` (local noon,
+        /// `SkyConditions.evening`): the published place moved on by its drift to the night's middle, where `showers`
+        /// works the rate out from. Every picture that marks the radiant reads it here.
+        func radiant(evening: Date) -> (ra: Double, dec: Double) {
+            shower.radiant(daysAfterPeak: evening.addingTimeInterval(12*3600).timeIntervalSince(peak)/86400)
+        }
     }
     /// The year of `date` in UT, the calendar the IMO's tables are given in.
     static func year(of date: Date) -> Int {

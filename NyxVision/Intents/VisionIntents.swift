@@ -13,12 +13,13 @@ struct ParkEntity: AppEntity {
     static let defaultQuery = ParkQuery()
     let id: String
     let name: String
+    /// Its states as every screen shows them, "CA · NV" (`Park.statesLine`).
     var state = ""
     var darkSky = false
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(title: "\(name)", subtitle: state.isEmpty ? nil : "\(state)", image: .init(systemName: darkSky ? "moon.stars" : "mountain.2"))
     }
-    init(_ park: Park) { id = park.id; name = park.shortName; state = park.region; darkSky = park.darkSkyDesignated }
+    init(_ park: Park) { id = park.id; name = park.shortName; state = park.statesLine; darkSky = park.darkSkyDesignated }
 }
 struct ParkQuery: EntityStringQuery {
     func entities(for identifiers: [String]) async throws -> [ParkEntity] { try ParkData.load().filter { identifiers.contains($0.id) }.map(ParkEntity.init) }
@@ -143,7 +144,9 @@ struct NextMeteorShowerIntent: AppIntent {
         // The park list's own answer (`VisionModel.shower`), from the same function.
         guard let plan = VisionModel.nextShower(among: parks, now: .now, forecasts: forecasts, layers: layers, smoke: air.compactMapValues(\.air), alerts: stored, only: shower?.id) else { throw ShowerIntentError.showerNotFound }
         let later = VisionModel.laterShower(after: plan, among: parks, forecasts: forecasts, layers: layers, smoke: air.compactMapValues(\.air), alerts: stored)
-        let inputs = ScoreInputs(alertsOn: NetworkService.alerts.isOn(), alerts: stored)
+        // With Park alerts off, a park with no known closure hears that alerts are off, as `DarknessIntent` says it.
+        let alertsOn = NetworkService.alerts.isOn()
+        let inputs = ScoreInputs(alertsOn: alertsOn, alerts: alertsOn ? stored : nil)
         return .result(dialog: IntentDialog(stringLiteral: NextShowerAnswer.dialog(plan, later: later, scope: NextShowerAnswer.amongParks, unchecked: { inputs.uncheckedNote($0.park, closure: $0.closure) }, voiceOnly: voiceOnly, forecastsOn: NetworkService.forecasts.isOn())))
     }
 }

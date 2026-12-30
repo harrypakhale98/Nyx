@@ -96,6 +96,27 @@ nonisolated struct WhatsUp: Sendable {
         return layout
     }
 
+    // MARK: The eclipse words, explained
+
+    /// One plain line for the eclipse words a newcomer may not know, where the park can see it: under the
+    /// row, or after its one line (`mentionLine`). Nil for everything else.
+    func gloss(_ item: Item) -> String? {
+        guard item.kind == .eclipse, let night=events.eclipse, night.visible != nil else { return nil }
+        switch night.eclipse.type {
+        case "total": return String(localized: "Totality: the whole Moon in Earth's shadow, often a deep red.")
+        case "partial": return String(localized: "Partial: part of the Moon in Earth's darkest shadow.")
+        default: return String(localized: "Penumbral: the Moon dims slightly; easy to miss.")
+        }
+    }
+    /// What VoiceOver says for an item whose gloss is drawn: its sentences, then the gloss.
+    func spoken(_ item: Item) -> String { item.spoken+(gloss(item).map { " "+$0 } ?? "") }
+    /// "October Draconids · about 2 an hour", then the gloss as a sentence of its own ("…。" in Japanese).
+    static func mentionLine(_ item: Item, gloss: String?, language: String = Sentences.language) -> String {
+        let line=[item.title, item.value ?? item.note].compactMap { $0 }.joined(separator: " · ")
+        guard let gloss else { return line }
+        return Sentences.join([Sentences.end(line, language: language), gloss], language: language)
+    }
+
     // MARK: Events: what earns a glyph, a reminder or a line on Tonight
 
     /// The shower and eclipse worth mentioning on a night, without the core and planets, so
@@ -319,7 +340,7 @@ nonisolated struct WhatsUp: Sendable {
         let noon=calendar.date(bySettingHour: 12, minute: 0, second: 0, of: peak) ?? peak
         return peak<noon ? calendar.date(byAdding: .day, value: -1, to: noon) ?? noon : noon
     }
-    /// The peak's night relative to this one: "peak tonight", "peak in 3 nights", "peak was last night".
+    /// The peak's night relative to this one: "peak tonight", "peak in 3 nights", "the night after the peak".
     static func peakNote(_ shower: SkyAlmanac.ShowerNight, park: Park, sky: SkyConditions, isTonight: Bool) -> String {
         if shower.isPeakNight { return isTonight ? String(localized: "peak tonight") : String(localized: "peak this night") }
         let days=park.calendar.dateComponents([.day], from: park.evening(sky.evening), to: peakNight(shower.peak, calendar: park.calendar)).day ?? 0

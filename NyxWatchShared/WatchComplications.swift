@@ -170,6 +170,17 @@ nonisolated enum WatchTimeline {
         guard look.choice == .automatic else { return [] }
         return (look.dusk.map { [$0] } ?? snapshot?.parks ?? []).flatMap { WristSky.paletteChanges(at: $0, from: now, to: now.addingTimeInterval(WristSky.dayAhead)) }
     }
+    /// The Tonight complication set to a place no longer saved: words alone, until the face is set to another place
+    /// (or the place is saved again, which reloads every timeline), and red on time as every other face is.
+    /// Under At dusk it redraws when the colour changes at the iPhone's At-dusk place, or by the hour while the
+    /// watch goes by its own clock (`PaletteChoice.nightVision`), and is asked for again in a day; any other
+    /// choice holds until something changes it, which reloads the faces.
+    static func unsaved(from now: Date, look: WristLook) -> Timeline<WatchSkyEntry> {
+        func entry(_ date: Date) -> WatchSkyEntry { WatchSkyEntry(date: date, night: nil, next: nil, nightVision: look.nightVision(park: nil, at: date), unsaved: true) }
+        guard look.choice == .automatic else { return Timeline(entries: [entry(now)], policy: .never) }
+        let moments = look.dusk == nil ? followMoments(from: now, snapshot: nil) : Set(paletteMoments(from: now, snapshot: nil, look: look))
+        return Timeline(entries: ([now]+moments.sorted()).map(entry), policy: .after(now.addingTimeInterval(WristSky.dayAhead)))
+    }
     /// The moments over the next day at which the park a face follows may change: every hour, and a
     /// second past each park's sunrise, when its night turns over (`Park.nightTurnovers`). Every
     /// timeline here starts from these and picks the park again at each entry, so faces never mix parks.

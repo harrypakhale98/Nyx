@@ -409,6 +409,11 @@ import Testing
         #expect(CalendarDraft(stay:[stops[3]],danger:"Extreme heat")?.notes.contains("The last park update listed a safety alert: Extreme heat") == true)
         #expect(CalendarDraft(stay:[stops[3]])==CalendarDraft(stop:stops[3]))
         #expect(TripStay(stays[0])?.best?.isBest == true)
+        // The row says why closures are not known; a closure from an update takes that line's place.
+        #expect(TripStay(stays[0])?.access(unchecked:"Closures not checked.") == [.unchecked("Closures not checked.")])
+        #expect(TripStay(stays[0])?.access(unchecked:nil) == [])
+        let closed=TripStop(day:friday,night:stops[0].night,closure:"Scenic drive closed",hopMeters:nil)
+        #expect(TripStay([closed])?.access(unchecked:"Closures not checked.") == [.closure("Scenic drive closed")])
     }
 
     // MARK: Ask Nyx

@@ -58,7 +58,8 @@ nonisolated struct FieldActivityAttributes: ActivityAttributes {
     let parkName: String
     let score: Int
     let band: String
-    /// Sunset (or the start of the night window) and sunrise: the ends of the line.
+    /// The ends of the line: sunset and sunrise. Where the Sun does not set or rise that night (`sun`) they are only
+    /// where the line starts and the night is over, and no face names them: read `sunset` and `ending`.
     let dusk: Date
     let dawn: Date
     let darkStart: Date?
@@ -78,6 +79,32 @@ nonisolated struct FieldActivityAttributes: ActivityAttributes {
     var danger: String?=nil
     /// True where the park closes to the public every night (`Place.closesAtNight`). Nil from an earlier build.
     var closesAtNight: Bool?=nil
+    /// What the Sun does on a night, noon to noon, without a sunset or without a sunrise.
+    struct Sun: Codable, Hashable, Sendable {
+        let sets: Bool
+        let rises: Bool
+        /// The midnight sun: above the horizon all night.
+        let staysUp: Bool
+    }
+    /// Nil where the Sun both sets and rises (nearly every night), and from an earlier build.
+    var sun: Sun?=nil
+    /// Sunset; nil in the polar night and under the midnight sun.
+    var sunset: Date? { sun?.sets == false ? nil : dusk }
+    /// Sunrise; nil in the polar night and under the midnight sun.
+    var sunrise: Date? { sun?.rises == false ? nil : dawn }
+    /// The last moment the faces name: sunrise, or in the polar night the dawn twilight that ends true darkness. Nil
+    /// where neither comes (the midnight sun): the faces then say how the whole night is (`allNight`), with no time.
+    var ending: Milestone? {
+        if let sunrise { return Milestone(title: String(localized: "Sunrise"), date: sunrise, symbol: "sunrise") }
+        return darkEnd.flatMap { end in milestones.last { $0.date == end && $0.symbol == "sun.horizon" } }
+    }
+    /// A night with no `ending`, in a title's few words and in a line: the midnight sun, or, very near a pole, a
+    /// night that is dark or in twilight from noon to noon.
+    var allNight: (title: String, line: String, symbol: String) {
+        if sun?.staysUp == true { return (String(localized: "The Sun is up"), String(localized: "The Sun stays up all night."), "sun.max") }
+        if darkStart != nil { return (String(localized: "True darkness"), String(localized: "True darkness"), "moon.stars") }
+        return (String(localized: "No true darkness"), SkyConditions.noDarknessMessage(tonight: true), "sun.horizon")
+    }
     /// What the faces say about getting in before arrival, in `AccessLine`'s order: that the park closes every
     /// night, then the closure or the danger alert.
     func access(_ state: ContentState) -> [AccessLine] {
@@ -174,6 +201,11 @@ nonisolated struct FieldActivityAttributes: ActivityAttributes {
         guard !state.finished, let next=state.next else { return [] }
         return after(next)
     }
+    /// The stale face's rows: at most `limit` of the schedule's marks, then the night's `ending`, once.
+    func times(_ state: ContentState, limit: Int) -> [Milestone] {
+        let last=ending
+        return schedule(state).filter { $0.date != last?.date }.prefix(limit)+(last.map { [$0] } ?? [])
+    }
     /// The milestones after the one the state points at, for when the state has gone stale.
     func after(_ milestone: Milestone?) -> [Milestone] {
         guard let milestone else { return milestones }
@@ -189,12 +221,13 @@ nonisolated struct FieldActivityAttributes: ActivityAttributes {
     /// counts down to that moment: a crescent Moon setting in the twilight before it would make the
     /// activity stale early, and the heading face (the closure with it) gone before arrival. Sunset
     /// is not among the marks, so a night with no true darkness counts down to it by name: the
-    /// heading face then ends at sunset, as it ends at true darkness on any other night.
+    /// heading face then ends at sunset, as it ends at true darkness on any other night. Under the
+    /// midnight sun there is no sunset either: it counts to the next mark, if any.
     func state(at now: Date, nightVision: Bool, heading: Bool=false) -> ContentState {
         let finished=now>=dawn
         let end=darkStart ?? dusk
         let ahead=heading && !finished && now<end
-        let arrival=darkStart == nil ? Milestone(title: String(localized: "Sunset"), date: dusk, symbol: "sunset") : milestones.first { $0.date>=end }
+        let arrival=darkStart == nil ? sunset.map { Milestone(title: String(localized: "Sunset"), date: $0, symbol: "sunset") } : milestones.first { $0.date>=end }
         let next=finished ? nil : (ahead ? arrival : nil) ?? milestones.first { $0.date>now }
         return ContentState(next: next, nightVision: nightVision, finished: finished, heading: ahead ? true : nil, updated: now)
     }

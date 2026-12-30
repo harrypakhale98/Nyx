@@ -62,6 +62,57 @@ struct VisionReachTests {
         let before = ahead.picks.prefix { $0.id != first.id }
         #expect(before.allSatisfy { $0.night.score.hasForecast })
     }
+    /// Hours of one value for each key from 00:00 UTC on the day `updated` falls on, as Open-Meteo gives them.
+    private static func series(_ keys: [String], _ value: Double, days: Int, updated: Date) -> HourlySeries {
+        let start = (updated.timeIntervalSince1970/86400).rounded(.down)*86400, times = (0..<(days*24)).map { start+Double($0)*3600 }
+        return HourlySeries(updated: updated, times: times, values: Dictionary(uniqueKeysWithValues: keys.map { ($0, times.map { _ in value }) }))
+    }
+    /// Vision Pro's `now` stands still from one night's turnover to the next. Smoke and summit layers that arrive hours
+    /// after it, or are days old, count in full whatever the clock: a smoky night never scores higher for its smoke's age.
+    @Test func smokeAndSummitLayersCountWhateverTheClockSays() throws {
+        let turned = try Self.date("2026-12-30T21:00:00Z"), arrived = turned.addingTimeInterval(5*3600), evening = try Self.date("2026-12-31T06:30:00Z")
+        let smoke = Self.series(["aerosol_optical_depth"], 1, days: 5, updated: arrived), layers = Self.series(ForecastDetail.layerRequired, 30, days: 7, updated: arrived)
+        try #require(!smoke.usable(now: turned) && !layers.usable(now: turned))
+        let jotr = try park("jotr"), hale = try park("hale"), clear = Self.forecast(cover: 0, issued: arrived)
+        func night(_ park: Park, _ detail: ForecastDetail?, _ now: Date) -> Night {
+            NightPlanner.night(park: park, sky: AstronomyEngine().conditions(for: park, on: park.currentNight(at: turned)), forecast: clear, detail: detail, now: now)
+        }
+        for now in [turned, evening, evening.addingTimeInterval(3*86400)] {
+            let smoky = night(jotr, ForecastDetail.vision(layers: nil, air: smoke), now)
+            #expect(smoky.aerosol == 1 && smoky.score.value == night(jotr, ForecastDetail.vision(layers: nil, air: smoke), evening).score.value)
+            #expect(smoky.score.value < night(jotr, nil, now).score.value)
+            let summit = night(hale, ForecastDetail.vision(layers: layers, air: nil), now)
+            #expect(summit.upperCloudOnly && summit.score.value == night(hale, ForecastDetail.vision(layers: layers, air: nil), evening).score.value)
+        }
+    }
+    /// What the clock does decide: with no summit layers, whether Haleakalā's seventh night is past the days they
+    /// reach. That day turns at 00:00 UTC, in the middle of the evening's use, so nights ahead are judged by the real
+    /// clock, as on the iPhone, while tonight and each offset stay the planner's own.
+    @Test func nightsAheadAreJudgedByTheRealClock() throws {
+        let hale = try park("hale"), planner = NightPlanner(forecasts: [:])
+        let turned = try Self.date("2026-12-30T21:00:00Z"), evening = try Self.date("2026-12-31T06:30:00Z")
+        try #require(hale.currentNight(at: turned) == hale.currentNight(at: evening))
+        let seventh = hale.date(hale.currentNight(at: turned), addingDays: 6)
+        func night(_ ahead: NightsAhead) throws -> Night { try #require(ahead.picks.first { $0.id == seventh }).night }
+        let held = try night(NightsAhead(park: hale, planner: planner, now: turned, limit: .max))
+        try #require(held.score.cloudPoints == nil && held.beyondForecast)
+        let ahead = NightsAhead(park: hale, planner: planner, now: turned, present: evening, limit: .max), phone = planner.bestNights([hale], from: evening, count: NightPlanner.horizon, now: evening, limit: .max)
+        #expect(ahead.picks.map(\.id) == phone.map(\.id) && ahead.picks.map(\.night.score.value) == phone.map(\.score.value))
+        #expect(ahead.picks.map(\.night.beyondForecast) == phone.map(\.beyondForecast))
+        let real = try night(ahead)
+        #expect(real.score.cloudPoints != nil && !real.beyondForecast && real.score.value < held.score.value)
+        #expect(ahead.picks.first { $0.id == seventh }?.offset == 6)
+    }
+    /// The night, the list, the nights ahead and the next meteor shower on Vision Pro all read a forecast by that one
+    /// clock. No test target runs the headset's model, so this reads its source.
+    @Test func visionProJudgesEveryNightByTheRealClock() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let model = try String(contentsOf: root.appending(path: "NyxVision/App/VisionModel.swift"), encoding: .utf8)
+        for part in ["private var present: Date { pinned ? now : .now }", "layers: layers, air: air, now: present, aurora: aurora) }",
+                     "air: smoke[park.id]), now: present)", "now: now, present: present)", "let parks = parks, now = present, forecasts = forecasts"] {
+            #expect(model.components(separatedBy: part).count == 2, "\(part)")
+        }
+    }
     /// Denali in June has no true darkness on any of the nights: still ranked, and said once.
     @Test func noTrueDarknessInReachIsSaid() throws {
         let denali = try park("dena"), june = try Self.date("2026-06-21T21:00:00Z")
@@ -157,16 +208,30 @@ struct VisionReachTests {
         let following = MoonWeek.newMoon(after: nextNewMoon.addingTimeInterval(86400))
         #expect(abs(following.timeIntervalSince(nextNewMoon)/86400-AstronomyEngine.synodicDays) < 0.6)
     }
-    /// The new moon's night is ringed only when it falls within the week, on the evening nearest it.
+    /// The new moon's night is ringed only when it falls within the week, on the date the face prints for it.
     @Test func newMoonNightIsMarkedWithinTheWeek() throws {
         let calendar = try Self.calendar("America/Denver")
         let start = try Self.date("2026-10-14T03:00:00Z")
         let newMoon = MoonWeek.newMoon(after: start)
         let before = MoonWeek(at: newMoon.addingTimeInterval(-3*86400), calendar: calendar)
         let index = try #require(before.newMoonNight)
-        #expect(abs(before.nights[index].date.timeIntervalSince(newMoon)) <= 12*3600)
+        #expect(calendar.isDate(before.nights[index].date, inSameDayAs: newMoon))
         #expect(before.nights[index].illumination < 0.02)
         // Just after a new moon, the next one is a month away: nothing in the week is ringed.
         #expect(MoonWeek(at: newMoon.addingTimeInterval(86400), calendar: calendar).newMoonNight == nil)
+    }
+    /// Every new moon of two years, on four clocks: the ringed night and the printed date are one, though a new moon
+    /// can fall in the small hours, nearer the evening before.
+    @Test(arguments: ["America/Denver", "America/New_York", "Asia/Tokyo", "Pacific/Pago_Pago"]) func theRingAndTheDateAreOneNight(_ zone: String) throws {
+        let calendar = try Self.calendar(zone)
+        var newMoon = MoonWeek.newMoon(after: try Self.date("2026-12-30T12:00:00Z")), small = 0
+        for _ in 0..<24 {
+            let week = MoonWeek(at: newMoon.addingTimeInterval(-3*86400), calendar: calendar), index = try #require(week.newMoonNight)
+            #expect(calendar.isDate(week.nights[index].date, inSameDayAs: newMoon), "\(newMoon)")
+            #expect(week.nights[index].percent <= 2, "\(newMoon)")
+            if calendar.component(.hour, from: newMoon) < 10 { small += 1 }
+            newMoon = MoonWeek.newMoon(after: newMoon.addingTimeInterval(86400))
+        }
+        #expect(small > 0, "no new moon fell where the two could differ")
     }
 }

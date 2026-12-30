@@ -11,7 +11,7 @@ All requests go through `SafeHTTP`. It only allows HTTPS to these four hosts and
 | Host | Used for | What's sent |
 |---|---|---|
 | `developer.nps.gov` | Alerts, ranger programs, campgrounds | Alerts and campgrounds: all 63 park codes in one request, so it says nothing about which park you care about. Programs: the code of the park page you have open. |
-| `api.open-meteo.com` | Cloud forecasts | Public coordinates of all 63 parks together. For saved spots, a separate request with coordinates rounded to 0.1° (about 7 miles, or 11 km). For world places, every place in a 10°×10° tile. |
+| `api.open-meteo.com` | Cloud forecasts; for the 63 parks also three forecast models for comparison, cloud layers, temperature, dew point, wind gusts, visibility, the chance of rain or snow, the kind of weather and the water vapor in the air | Public coordinates of all 63 parks together. For saved spots, a separate request with coordinates rounded to 0.1° (about 7 miles, or 11 km). For world places, every place in a 10°×10° tile. |
 | `air-quality-api.open-meteo.com` | Smoke and haze | Public coordinates of the 63 parks. For world places, once one of their pages has been opened, the same 10°×10° tiles as their clouds. Nothing for saved spots. |
 | `services.swpc.noaa.gov` | Aurora forecast (NOAA's Kp index for the next three days) | Nothing: one global file, at most every three hours, or every hour when you pull to refresh. |
 
@@ -41,7 +41,7 @@ Links to nps.gov, recreation.gov, Wikidata, Globe at Night and similar sites ope
 
 ## Apple Watch and Vision Pro
 
-The watch makes no network requests; the network code isn't compiled into the watch targets. The iPhone sends it saved places, its starting point (a park or the town you chose, never your location), night vision, which network services are off, cached forecasts, known park closures and safety alerts, and the aurora forecast over WatchConnectivity.
+The watch makes no network requests; the network code isn't compiled into the watch targets. The iPhone sends it saved places, its starting point (a park or the town you chose, never your location), the place Tonight shows, the night vision settings, which network services are off, the latest cloud, smoke and aurora forecasts, the range of scores the forecast models allow, known park closures and safety alerts, and small pictures of the Moon, all over WatchConnectivity.
 
 The Vision Pro app reaches the same four hosts as the iPhone, with the same requests and pacing, each behind its own switch in its Your privacy screen: `api.open-meteo.com` (clouds), `air-quality-api.open-meteo.com` (smoke and haze), `developer.nps.gov` (park alerts, all 63 park codes in one request) and `services.swpc.noaa.gov` (the aurora forecast, one global file). They carry only the parks' public coordinates and codes, or nothing at all. It requests no permissions.
 

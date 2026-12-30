@@ -14,16 +14,19 @@ extension FieldActivityAttributes {
     /// The milestones worth a mark on the Lock Screen, most important first when there are too many.
     nonisolated static let priority: [FieldNight.Kind]=[.darkness, .dawn, .moonset, .coreRises, .shower, .moonrise, .coreHighest, .coreSets, .planetRises, .planetSets, .sunset, .sunrise]
     nonisolated static let maximumMilestones=8
+    /// The night runs from sunset, or where the Sun does not set the start of `SkyAlmanac.nightWindow`, to the moment
+    /// field mode ends it (`FieldNight.ends`); `sun` says when either end is not a sunset or a sunrise.
     nonisolated init(night: FieldNight, score: Int, band: String, closure: String?=nil, danger: String?=nil) {
-        let window=SkyAlmanac.nightWindow(night.sky)
+        let window=SkyAlmanac.nightWindow(night.sky), sets=night.sky.sunset != nil, rises=night.sky.sunrise != nil
         let ranked=night.milestones.filter { $0.kind != .sunset && $0.kind != .sunrise }
             .sorted { (Self.priority.firstIndex(of: $0.kind) ?? 99, $0.date)<(Self.priority.firstIndex(of: $1.kind) ?? 99, $1.date) }
         let kept=ranked.prefix(Self.maximumMilestones).sorted { $0.date<$1.date }
         self.init(parkID: night.park.id, parkName: night.park.shortName, score: score, band: band,
-                  dusk: night.sky.sunset ?? window.start, dawn: night.sky.sunrise ?? window.end,
+                  dusk: night.sky.sunset ?? window.start, dawn: FieldNight.ends(night.sky),
                   darkStart: night.sky.darkStart, darkEnd: night.sky.darkEnd,
                   milestones: kept.map { Milestone(title: $0.title, date: $0.date, symbol: $0.symbol) }, timeZoneID: night.park.timeZoneID,
-                  nightID: night.sky.evening, closure: closure, danger: danger, closesAtNight: night.park.closesAtNight ? true : nil)
+                  nightID: night.sky.evening, closure: closure, danger: danger, closesAtNight: night.park.closesAtNight ? true : nil,
+                  sun: sets && rises ? nil : Sun(sets: sets, rises: rises, staysUp: night.sky.state == .polarDay))
     }
     /// About eight hours: how long iOS keeps a Live Activity running before it ends it (Apple's
     /// documentation; the SDK says only "the maximum duration for Live Activities"). It then stays
@@ -466,7 +469,7 @@ nonisolated struct FieldSkyTarget: Sendable, Identifiable, Equatable {
     let magnitude: Double
     var spoken: String { "\(name): \(SkyCompass.spoken(altitude: altitude, azimuth: azimuth))" }
     static func named(park: Park, sky: SkyConditions, at date: Date, almanac: SkyAlmanac = SkyAlmanac()) -> [FieldSkyTarget] {
-        let engine=AstronomyEngine(), rad=Double.pi/180
+        let engine=AstronomyEngine()
         var targets: [FieldSkyTarget]=[]
         let moon=engine.equatorial(of: .moon, at: date), moonAt=engine.horizontal(date: date, park: park, ra: moon.ra, dec: moon.dec)
         targets.append(FieldSkyTarget(id: "moon", kind: .moon, name: String(localized: "Moon"), altitude: engine.lunarAltitude(at: date, park: park), azimuth: moonAt.azimuth, magnitude: -12))
@@ -479,7 +482,7 @@ nonisolated struct FieldSkyTarget: Sendable, Identifiable, Equatable {
             targets.append(FieldSkyTarget(id: planet.rawValue, kind: .planet, name: planet.name, altitude: h.altitude, azimuth: h.azimuth, magnitude: p.magnitude))
         }
         if let shower=WhatsUp.Events(park: park, sky: sky, almanac: almanac).shower, shower.hourlyRate>=2 || shower.isPeakNight {
-            let h=engine.horizontal(date: date, park: park, ra: shower.shower.radiantRA*rad, dec: shower.shower.radiantDec*rad)
+            let radiant=shower.radiant(evening: sky.evening), h=engine.horizontal(date: date, park: park, ra: radiant.ra, dec: radiant.dec)
             targets.append(FieldSkyTarget(id: "radiant", kind: .radiant, name: String(localized: "\(shower.shower.localizedName) radiant"), altitude: h.altitude, azimuth: h.azimuth, magnitude: 0))
         }
         return targets

@@ -80,6 +80,26 @@ struct AuroraTests {
         #expect(abs(SkyNotes.lowestSun(park: dena, evening: try evening(dena, "2026-12-21")) + 50.1) < 0.3)
     }
 
+    /// The note says What's up will name aurora only on a night it can (`AuroraForecast.item` needs true darkness). With NOAA's
+    /// forecast in hand at its strongest, all year at every park with a note: on nights with the Sun 12 to 18° down at its
+    /// lowest (Alaska's early spring and autumn, Glacier's June) the note stands, without that promise.
+    @Test func theNotePromisesWhatsUpOnlyWithTrueDarkness() throws {
+        var promised = 0, twilit = 0
+        for park in parks where Geomagnetic.auroraReach(park) != .none {
+            let first = try evening(park, "2027-01-01")
+            for day in stride(from: 0, to: 365, by: 3) {
+                let sky = AstronomyEngine().conditions(for: park, on: park.date(first, addingDays: day))
+                let periods = (-4..<12).map { AuroraOutlook.Period(start: sky.evening.addingTimeInterval(Double($0)*3*3600), kp: 9, predicted: true) }
+                let named = AuroraForecast.item(AuroraOutlook(updated: sky.evening, periods: periods), park: park, sky: sky, now: sky.evening) != nil
+                func note(_ forecast: Bool) -> String? { SkyNotes.notes(park: park, sky: sky, core: nil, aerosol: nil, auroraForecast: forecast).first { $0.kind == .aurora }?.text }
+                guard let text = note(true) else { continue }
+                #expect((text != note(false)) == named, "\(park.id) \(park.isoDay(sky.evening))")
+                if named { promised += 1 } else { twilit += 1 }
+            }
+        }
+        #expect(promised > 500 && twilit > 50, "\(promised) promised, \(twilit) without true darkness")
+    }
+
     /// The south, on the grid: 45° S 170° E (New Zealand's South Island) sits at about −52.3°, just in
     /// the storm tier (the dipole read −48.6°, short of it); 54.5° S 159° E (Macquarie Island) at about
     /// −64.1°, where aurora is often seen (the dipole read −59.4°).

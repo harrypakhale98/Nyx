@@ -1,7 +1,7 @@
 import Foundation
 
-/// The offline caches (forecasts, forecast detail and park alerts for 63 parks, about 190 small
-/// files), read on background threads from the first moment of launch, while the store opens and
+/// The offline caches (forecasts, forecast detail and park alerts for 63 parks, and the aurora
+/// forecast: about 190 small files), read on background threads from the first moment of launch, while the store opens and
 /// the parks load on the main thread. The model takes them just before the first frame, so the
 /// first screen shows exactly what it always did, and the services are seeded so no file is read twice.
 nonisolated final class CachePreload: @unchecked Sendable {
@@ -9,6 +9,8 @@ nonisolated final class CachePreload: @unchecked Sendable {
         var forecasts: [String: Forecast]=[:]
         var details: [String: ForecastDetail]=[:]
         var alerts: ParkAlertsCache?
+        /// NOAA's last aurora forecast; nil while "Aurora forecast" is off.
+        var aurora: AuroraOutlook?
         /// The week ahead's astronomy at the parks within reach of the starting point: what the
         /// first screen (Tonight) draws, worked out on several threads instead of the main one.
         var conditions: [String: [Date: SkyConditions]]=[:]
@@ -51,7 +53,8 @@ nonisolated final class CachePreload: @unchecked Sendable {
             lock.withLock { contents.forecasts[id]=forecast; contents.details[id]=detail }
         }
         let alerts=ParkStore.stored(parks)
-        lock.withLock { contents.alerts=alerts }
+        let aurora=NetworkService.aurora.isOn() ? CacheDirectory.read(AuroraOutlook.self, name: "aurora") : nil
+        lock.withLock { contents.alerts=alerts; contents.aurora=aurora }
         let now=Date.now, engine=AstronomyEngine()
         let nights=Self.homeArea(parks).flatMap { park in (0..<7).map { (park, park.evening(park.date(park.currentNight(at: now), addingDays: $0))) } }
         DispatchQueue.concurrentPerform(iterations: nights.count) { index in

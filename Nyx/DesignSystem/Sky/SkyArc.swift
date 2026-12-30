@@ -604,15 +604,14 @@ nonisolated struct SkyArcPlot {
         CGPoint(x:x(date),y:y(AstronomyEngine().horizontal(date:date,park:park,ra:radiant.ra,dec:radiant.dec).altitude))
     }
 }
-/// A shower's radiant as the picture draws it: a fixed point among the stars (its drift is under a degree a day), in
-/// radians, and the best moment to mark, or nil where there is none to name.
+/// A shower's radiant as the picture draws it: where its drift has taken it among the stars that night
+/// (`ShowerNight.radiant(evening:)`), in radians, and the best moment to mark, or nil where there is none to name.
 nonisolated struct RadiantTrack: Equatable {
     let ra:Double
     let dec:Double
     let best:Date?
     init(_ row:ShowerPlan.Row) {
-        ra=row.shower.shower.radiantRA * .pi/180
-        dec=row.shower.shower.radiantDec * .pi/180
+        (ra,dec)=row.shower.radiant(evening:row.night.sky.evening)
         best=row.best
     }
 }

@@ -392,7 +392,8 @@ nonisolated enum StartingPlaces {
             return found ? contains : nil
         }
         /// `normalized`: a byte loop for plain ASCII text (most names), and Foundation's folding
-        /// for the rest. Both give what `Park.folded` gives, with the abbreviations and apostrophes.
+        /// for the rest. Both give what `Park.folded` gives, with "St.", "Ft." and "Mt." spelled out:
+        /// the marks dropped are its own (`Park.apostrophes`, `Park.joiners`).
         static func fold(_ text: String) -> String {
             var out:[UInt8]=[], word:[UInt8]=[]
             out.reserveCapacity(text.utf8.count)
@@ -416,11 +417,10 @@ nonisolated enum StartingPlaces {
             flush()
             return String(decoding:out,as:UTF8.self)
         }
-        private static let apostrophes:Set<Unicode.Scalar>=["'","`","ʻ","’","‘","´"]
         private static let options:String.CompareOptions=[.caseInsensitive,.diacriticInsensitive,.widthInsensitive]
         private static func foldUnicode(_ text: String) -> String {
             var kept=String.UnicodeScalarView()
-            for scalar in text.unicodeScalars where !apostrophes.contains(scalar) && !Park.joiners.contains(scalar) {
+            for scalar in text.unicodeScalars where !Park.apostrophes.contains(scalar) && !Park.joiners.contains(scalar) {
                 if scalar=="&" { kept.append(contentsOf:" and ".unicodeScalars) } else { kept.append(scalar) }
             }
             let letters=CharacterSet.alphanumerics

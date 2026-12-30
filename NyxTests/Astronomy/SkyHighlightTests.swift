@@ -254,6 +254,38 @@ struct AuroraForecastTests {
         let asked=await http.count
         #expect(back?.periods.count == 1 && asked == 2)
     }
+    /// Offline, the next refresh asks again at once, as clouds and alerts do: only an answer Nyx could
+    /// not use waits, an hour, or ten minutes when pulled to refresh (`ForecastReuse.retryable`).
+    @Test func onlyAnUnusableAnswerWaits() async throws {
+        let offline=KpStubHTTP(body: "[]"), clock=KpClock(Date(timeIntervalSince1970: t0))
+        await offline.fail()
+        let away=AuroraService(transport: offline, persist: false, clock: { clock.now })
+        _=await away.outlook(network: true)
+        _=await away.outlook(network: true, force: true)
+        #expect(await offline.count == 2)
+        let unreadable=KpStubHTTP(body: "{}")
+        let service=AuroraService(transport: unreadable, persist: false, clock: { clock.now })
+        #expect(await service.outlook(network: true) == nil)
+        _=await service.outlook(network: true); _=await service.outlook(network: true, force: true)
+        #expect(await unreadable.count == 1)
+        clock.now=clock.now.addingTimeInterval(601)
+        _=await service.outlook(network: true)
+        #expect(await unreadable.count == 1)
+        _=await service.outlook(network: true, force: true)
+        #expect(await unreadable.count == 2)
+        clock.now=clock.now.addingTimeInterval(3601)
+        _=await service.outlook(network: true)
+        #expect(await unreadable.count == 3)
+    }
+    /// The copy read at launch is handed to the service: used without a request while fresh.
+    @Test func aSeededCopyIsNotAskedForAgain() async throws {
+        let http=KpStubHTTP(body: "[]"), now=Date(timeIntervalSince1970: t0)
+        let service=AuroraService(transport: http, persist: false, clock: { now })
+        let kept=AuroraOutlook(updated: now.addingTimeInterval(-3600), periods: [])
+        await service.seed(kept)
+        #expect(await service.outlook(network: true) == kept)
+        #expect(await http.count == 0)
+    }
 }
 
 /// Turning "Aurora forecast" off while a request is out keeps nothing that arrives.

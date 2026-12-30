@@ -65,11 +65,17 @@ nonisolated enum SkyDome {
 
     // MARK: Scrubbing a night
 
-    /// The stretch a night's scrub covers: sunset to sunrise. Under the polar night, 4 pm to 8 am
-    /// park time; under the midnight sun, the 10 pm–2 am window the rest of the app uses.
+    /// The stretch a night's sky can be moved through, on the iPhone's slider and Vision Pro's: sunset to sunrise.
+    /// Under the polar night, 4 pm to 8 am park time, so its twilight is there to see as on any other night (what
+    /// is worth looking for is still searched in true darkness alone, `SkyAlmanac.nightWindow`), and longer in the far
+    /// north, where true darkness itself runs past those hours; under the midnight sun,
+    /// the four hours around the Sun's lowest point that the rest of the app uses.
     static func span(for sky: SkyConditions) -> DateInterval {
         if let sunset = sky.sunset, let sunrise = sky.sunrise, sunrise > sunset { return DateInterval(start: sunset, end: sunrise) }
-        if sky.state == .polarNight { return DateInterval(start: sky.evening.addingTimeInterval(4*3600), end: sky.evening.addingTimeInterval(20*3600)) }
+        if sky.state == .polarNight {
+            let four = sky.evening.addingTimeInterval(4*3600), eight = sky.evening.addingTimeInterval(20*3600)
+            return DateInterval(start: min(four, sky.darkStart ?? four), end: max(eight, sky.darkEnd ?? eight))
+        }
         let window = sky.cloudWindow
         return DateInterval(start: window.start, end: max(window.start, window.end))
     }
@@ -157,12 +163,60 @@ nonisolated enum SkyDome {
         }
         return smooth((from-sunAltitude)/(from-to))
     }
-    /// Whether the Milky Way's core is worth pointing to: above the horizon, in a sky dark enough
-    /// that most of the band shows (`visibility(.milkyWay)` above 0.3, the Sun about 14° down). One
-    /// rule for the immersive sky's label on the core, its spoken summary and the window's written sky.
+    /// Whether a planet is worth drawing and naming: 2° up or more, once the Sun is 6° down (the end of civil
+    /// twilight). Venus and Jupiter can be found a little sooner, but a name in daylight would point at nothing.
+    /// One rule for the iPhone's Tonight's sky and Vision Pro's.
+    static func planetVisible(altitude: Double, sunAltitude: Double) -> Bool { sunAltitude <= -6 && altitude > 2 }
+
+    // MARK: The Milky Way's core
+
+    /// Whether the sky is dark enough to point to the Milky Way's core and it is above the horizon: most of
+    /// the band shows (`visibility(.milkyWay)` above 0.3, the Sun about 14° down). A shower's radiant keeps this
+    /// rule alone; the core's name has more to pass (`coreLook`).
     static func coreVisible(altitude: Double, sunAltitude: Double) -> Bool {
         altitude > 0 && visibility(.milkyWay, sunAltitude: sunAltitude) > 0.3
     }
+    /// How much of the Milky Way's light survives a sky's glow, by its Bortle class (1 to 9, fractions blend): full
+    /// at 1, structureless by 5, gone from 7 (Bortle 2001, in round numbers).
+    static func milkyWay(bortle: Double) -> Double {
+        let b = min(9, max(1, bortle))
+        return b <= 7 ? max(0, pow((7-b)/6, 1.3)) : 0
+    }
+    /// How much a Moon lights the sky, 0 (none, or down) to 1 (full and high): its brightness falls much faster than
+    /// its lit fraction (a quarter Moon is about a tenth of a full one), and a Moon low in thick air lights less.
+    static func moonGlare(illumination: Double, altitude: Double) -> Double {
+        pow(max(0, min(1, illumination)), 2.3)*smooth((altitude+1)/6)*(0.55+0.45*smooth(altitude/35))
+    }
+    /// What that moonlight leaves of the Milky Way: all of it with no Moon, about half under a quarter Moon high, 3% under a full one.
+    static func milkyWayLeft(glare: Double) -> Double { 1-0.97*smooth(glare/0.4) }
+
+    /// What there is to point to where the Milky Way's core stands.
+    enum CoreLook: Sendable, Equatable {
+        /// Nothing: it is down, behind the land, or lost to twilight or sky glow.
+        case hidden
+        /// It is up in a dark sky, but moonlight leaves under a third of it.
+        case washedOut
+        case seen
+    }
+    /// One rule for naming the core, on the iPhone's Tonight's sky and Vision Pro's, drawn and spoken: up in a sky dark
+    /// enough (`coreVisible`), above the land toward it, and under a sky glow that leaves some of the Milky Way
+    /// (Bortle class 5 or darker; from 6 "only overhead, if at all"); then what the Moon leaves. Each surface
+    /// keeps its own form: Vision Pro says when moonlight has washed it out, the iPhone then leaves the name out.
+    /// An estimate, as the park's class is: clouds are not in it.
+    /// `land`: the terrain's height toward the core in degrees (`landHeight`). `bortle` nil: no sky glow counted.
+    static func coreLook(altitude: Double, sunAltitude: Double, land: Double, bortle: Double?, moonAltitude: Double, moonIllumination: Double) -> CoreLook {
+        guard coreVisible(altitude: altitude, sunAltitude: sunAltitude), altitude > land,
+              bortle.map({ milkyWay(bortle: $0) > 0.15 }) ?? true else { return .hidden }
+        return moonAltitude > 0 && milkyWayLeft(glare: moonGlare(illumination: moonIllumination, altitude: moonAltitude)) < 0.3 ? .washedOut : .seen
+    }
+    /// How high the real terrain stands toward an azimuth from the park's main viewing spot, in degrees; 0, a flat
+    /// horizon, where Nyx has no terrain for it (`Horizon.Table.main`).
+    static func landHeight(toward azimuth: Double, park: Park, table: Horizon.Table = .shared) -> Double {
+        table.main(park)?.horizon.altitude(toward: azimuth) ?? 0
+    }
+
+    // MARK: The sky's colour
+
     /// The sky's colour away from the Sun (linear RGB, 0…1): deep blue at sunset, indigo through
     /// nautical twilight, black once the Sun is 18° down.
     static func skyColor(sunAltitude: Double) -> SIMD3<Double> {

@@ -15,8 +15,7 @@ nonisolated struct ShowerRadiant: Sendable, Equatable {
     init?(_ night: SkyAlmanac.ShowerNight?, sky: SkyConditions) {
         guard let night, night.best != nil, night.hourlyRate >= 5 || night.isPeakNight else { return nil }
         shower = night
-        let middle = sky.evening.addingTimeInterval(12*3600)
-        (ra, dec) = night.shower.radiant(daysAfterPeak: middle.timeIntervalSince(night.peak)/86400)
+        (ra, dec) = night.radiant(evening: sky.evening)
     }
     /// "Geminids radiant", as the iPhone's panorama names it.
     var name: String { String(localized: "\(shower.shower.localizedName) radiant", comment: "The point in the sky a meteor shower's meteors seem to come from, named for the shower: \"Geminids radiant\".") }

@@ -124,10 +124,10 @@ struct SentencesTests {
     /// space in Japanese.
     @Test @MainActor func mentionsEndBeforeTheirGloss() {
         let item=WhatsUp.Item(id: "eclipse", kind: .eclipse, title: "Lunar eclipse", value: "1:04 – 2:12 AM", detail: "", spoken: "")
-        #expect(WhatsUpPanel.mentionLine(item, gloss: "Partial: part of the Moon in Earth's darkest shadow.", language: "en") == "Lunar eclipse · 1:04 – 2:12 AM. Partial: part of the Moon in Earth's darkest shadow.")
+        #expect(WhatsUp.mentionLine(item, gloss: "Partial: part of the Moon in Earth's darkest shadow.", language: "en") == "Lunar eclipse · 1:04 – 2:12 AM. Partial: part of the Moon in Earth's darkest shadow.")
         let ja=WhatsUp.Item(id: "eclipse", kind: .eclipse, title: "部分月食", note: "今夜", detail: "", spoken: "")
-        #expect(WhatsUpPanel.mentionLine(ja, gloss: "月の一部が地球の濃い影に入ります。", language: "ja") == "部分月食 · 今夜。月の一部が地球の濃い影に入ります。")
-        #expect(WhatsUpPanel.mentionLine(ja, gloss: nil, language: "ja") == "部分月食 · 今夜")
+        #expect(WhatsUp.mentionLine(ja, gloss: "月の一部が地球の濃い影に入ります。", language: "ja") == "部分月食 · 今夜。月の一部が地球の濃い影に入ります。")
+        #expect(WhatsUp.mentionLine(ja, gloss: nil, language: "ja") == "部分月食 · 今夜")
     }
     /// The Moon hero's line: a time that ends in "p.m." closes its sentence itself, and Japanese
     /// runs the sentences together with "。".

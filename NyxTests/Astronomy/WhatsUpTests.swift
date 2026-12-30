@@ -122,6 +122,19 @@ import Testing
         let faint = try #require(SkyEvents.shared.lunarEclipses.first { $0.date == "2027-07-18" })
         #expect(!WhatsUp.Events.worthShowing(faint))
     }
+    /// The one line that explains an eclipse's word is the same on every device, and only where the park can see it.
+    @Test func eclipseWordsAreExplainedWhereSeen() throws {
+        let ever = try park("ever"), jotr = try park("jotr")
+        let total = WhatsUp(park: ever, sky: try sky(ever, "2029-06-25"), isTonight: true), partial = WhatsUp(park: jotr, sky: try sky(jotr, "2026-08-27"), isTonight: true)
+        let seen = try #require(total.eclipse), part = try #require(partial.eclipse)
+        #expect(total.gloss(seen) == "Totality: the whole Moon in Earth's shadow, often a deep red.")
+        #expect(partial.gloss(part) == "Partial: part of the Moon in Earth's darkest shadow.")
+        #expect(total.spoken(seen) == seen.spoken+" Totality: the whole Moon in Earth's shadow, often a deep red.")
+        #expect(total.gloss(total.core) == nil && total.spoken(total.core) == total.core.spoken)
+        let hidden = WhatsUp(park: jotr, sky: try sky(jotr, "2028-12-30"), isTonight: true)
+        let unseen = try #require(hidden.eclipse)
+        #expect(hidden.gloss(unseen) == nil)
+    }
     @Test func showerRemindersOnePerNight() throws {
         let jotr = try park("jotr"), deva = try park("deva")
         let peak = try night(jotr, "2026-12-13"), other = try night(deva, "2026-12-13")

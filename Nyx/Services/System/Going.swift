@@ -162,15 +162,21 @@ nonisolated enum LeaveBy {
 nonisolated enum OfflineReady {
     /// Older than this, the forecast is worth refreshing while there is still a signal.
     static let stale: TimeInterval=6*3600
-    /// What is kept on this iPhone for the night, and how old it is.
-    static func line(park: Park, forecast: Date?, alerts: Date?, parkServicePlace: Bool, forecastsOn: Bool = true, now: Date = .now) -> String {
-        guard forecastsOn else { return String(localized:"Cloud forecasts are off in Your privacy, so this night rests on the Moon, the darkness and the usual clouds.") }
-        guard let forecast else { return String(localized:"No cloud forecast is saved for this night yet. Open Nyx with a signal before you go.") }
+    /// What is kept on this iPhone for the night, and how old it is. A kept forecast still counts with its
+    /// switch off in Your privacy ("Cloud forecasts", or at a saved spot "Clouds at your saved spots"), so its
+    /// age is said either way; a refresh is suggested only where one would be asked for.
+    static func line(park: Park, forecast: Date?, alerts: Date?, parkServicePlace: Bool, forecastsOn: Bool = true, spotForecastsOn: Bool = true, now: Date = .now) -> String {
+        let spotOff=park.isSavedSpot && !spotForecastsOn
+        guard let forecast else {
+            if !forecastsOn { return String(localized:"Cloud forecasts are off in Your privacy, so this night rests on the Moon, the darkness and the usual clouds.") }
+            if spotOff { return String(localized:"Clouds at your saved spots is off in Your privacy, so this night rests on the Moon, the darkness and the usual clouds.",comment:"“Clouds at your saved spots” is the switch's name in Your privacy, worded as there.") }
+            return String(localized:"No cloud forecast is saved for this night yet. Open Nyx with a signal before you go.")
+        }
         // Closed as a sentence here, not in the catalog: a time that ends in "p.m." takes no second period.
         let kept=Sentences.end(parkServicePlace && alerts != nil
             ? String(localized:"Saved on this iPhone for offline use: the forecast from \(park.timestamp(forecast)), park alerts from \(park.timestamp(alerts ?? forecast))")
             : String(localized:"Saved on this iPhone for offline use: the forecast from \(park.timestamp(forecast))"))
-        return now.timeIntervalSince(forecast)>stale ? Sentences.join([kept,String(localized:"Refresh before you lose signal.")]) : kept
+        return forecastsOn && !spotOff && now.timeIntervalSince(forecast)>stale ? Sentences.join([kept,String(localized:"Refresh before you lose signal.")]) : kept
     }
 }
 
@@ -199,7 +205,7 @@ nonisolated enum TellSomeone {
         }
         if let sunrise=sky.sunrise { lines.append(Sentences.end(String(localized:"I expect to be back by sunrise, \(park.time(sunrise))"))) }
         if let access=ClosureLine.sentence(for:park,closure:closure,danger:danger) { lines.append(access) }
-        lines.append(park.countryCode=="US" ? String(localized:"In an emergency there, call 911.") : String(localized:"In an emergency there, call the local emergency number."))
+        lines.append(HomeRegion.isUS(park.countryCode) ? String(localized:"In an emergency there, call 911.") : String(localized:"In an emergency there, call the local emergency number."))
         lines.append(Sentences.end(String(localized:"Times in \(park.timeZoneName)")))
         return lines.joined(separator:"\n")
     }

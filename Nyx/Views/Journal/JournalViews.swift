@@ -410,7 +410,12 @@ private struct JournalCardPhoto:View {
     private(set) var dateChosen=false
     @ObservationIgnored private var settled=false
     var parkID=Park.defaultID
-    var observedBortle=3
+    /// 3 only where the place's own estimate is not known (`startBortle`).
+    var observedBortle=3 { didSet { if settled, !starting { bortleChosen=true } } }
+    /// The person set the class, so a change of place never replaces it.
+    private(set) var bortleChosen=false
+    /// The class is being set from a place's estimate, not by the person.
+    @ObservationIgnored private var starting=false
     var notes=""
     var photos:[Data]=[] { didSet { photoIDs=Self.identities(photoIDs,to:photos.count); descriptions=Self.aligned(descriptions,to:photos.count) } }
     /// Each photo's identity while the editor is open, in the same order: its row, its decoded picture
@@ -491,6 +496,15 @@ private struct JournalCardPhoto:View {
     func openOnNight(_ night:Date) {
         guard isNew, !restored, !dateChosen else { return }
         date=night; markClean()
+    }
+    /// A new entry's class starts at its place's own estimate (`Park.bortleEstimate`), as a kept night's and Siri's do, and
+    /// goes with the place chosen until the person sets it. An untouched form stays untouched. A night brought back from a
+    /// kept draft and a night being edited keep their own class. Nil, a place no longer known, changes nothing.
+    func startBortle(at estimate:Int?) {
+        guard isNew, !restored, !bortleChosen, let estimate else { return }
+        let untouched = !hasChanges
+        starting=true; observedBortle=estimate; starting=false
+        if untouched { markClean() }
     }
     /// Adds the photos picked. An empty pick (the picker cleared after a load) changes nothing, so
     /// the last load's message stays on screen.
@@ -584,7 +598,7 @@ struct JournalEditorView:View {
         existing=nil; self.saved=saved; prefilled=true
         make={
             let editor=JournalEditorModel(entry:nil,restoring:false)
-            editor.parkID=prefill.parkID; editor.date=prefill.date; editor.observedBortle=prefill.observedBortle; editor.notes=prefill.notes
+            editor.parkID=prefill.parkID; editor.date=prefill.date; editor.startBortle(at:prefill.observedBortle); editor.notes=prefill.notes
             editor.markClean()
             return editor
         }
@@ -595,8 +609,11 @@ struct JournalEditorView:View {
             Color.clear.onAppear {
                 guard editor == nil else { return }
                 let made=make()
-                // A new entry starts on the night just seen; a night brought back keeps its own (`openOnNight`).
-                if existing == nil, !prefilled, let park=model.park(made.parkID) { made.openOnNight(min(.now,park.lastNightBegun(at:.now))) }
+                // A new entry starts at its place's estimate, on the night just seen; a night brought back keeps its own (`startBortle`, `openOnNight`).
+                if existing == nil, !prefilled, let park=model.park(made.parkID) {
+                    made.startBortle(at:park.bortleEstimate)
+                    made.openOnNight(min(.now,park.lastNightBegun(at:.now)))
+                }
                 editor=made
             }
         }
@@ -627,6 +644,10 @@ private struct JournalEditorForm:View {
     private static let errorID="error"
     /// The stepper's fill: a neutral grey that keeps the white system thumb apart after night vision's red.
     private var neutral:Color { palette.nightVision ? palette.controlTint : Color(white:palette.highContrast ? 0.36 : 0.26) }
+    /// The place chosen, and with it the class the entry starts at (`JournalEditorModel.startBortle`).
+    private var place:Binding<String> {
+        Binding(get:{ editor.parkID },set:{ editor.parkID=$0; editor.startBortle(at:model.park($0)?.bortleEstimate) })
+    }
     @ViewBuilder private var bortleStepper:some View {
         let label=Text("Observed Bortle: \(editor.observedBortle)").foregroundStyle(palette.ink)
         let words=String(localized:"Observed Bortle: \(editor.observedBortle)").split(separator:" ").map(String.init)
@@ -688,7 +709,7 @@ private struct JournalEditorForm:View {
             }
             Section {
                 datePicker
-                ParkMenuRow(parkID:$editor.parkID)
+                ParkMenuRow(parkID:place)
                 bortleStepper
                 Text("Your estimate on the Bortle scale of sky brightness: 1 is the darkest sky, 9 an inner-city sky.").font(.caption).foregroundStyle(palette.muted)
             } header:{ FormHeading("The night") }.openRows(palette)

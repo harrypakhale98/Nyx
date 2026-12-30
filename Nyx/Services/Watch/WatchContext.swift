@@ -632,8 +632,8 @@ nonisolated struct NightMilestone: Sendable, Equatable, Identifiable {
         var all: [NightMilestone] = []
         func add(_ kind: Kind, _ date: Date?) { if let date { all.append(NightMilestone(kind: kind, date: date)) } }
         add(.sunset, sky.sunset); add(.darkStart, sky.darkStart); add(.darkEnd, sky.darkEnd); add(.sunrise, sky.sunrise)
-        // A dark window that runs to the night's edge (polar night) has no real crossing there.
-        all.removeAll { ($0.kind == .darkStart && $0.date <= sky.evening) || ($0.kind == .darkEnd && $0.date >= sky.end) }
+        // A dark window that runs to the night's edge (polar night) has no real crossing there, to within the same minute.
+        all.removeAll { ($0.kind == .darkStart && $0.date <= sky.evening.addingTimeInterval(60)) || ($0.kind == .darkEnd && $0.date >= sky.end.addingTimeInterval(-60)) }
         for (kind, date) in [(Kind.moonrise, sky.moonrise), (.moonset, sky.moonset)] where !sky.moon.negligible {
             if let date, date >= from, date <= to { all.append(NightMilestone(kind: kind, date: date)) }
         }

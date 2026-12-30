@@ -339,6 +339,9 @@ struct FixedWeather: WeatherProviding {
             #expect(sky.state == state || (state == .normal && sky.state == .polarNight), "\(place.latitude) \(month) \(sky.state)")
             #expect(sky.darkHours.isFinite && (0...24.01).contains(sky.darkHours))
             if state == .polarDay { #expect(sky.darkHours == 0 && sky.sunset == nil) }
+            // The sky's slider reaches all of true darkness, where it outlasts the polar night's 4 PM to 8 AM too.
+            let span=SkyDome.span(for: sky)
+            #expect(span.duration>0 && sky.darkStart.map { span.start<=$0 } != false && sky.darkEnd.map { span.end>=$0 } != false, "\(place.latitude) \(month)")
             let value=ScoreEngine().score(sky: sky, bortle: place.bortleEstimate, cloudCover: 10).value
             #expect((0...100).contains(value))
             _=place.currentNight(at: evening.addingTimeInterval(14*3600))

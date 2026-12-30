@@ -42,7 +42,7 @@ nonisolated struct NightChart: Sendable {
             return Point(x:Double(i),y:Double(night.score.value),label:Phrase.sentences(parts))
         }
         var series=[Series(name:String(localized:"Darkness score"),continuous:true,points:points)]
-        let ranged=nights.indices.compactMap { i in outlooks[nights[i].id]?.scoreRange.flatMap { $0.upperBound>$0.lowerBound ? (i,$0) : nil } }
+        let ranged=nights.indices.compactMap { i in outlooks[nights[i].id]?.apartRange.map { (i,$0) } }
         if !ranged.isEmpty {
             series.append(Series(name:String(localized:"Clearest forecast model"),continuous:false,points:ranged.map { Point(x:Double($0.0),y:Double($0.1.upperBound),label:nil) }))
             series.append(Series(name:String(localized:"Cloudiest forecast model"),continuous:false,points:ranged.map { Point(x:Double($0.0),y:Double($0.1.lowerBound),label:nil) }))

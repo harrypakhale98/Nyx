@@ -207,6 +207,17 @@ nonisolated enum ShowerPlanner {
                           place: place, peakIsOver: place.map { over.contains($0.id) } ?? false, zone: zone, now: now)
     }
 
+    /// Whether a night is over for a shower: as its true darkness ends, at its sunrise where there is none, else as the night itself
+    /// ends. A surface that keeps an answer asks again then, before that place's night turns over at sunrise.
+    static func isOver(_ sky: SkyConditions, at now: Date) -> Bool { over(sky) <= now }
+    private static func over(_ sky: SkyConditions) -> Date { sky.darkEnd ?? sky.sunrise ?? sky.end }
+    /// The first moment after the plan was made that a night of tonight's in it is over (`isOver`), far off where none is: from
+    /// then the plan is stale. iPhone, iPad and Vision Pro ask again at it.
+    static func expiry(of plan: ShowerPlan) -> Date {
+        (plan.rows.map(\.night) + plan.misses.map(\.night)).filter { $0.id == $0.park.currentNight(at: plan.now) }
+            .map { over($0.sky) }.filter { $0 > plan.now }.min() ?? .distantFuture
+    }
+
     /// The night to go of one place's qualifying ones, and the best scored where that is another, higher night. The
     /// rule is in this type's comment, "The night at each place". Every other night is held against the best scored one, then the
     /// one with the most meteors against those that show its rate; the answer does not depend on the order they come in. Nil with none.
@@ -255,7 +266,7 @@ nonisolated enum ShowerPlanner {
             if peakNight < tonight { found.over.insert(park.id) }
             for evening in (-1...1).map({ park.date(peakNight, addingDays: $0) }) where evening >= tonight {
                 let night = night(park, evening)
-                if night.sky.darkEnd ?? night.sky.sunrise ?? night.sky.end <= now {
+                if isOver(night.sky, at: now) {
                     if evening == peakNight { found.over.insert(park.id) }
                     continue
                 }

@@ -52,7 +52,7 @@ struct YourPrivacyView: View {
                             .font(.callout).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
                         Text(alertsStatus).font(.callout).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
                         // Every pace above is counted from the last request that worked; a failed one is asked
-                        // again at the next half-hour refresh, or an hour later (`ParkStore.retryable`, `AuroraService`).
+                        // again at the next half-hour refresh, or an hour later (`ForecastReuse.retryable`).
                         Text("Each pace above follows a request that worked. After one that fails, Nyx may ask again sooner, at the next refresh or an hour later.")
                             .font(.callout).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
                             .id("paces")

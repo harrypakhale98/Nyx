@@ -97,7 +97,8 @@ struct TonightTimeline {
     }
     private var skies:[String:SkyConditions]=[:]
     private var months:[String:NightPlanner.Month]=[:]
-    /// The next meteor shower's place for the large widget, worked out once for each night the timeline crosses (`shower`).
+    /// The next meteor shower's place for the large widget, worked out once for each night the timeline crosses, and again
+    /// once a place's true darkness is over (`shower`).
     private var showers:[String:ShowerPlan.Row?]=[:]
     /// Built once: the snapshot's forecasts and the usual clouds it carries.
     private let planner:NightPlanner
@@ -106,11 +107,12 @@ struct TonightTimeline {
         planner=snapshot?.planner ?? NightPlanner(forecasts:[:])
     }
     /// The sky is fixed; the score is taken at the entry's date (its forecast never expires; it fades by lead time).
-    private mutating func night(_ park:Park,_ evening:Date,at date:Date)->Night {
+    private mutating func night(_ park:Park,_ evening:Date,at date:Date)->Night { planner.night(park,sky:sky(park,evening),now:date) }
+    private mutating func sky(_ park:Park,_ evening:Date)->SkyConditions {
         let key="\(park.id)-\(evening.timeIntervalSince1970)"
         let sky=skies[key] ?? AstronomyEngine().conditions(for:park,on:evening)
         skies[key]=sky
-        return planner.night(park,sky:sky,now:date)
+        return sky
     }
     mutating func entry(at date:Date)->TonightEntry {
         if let unsaved { return TonightEntry(date:date,night:nil,nightVision:SharedSettings.defaults.bool(forKey:NightLook.nightVisionKey),unsaved:unsaved) }
@@ -146,10 +148,14 @@ struct TonightTimeline {
     /// The next meteor shower among the places the widget weighs (the saved ones, or the one it is set to), for the large
     /// widget's line: the place `ShowerPlanner` recommends, only while the peak's night is one of the coming seven, as on Apple Watch,
     /// and only where nothing about getting in stands beside it that the line has no room for (a closure or danger alert at a
-    /// place other than the one on the face). Worked out once for each night of the places it weighs, never for each entry,
-    /// from the nights the timeline already has: the month's, then each sky worked out once (`night`).
+    /// place other than the one on the face). Worked out once for each night of the places it weighs and again once a place's
+    /// true darkness is over (`ShowerPlanner.isOver`), when the iPhone's answer moves on too; never for each entry. From the
+    /// nights the timeline already has: the month's, then each sky worked out once (`sky`).
     private mutating func shower(_ parks:[Park],at date:Date,month:NightPlanner.Month?)->ShowerPlan.Row? {
-        let key=parks.map { "\($0.id)@\(Int($0.currentNight(at:date).timeIntervalSince1970))" }.joined(separator:",")
+        let key=parks.map { park in
+            let tonight=park.currentNight(at:date)
+            return "\(park.id)@\(Int(tonight.timeIntervalSince1970))"+(ShowerPlanner.isOver(sky(park,tonight),at:date) ? "+" : "")
+        }.joined(separator:",")
         if let kept=showers[key] { return kept }
         let closures=snapshot?.closures ?? [:]
         let dangers=Dictionary(parks.compactMap { park in snapshot?.danger(park).map { (park.id,$0) } },uniquingKeysWith:{ first,_ in first })
@@ -174,6 +180,16 @@ struct TonightTimeline {
         guard unsaved == nil else { return [] }
         return (pinned.map { [$0] } ?? snapshot?.parks ?? []).compactMap { park in
             CloudSource.issued(park,forecast:snapshot?.forecasts[park.id]?.updated,layers:snapshot?.details?[park.id]?.layers?.updated)?.addingTimeInterval(CloudSource.lifetime)
+        }.filter { $0>start && $0<end }
+    }
+    /// When true darkness ends at each park the large widget weighs for a meteor shower, between `start` and `end`: that night
+    /// no longer counts (`ShowerPlanner.isOver`), so the line moves on then, not at sunrise. Only around a peak: the night
+    /// before the peak's ends less than two days before it. A night with no true darkness ends at sunrise, where
+    /// `turnovers` has its entry.
+    mutating func showerMoments(from start:Date,to end:Date)->[Date] {
+        guard large,unsaved == nil,ShowerPlanner.returns(at:start).contains(where:{ $0.peak.timeIntervalSince(end)<2*86400 }) else { return [] }
+        return (pinned.map { [$0] } ?? snapshot?.parks ?? []).flatMap { park in
+            (0..<2).compactMap { sky(park,park.date(park.currentNight(at:start),addingDays:$0)).darkEnd }
         }.filter { $0>start && $0<end }
     }
     /// When each park the widget can show moves on to its next night (`Park.nightTurnovers`).

@@ -61,7 +61,7 @@ import Observation
     }
     @ObservationIgnored private var conditions: [String: [Date:SkyConditions]] = [:]
     var forecasts: [String:Forecast] = [:] { didSet { forecastsChanged() } }
-    /// Model agreement, cloud layers, cold, dew, wind and smoke. Context only; never in the score.
+    /// Model agreement, cloud layers, cold, dew, wind and smoke. Context, except where `NightPlanner` counts smoke and summit layers.
     /// With "Smoke and haze" off in Your privacy, the air-quality host's data is not used at all:
     /// no aerosol series is kept here, so no score, caveat or snapshot counts cached smoke.
     var details: [String:ForecastDetail] = [:] {
@@ -90,7 +90,7 @@ import Observation
     /// kept beside each night and checked on every read, and as "not yet" or "unavailable"
     /// (`NightPlanner.beyondForecast`, which moves with the forecast's age), worked out again on
     /// every read: no astronomy, so cheap. Cleared whenever forecasts or detail change.
-    @ObservationIgnored private var nightMemo: [String:[Date:(recent:Bool,night:Night)]] = [:]
+    @ObservationIgnored private var nightMemo: [String:[Date:(recent:Bool,past:Bool,night:Night)]] = [:]
     /// Each park's tonight for the moment it was judged from (`today`), with its evening.
     @ObservationIgnored private var tonightMemo: [String:(at:Date,park:Park,night:Date,evening:Date)] = [:]
     /// Journal entries' scores, by entry, night and park (`loggedNights`). The score never reads
@@ -147,8 +147,11 @@ import Observation
     /// inversion, whose clouds are its layers (`refreshForecasts`).
     @ObservationIgnored private(set) var detailWanted=false
     /// A world catalogue place's page has been opened in this session: from then on smoke is asked
-    /// for at catalogue places too, by their tiles, without starting the US parks' detail.
+    /// for at catalogue places too, by their tiles, without starting the US parks' detail; a US
+    /// park's page alone never starts it (Your privacy says so).
     @ObservationIgnored private var catalogSmokeWanted=false
+    /// The places the last opened page was about: a refresh Nyx makes on its own (`askForDue`) covers them too.
+    @ObservationIgnored private var pagePlaces:[Park]=[]
     @ObservationIgnored private var alertsCache: ParkAlertsCache?
     /// When the park alerts every closure here comes from were fetched; nil before any.
     var alertsUpdated: Date? { alertsCache?.updated }
@@ -214,14 +217,21 @@ import Observation
             defaults.set(weatherEnabled,forKey:NetworkService.forecasts.key)
             guard weatherEnabled != oldValue, DebugScenario.screen == nil else { return }
             savedSync.pushWatch(self)
-            Task { [weak self] in if let self { await savedSync.republish(self) } }
+            Task { [weak self] in
+                guard let self else { return }
+                await savedSync.republish(self)
+                // Switched back on: what is due is asked for now, as on Vision Pro, not at the next refresh.
+                if weatherEnabled { await askForDue() }
+            }
         }
     }
     /// Apple Watch says when closures were not checked (`WatchContext.alertsOff`), so it hears the switch at once.
     var npsEnabled: Bool {
         didSet {
             defaults.set(npsEnabled,forKey:NetworkService.alerts.key)
-            if npsEnabled != oldValue, DebugScenario.screen == nil { savedSync.pushWatch(self) }
+            guard npsEnabled != oldValue, DebugScenario.screen == nil else { return }
+            savedSync.pushWatch(self)
+            if npsEnabled { Task { [weak self] in await self?.askForDue() } }
         }
     }
     /// Saved spots' cloud forecasts (`SpotForecast`): a request with each spot's coordinates rounded
@@ -233,7 +243,12 @@ import Observation
             defaults.set(spotForecastsEnabled,forKey:SpotForecast.key)
             guard spotForecastsEnabled != oldValue, DebugScenario.screen == nil else { return }
             savedSync.pushWatch(self)
-            Task { [weak self] in if let self { await savedSync.republish(self) } }
+            Task { [weak self] in
+                guard let self else { return }
+                await savedSync.republish(self)
+                // Switched back on: the spots' clouds are asked for now, as with the other switches (never with Cloud forecasts off).
+                if spotForecastsEnabled, weatherEnabled { await askForDue() }
+            }
         }
     }
     /// NOAA's aurora forecast (services.swpc.noaa.gov): one global file, nothing about the person.
@@ -241,6 +256,7 @@ import Observation
     var auroraEnabled: Bool {
         didSet {
             defaults.set(auroraEnabled,forKey:NetworkService.aurora.key)
+            if auroraEnabled, !oldValue { Task { [weak self] in await self?.askForDue() } }
             guard !auroraEnabled, oldValue else { return }
             aurora=nil
             let service=auroraService
@@ -254,7 +270,10 @@ import Observation
         didSet {
             defaults.set(smokeEnabled,forKey:NetworkService.smoke.key)
             // Switched on, the watch stops saying smoke is not counted (`WatchContext.smokeOff`); off, the republish below tells it.
-            if smokeEnabled, !oldValue, DebugScenario.screen == nil { savedSync.pushWatch(self) }
+            if smokeEnabled, !oldValue, DebugScenario.screen == nil {
+                savedSync.pushWatch(self)
+                Task { [weak self] in await self?.askForDue() }
+            }
             guard !smokeEnabled, oldValue else { return }
             // Switched off: cached smoke stops counting at once, here and in the cache Siri reads.
             details=Self.withoutAir(details)
@@ -441,17 +460,19 @@ import Observation
         seed(cached.conditions)
         keep(cached.skies)
         if replacing || alertsCache == nil { apply(AlertsUpdate(cache:cached.alerts,busy:false)) }
+        if auroraEnabled, replacing || aurora == nil, let kept=cached.aurora, kept.usable(now:present) { aurora=kept }
         LaunchSignposts.note("Caches ready")
     }
     /// Returns once the offline caches read at launch are in the model (at once, almost always).
     func cachesReady() async { await hydration?.value }
     /// The services start from what the launch reads found, so no file is read twice.
     private func seedServices(_ cached:CachePreload.Contents)->Task<Void,Never> {
-        let parks=self.parks, weather=self.weather, detailService=self.detailService, parkStore=self.parkStore
+        let parks=self.parks, weather=self.weather, detailService=self.detailService, parkStore=self.parkStore, auroraService=self.auroraService
         return Task {
             await weather.seed(cached.forecasts,parks:parks)
             await detailService.seed(cached.details,parks:parks)
             await parkStore.seed(cached.alerts)
+            if let aurora=cached.aurora { await auroraService.seed(aurora) }
         }
     }
     var home: Park? { park(homeID) ?? parks.first }
@@ -628,7 +649,10 @@ import Observation
         // Read on every call, kept or not, so a screen still redraws when either changes (the memo is not observed).
         let forecast=forecasts[park.id], detail=details[park.id], now=present
         let recent=detail?.models?.usable(now:now) == true
-        if let kept=nightMemo[park.id]?[evening], kept.recent==recent, kept.night.park==park {
+        // A summit's night can also change with the clock alone: at 00:00 UTC the days its layers reach move on
+        // (`NightPlanner.pastLayers`), and the usual clouds count for a night they did not count for before.
+        if let kept=nightMemo[park.id]?[evening], kept.recent==recent, kept.night.park==park,
+           kept.past==Self.pastLayers(kept.night.sky,park:park,detail:detail,now:now) {
             // Offline past the forecast's 36 hours, "No cloud forecast yet" becomes "Cloud forecast unavailable", as the widget and Siri say it.
             var night=kept.night
             night.beyondForecast=NightPlanner.beyondForecast(night,forecast:forecast,detail:detail,now:now)
@@ -639,8 +663,11 @@ import Observation
             sky=astronomy.conditions(for:park,on:evening); conditions[park.id,default:[:]][evening]=sky
         }
         let night=NightPlanner.night(park:park,sky:sky,forecast:forecast,detail:detail,now:now,scoring:scoring)
-        nightMemo[park.id,default:[:]][evening]=(recent,night)
+        nightMemo[park.id,default:[:]][evening]=(recent,Self.pastLayers(sky,park:park,detail:detail,now:now),night)
         return night
+    }
+    nonisolated private static func pastLayers(_ sky:SkyConditions,park:Park,detail:ForecastDetail?,now:Date)->Bool {
+        park.aboveInversion == true && NightPlanner.pastLayers(sky.cloudWindow,layers:detail?.layers,now:now)
     }
     /// A journal entry's score at its park, kept per entry, night and park (`loggedNights`). Nil
     /// for a park Nyx does not know. Reads the forecasts and detail as `night(_:on:)` would.
@@ -668,10 +695,12 @@ import Observation
         outlookCache[night.park.id,default:[:]][night.id]=(key,outlook)
         return outlook
     }
-    /// Which of a detail's series are recent enough to describe (models, layers, smoke), as bits.
+    /// Which of a detail's series are recent enough to describe (models, layers, smoke, and the whole
+    /// layers a summit keeps beside newer ones), as bits.
     nonisolated private static func ages(_ detail:ForecastDetail?,now:Date)->UInt8 {
         guard let detail else { return 0 }
-        return (detail.models?.usable(now:now) == true ? 1 : 0) | (detail.layers?.usable(now:now) == true ? 2 : 0) | (detail.air?.usable(now:now) == true ? 4 : 0)
+        let bits:UInt8=(detail.models?.usable(now:now) == true ? 1 : 0) | (detail.layers?.usable(now:now) == true ? 2 : 0) | (detail.air?.usable(now:now) == true ? 4 : 0)
+        return detail.wholeLayers?.usable(now:now) == true ? bits | 8 : bits
     }
     private func deriveOutlook(_ night:Night)->NightOutlook? {
         details[night.park.id].flatMap { NightOutlook.of(night,detail:$0,now:present,scoring:scoring) }
@@ -918,11 +947,40 @@ import Observation
         if programs { detailWanted=true }
         // A catalogue place's page: smoke at catalogue places is wanted from then on.
         if page, parks.contains(where:\.isCatalogPlace) { catalogSmokeWanted=true }
+        if page { pagePlaces=parks }
         await refreshForecasts(watching:parks,force:force)
         // Cancelled (the question changed while it was asked): the next refresh says when it last happened.
         guard !Task.isCancelled else { return }
         lastRefresh=Date.now
         if parkUpdates { await refreshParkUpdates(parks,force:force,programs:programs) }
+    }
+    /// How long Nyx left open waits after a refresh before it asks again for what is due, as Vision Pro
+    /// does (`VisionModel.keepForecastsFresh`): clouds and alerts still go only once six hours old,
+    /// detail and smoke twelve, aurora three.
+    nonisolated static let refreshEvery:TimeInterval=1800
+    /// Asks for what is due where Nyx is being used: the last page opened, the places in reach and the
+    /// ones followed (saved, on a widget, tonight's answer), through the ordinary refresh, so every switch,
+    /// pace, wait after a refusal and "once a page is open" rule holds. Ranger programs wait for their page.
+    func askForDue() async {
+        guard DebugScenario.screen == nil else { return }
+        await refresh(pagePlaces.compactMap { park($0.id) }+placesInReach().places+savedSync.followed(self))
+    }
+    /// While Nyx is on screen (`ActiveUpkeep`, one window at a time): what is due, half an hour after the last refresh.
+    func keepForecastsFresh() async {
+        guard DebugScenario.screen == nil else { return }
+        while !Task.isCancelled {
+            let last=lastRefresh
+            try? await Task.sleep(for:.seconds(Self.untilNextAsk(last,now:.now)))
+            guard !Task.isCancelled else { return }
+            // Refreshed meanwhile (a pull, a page opened): the half hour starts again from there.
+            if lastRefresh == last { await askForDue() }
+        }
+    }
+    /// Seconds until the next half-hourly ask: the whole half hour with no refresh yet (the first screen
+    /// makes that one) or one dated ahead of the clock.
+    nonisolated static func untilNextAsk(_ last:Date?,now:Date)->TimeInterval {
+        guard let last, last<=now else { return refreshEvery }
+        return max(0,refreshEvery-now.timeIntervalSince(last))
     }
     /// Always asks for all 63 parks, never only those near the device: it costs the same request,
     /// and a list of nearby parks would tell the forecast service roughly where you are. Saved spots
@@ -986,10 +1044,11 @@ import Observation
         if smokeEnabled, live, !detailWanted, !keptSmoke.isEmpty {
             takeDetails(await detailService.details(for:keptSmoke,weather:false,smoke:true,force:force))
         }
-        // Smoke at catalogue places: the same whole tiles as their clouds, on the parks' terms (the
-        // switch, and asked for only once a page has been opened); what is kept counts offline too.
+        // Smoke at catalogue places: the same whole tiles as their clouds, behind the same switch, and
+        // only once one of their own pages has been opened (Your privacy): never for a US park's page.
+        // What is kept counts offline too.
         if smokeEnabled, !catalogRequests.isEmpty {
-            takeDetails(await detailService.catalogAir(catalogRequests,network:live && (detailWanted || catalogSmokeWanted),force:force))
+            takeDetails(await detailService.catalogAir(catalogRequests,network:live && catalogSmokeWanted,force:force))
         }
         let paused=await detailService.pausedForLowData()
         if paused != detailPausedForLowData { detailPausedForLowData=paused }

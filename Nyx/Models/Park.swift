@@ -90,7 +90,9 @@ nonisolated struct Place: Codable, Identifiable, Hashable, Sendable {
     var southern: Bool { latitude < 0 }
     /// A park's states as one line under its name, on every device: "CA · NV". The iPhone's
     /// `regionLine` words a saved spot its own way.
-    var statesLine: String { region.replacingOccurrences(of: ",", with: " · ") }
+    var statesLine: String { Self.statesLine(region) }
+    /// The same for a place carried as its fields alone (`ParkEntity`).
+    static func statesLine(_ region: String) -> String { region.replacingOccurrences(of: ",", with: " · ") }
     /// The eyebrow over a park's name, on every device: its states and its Dark Sky status (data,
     /// not a slogan), "UT · International Dark Sky Park".
     var parkEyebrow: String { darkSkyDesignated ? String(localized: "\(statesLine) · International Dark Sky Park") : statesLine }
@@ -165,9 +167,13 @@ nonisolated struct Place: Codable, Identifiable, Hashable, Sendable {
     /// Marks that join the parts of one name, dropped rather than read as a space so a name is found
     /// typed with or without them: "サン・ディエゴ" as "サンディエゴ", "ラ＝ロシェル", Catalan "l·l".
     nonisolated static let joiners: Set<Unicode.Scalar> = ["・", "･", "゠", "＝", "·"]
+    /// Every mark typed as an apostrophe or a Hawaiian ʻokina, dropped the same way, so "Hawai’i" (what
+    /// an iPhone's keyboard types) finds Hawaiʻi. The one list, for places and starting towns alike
+    /// (`StartingPlaces.normalized`).
+    nonisolated static let apostrophes: Set<Unicode.Scalar> = ["'", "`", "ʻ", "’", "‘", "´"]
     nonisolated static func folded(_ text: String) -> String {
-        transliterated(String(String.UnicodeScalarView(text.unicodeScalars.filter { !joiners.contains($0) }))
-            .replacingOccurrences(of: "ʻ", with: "").replacingOccurrences(of: "'", with: "")
+        // Before transliterating, which would turn "´" into a space and an accent.
+        transliterated(String(String.UnicodeScalarView(text.unicodeScalars.filter { !joiners.contains($0) && !apostrophes.contains($0) }))
             .replacingOccurrences(of: "&", with: " and "))
             .folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
             .components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: " ")
@@ -702,7 +708,7 @@ nonisolated struct Lenient<T:Decodable>:Decodable {
 
 /// The United States and its territories (Puerto Rico, the U.S. Virgin Islands, Guam, American Samoa,
 /// the Northern Mariana Islands, the minor outlying islands): home to the national parks Nyx was made
-/// for, so a device set to any of them is never told the parks are abroad.
+/// for, so a device or a starting point in any of them is never told the parks are abroad.
 nonisolated enum HomeRegion {
     static func isUS(_ region: String?) -> Bool { ["US", "PR", "VI", "GU", "AS", "MP", "UM"].contains(region?.uppercased() ?? "") }
 }

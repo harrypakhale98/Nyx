@@ -6,8 +6,9 @@ import WidgetKit
 /// window in front of it on iPad): "tonight" checked against the clock, the saved parks published again
 /// (the widgets, the watch, and reminders rescheduled for the next nights) and the night's Live Activity
 /// caught up. Once per coming forward: a second window already active (two side by side) adds nothing.
-/// While Nyx is on screen, one of its active windows also keeps "tonight" honest through sunrise and
-/// follows night vision At dusk (`ActiveWindows.keeper`), so a park's window restored alone does both.
+/// While Nyx is on screen, one of its active windows also keeps "tonight" honest through sunrise, asks
+/// each half hour for what is due (`PlanModel.keepForecastsFresh`) and follows night vision At dusk
+/// (`ActiveWindows.keeper`), so a park's window restored alone does all of it.
 /// The same window carries night vision's turn to the rest of the system (the Control Center control,
 /// widgets, the watch and a followed night's Live Activity), once, wherever the switch was flipped.
 struct ActiveUpkeep: ViewModifier {
@@ -65,6 +66,8 @@ struct ActiveUpkeep: ViewModifier {
                 guard keeps else { return }
                 while !Task.isCancelled { try? await Task.sleep(for:.seconds(300)); if !Task.isCancelled { model.tick() } }
             }
+            // What is due (clouds, alerts, smoke, aurora) asked for each half hour Nyx stays open, as on Vision Pro.
+            .task(id:keeps) { if keeps { await model.keepForecastsFresh() } }
             // At dusk: looked at again whenever the choice, the switch, the starting point or the keeping
             // window changes, then at each dusk and dawn while Nyx is open.
             .task(id:DuskWatch(atDusk:atDusk,on:nightVision,keeps:keeps,place:NightVisionDusk.place(model).map { [$0.park.latitude,$0.park.longitude] })) { await followDusk() }

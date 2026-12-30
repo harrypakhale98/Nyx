@@ -148,6 +148,10 @@ import Testing
         let plain=FollowedData(ids: ids, forecasts: forecasts, details: [:], closures: [:])
         #expect(FollowedData(ids: ids, forecasts: forecasts, details: [:], closures: [:], dangers: ["jotr": "Extreme Heat Warning"]) != plain)
         #expect(FollowedData(ids: ids, forecasts: forecasts, details: [:], closures: [:], checked: ["jotr"]) != plain)
+        // So is a new answer for tonight at a place already followed, and the same place picked for the next night.
+        let picked=FollowedData(ids: ids, forecasts: forecasts, details: [:], closures: [:], tonight: "jotr", tonightNight: "2026-10-16")
+        #expect(picked != plain)
+        #expect(FollowedData(ids: ids, forecasts: forecasts, details: [:], closures: [:], tonight: "jotr", tonightNight: "2026-10-17") != picked)
         // At a park nobody follows, neither is.
         #expect(FollowedData(ids: ids, forecasts: forecasts, details: [:], closures: [:], dangers: ["deva": "Extreme Heat Warning"], checked: ["deva"]) == plain)
     }

@@ -34,19 +34,20 @@ nonisolated enum WristTimeline {
     /// each entry, as Tonight's is (`WatchTimeline.followMoments`), so the faces never mix parks.
     static func moonEntries(from now: Date, snapshot: SavedSkySnapshot?, look: WristLook) -> [MoonEntry] {
         var cache: [String: SkyConditions] = [:], scored: [String: Night] = [:]
-        var events: [String: [MoonNow.Event]] = [:]
         var moments = WatchTimeline.followMoments(from: now, snapshot: snapshot)
         for park in snapshot?.parks ?? [] {
             let list = MoonNow.events(at: park, around: now) { WatchTimeline.sky(park, evening: $0, cache: &cache) }
-            events[park.id] = list
             moments.formUnion(list.map(\.date).filter { $0 > now && $0 < now.addingTimeInterval(86400) })
         }
         moments.formUnion(WatchTimeline.paletteMoments(from: now, snapshot: snapshot, look: look))
         return ([now] + moments.sorted()).map { date in
             let followed = park(at: date, snapshot: snapshot, cache: &cache, scored: &scored)
             // The night's lit fraction, as the iPhone's Moon widget and Tonight give it; it turns over at
-            // the park's sunrise (`followMoments`). Up or down and the next rise or set stay live.
-            let moon = MoonNow(at: date, park: followed, events: followed.flatMap { events[$0.id] }, night: followed.map { $0.currentNight(at: date) })
+            // the park's sunrise (`followMoments`). Up or down and the next rise or set stay live, found among the
+            // nights around this entry, not the timeline's start: one built before dawn ends a night later than it
+            // began. As the iPhone's Moon widget does; the nights themselves are shared (`cache`).
+            let events = followed.map { park in MoonNow.events(at: park, around: date) { WatchTimeline.sky(park, evening: $0, cache: &cache) } }
+            let moon = MoonNow(at: date, park: followed, events: events, night: followed.map { $0.currentNight(at: date) })
             return MoonEntry(date: date, park: followed, moon: moon, nightVision: look.nightVision(park: followed, at: date))
         }
     }

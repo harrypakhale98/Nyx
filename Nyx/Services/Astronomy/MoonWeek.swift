@@ -34,7 +34,10 @@ nonisolated struct MoonWeek: Sendable, Equatable {
     static let hour = 22
     /// The nights after tonight, in order.
     let nights: [Glance]
-    /// Which of `nights` is the new moon's night (its 10 PM within twelve hours of the new moon), if any.
+    /// Which of `nights` is the new moon's: the night of the calendar date the new moon falls on, if any. The date the
+    /// face prints beside it ("Next new moon"), and the evening Dark weekends counts from (`DarkWeekends.firstNights`),
+    /// so the ring and the date never name two nights. After a new moon in the small hours the night before is the
+    /// nearer one, by a few hours: its Moon is as thin (2% lit or less either way), and both are among the darkest.
     let newMoonNight: Int?
 
     init(at date: Date, count: Int = 7, calendar: Calendar = .current) {
@@ -46,7 +49,7 @@ nonisolated struct MoonWeek: Sendable, Equatable {
         }
         let newMoon = Self.newMoon(after: date)
         nights = glances
-        newMoonNight = glances.indices.first { abs(glances[$0].date.timeIntervalSince(newMoon)) <= 12*3600 }
+        newMoonNight = glances.indices.first { calendar.isDate(glances[$0].date, inSameDayAs: newMoon) }
     }
     /// The local day whose night `date` falls in: before 6 AM it is still last night.
     static func tonight(at date: Date, calendar: Calendar) -> Date {

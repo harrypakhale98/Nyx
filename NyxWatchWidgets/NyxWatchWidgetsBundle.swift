@@ -45,10 +45,7 @@ struct TonightComplicationProvider: AppIntentTimelineProvider {
     func timeline(for configuration: TonightParkIntent, in context: Context) async -> Timeline<WatchSkyEntry> {
         await Self.noteFacePlaces()
         let now = Date.now, choice = Self.snapshot(for: configuration, at: now)
-        if choice.unsaved {
-            // Until the face is set to another place (or the place is saved again, which reloads every timeline).
-            return Timeline(entries: [WatchSkyEntry(date: now, night: nil, next: nil, nightVision: WristLook.current.nightVision(park: nil, at: now), unsaved: true)], policy: .never)
-        }
+        if choice.unsaved { return WatchTimeline.unsaved(from: now, look: .current) }
         let sent = WatchSky.readContext()
         return WatchTimeline.timeline(WatchTimeline.entries(from: now, snapshot: choice.snapshot, look: .current, dataDiffers: sent?.dataDiffers ?? false,
                                                             forecastsOff: sent?.forecastsOff ?? false, alerts: sent, live: true), now: now, until: choice.until)

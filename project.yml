@@ -531,7 +531,7 @@ targets:
         group: Shared
       - path: Nyx/Services/Scoring/BestNightsInReach.swift
         group: Shared
-      # The darkest of the next 14 nights and the week of Moons, shared and tested on the iPhone.
+      # The darkest of the next 30 nights and the week of Moons, shared and tested on the iPhone.
       - path: Nyx/Services/Scoring/NightsAhead.swift
         group: Shared
       - path: Nyx/Services/Astronomy/LittleDipper.swift

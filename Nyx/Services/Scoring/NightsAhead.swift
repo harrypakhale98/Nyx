@@ -19,11 +19,13 @@ nonisolated struct NightsAhead: Sendable {
     /// night under cloud can rank below clear twilit ones, as Siri's best night says it.
     let noDarkness: Bool
 
-    /// Tonight and the nights after it to `NightPlanner.horizon`, the iPhone's best-night reach.
-    init(park: Park, planner: NightPlanner, now: Date, count: Int = NightPlanner.horizon, limit: Int = 3) {
+    /// Tonight and the nights after it to `NightPlanner.horizon`, the iPhone's best-night reach. `now`: the moment
+    /// tonight is judged from, which the planner's own nights are counted from too. `present`: the real clock each
+    /// forecast's age and reach are read by, where `now` stands still between one night's turnover and the next.
+    init(park: Park, planner: NightPlanner, now: Date, present: Date? = nil, count: Int = NightPlanner.horizon, limit: Int = 3) {
         let tonight = park.currentNight(at: now)
         self.park = park
-        let ranked = planner.bestNights([park], from: now, count: count, now: now, limit: .max)
+        let ranked = planner.bestNights([park], from: now, count: count, now: present ?? now, limit: .max)
         picks = ranked.prefix(max(0, limit)).map { Pick(night: $0, offset: Self.offset(of: $0.id, after: tonight, in: park)) }
         noDarkness = !ranked.isEmpty && ranked.allSatisfy { $0.sky.darkHours <= 0 }
     }

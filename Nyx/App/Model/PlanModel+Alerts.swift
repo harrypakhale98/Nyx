@@ -40,9 +40,12 @@ extension PlanModel {
         guard enrichments[park.id] == nil else { return nil }
         return ScoreInputs(alertsOn:npsEnabled,alertsBusy:alertsBusy,alertsRefusal:alertsRefusal).uncheckedNote(park,closure:nil)
     }
+    /// `uncheckedNote` where a line must stand: why closures are not known (park alerts off in Your
+    /// privacy, a refused key, a busy service, or not checked yet), as every other surface says it.
+    private func unchecked(_ park:Park)->String { uncheckedNote(park) ?? MissingInput.unchecked(busy:alertsBusy,refused:alertsRefusal) }
     func alertSummary(_ park:Park)->String {
         // The same words Vision Pro says beside its scores (`AlertRanking.summary`).
-        guard let data=enrichments[park.id] else { return MissingInput.unchecked(busy:alertsBusy,refused:alertsRefusal) }
+        guard let data=enrichments[park.id] else { return unchecked(park) }
         return AlertRanking.summary(data.alerts,park:park)
     }
     /// Where a place's access stands for Ask Nyx, in Nyx's own fixed words only. A closure is a flag
@@ -50,7 +53,7 @@ extension PlanModel {
     /// and the on-device model must not read it as an instruction or quote it as access advice.
     func guideAccess(_ park:Park)->String {
         guard park.nps != nil else { return park.unknownClosuresLine }
-        guard let data=enrichments[park.id] else { return MissingInput.unchecked(busy:alertsBusy,refused:alertsRefusal) }
+        guard let data=enrichments[park.id] else { return unchecked(park) }
         if closure(park) != nil { return OnDeviceGuide.closureRecord }
         if data.alerts.contains(where:{ $0.kind == .danger }) { return OnDeviceGuide.dangerRecord }
         return AlertRanking.nothingListed(data.alerts,park:park)

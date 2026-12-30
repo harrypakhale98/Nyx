@@ -104,14 +104,8 @@ nonisolated enum SkyTextures {
     // MARK: The sky's colour
 
     /// What lights the sky at a moment: the Sun's altitude, the park's own sky glow (0 for
-    /// Bortle 1, 1 for Bortle 9) and the Moon's glare (0 below the horizon, 1 for a full Moon high).
+    /// Bortle 1, 1 for Bortle 9) and the Moon's glare (`SkyDome.moonGlare`: 0 below the horizon, 1 for a full Moon high).
     struct Light: Equatable { var sunAltitude: Double, skyGlow: Double, moonGlare: Double }
-
-    /// How much a Moon lights the sky: its brightness falls much faster than its lit fraction
-    /// (a quarter Moon is about a tenth of a full one), and a Moon low in thick air lights less.
-    static func moonGlare(illumination: Double, altitude: Double) -> Double {
-        pow(max(0, min(1, illumination)), 2.3)*SkyDome.smooth((altitude+1)/6)*(0.55+0.45*SkyDome.smooth(altitude/35))
-    }
 
     /// The dome, an equirectangular image: u is the angle from the Sun's azimuth (0 at the Sun,
     /// ±180° behind), v is altitude from −10° (bottom) to 90°. Symmetric about the Sun, so only

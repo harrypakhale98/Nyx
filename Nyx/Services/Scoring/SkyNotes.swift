@@ -45,7 +45,8 @@ nonisolated enum SkyNotes {
 
     static func notes(park: Park, sky: SkyConditions, core: SkyAlmanac.CoreNight?, aerosol: Double?, auroraForecast: Bool = false, glow: SkyGlow = .shared) -> [SkyNote] {
         var notes: [SkyNote] = []
-        if let text = aurora(park: park, evening: sky.evening, forecast: auroraForecast) { notes.append(SkyNote(kind: .aurora, text: text)) }
+        // What's up names no aurora on a night without true darkness (`AuroraForecast.item`), so the note does not send anyone there.
+        if let text = aurora(park: park, evening: sky.evening, forecast: auroraForecast && sky.darkHours > 0) { notes.append(SkyNote(kind: .aurora, text: text)) }
         if let text = coreGlow(park: park, sky: sky, core: core, glow: glow) { notes.append(SkyNote(kind: .glow, text: text)) }
         if let text = zodiacal(park: park, sky: sky) { notes.append(SkyNote(kind: .zodiacal, text: text)) }
         if let text = satellites(park: park, sky: sky) { notes.append(SkyNote(kind: .satellites, text: text)) }
@@ -61,8 +62,8 @@ nonisolated enum SkyNotes {
     /// Where aurora reaches, by geomagnetic latitude (`Geomagnetic.AuroraReach`), in either
     /// hemisphere, on nights when the Sun gets at least 12° below the horizon (for Alaska, about
     /// late August to mid-April). Standing guidance; tonight's forecast, when it reaches here, is a What's up item (`AuroraForecast`).
-    /// `forecast`: NOAA's forecast is switched on and in hand, so What's up names aurora when it
-    /// reaches here; without it the note says only what the aurora depends on.
+    /// `forecast`: NOAA's forecast is switched on and in hand and the night has true darkness, so What's up names
+    /// aurora when it reaches here; without it the note says only what the aurora depends on.
     static func aurora(park: Park, evening: Date, forecast: Bool = false, engine: AstronomyEngine = AstronomyEngine()) -> String? {
         let reach = Geomagnetic.auroraReach(park)
         guard reach != .none, lowestSun(park: park, evening: evening, engine: engine) <= -12 else { return nil }

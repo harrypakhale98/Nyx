@@ -275,6 +275,41 @@ struct ForecastDetailTests {
         #expect(await http.constrained == [true,false])
         #expect(await http.urls.first == SummitLayerService.url(for:[hale]))
     }
+    /// The summit's own request lands beside the whole layers a page fetched, never over them: the score
+    /// reads the newer mid and high cloud, and cold, wind and rain are still described from the whole ones.
+    @Test func theSummitLayersKeepTheWholeOnesBesideThem() async throws {
+        let hale=try #require(try ParkData.load().first { $0.aboveInversion == true })
+        let http=OpenMeteoEcho(), clock=BudgetClock(Date(timeIntervalSince1970:t0))
+        let service=ForecastDetailService(transport:http,persist:false,clock:{ clock.now })
+        let page=try #require(await service.details(for:[hale],kinds:[.layers])[hale.id])
+        #expect(page.wholeLayers == nil && page.contextLayers == page.layers)
+        clock.advance(13*3600)
+        let landed=try #require(await service.summitLayers(for:[hale])[hale.id])
+        #expect(await http.urls.last == SummitLayerService.url(for:[hale]))
+        #expect(ForecastDetailService.scoreOnly(landed.layers) && landed.layers?.updated == clock.now)
+        #expect(landed.wholeLayers == page.layers && landed.contextLayers?.values["temperature_2m"] != nil)
+        // A page opened again asks for whole layers, which stand alone once they land.
+        let again=try #require(await service.details(for:[hale],kinds:[.layers])[hale.id])
+        #expect(!ForecastDetailService.scoreOnly(again.layers) && again.wholeLayers == nil)
+        // Handed on in either order, and through the disk, nothing is lost.
+        #expect(page.newer(landed) == landed && landed.newer(page) == landed)
+        #expect(landed.newer(again) == again)
+        #expect(try JSONDecoder().decode(ForecastDetail.self,from:JSONEncoder().encode(landed)) == landed)
+    }
+    /// With newer score-only layers, the night's cold comes from the whole ones; the cloud layers' sentence,
+    /// which would describe clouds the score no longer counts, is left out.
+    @Test func contextComesFromTheWholeLayers() {
+        let updated=Date(timeIntervalSince1970:t0), eight=hours(8)
+        func flat(_ value:Double)->[Double?] { eight.map { _ in value } }
+        var detail=ForecastDetail(layers:HourlySeries(updated:updated,times:eight,values:["cloud_cover_low":flat(5),"cloud_cover_mid":flat(5),"cloud_cover_high":flat(60),"temperature_2m":flat(4),"wind_gusts_10m":flat(30)]))
+        detail.keep(layers:HourlySeries(updated:updated.addingTimeInterval(3600),times:eight,values:["cloud_cover_mid":flat(0),"cloud_cover_high":flat(0)]))
+        let start=Date(timeIntervalSince1970:t0+2.5*3600), end=Date(timeIntervalSince1970:t0+5.5*3600)
+        let outlook=detail.outlook(from:start,to:end,now:updated.addingTimeInterval(3600))
+        #expect(outlook.coldest==4 && outlook.gust==30 && outlook.layers==nil)
+        #expect(detail.layers?.values["cloud_cover_high"]==flat(0))
+        // Past 36 hours the whole layers are not described, however new the others are.
+        #expect(detail.outlook(from:start,to:end,now:updated.addingTimeInterval(36.5*3600)).isEmpty)
+    }
     /// A failed refresh keeps the last good detail, and a fresh one is not asked for again.
     @Test func failureKeepsLastGoodDetail() async throws {
         let one=try parks(1)

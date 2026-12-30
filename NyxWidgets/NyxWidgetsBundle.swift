@@ -61,8 +61,9 @@ struct TonightProvider:AppIntentTimelineProvider {
     }
     /// Hourly entries, plus one a second past each shown park's sunrise (`TonightTimeline.turnovers`),
     /// so "tonight" turns over at the park's own sunrise rather than at the next hour, one at each edge
-    /// of a promising dusk, where the Smart Stack relevance changes, and one as each park's clouds turn
-    /// old (`TonightTimeline.ageMoments`), so "No recent forecast" shows on time.
+    /// of a promising dusk, where the Smart Stack relevance changes, one as each park's clouds turn
+    /// old (`TonightTimeline.ageMoments`), so "No recent forecast" shows on time, and on the large widget
+    /// around a meteor shower's peak one as each park's true darkness ends (`TonightTimeline.showerMoments`).
     func timeline(for configuration:TonightWidgetIntent,in context:Context) async -> Timeline<TonightEntry> {
         let now=Date.now, snapshot=SharedSettings.read()
         var builder=TonightTimeline(snapshot:snapshot,large:Self.large(context.family),pinned:Self.park(configuration.park,snapshot:snapshot),
@@ -70,7 +71,7 @@ struct TonightProvider:AppIntentTimelineProvider {
         builder.stepScope=Self.stepScope(configuration,family:context.family)
         let hour=Calendar.current.dateInterval(of:.hour,for:now)?.end ?? now.addingTimeInterval(3600)
         let end=hour.addingTimeInterval(23*3600)
-        let edges=builder.duskWindows(from:now,nights:2).flatMap { [$0.start,$0.end] }.filter { $0>now && $0<end }
+        let edges=builder.duskWindows(from:now,nights:2).flatMap { [$0.start,$0.end] }.filter { $0>now && $0<end }+builder.showerMoments(from:now,to:end)
         let dates=Set([now]+(0..<24).map { hour.addingTimeInterval(Double($0)*3600) }+edges+builder.turnovers(from:now,to:end)+builder.ageMoments(from:now,to:end)).sorted()
         return Timeline(entries:dates.map { builder.entry(at:$0) },policy:.after(end))
     }

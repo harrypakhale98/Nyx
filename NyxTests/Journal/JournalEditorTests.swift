@@ -86,6 +86,45 @@ import Testing
         editing.openOnNight(lastNight)
         #expect(editing.date == chosen && !editing.hasChanges)
     }
+    /// A new entry's class starts at its place's own estimate, as a kept night's and Siri's do, and goes with the place chosen;
+    /// none of that alone makes the form changed. Once the person sets a class it is theirs, whatever place they choose after.
+    @Test func aNewEntryStartsAtItsPlacesEstimate() throws {
+        let fresh=JournalEditorModel(defaults:isolatedDefaults())
+        fresh.startBortle(at:2); fresh.openOnNight(try date("2026-12-10T01:00:00Z"))
+        #expect(fresh.observedBortle == 2 && !fresh.hasChanges)
+        // Another place is a change, and brings its own class; the first place again is an untouched form again.
+        fresh.parkID="cuva"; fresh.startBortle(at:7)
+        #expect(fresh.observedBortle == 7 && fresh.hasChanges)
+        fresh.parkID=Park.defaultID; fresh.startBortle(at:2)
+        #expect(fresh.observedBortle == 2 && !fresh.hasChanges)
+        // A place no longer known changes nothing.
+        fresh.startBortle(at:nil)
+        #expect(fresh.observedBortle == 2 && !fresh.hasChanges)
+        fresh.observedBortle=4
+        #expect(fresh.bortleChosen && fresh.hasChanges)
+        fresh.parkID="cuva"; fresh.startBortle(at:7)
+        #expect(fresh.observedBortle == 4)
+        // A night kept from its place's page follows it too.
+        let prefilled=JournalEditorModel(restoring:false,defaults:isolatedDefaults())
+        prefilled.parkID="deva"; prefilled.startBortle(at:1); prefilled.markClean()
+        #expect(prefilled.observedBortle == 1 && !prefilled.bortleChosen && !prefilled.hasChanges)
+    }
+    /// A night brought back and a night being edited keep the class they were written with, whatever place is chosen.
+    @Test func aKeptOrEditedNightKeepsItsClass() throws {
+        let defaults=isolatedDefaults()
+        let first=JournalEditorModel(restoring:false,defaults:defaults)
+        first.startBortle(at:2); first.observedBortle=1; first.notes="Zodiacal light before dawn"
+        first.keep()
+        let restored=JournalEditorModel(defaults:defaults)
+        restored.startBortle(at:6)
+        #expect(restored.restored && restored.observedBortle == 1 && restored.hasChanges)
+        let context=ModelContext(try #require(JournalStore.open(inMemory:true).container))
+        let entry=JournalEntry(date:.now,parkID:"jotr",observedBortle:5)
+        context.insert(entry)
+        let editing=JournalEditorModel(entry:entry,defaults:isolatedDefaults())
+        editing.startBortle(at:2)
+        #expect(editing.observedBortle == 5 && !editing.hasChanges)
+    }
     /// Each photo keeps one identity while the editor is open: removing one leaves the others' ids,
     /// descriptions and suggestions with them, and a photo added is a change.
     @Test func photosKeepTheirIdentity() {

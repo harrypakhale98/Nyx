@@ -72,17 +72,24 @@ struct FieldActivityLockView: View {
                         .foregroundStyle(colors.accent).frame(maxWidth:130,alignment:.trailing).layoutPriority(1)
                 }
             } else {
-                // Past the last mark: only sunrise is left to say.
-                Text("Sunrise at \(Text(attributes.dawn,style:.time))").font(.system(.headline,design:.serif)).foregroundStyle(colors.ink)
+                // Past the last mark: only sunrise is left to say, or that the Sun stays up.
+                Group {
+                    if let sunrise=attributes.sunrise { Text("Sunrise at \(Text(sunrise,style:.time))") }
+                    else if let ending=attributes.ending { laterMark(ending) }
+                    else { Text(attributes.allNight.line) }
+                }.font(.system(.headline,design:.serif)).foregroundStyle(colors.ink)
             }
             if heading {
                 // Before arrival: the two times that decide when to be there, and the one line that decides whether to go.
                 // Named where both fit whole, else by their symbols (spoken by name), else one to a line: never a cut word.
-                ViewThatFits(in:.horizontal) {
-                    HStack(spacing:12) { headingMarks(symbols:false).fixedSize() }
-                    HStack(spacing:12) { headingMarks(symbols:true).fixedSize() }
-                    VStack(alignment:.leading,spacing:2) { headingMarks(symbols:false) }
-                }.font(.caption).foregroundStyle(colors.muted)
+                // Neither comes under the midnight sun.
+                if attributes.sunset != nil || attributes.darkStart != nil {
+                    ViewThatFits(in:.horizontal) {
+                        HStack(spacing:12) { headingMarks(symbols:false).fixedSize() }
+                        HStack(spacing:12) { headingMarks(symbols:true).fixedSize() }
+                        VStack(alignment:.leading,spacing:2) { headingMarks(symbols:false) }
+                    }.font(.caption).foregroundStyle(colors.muted)
+                }
                 // VoiceOver hears it with the score, first (`FieldActivityAttributes.spokenScore(_:heading:)`).
                 FieldActivityAccess(attributes:attributes,state:state,colors:colors,lines:2)
                     .font(.caption.weight(.medium)).accessibilityHidden(true)
@@ -152,12 +159,14 @@ struct FieldActivityLockView: View {
     private func laterMark(_ item:FieldActivityAttributes.Milestone)->some View {
         HStack(spacing:4) { Text(item.title); Text(item.date,style:.time).monospacedDigit() }.fixedSize()
     }
-    /// Sunset and true darkness with their clock times. `symbols`: each named by its milestone's symbol.
+    /// Sunset and true darkness with their clock times, each where the night has it. `symbols`: each named by its milestone's symbol.
     /// Each is heard once: where the countdown runs to it (sunset, on a night with no true darkness),
     /// its label already says the time.
     @ViewBuilder private func headingMarks(symbols:Bool)->some View {
-        timeMark(String(localized:"Sunset"),symbol:"sunset",attributes.dusk,symbols:symbols)
-            .accessibilityHidden(attributes.shown(state,isStale:isStale)?.date == attributes.dusk)
+        if let sunset=attributes.sunset {
+            timeMark(String(localized:"Sunset"),symbol:"sunset",sunset,symbols:symbols)
+                .accessibilityHidden(attributes.shown(state,isStale:isStale)?.date == sunset)
+        }
         if let dark=attributes.darkStart {
             timeMark(String(localized:"True darkness"),symbol:"moon.stars",dark,symbols:symbols)
                 .accessibilityHidden(attributes.shown(state,isStale:isStale)?.date == dark)
@@ -172,7 +181,8 @@ struct FieldActivityLockView: View {
 }
 
 /// The stale face's body: the night's remaining times as clock times, two to a row, and sunrise
-/// last. Times stay true however long the phone sleeps; none is called next.
+/// last (`FieldActivityAttributes.ending`). Times stay true however long the phone sleeps; none is called next.
+/// Under the midnight sun, with no time left to give, it says the Sun stays up.
 struct FieldActivitySchedule: View {
     let attributes: FieldActivityAttributes
     let state: FieldActivityAttributes.ContentState
@@ -180,15 +190,20 @@ struct FieldActivitySchedule: View {
     /// At most three marks and sunrise, so the face keeps the Lock Screen's height.
     static let shown=3
     var body: some View {
-        let items=Array(attributes.schedule(state).prefix(Self.shown)).map { ($0.title,$0.date) }+[(String(localized:"Sunrise"),attributes.dawn)]
+        let items=attributes.times(state,limit:Self.shown)
         let rows=stride(from:0,to:items.count,by:2).map { Array(items[$0..<min($0+2,items.count)]) }
-        Grid(alignment:.leading,horizontalSpacing:14,verticalSpacing:4) {
-            ForEach(Array(rows.enumerated()),id:\.offset) { _,row in
-                GridRow {
-                    ForEach(Array(row.enumerated()),id:\.offset) { _,item in
-                        HStack(spacing:5) {
-                            Text(item.0).foregroundStyle(colors.muted).lineLimit(1).minimumScaleFactor(0.8)
-                            Text(item.1,style:.time).monospacedDigit().foregroundStyle(colors.ink).fixedSize()
+        Group {
+            if items.isEmpty { Text(attributes.allNight.line).foregroundStyle(colors.ink) }
+            else {
+                Grid(alignment:.leading,horizontalSpacing:14,verticalSpacing:4) {
+                    ForEach(Array(rows.enumerated()),id:\.offset) { _,row in
+                        GridRow {
+                            ForEach(Array(row.enumerated()),id:\.offset) { _,item in
+                                HStack(spacing:5) {
+                                    Text(item.title).foregroundStyle(colors.muted).lineLimit(1).minimumScaleFactor(0.8)
+                                    Text(item.date,style:.time).monospacedDigit().foregroundStyle(colors.ink).fixedSize()
+                                }
+                            }
                         }
                     }
                 }
@@ -250,7 +265,7 @@ struct FieldActivityUpdated: View {
 
 /// Apple Watch's Smart Stack and CarPlay (the small activity family): the milestone's symbol, one
 /// large countdown, the park's short name. Nothing else, and red in night vision. Stale, it names
-/// sunrise and its time, which stay true.
+/// sunrise and its time, which stay true; under the midnight sun, that the Sun is up, with no time.
 struct FieldActivitySmallView: View {
     let attributes: FieldActivityAttributes
     let state: FieldActivityAttributes.ContentState
@@ -268,8 +283,7 @@ struct FieldActivitySmallView: View {
             if mark.namedByCountdown { title.accessibilityHidden(true) } else { title }
             Group {
                 if let milestone=mark.milestone { FieldActivityTimer(mark:milestone,zone:attributes.timeZone) }
-                else if state.finished { Text("Dawn") }
-                else { FieldActivityClock(date:attributes.dawn) }
+                else if let ending=mark.ending { if state.finished { Text("Dawn") } else { FieldActivityClock(date:ending.date) } }
             }
             .font(.system(.title2,design:.serif).weight(.medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             // Amber for a live countdown only; "Dawn" and sunrise's clock time are starlight, as their mark is.
@@ -277,13 +291,13 @@ struct FieldActivitySmallView: View {
             // The park's zone where a clock time stands for the countdown (sunrise, once stale).
             HStack(spacing:4) {
                 Text(attributes.parkName).lineLimit(1)
-                if mark.milestone == nil && !state.finished { FieldZoneMark(attributes:attributes,parkZone:parkZone,at:attributes.dawn) }
+                if let ending=mark.ending, mark.milestone == nil, !state.finished { FieldZoneMark(attributes:attributes,parkZone:parkZone,at:ending.date) }
             }.font(.caption2).foregroundStyle(colors.muted)
         }
         .frame(maxWidth:.infinity,alignment:.leading)
         .padding(.horizontal,10).padding(.vertical,8)
         .accessibilityElement(children:.combine)
-        .accessibilityValue(mark.milestone == nil && !state.finished ? attributes.spokenNote(parkZone) : Text(verbatim:""))
+        .accessibilityValue(mark.milestone == nil && mark.ending != nil && !state.finished ? attributes.spokenNote(parkZone) : Text(verbatim:""))
         .environment(\.timeZone,attributes.timeZone)
     }
 }
@@ -313,19 +327,23 @@ struct FieldNightLine: View {
 }
 
 /// What the Dynamic Island and the small family name: the milestone counted down to, sunrise when
-/// only that is left or when the activity has gone stale, dawn once over.
+/// only that is left or when the activity has gone stale, dawn once over. A night without a sunrise
+/// names what it has (`FieldActivityAttributes.ending`, `allNight`).
 struct FieldActivityMark {
     let milestone: FieldActivityAttributes.Milestone?
+    /// The night's last moment, whose clock time stands where the countdown does; nil under the midnight sun, where nothing stands there.
+    let ending: FieldActivityAttributes.Milestone?
     let finished: Bool
+    private let allNight: (title: String, line: String, symbol: String)
     init(attributes:FieldActivityAttributes,state:FieldActivityAttributes.ContentState,isStale:Bool) {
-        milestone=attributes.shown(state,isStale:isStale); finished=state.finished
+        milestone=attributes.shown(state,isStale:isStale); finished=state.finished; ending=attributes.ending; allNight=attributes.allNight
     }
-    var title: String { finished ? String(localized:"Dawn") : milestone?.title ?? String(localized:"Sunrise") }
-    var symbol: String { milestone?.symbol ?? "sunrise" }
+    var title: String { finished && ending != nil ? String(localized:"Dawn") : (milestone ?? ending)?.title ?? allNight.title }
+    var symbol: String { (milestone ?? ending)?.symbol ?? allNight.symbol }
     /// True when the countdown beside the title already says it to VoiceOver: a milestone's timer is
     /// labelled with its name ("Moonrise, at 9:12 PM"), and "Dawn" is the time's own word. Sunrise's
     /// clock time ("at 6:40") does not name it, so the title is heard then.
-    var namedByCountdown: Bool { milestone != nil || finished }
+    var namedByCountdown: Bool { milestone != nil || (finished && ending != nil) }
 }
 /// The Dynamic Island's compact and minimal faces, spoken as the moment they stand for. Beside a
 /// countdown (the compact island) it is silent when the countdown names the moment, so VoiceOver
@@ -347,7 +365,7 @@ struct FieldActivitySymbol: View {
     }
 }
 /// The countdown to the shown milestone; sunrise's clock time, marked as one, when only that is
-/// left or once stale. In the compact island on iOS 27 it follows the system's width: hours when
+/// left or once stale; nothing where no sunrise comes (the title says the Sun is up). In the compact island on iOS 27 it follows the system's width: hours when
 /// there is room ("1:31:12"), minutes alone ("91:12") when the island is narrowed. iOS 26 caps the
 /// compact island's width, which "1:31:12" fits at the caption size. The expanded island says
 /// "in 1:31:12" where that fits whole, else the timer alone: never "dans 2:06…".
@@ -386,8 +404,7 @@ struct FieldActivityCountdown: View {
                 }
             }
         }
-        else if !state.finished { FieldActivityClock(date:attributes.dawn) }
-        else { Text("Dawn") }
+        else if let ending=attributes.ending { if state.finished { Text("Dawn") } else { FieldActivityClock(date:ending.date) } }
     }
 }
 /// The expanded Dynamic Island's countdown. Where it gives sunrise's clock time instead (stale, or
@@ -400,13 +417,13 @@ struct FieldActivityExpandedCountdown: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.fieldParkZone) private var parkZone
     var body: some View {
-        let clock=attributes.shown(state,isStale:isStale) == nil && !state.finished
+        let ending=attributes.ending, clock=attributes.shown(state,isStale:isStale) == nil && ending != nil && !state.finished
         VStack(alignment:.trailing,spacing:2) {
             // A countdown keeps the milestone's name its room; sunrise's time, beside the shorter
             // "Sunrise", takes a little more, so a 12-hour time keeps its "AM" at the largest sizes.
             FieldActivityCountdown(attributes:attributes,state:state,isStale:isStale,font:.system(.title3,design:.serif),maxWidth:clock ? 124 : 110,compact:false)
             if clock {
-                FieldZoneMark(attributes:attributes,parkZone:parkZone,at:attributes.dawn,dot:false)
+                FieldZoneMark(attributes:attributes,parkZone:parkZone,at:ending?.date,dot:false)
                     .font(.caption2).foregroundStyle(FieldActivityColors(nightVision:state.nightVision,contrast:contrast).muted)
             }
         }
@@ -706,7 +723,7 @@ extension FieldActivityAttributes {
         let wrapped=((offset+half)%day+day)%day-half
         let zone=String(format:"GMT%@%02d%02d",wrapped<0 ? "-" : "+",abs(wrapped)/3600,abs(wrapped)%3600/60)
         return FieldActivityAttributes(parkID:parkID,parkName:parkName,score:score,band:band,dusk:dusk+seconds,dawn:dawn+seconds,darkStart:darkStart.map { $0+seconds },darkEnd:darkEnd.map { $0+seconds },
-            milestones:milestones.map { Milestone(title:$0.title,date:$0.date+seconds,symbol:$0.symbol) },timeZoneID:zone,nightID:nightID,closure:closure,danger:danger)
+            milestones:milestones.map { Milestone(title:$0.title,date:$0.date+seconds,symbol:$0.symbol) },timeZoneID:zone,nightID:nightID,closure:closure,danger:danger,sun:sun)
     }
     /// A state carrying a later score, band, closure and danger alert, for previews and the review screen.
     static func rescored(_ state:ContentState,score:Int,band:String,closure:String?,danger:String?=nil,at:Date)->ContentState {

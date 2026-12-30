@@ -7,7 +7,7 @@ import SwiftUI
 /// Answers with a short dialog and an interactive snippet (iOS 26).
 struct FindBestNightIntent: AppIntent {
     static let title: LocalizedStringResource="Find the best night"
-    static let description=IntentDescription("Finds the best night ahead at a park or dark-sky place, or across your saved places, using Nyx's on-device darkness score. A closure in the last park update counts against a park. Clouds count only where a cached forecast reaches.")
+    static let description=IntentDescription("Finds the best night ahead at a park or dark-sky place, or across your saved places, using Nyx's on-device darkness score. A closure in the last park update counts against a park. Past the forecast, a place's usual clouds count where they are known.")
     @Parameter(title:"Place",description:"Leave empty to compare your saved places.") var park: ParkEntity?
     // 30 by default, the app's best-night reach (`NightPlanner.horizon`; App Intents wants a literal), so
     // "Find the best night at Joshua Tree" names the night the park's page and Tonight name.

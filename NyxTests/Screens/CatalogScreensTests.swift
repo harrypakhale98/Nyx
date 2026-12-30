@@ -47,6 +47,12 @@ struct CatalogScreensTests {
         #expect(WorldBrowse.homeCountry(startChosen: true, place: "NZ", park: "US", region: "FR") == "NZ")
         #expect(WorldBrowse.homeCountry(startChosen: true, place: nil, park: "US", region: "FR") == "US")
         #expect(WorldBrowse.homeCountry(startChosen: false, place: nil, park: nil, region: nil) == "US")
+        // The US territories are home to the national parks too, set on the device or chosen as a start.
+        for code in ["PR", "VI", "GU", "AS", "MP", "UM", "pr"] {
+            #expect(WorldBrowse.homeCountry(startChosen: false, place: nil, park: nil, region: code) == "US", "\(code)")
+            #expect(WorldBrowse.homeCountry(startChosen: true, place: code, park: "US", region: "FR") == "US", "\(code)")
+        }
+        #expect(SkyMap.defaultRegion(origin: GeoPoint(latitude: 18.47, longitude: -66.1), countryCode: "PR") == SkyMap.defaultRegion(origin: GeoPoint(latitude: 18.47, longitude: -66.1), countryCode: "US"))
     }
     @Test func aUSStartingPointListsTheCuratedParksAboveTheWorldNotInIt() throws {
         let parks = try ParkData.load()

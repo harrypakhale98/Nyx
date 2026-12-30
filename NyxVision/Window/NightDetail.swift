@@ -228,15 +228,16 @@ struct NightDetail: View {
                         if item.kind != .planet, let value = item.value { Text(value).font(.headline).monospacedDigit().foregroundStyle(palette.ink) }
                     }
                     Text(item.detail).font(.body).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
+                    if let gloss = plan.whatsUp.gloss(item) { Text(gloss).font(.footnote).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true) }
                     if let footnote = item.footnote { Text(footnote).font(.footnote).foregroundStyle(palette.muted) }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(item.spoken))
+                .accessibilityLabel(Text(plan.whatsUp.spoken(item)))
             }
             ForEach(layout.mentions) { item in
-                Text(verbatim: [item.title, item.value ?? item.note].compactMap { $0 }.joined(separator: " · "))
+                Text(verbatim: WhatsUp.mentionLine(item, gloss: plan.whatsUp.gloss(item)))
                     .font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel(Text(item.spoken))
+                    .accessibilityLabel(Text(plan.whatsUp.spoken(item)))
             }
         }
     }
@@ -291,12 +292,13 @@ private struct SkyNow: View {
     }
     private func skyNow(_ plan: NightPlan, _ moment: SkyMoment) -> some View {
         let park = plan.park
-        // The core by the immersive sky's own rule (`SkyDome.coreVisible`), as it labels the core and VoiceOver hears it there.
+        // The core by the immersive sky's own rule (`SkyDome.coreLook`), as it labels the core and VoiceOver hears it there.
         let bodies = ([moment.moon] + moment.visiblePlanets + (moment.coreShown ? [moment.core] : []) + [moment.shownRadiant].compactMap { $0 }).filter(\.up)
         return VStack(alignment: .leading, spacing: 18) {
             VisionEyebrow(text: "The sky at \(park.time(moment.date))")
             Text(moment.twilight).font(.system(.title3, design: .serif))
-            if bodies.isEmpty {
+            // In a bright sky there are no stars or planets to speak for: the line above says why.
+            if bodies.isEmpty && moment.sunAltitude <= -6 {
                 Text("No Moon or planets above the horizon. The stars have the sky to themselves.").foregroundStyle(palette.muted)
             }
             ForEach(bodies) { body in
@@ -341,16 +343,18 @@ private struct WordsRow<Content: View>: View {
 
 /// How a visitor reaches the park's night sky, where a car cannot simply drive to it (`Park.accessNote`):
 /// the iPhone's `AccessNoteLabel`, its glyph pinned to the first line. Nothing for the parks you can drive into.
-private struct GettingThere: View {
+/// Under the score, and on the next meteor shower's row in the park list.
+struct GettingThere: View {
     @Environment(\.visionPalette) private var palette
     let park: Park
+    var font: Font = .footnote
     var body: some View {
         if let note = park.accessNote {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Image(systemName: park.drivable ? "car.fill" : "ferry").accessibilityHidden(true)
                 Text(note).fixedSize(horizontal: false, vertical: true)
             }
-            .font(.footnote).foregroundStyle(palette.muted)
+            .font(font).foregroundStyle(palette.muted)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Getting there: \(note)"))
         }
@@ -407,6 +411,12 @@ struct ParkDataUnavailable: View {
     // No true darkness: the moon line comes from its height, and the note says why there is no share.
     let model = VisionModel(now: (try? Date("2026-06-21T21:00:00Z", strategy: .iso8601)) ?? .now)
     model.selectedID = "dena"
+    return NavigationStack { NightDetail() }.environment(model)
+}
+
+#Preview("Night detail, a partial lunar eclipse, its word explained") {
+    let model = VisionModel(now: (try? Date("2026-08-27T21:00:00Z", strategy: .iso8601)) ?? .now)
+    model.selectedID = "jotr"
     return NavigationStack { NightDetail() }.environment(model)
 }
 

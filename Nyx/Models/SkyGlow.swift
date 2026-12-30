@@ -144,7 +144,7 @@ nonisolated struct SkyGlow: Sendable {
     }
 }
 
-/// Step-free access at a viewing spot, from nps.gov accessibility pages (retrieved 2026-10-05).
+/// Step-free access at a viewing spot, from pages on nps.gov (retrieved 2026-10-05).
 /// A claim is recorded only where an official page makes it.
 nonisolated struct SpotAccess: Codable, Hashable, Sendable {
     enum Level: String, Codable, Sendable { case yes, partial, no, unknown }
@@ -156,6 +156,12 @@ nonisolated struct SpotAccess: Codable, Hashable, Sendable {
     var evidence: String?=nil
     var note: String?=nil
 
+    /// The note in the reader's language, shown under the quoted sentence. The catalog key is the exact English
+    /// (`step.<English>`, as `Park.Access.shown` has its own), so an edited note shows its new English, never a
+    /// translation of the old one. The quote itself (`evidence`) stays in the page's English. `bundle` is for tests.
+    func shownNote(in bundle: Bundle = .main) -> String? {
+        note.map { bundle.localizedString(forKey:"step.\($0)",value:$0,table:nil) }
+    }
     /// Nothing for unknown: silence is more honest than "unknown access" on every row.
     var summary: String? {
         let list=features.compactMap(Self.word).formatted(.list(type:.and))

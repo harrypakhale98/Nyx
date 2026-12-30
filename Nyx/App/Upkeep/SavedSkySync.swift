@@ -252,7 +252,7 @@ import WidgetKit
     func followed(_ model:PlanModel)->[Park] { followedIDs(model).compactMap { model.park($0) } }
     func followedData(_ model:PlanModel)->FollowedData {
         FollowedData(ids:followedIDs(model),forecasts:model.forecasts,details:model.details,closures:Self.closures(model),aurora:model.aurora?.updated,
-                     dangers:Self.dangers(model),checked:Self.checkedIDs(model))
+                     dangers:Self.dangers(model),checked:Self.checkedIDs(model),tonight:model.tonightPick,tonightNight:model.tonightPick == nil ? nil : model.tonightPickNight)
     }
     /// The parks the Tonight's sky widgets and the Tonight control are set to (`followed`: their
     /// clouds are fetched and carried), and those the Moon widgets are set to (`moons`: their Moon
@@ -595,9 +595,10 @@ import WidgetKit
 /// What the widget, the watch and reminders show of each followed place, reduced to when each part
 /// was issued: the clouds, the models, the cloud layers, the smoke, the closure, the danger alert and
 /// whether its access was checked, and when the aurora forecast the watch's What's up reads was
-/// received. Two moments with the same value would hand over the same thing; any new forecast or
-/// detail, a closure or danger posted or lifted, a park's first check, or a change in which places
-/// are followed makes it differ.
+/// received, and which of them is tonight's answer, for which night (the watch leads with it, so a new
+/// answer at a place already followed is handed over too). Two moments with the same value would hand
+/// over the same thing; any new forecast or detail, a closure or danger posted or lifted, a park's
+/// first check, a new answer for tonight, or a change in which places are followed makes it differ.
 nonisolated struct FollowedData:Equatable,Sendable {
     nonisolated struct Stamp:Equatable,Sendable {
         var clouds:Date?
@@ -611,9 +612,12 @@ nonisolated struct FollowedData:Equatable,Sendable {
     let ids:[String]
     let stamps:[Stamp]
     var aurora:Date?=nil
+    /// Tonight's answer (`PlanModel.tonightPick`) and the night it was picked for.
+    var tonight:String?=nil
+    var tonightNight:String?=nil
     init(ids:[String],forecasts:[String:Forecast],details:[String:ForecastDetail],closures:[String:String],aurora:Date?=nil,
-         dangers:[String:String]=[:],checked:Set<String>=[]) {
-        self.ids=ids; self.aurora=aurora
+         dangers:[String:String]=[:],checked:Set<String>=[],tonight:String?=nil,tonightNight:String?=nil) {
+        self.ids=ids; self.aurora=aurora; self.tonight=tonight; self.tonightNight=tonightNight
         stamps=ids.map { id in
             let detail=details[id]
             return Stamp(clouds:forecasts[id]?.updated,models:detail?.models?.updated,layers:detail?.layers?.updated,air:detail?.air?.updated,closure:closures[id],
@@ -634,7 +638,8 @@ nonisolated struct ParkUpdateMarks:Equatable,Sendable {
 
 /// What a scene watches to keep the widgets, the watch and reminders in line (`SavedSkySync`): the
 /// saved parks, the saved spots (the model first), the starting park the widgets and the watch fall
-/// back to, and the reminder switches. One list, for the full app's window and Assistive Access alike.
+/// back to, the starting point the watch's At dusk follows, and the reminder switches. One list, for the
+/// full app's window and Assistive Access alike.
 private struct SavedUpkeep: ViewModifier {
     @Environment(PlanModel.self) private var model
     @AppStorage("notificationsEnabled") private var reminders=false
@@ -644,6 +649,9 @@ private struct SavedUpkeep: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of:model.homeID) { _,_ in update() }
+            // Another starting town with the same nearest park: nothing followed changes, but Apple Watch's At dusk
+            // turns by the starting point itself (`WatchContext.dusk`), so it is handed the new one at once.
+            .onChange(of:NightVisionDusk.startingPoint(model)) { _,_ in if DebugScenario.screen == nil { model.savedSync.pushWatch(model) } }
             .onChange(of:reminders) { _,enabled in if enabled { update() } else { Task { await NotificationScheduler().remove() } } }
             .onChange(of:saved.map(\.parkID)) { _,_ in update() }
             .onChange(of:SavedSpotsFeed.signature(spots)) { _,_ in model.setSpots(spots); update() }

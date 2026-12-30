@@ -143,9 +143,9 @@ struct YourSkyPanel: View {
             } else {
                 Text("Brighter stars mark darker skies. Each season's nights join into a figure. Tap a star to open its night.").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
                 Divider().overlay(palette.rule)
-                // The US national parks as a collection: shown once one is logged, or from a US starting point.
+                // The US national parks as a collection: shown once one is logged, or from a starting point in the US or its territories.
                 let seen=SkiesSeen(nights:nights,parks:model.parks)
-                if !seen.parks.isEmpty || (model.mapOriginCountry ?? "US") == "US" { SkiesSeenSection(seen:seen) }
+                if !seen.parks.isEmpty || HomeRegion.isUS(model.mapOriginCountry ?? "US") { SkiesSeenSection(seen:seen) }
             }
         } }
         .onAppear { fieldOpen=FieldPresenter.isOpen(in:commands?.windowScene); onScreen=true; catchArrival(ids) }

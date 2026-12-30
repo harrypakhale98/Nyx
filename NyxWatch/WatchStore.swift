@@ -209,16 +209,24 @@ import WidgetKit
     }
     func week(_ park: Park, at now: Date) -> [Night] { (0..<7).map { night(park, offset: $0, at: now) } }
     /// The next meteor shower among the places Tonight weighs (`WristShowerAnswer.plan`, as Siri answers on the wrist),
-    /// worked out once and kept while the context, the kept place, each place's night and the hour stay the same: the
-    /// week page reads it each time it is drawn. Its nights come from this store, so their skies are worked out once.
+    /// worked out once and kept while the context, the kept place, each place's night and the hour stay the same, and until a
+    /// place's true darkness is over (`ShowerPlanner.isOver`), when the iPhone's answer moves on too: the week page reads it
+    /// each time it is drawn. Its nights come from this store, so their skies are worked out once.
     func showerPlan(at now: Date) -> (plan: ShowerPlan, rule: WatchSky.Rule?)? {
         let places = WatchSky.choice(in: parks, context: context, pinned: pinned, now: now).parks
-        let hour = Int(now.timeIntervalSince1970/3600)
-        let key = places.map { "\($0.id)@\(Int($0.currentNight(at: now).timeIntervalSince1970))" }.joined(separator: ",") + "#\(hour)"
+        let key = Self.showerKey(places, at: now, skies: &skies)
         if let kept = showerKept, kept.key == key { return kept.found }
         let found = WristShowerAnswer.plan(in: parks, context: context, pinned: pinned, now: now) { night($0, evening: $1, at: now) }
         showerKept = (key, found)
         return found
+    }
+    /// What `showerPlan` keeps its answer by: each place's night, whether that night is over for a shower, and the hour.
+    nonisolated static func showerKey(_ places: [Park], at now: Date, skies: inout [String: SkyConditions]) -> String {
+        let nights = places.map { place in
+            let tonight = place.currentNight(at: now), over = ShowerPlanner.isOver(WatchTimeline.sky(place, evening: tonight, cache: &skies), at: now)
+            return "\(place.id)@\(Int(tonight.timeIntervalSince1970))" + (over ? "+" : "")
+        }
+        return nights.joined(separator: ",") + "#\(Int(now.timeIntervalSince1970/3600))"
     }
     /// Hand the complications what Tonight shows, then ask them and the Smart Stack to look again:
     /// always when `force` (the palette, the pin or the context's contents changed), else only when

@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import Nyx
 
@@ -18,12 +19,22 @@ import Testing
     @Test func parksEyebrowSaysTheCatalogueCount() throws {
         let count=try parks().count
         #expect(count>12)
-        #expect(ParksView.countLine(shown:count,of:count,narrowed:false)=="\(count) places to look up")
-        #expect(ParksView.countLine(shown:12,of:count,narrowed:true)=="12 of \(count) parks")
-        #expect(ParksView.countLine(shown:1,of:count,narrowed:true)=="1 of \(count) parks")
+        func line(_ parks:Int,_ places:Int=0,of allParks:Int,spots:Int=0,world:Bool=false,narrowed:Bool)->String {
+            ParksView.countLine(parks:parks,places:places,allParks:allParks,allPlaces:900,allSpots:spots,world:world,narrowed:narrowed)
+        }
+        #expect(line(count,of:count,narrowed:false)=="\(count) places to look up")
+        #expect(line(12,of:count,narrowed:true)=="12 of \(count) parks")
+        #expect(line(1,of:count,narrowed:true)=="1 of \(count) parks")
         // A larger catalogue is said as it is, never as a fixed number.
-        #expect(ParksView.countLine(shown:70,of:70,narrowed:false)=="70 places to look up")
-        #expect(ParksView.countLine(shown:5,of:70,narrowed:true)=="5 of 70 parks")
+        #expect(line(70,of:70,narrowed:false)=="70 places to look up")
+        #expect(line(5,of:70,narrowed:true)=="5 of 70 parks")
+        // Under "Saved places only" from a US start, a place abroad and a spot count: never "0 of 63 parks" over a row.
+        #expect(line(0,1,of:count,narrowed:true)=="1 of 900 places")
+        #expect(line(2,2,of:count,spots:3,narrowed:true)=="4 of 903 places")
+        // The world's list says places, whatever it is narrowed to; a spot is nothing to look up.
+        #expect(line(0,159,of:count,world:true,narrowed:true)=="159 of 900 places")
+        #expect(line(2,of:count,world:true,narrowed:true)=="2 of 900 places")
+        #expect(line(0,of:count,spots:3,world:true,narrowed:false)=="900 places to look up")
     }
 
     /// The lower 48's map draws the national parks there and says so, with no count it cannot keep;
@@ -62,5 +73,10 @@ import Testing
         #expect(ParksView.empty(savedOnly:true,nothingSaved:true) == .noneSaved)
         #expect(ParksView.empty(savedOnly:true,nothingSaved:false) == .search)
         #expect(ParksView.empty(savedOnly:false,nothingSaved:true) == .search)
+    }
+    /// The list holds places of every country: only a list of national parks alone is called parks.
+    @Test func parksAreNamedOnlyWhereTheListIsParks() {
+        #expect(ParksView.heading(savedAbroad:false) == "US national parks" && ParksView.heading(savedAbroad:true) == "Saved for later")
+        #expect(ParksView.emptyTitle(stepFreeOnly:true) == "No parks in this sky" && ParksView.emptyTitle(stepFreeOnly:false) == "No places in this sky")
     }
 }

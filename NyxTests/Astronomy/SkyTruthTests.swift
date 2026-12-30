@@ -105,6 +105,25 @@ struct SkyTruthTests {
         let june = engine.conditions(for: dena, on: try #require(dena.calendar.date(from: DateComponents(year: 2026, month: 6, day: 21, hour: 12))))
         #expect(june.moonInDarkness == .noDarkness && june.moonSentence(park: dena) == nil && june.moonShort(park: dena) == "No true darkness")
     }
+    /// The share card's one reason follows the same rule: a Moon too thin to matter is said to be, never "Moon-free for 60%",
+    /// which reads as if the rest were lost. The Milky Way's core still comes before it.
+    @MainActor @Test func theShareCardFollowsTheMoonRule() throws {
+        let jotr = try park("jotr"), real = try moonlitNight(jotr)
+        let set = try #require(real.darkStart).addingTimeInterval(7200)
+        func why(_ moon: MoonPhase, _ below: Double, core: WhatsUp.Item? = nil) -> String? {
+            ShareCard.why(night: NightPlanner.night(park: jotr, sky: Self.sky(real, moon: moon, rise: .some(nil), set: set, below: below), forecast: nil, detail: nil, now: real.evening), core: core)
+        }
+        let thin = Self.phase(lit: 0.03), full = MoonPhase(fraction: 0.5)
+        for below in [0.0, 0.1, 0.6] { #expect(why(thin, below) == String(localized: "Almost no moonlight"), "\(below)") }
+        #expect(why(thin, 1) == String(localized: "Moon-free through all of true darkness") && why(full, 1) == why(thin, 1))
+        #expect(why(full, 0.6) == String(localized: "Moon-free for \(60)% of true darkness"))
+        #expect(why(full, 0.1) == nil && why(full, 0) == nil)
+        let core = WhatsUp.Item(id: "core", kind: .core, title: "", note: nil, value: "9 PM – 1 AM", detail: "", spoken: "", timed: true)
+        #expect(why(thin, 0.6, core: core) == String(localized: "Milky Way core \("9 PM – 1 AM")"))
+        let dena = try park("dena")
+        let june = engine.conditions(for: dena, on: try #require(dena.calendar.date(from: DateComponents(year: 2026, month: 6, day: 21, hour: 12))))
+        #expect(ShareCard.why(night: NightPlanner.night(park: dena, sky: june, forecast: nil, detail: nil, now: june.evening), core: nil) == nil)
+    }
     /// The reminder and the trip planner use the glance words.
     @Test func remindersAndTripsUseTheGlanceWords() throws {
         let jotr = try park("jotr"), real = try moonlitNight(jotr)

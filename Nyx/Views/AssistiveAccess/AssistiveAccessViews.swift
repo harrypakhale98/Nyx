@@ -87,6 +87,8 @@ struct AssistiveHome: View {
 struct AssistiveTonight: View {
     @Environment(PlanModel.self) private var model
     @State private var darker:DarkerSky.Offer?
+    /// The answer and the moment "tonight" is judged from: either changing hands the pick on.
+    private struct Pick: Equatable { let id: String?; let night: Date }
     /// The places in reach exactly as Tonight weighs them (`PlanModel.wholeReach`): within the
     /// radius of the device under Near me, else of the starting point (the first run's choice, or the
     /// example until one is chosen), so this screen and the full app name the same place. Nil while
@@ -98,13 +100,13 @@ struct AssistiveTonight: View {
     var body: some View {
         // `-nyx-state loading` (DEBUG captures) holds the spinner, as on Tonight.
         let inReach=DebugScenario.state=="loading" ? nil : Self.inReach(model)
-        let reach=inReach ?? []
+        let best=inReach.flatMap { model.ranked($0).first }
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 if inReach == nil {
                     // Every place in reach is weighed before one is named, or "nothing is close enough" said.
                     ProgressView { Text("Finding tonight's darkest place").font(.title3).multilineTextAlignment(.center) }.controlSize(.large).frame(maxWidth: .infinity)
-                } else if let park=model.ranked(reach).first {
+                } else if let park=best {
                     AssistiveParkCard(park: park, reminder: true)
                 } else {
                     Text("No park or dark-sky place is close enough tonight. Ask someone to choose a starting point in Nyx.").font(.title2).fixedSize(horizontal: false, vertical: true)
@@ -122,6 +124,12 @@ struct AssistiveTonight: View {
         .navigationTitle("Tonight")
         .assistiveAccessNavigationIcon(systemImage: "moon.stars")
         .task(id: TonightReach.key(model.placesInReach().places, night: model.today)) { await model.prepareReach(model.placesInReach().places) }
+        // The place shown is the one the widgets and Apple Watch follow, as on Tonight, whose rule this is
+        // (`PlanModel.tonightPickID`): once a starting point is chosen, never while the loader shows, and
+        // stamped again when the night turns over.
+        .onChange(of: inReach == nil ? nil : Pick(id: model.startChosen ? best?.id : nil, night: model.today), initial: true) { _, pick in
+            if let pick, DebugScenario.screen == nil { model.tonightPickID=pick.id }
+        }
         .task(id: inReach.flatMap { Self.darkerKey(model, $0) }) {
             guard let from=model.reachOrigin, let reach=Self.inReach(model), Self.darkerKey(model, reach) != nil else { darker=nil; return }
             let radius=model.radiusMeters, darkest=DarkerSky.darkestInReach(reach)

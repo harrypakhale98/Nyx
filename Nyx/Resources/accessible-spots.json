@@ -15,7 +15,7 @@
       ],
       "sourceURL": "https://www.nps.gov/places/acad_seawall-picnic-area.htm",
       "evidence": "The restrooms are up a gravel path off the left parking lot, right next to the accessible parking space.",
-      "note": "Same page: most picnic sites are on a rocky shoreline with uneven footing and ground."
+      "note": "The page also says that most picnic sites are on a rocky shoreline with uneven footing and ground."
     },
     {
       "park": "arch",
@@ -27,7 +27,7 @@
       ],
       "sourceURL": "https://www.nps.gov/arch/planyourvisit/physical-mobility.htm",
       "evidence": "All toilets in the park are accessible to wheelchairs. The picnic areas near Balanced Rock, Panorama Point, and Devils Garden have paved sections.",
-      "note": "Evidence concerns the picnic area; no statement about the viewpoint itself."
+      "note": "The sentence is about the picnic area. The page says nothing about the viewpoint itself."
     },
     {
       "park": "badl",
@@ -62,7 +62,7 @@
       ],
       "sourceURL": "https://www.nps.gov/places/sotol-vista.htm",
       "evidence": "two handicapped parking spots can accomodate most vehicles",
-      "note": "Place page also lists the amenity \"Wheelchair Accessible\"; park accessibility page lists accessible vault toilets at Sotol Vista."
+      "note": "The page also lists the amenity \"Wheelchair Accessible\", and the park's accessibility page lists accessible vault toilets at Sotol Vista."
     },
     {
       "park": "bibe",
@@ -83,7 +83,7 @@
       ],
       "sourceURL": "https://www.nps.gov/blca/planyourvisit/accessibility.htm",
       "evidence": "Chasm View Overlook (packed gravel trail to the overlook)",
-      "note": "Listed under \"These overlooks are accessible for people using a wheelchair.\" Chasm View restroom also listed as accessible."
+      "note": "The page lists this overlook under \"These overlooks are accessible for people using a wheelchair.\" It also lists the restroom at Chasm View as accessible."
     },
     {
       "park": "blca",
@@ -103,7 +103,7 @@
       ],
       "sourceURL": "https://www.nps.gov/blca/planyourvisit/accessibility.htm",
       "evidence": "These restrooms along the South Rim Drive are accessible for people using a wheelchair.",
-      "note": "Sunset View is one of four restrooms listed; the overlook itself is not described."
+      "note": "The sentence is about four restrooms, and the one at Sunset View is among them. The overlook itself is not described."
     },
     {
       "park": "brca",
@@ -116,7 +116,7 @@
       ],
       "sourceURL": "https://www.nps.gov/brca/planyourvisit/accessibility.htm",
       "evidence": "Sunset Point (very good access): Paved, level trail, about 494 ft (150m) from parking lot to the viewing area.",
-      "note": "Park page says restrooms at Sunset Point are accessible with assistance."
+      "note": "The park says the restrooms at Sunset Point are accessible with assistance."
     },
     {
       "park": "cany",
@@ -128,7 +128,7 @@
       ],
       "sourceURL": "https://www.nps.gov/cany/planyourvisit/physical-mobility.htm",
       "evidence": "Grand View Point Overlook",
-      "note": "Listed under \"These overlooks are accessible for people using a wheelchair.\" Page also says a paved sidewalk leads from the parking lot to the geology talk site and all Island in the Sky toilets are accessible."
+      "note": "The page lists this overlook under \"These overlooks are accessible for people using a wheelchair.\" It also says that a paved sidewalk leads from the parking lot to the geology talk site, and that all toilets at Island in the Sky are accessible."
     },
     {
       "park": "care",
@@ -171,7 +171,7 @@
       ],
       "sourceURL": "https://www.nps.gov/crla/planyourvisit/accessibility.htm",
       "evidence": "Accessible parking is available near the Rim Visitor Center.",
-      "note": "Promenade is described as a 3/4-mile paved walk with uneven surfaces and a grade of less than 5%."
+      "note": "The promenade is described as a 3/4-mile paved walk with uneven surfaces and a grade of less than 5%."
     },
     {
       "park": "cuva",
@@ -200,7 +200,7 @@
       ],
       "sourceURL": "https://www.nps.gov/deva/planyourvisit/sightseeing-and-hiking-accessibility.htm",
       "evidence": "Partially paved surface with small sections of sand, gravel, broken pavement, and gradual uneven dips.",
-      "note": "Same page: 2 accessible parking spaces; no restrooms on site."
+      "note": "The page also lists 2 accessible parking spaces. There are no restrooms on site."
     },
     {
       "park": "deva",
@@ -213,7 +213,7 @@
       ],
       "sourceURL": "https://www.nps.gov/deva/planyourvisit/sightseeing-and-hiking-accessibility.htm",
       "evidence": "You do not need to leave your car to see the view.",
-      "note": "Same page: 4 accessible parking spaces with curb cuts, 2 accessible vault toilets; the path to the dunes is rocky and uneven."
+      "note": "The page also lists 4 accessible parking spaces with curb cuts and 2 accessible vault toilets. The path to the dunes is rocky and uneven."
     },
     {
       "park": "drto",
@@ -254,7 +254,7 @@
       ],
       "sourceURL": "https://www.nps.gov/ever/planyourvisit/mobility.htm",
       "evidence": "These have a firm and stable surface which can be paved or a boardwalk.",
-      "note": "Mahogany Hammock Trail is in the page list of wheelchair-accessible trails under 3/4 mile. Evidence is about the trail, not the parking lot."
+      "note": "The page lists Mahogany Hammock Trail among the wheelchair-accessible trails under 3/4 mile. The sentence is about the trail, not the parking lot."
     },
     {
       "park": "jeff",
@@ -283,7 +283,7 @@
       "features": [],
       "sourceURL": "https://www.nps.gov/glac/planyourvisit/physical-mobility.htm",
       "evidence": "It’s a single level and has accessible walkways from the parking lot to the building.",
-      "note": "Evidence covers the visitor center; the observatory pad is not described."
+      "note": "The sentence is about the visitor center. The observatory pad is not described."
     },
     {
       "park": "glac",
@@ -304,7 +304,7 @@
       ],
       "sourceURL": "https://www.nps.gov/places/000/mather-point.htm",
       "evidence": "Amphitheater, Historical/Interpretive Information/Exhibits, Picnic Table, Scenic View/Photo Spot, Wheelchair Accessible",
-      "note": "NPS place page amenity list. Page also says there is no parking right at Mather Point; lots around the visitor center are a short walk away."
+      "note": "This is the list of amenities on the Park Service page for Mather Point. The page also says there is no parking right at Mather Point. The lots around the visitor center are a short walk away."
     },
     {
       "park": "grte",
@@ -317,7 +317,7 @@
       ],
       "sourceURL": "https://www.nps.gov/grte/planyourvisit/physical-mobility.htm",
       "evidence": "Nine accessible parking spaces four of which are van accessible.",
-      "note": "Same section: paved, flat routes from the parking lot to the visitor center. Page is older (mentions 2017 works); confirm with the park."
+      "note": "The page also describes paved, flat routes from the parking lot to the visitor center. It is an older page that mentions work in 2017, so check with the park."
     },
     {
       "park": "grte",
@@ -340,7 +340,7 @@
       ],
       "sourceURL": "https://www.nps.gov/grba/planyourvisit/physical-mobility-impairments.htm",
       "evidence": "The amphitheater is fully accessible down a short dirt path and has built-in benches with space for wheelchairs. Restrooms are nearby and fully accessible.",
-      "note": "Same page: accessible parking at the Astronomy Amphitheater picnic area."
+      "note": "The page also lists accessible parking at the Astronomy Amphitheater picnic area."
     },
     {
       "park": "grba",
@@ -349,7 +349,7 @@
       "features": [],
       "sourceURL": "https://www.nps.gov/grba/planyourvisit/physical-mobility-impairments.htm",
       "evidence": "Higher along the Wheeler Peak Scenic Drive, Mather Overlook and Wheeler Peak Overlook each feature short boardwalks with interpretive signage",
-      "note": "Listed under the page's accessible overlooks; it does not say the whole way is step-free."
+      "note": "The page lists this among its accessible overlooks. It does not say the whole way is step-free."
     },
     {
       "park": "grba",
@@ -398,7 +398,7 @@
       ],
       "sourceURL": "https://www.nps.gov/hale/planyourvisit/accessibility.htm",
       "evidence": "The Headquarters Visitor Center, Haleakalā Visitor Center, and Hosmer Grove picnic area are all accessible sites in the summit area.",
-      "note": "Page is from 2020."
+      "note": "The page dates from 2020."
     },
     {
       "park": "havo",
@@ -419,7 +419,7 @@
       ],
       "sourceURL": "https://www.nps.gov/places/kemil-beach.htm",
       "evidence": "The restroom is wheelchair accessible. The beach is not wheelchair accessible.",
-      "note": "Same page: parking lot is paved."
+      "note": "The page also says the parking lot is paved."
     },
     {
       "park": "jotr",
@@ -430,7 +430,7 @@
       ],
       "sourceURL": "https://www.nps.gov/jotr/planyourvisit/physical-mobility.htm",
       "evidence": "The hard-packed sand may be loose and deeper in some sections depending on the weather.",
-      "note": "Same page: 2 standard accessible spaces at the trailhead; loop trail is 0.4 miles; boulders may overhang the trail."
+      "note": "The page also lists 2 standard accessible spaces at the trailhead. The loop trail is 0.4 miles long, and boulders may overhang it."
     },
     {
       "park": "jotr",
@@ -441,7 +441,7 @@
       ],
       "sourceURL": "https://www.nps.gov/jotr/planyourvisit/physical-mobility.htm",
       "evidence": "2 standard accessible spaces near Hidden Valley Trailhead",
-      "note": "Same page: vault toilets with grab bars; none of the picnic tables or grills are accessible."
+      "note": "The page also lists vault toilets with grab bars. None of the picnic tables or grills are accessible."
     },
     {
       "park": "lavo",
@@ -474,7 +474,7 @@
       ],
       "sourceURL": "https://www.nps.gov/lavo/planyourvisit/accessibility.htm",
       "evidence": "The Kohm Yah-mah-nee and Manzanita Lake amphitheaters (often used for evening programs and night sky viewing) are wheelchair accessible.",
-      "note": "Same page: Loomis Museum has a wheelchair-accessible west entrance and accessible restrooms in Loomis Plaza; lake paths are dirt."
+      "note": "The page also says Loomis Museum has a wheelchair-accessible west entrance, with accessible restrooms in Loomis Plaza. The lake paths are dirt."
     },
     {
       "park": "maca",
@@ -485,7 +485,7 @@
       ],
       "sourceURL": "https://www.nps.gov/maca/planyourvisit/accessibility.htm",
       "evidence": "The visitor center is fully accessible with entrance doors operable by buttons, lowered information and ticket desks, and accessible restroom stalls.",
-      "note": "Evidence covers the visitor center building; the bus loop and fields are not described."
+      "note": "The sentence is about the visitor center building. The bus loop and fields are not described."
     },
     {
       "park": "meve",
@@ -504,7 +504,7 @@
       "features": [],
       "sourceURL": "https://www.nps.gov/meve/planyourvisit/accessibility.htm",
       "evidence": "There are no stairs in any of the Lodge Room buildings, a ramp from the parking lot to the Lodge entrance",
-      "note": "Evidence covers the lodge buildings and entrance."
+      "note": "The sentence is about the lodge buildings and the entrance."
     },
     {
       "park": "mora",
@@ -516,7 +516,7 @@
       ],
       "sourceURL": "https://www.nps.gov/mora/planyourvisit/paradise-accessibility.htm",
       "evidence": "There is a paved plaza in front of the entrance to the visitor center, bordered by a drop-off area.",
-      "note": "Same page: restrooms have wheelchair accessible stalls; there is an elevator to the second level."
+      "note": "The page also says the restrooms have wheelchair-accessible stalls, and there is an elevator to the second level."
     },
     {
       "park": "mora",
@@ -545,7 +545,7 @@
       "features": [],
       "sourceURL": "https://www.nps.gov/neri/planyourvisit/accessibility.htm",
       "evidence": "An easy walk on an accessible ramp leads to the first viewing point.",
-      "note": "Same page: the boardwalk to the lower overlook is not accessible (178 steps). Evidence is for the first viewing point."
+      "note": "The sentence is about the first viewing point. The page also says the boardwalk to the lower overlook is not accessible (178 steps)."
     },
     {
       "park": "neri",
@@ -554,7 +554,7 @@
       "features": [],
       "sourceURL": "https://www.nps.gov/neri/planyourvisit/accessibility.htm",
       "evidence": "The main overlook has a designated viewing platform for wheelchair users",
-      "note": "Same page: the 500 yard path from the parking lot consists of large, uneven stones."
+      "note": "The page also says the 500-yard path from the parking lot is made of large, uneven stones."
     },
     {
       "park": "neri",
@@ -575,7 +575,7 @@
       ],
       "sourceURL": "https://www.nps.gov/noca/planyourvisit/accessibility-at-diablo-lake-overlook.htm",
       "evidence": "Accessible parking, curb ramps and toilets available.",
-      "note": "Page last updated 2017."
+      "note": "The page was last updated in 2017."
     },
     {
       "park": "olym",
@@ -586,7 +586,7 @@
       ],
       "sourceURL": "https://www.nps.gov/olym/planyourvisit/physical-mobility-accessibility.htm",
       "evidence": "path to the overlook: 400 feet, one way",
-      "note": "Same section: surface paved, maximum running slope 6-13% on the path to the overlook."
+      "note": "The page also says the path to the overlook is paved, with a maximum slope along it of 6 to 13%."
     },
     {
       "park": "pinn",
@@ -604,7 +604,7 @@
       "features": [],
       "sourceURL": "https://www.nps.gov/pinn/planyourvisit/accessibility.htm",
       "evidence": "The trailhead is located at the Peaks View Picnic Area near the east entrance.",
-      "note": "Refers to the accessible section of Bench Trail (\"recently hardened and graded\")."
+      "note": "This is about the accessible section of Bench Trail, which the page calls \"recently hardened and graded\"."
     },
     {
       "park": "pinn",
@@ -613,7 +613,7 @@
       "features": [],
       "sourceURL": "https://www.nps.gov/pinn/planyourvisit/accessibility.htm",
       "evidence": "Chaparral Area: Visitors can enjoy views of Pinnacles' most stunning geological formations directly from or near the parking area.",
-      "note": "Listed under \"Accessible Trails\"; no surface detail."
+      "note": "The page lists this under \"Accessible Trails\". It does not describe the surface."
     },
     {
       "park": "redw",
@@ -696,7 +696,7 @@
       ],
       "sourceURL": "https://www.nps.gov/thingstodo/moro-rock.htm",
       "evidence": "Climb over 350 steps to the top of a granite dome along a concrete and stone stairway.",
-      "note": "Same page: accessible parking spaces are located at the Moro Rock parking lot."
+      "note": "The page also says there are accessible parking spaces at the Moro Rock parking lot."
     },
     {
       "park": "shen",
@@ -707,7 +707,7 @@
       ],
       "sourceURL": "https://www.nps.gov/places/000/big-meadows-amphitheater.htm",
       "evidence": "Amphitheater, Benches/Seating, Wheelchair Accessible",
-      "note": "Evidence covers the Big Meadows amphitheater, not the whole meadow area."
+      "note": "The sentence is about the Big Meadows amphitheater, not the whole meadow area."
     },
     {
       "park": "shen",
@@ -738,7 +738,7 @@
       ],
       "sourceURL": "https://www.nps.gov/thro/planyourvisit/accessibility.htm",
       "evidence": "Buck Hill - sidewalk and exhibit (trail is paved and gravel with stairs)",
-      "note": "Listed among wheelchair accessible pullouts. The climb to the top has stairs, and the top is the stargazing view."
+      "note": "The page lists Buck Hill among its wheelchair-accessible pullouts. The climb to the top has stairs, and the top is the stargazing view."
     },
     {
       "park": "thro",
@@ -759,7 +759,7 @@
       ],
       "sourceURL": "https://www.nps.gov/places/cinnamon-bay-beach.htm",
       "evidence": "Parking - Auto, Restroom, Restroom - Accessible, Wheelchair Accessible",
-      "note": "NPS place page amenity list (page dated 2021). Park page notes beach access ramps can wash out in storms."
+      "note": "This is the list of amenities on the Park Service page for the beach, dated 2021. The park notes that beach access ramps can wash out in storms."
     },
     {
       "park": "voya",
@@ -770,7 +770,7 @@
       ],
       "sourceURL": "https://www.nps.gov/voya/planyourvisit/accessibility.htm",
       "evidence": "Accessible entrance and restrooms at all three visitor centers.",
-      "note": "Evidence covers the visitor center; the upper parking lot is not described."
+      "note": "The sentence is about the visitor center. The upper parking lot is not described."
     },
     {
       "park": "voya",
@@ -789,7 +789,7 @@
       "features": [],
       "sourceURL": "https://www.nps.gov/wica/planyourvisit/accessibility.htm",
       "evidence": "There are two wheelchair accessible sites, B2 and D3.",
-      "note": "Park night-sky page says the Elk Mountain trail constellation hike is not wheelchair accessible due to steep and rocky trail."
+      "note": "The park's night-sky page says the constellation hike on the Elk Mountain trail is not wheelchair accessible, because the trail is steep and rocky."
     },
     {
       "park": "yell",
@@ -800,7 +800,7 @@
       ],
       "sourceURL": "https://www.nps.gov/yell/planyourvisit/accessibility.htm",
       "evidence": "Designated accessible parking spaces at the walkway leading to the information station and in front of the restrooms and picnic area.",
-      "note": "Same page: wheelchair users may require assistance to the center and the amphitheater."
+      "note": "The page also says wheelchair users may need assistance to reach the center and the amphitheater."
     },
     {
       "park": "yose",

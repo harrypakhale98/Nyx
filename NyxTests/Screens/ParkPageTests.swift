@@ -130,6 +130,80 @@ import SwiftUI
         let summary=PanoramaCanvas.summary(sky:sky,facing:180,park:jotr,bortle:2)
         #expect(summary.hasPrefix("Facing south"))
     }
+    /// With the Sun up, or barely down, nothing is drawn or named but the Moon: no planet, and no star down to Sirius.
+    /// The midnight sun is up, not "barely down".
+    @Test(.enabled(if:Bundle.main.preferredLocalizations.first=="en")) func daylightShowsNoStarsOrPlanets() throws {
+        let gaar=try park("gaar"), jotr=try park("jotr")
+        let june=engine.conditions(for:gaar,on:gaar.evening(try date("2027-06-21T20:00:00Z")))
+        try #require(june.state==DarknessState.polarDay)
+        let up=HorizonSkies.shared.sky(park:gaar,night:june.evening,at:SkyWindowCard.moment(june))
+        let evening=engine.conditions(for:jotr,on:jotr.evening(try date("2026-10-08T20:00:00Z")))
+        let dusk=HorizonSkies.shared.sky(park:jotr,night:evening.evening,at:try #require(evening.sunset).addingTimeInterval(600))
+        try #require(up.sunAltitude > -0.833 && dusk.sunAltitude < -0.833 && dusk.sunAltitude > -5)
+        for (sky,park) in [(up,gaar),(dusk,jotr)] {
+            #expect(sky.planets.isEmpty,"\(park.id)")
+            let summary=PanoramaCanvas.summary(sky:sky,facing:180,park:park,bortle:1)
+            #expect(!summary.contains("a bright star"),"\(summary)")
+        }
+        #expect(PanoramaCanvas.skyLimit(sky:up,options:PanoramaOptions(facing:180,bortle:1)) < -1.5, "brighter than Sirius")
+        #expect(PanoramaCanvas.summary(sky:up,facing:180,park:gaar,bortle:1).contains("The Sun is up."))
+        #expect(PanoramaCanvas.summary(sky:dusk,facing:180,park:jotr,bortle:1).contains("The Sun is barely down"))
+        // In true darkness the planets that are up are all there, and the limit is the Bortle class's own but for moonlight.
+        let night=HorizonSkies.shared.sky(park:jotr,night:evening.evening,at:try #require(evening.darkStart).addingTimeInterval(3600))
+        let placed=SkyAlmanac.Planet.allCases.filter { planet in
+            let p=SkyAlmanac().position(of:planet,at:night.moment)
+            return engine.horizontal(date:night.moment,park:jotr,ra:p.ra,dec:p.dec).altitude>2
+        }
+        #expect(night.planets.count==placed.count && !placed.isEmpty)
+        #expect(PanoramaCanvas.skyLimit(sky:night,options:PanoramaOptions(facing:180,bortle:2,showsMoon:false))==BortleScale.limitingMagnitude(2))
+    }
+    /// Four days after the new moon of 7 January 2027 the Moon is lit on the right from Joshua Tree and on the left from
+    /// American Samoa, as `MoonDisc` draws it; and the percent spoken is the night's, not the moment's.
+    @Test func theMoonIsLitFromItsParksSideAndSaysTheNightsPercent() throws {
+        for (id,right) in [("jotr",true),("npsa",false)] {
+            let park=try park(id), sky=engine.conditions(for:park,on:park.evening(try date("2027-01-11T22:00:00Z")))
+            #expect(sky.moon.waxing,"\(id)")
+            #expect(HorizonSkies.shared.sky(park:park,night:sky.evening,at:try #require(sky.darkStart)).moonLitRight==right,"\(id)")
+        }
+        let jotr=try park("jotr"), quarter=engine.conditions(for:jotr,on:jotr.evening(try date("2027-01-15T20:00:00Z")))
+        let dusk=HorizonSkies.shared.sky(park:jotr,night:quarter.evening,at:try #require(quarter.sunset).addingTimeInterval(1800))
+        try #require(dusk.moon.map { $0.altitude>0 }==true)
+        #expect(dusk.moonPercent==quarter.moon.percentLit)
+        #expect(PanoramaCanvas.summary(sky:dusk,facing:180,park:jotr,bortle:2).contains("\(quarter.moon.percentLit)"))
+    }
+    /// A shower's radiant is marked where its drift has taken it, the same place in every picture: the iPhone's
+    /// Tonight's sky, field mode's compass and Vision Pro's sky (`ShowerRadiant`).
+    @Test func theRadiantIsMarkedWhereItsDriftHasTakenIt() throws {
+        let jotr=try park("jotr"), sky=engine.conditions(for:jotr,on:jotr.evening(try date("2026-08-09T20:00:00Z")))
+        let shower=try #require(WhatsUp.Events(park:jotr,sky:sky).shower), marked=try #require(ShowerRadiant(shower,sky:sky))
+        try #require(shower.shower.code=="PER")
+        let drawn=HorizonSkies.shared.sky(park:jotr,night:sky.evening,at:try #require(shower.best))
+        let place=marked.place(at:drawn.moment,park:jotr), radiant=try #require(drawn.radiant)
+        #expect(abs(radiant.altitude-place.altitude)<1e-6 && abs(radiant.azimuth-place.azimuth)<1e-6)
+        let field=try #require(FieldSkyTarget.named(park:jotr,sky:sky,at:drawn.moment).first { $0.kind == .radiant })
+        #expect(abs(field.altitude-place.altitude)<1e-6)
+        // Not the published place, which is the peak night's.
+        let peak=engine.horizontal(date:drawn.moment,park:jotr,ra:shower.shower.radiantRA * .pi/180,dec:shower.shower.radiantDec * .pi/180)
+        #expect(abs(peak.altitude-place.altitude)>0.5)
+    }
+    /// VoiceOver names the Milky Way's core exactly where the picture does: at the middle of a new moon night in July, but
+    /// not under a full Moon, not under a class 6 sky, and not while the land stands above it.
+    @Test(.enabled(if:Bundle.main.preferredLocalizations.first=="en")) func theCoreIsSpokenOnlyWhereItIsDrawn() throws {
+        let jotr=try park("jotr")
+        func middle(_ day:String) throws -> HorizonSky {
+            let night=engine.conditions(for:jotr,on:jotr.evening(try date(day))), start=try #require(night.darkStart), end=try #require(night.darkEnd)
+            return HorizonSkies.shared.sky(park:jotr,night:night.evening,at:start.addingTimeInterval(end.timeIntervalSince(start)/2))
+        }
+        func spoken(_ sky:HorizonSky,_ bortle:Double)->Bool { PanoramaCanvas.summary(sky:sky,facing:180,park:jotr,bortle:bortle).contains("The Milky Way's core") }
+        let new=try middle("2026-07-14T20:00:00Z"), full=try middle("2026-07-28T20:00:00Z")
+        let core=try #require(new.core)
+        #expect(new.coreLand==SkyDome.landHeight(toward:core.azimuth,park:jotr))
+        #expect(new.coreLook(bortle:2) == .seen && spoken(new,2))
+        #expect(new.coreLook(bortle:6) == .hidden && !spoken(new,6))
+        #expect(full.core != nil && full.coreLook(bortle:2) == .washedOut && !spoken(full,2))
+        // A figure drawn without the Moon counts none of its light.
+        #expect(full.coreLook(bortle:2,showsMoon:false) == .seen)
+    }
     @Test func bortleModelDarkensMonotonically() {
         let classes=(1...9).map(Double.init)
         let limits=classes.map(BortleScale.limitingMagnitude), ways=classes.map(BortleScale.milkyWay), glows=classes.map(BortleScale.glowStrength), heights=classes.map(BortleScale.glowHeight)
@@ -148,6 +222,21 @@ import SwiftUI
         let start=try #require(sky.darkStart), end=try #require(sky.darkEnd)
         let middle=start.addingTimeInterval(end.timeIntervalSince(start)/2)
         #expect(abs(opened.timeIntervalSince(middle))<=150)
+        // The slider's night is sunset to sunrise.
+        #expect(SkyDome.span(for:sky)==window)
+    }
+    /// In the polar night the slider runs from 4 PM to 8 AM, twilight and all, as Vision Pro's does, and still opens at the
+    /// middle of true darkness. Under the midnight sun it keeps the four hours round the Sun's lowest point.
+    @Test func thePolarNightsSliderHoldsItsTwilight() throws {
+        let gaar=try park("gaar")
+        let december=engine.conditions(for:gaar,on:gaar.evening(try date("2027-12-21T20:00:00Z")))
+        try #require(december.state==DarknessState.polarNight)
+        let span=SkyDome.span(for:december), start=try #require(december.darkStart), end=try #require(december.darkEnd)
+        #expect(gaar.calendar.component(.hour,from:span.start)==16 && gaar.calendar.component(.hour,from:span.end)==8)
+        #expect(span.start<start && span.end>end)
+        #expect(abs(SkyWindowCard.moment(december).timeIntervalSince(start.addingTimeInterval(end.timeIntervalSince(start)/2)))<=150)
+        let june=engine.conditions(for:gaar,on:gaar.evening(try date("2027-06-21T20:00:00Z")))
+        #expect(SkyDome.span(for:june)==SkyAlmanac.nightWindow(june))
     }
 
     // MARK: Viewing spots

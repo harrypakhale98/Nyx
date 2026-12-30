@@ -117,6 +117,21 @@ struct WatchShowerTests {
         let before = try #require(WristShowerAnswer.plan(in: WatchTestData.parks, context: context(saved), pinned: nil, now: early))
         #expect(WeekPage.shower(before.plan, park: jotr, nights: week(jotr, at: early), best: nil) == nil)
     }
+    /// The week page asks for its plan again as true darkness ends, within the hour, when the night stops counting for the shower:
+    /// kept until sunrise, it still said tonight after the iPhone had moved on. Drawn again before then, it keeps its answer.
+    @Test func theKeptPlanIsLetGoAsTrueDarknessEnds() throws {
+        let jotr = try watchPark("jotr"), evening = jotr.evening(try instant("2026-12-13T20:00:00Z"))
+        let over = try #require(AstronomyEngine().conditions(for: jotr, on: evening).darkEnd)
+        // 13:11 UTC: every moment here is in one hour and one night, so only the night's end tells them apart.
+        let moments = [-300.0, -60, 0, 60].map(over.addingTimeInterval)
+        #expect(Set(moments.map { Int($0.timeIntervalSince1970/3600) }).count == 1 && moments.allSatisfy { jotr.currentNight(at: $0) == evening })
+        var skies: [String: SkyConditions] = [:]
+        let keys = moments.map { WatchStore.showerKey([jotr], at: $0, skies: &skies) }
+        #expect(keys[0] == keys[1] && keys[1] != keys[2] && keys[2] == keys[3], "\(keys)")
+        func tonight(_ now: Date) throws -> Bool? { try #require(WristShowerAnswer.plan(in: WatchTestData.parks, context: context(["jotr"]), pinned: nil, now: now)).plan.recommended?.isTonight }
+        #expect(try tonight(moments[1]) == true)
+        #expect(try tonight(moments[2]) == false)
+    }
     /// Where the answer is this very place and the week's best night, the best night takes the meteor line and no row stands.
     @Test func theWeeksOwnBestNightTakesTheMeteorLine() throws {
         let jotr = try watchPark("jotr")

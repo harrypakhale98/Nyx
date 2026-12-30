@@ -152,6 +152,16 @@ import Testing
         let old = OfflineReady.line(park: jotr, forecast: now.addingTimeInterval(-8*3600), alerts: nil, parkServicePlace: true, now: now)
         #expect(!old.contains("park alerts") && old.hasSuffix("Refresh before you lose signal."))
         #expect(OfflineReady.line(park: jotr, forecast: nil, alerts: nil, parkServicePlace: true, now: now).hasPrefix("No cloud forecast is saved"))
+        // Cloud forecasts off: a kept forecast still counts, so its age is said, with no refresh that would ask for nothing.
+        let off = OfflineReady.line(park: jotr, forecast: now.addingTimeInterval(-8*3600), alerts: nil, parkServicePlace: true, forecastsOn: false, now: now)
+        #expect(off.hasPrefix("Saved on this iPhone") && !off.contains("Refresh before"))
+        #expect(OfflineReady.line(park: jotr, forecast: nil, alerts: nil, parkServicePlace: true, forecastsOn: false, now: now).hasPrefix("Cloud forecasts are off"))
+        // The same at a saved spot with its own switch off; that switch says nothing about a park.
+        let spot = Place(spotID: "pin:00000000-0000-4000-8000-0000000000e1", name: "Pullout", latitude: 34, longitude: -116, timeZoneID: "America/Los_Angeles", countryCode: "US", region: "CA")
+        let kept = OfflineReady.line(park: spot, forecast: now.addingTimeInterval(-8*3600), alerts: nil, parkServicePlace: false, spotForecastsOn: false, now: now)
+        #expect(kept.hasPrefix("Saved on this iPhone") && !kept.contains("Refresh before"))
+        #expect(OfflineReady.line(park: spot, forecast: nil, alerts: nil, parkServicePlace: false, spotForecastsOn: false, now: now).hasPrefix("Clouds at your saved spots is off"))
+        #expect(OfflineReady.line(park: jotr, forecast: now.addingTimeInterval(-8*3600), alerts: nil, parkServicePlace: true, spotForecastsOn: false, now: now).hasSuffix("Refresh before you lose signal."))
     }
 
     /// A leave reminder for a night let go is taken back even while Nyx may not notify: iOS keeps
@@ -243,6 +253,11 @@ import Testing
         let abroad = try #require(catalog.first { $0.countryCode != "US" })
         let away = TellSomeone.message(night: night(abroad, try self.sky(abroad, "2026-10-24"), score: 80), spot: nil, closure: nil)
         #expect(away.contains("local emergency number") && !away.contains("911"))
+        // A spot saved in a US territory, whose country code is its own: 911 there too.
+        let rico = Place(spotID: "pin:3f2a8c1e-5b7d-4e9a-8c6f-1d2e3f4a5b6c", name: "La Parguera", latitude: 17.97, longitude: -67.05,
+                         timeZoneID: "America/Puerto_Rico", countryCode: "PR", region: "", grid: SkyGrid(bundle: .main, layers: []))
+        let island = TellSomeone.message(night: night(rico, try self.sky(rico, "2026-10-24"), score: 80), spot: nil, closure: nil)
+        #expect(island.contains("call 911"))
     }
     @Test func goingPlacesAreFollowed() {
         let ids = SavedSkySync.followedIDs(saved: ["jotr"], home: "chis", tonight: nil, watch: [], widgets: [], going: ["deva", "jotr"])

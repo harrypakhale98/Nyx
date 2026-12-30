@@ -178,7 +178,7 @@ struct GoingPanel: View {
                 .accessibilityValue(going.driveMinutes.map { String(localized:"Drive time, \(LeaveBy.drive($0))") } ?? "")
                 .accessibilityHint("Sets how long the drive takes, so Nyx can say when to leave.")
             }
-            Text(OfflineReady.line(park:park,forecast:night.forecastUpdated,alerts:model.enrichments[park.id]?.updated,parkServicePlace:park.nps != nil,forecastsOn:model.weatherEnabled))
+            Text(OfflineReady.line(park:park,forecast:night.forecastUpdated,alerts:model.enrichments[park.id]?.updated,parkServicePlace:park.nps != nil,forecastsOn:model.weatherEnabled,spotForecastsOn:model.spotForecastsEnabled))
                 .font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
             if !notificationsEnabled {
                 Text("Reminders are off, so Nyx can only show changes here. Turn them on in Settings.").font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)

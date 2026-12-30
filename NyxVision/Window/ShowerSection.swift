@@ -49,7 +49,7 @@ struct ShowerSection: View {
 /// shower's; then the park beside its score, the night where it is not the peak's own (the headline dates the peak),
 /// and the rate in plain words, never in the score's numeral or its amber. Why this night, where another there scores higher
 /// (the list below names that one's score). What stands about getting in follows, a
-/// danger alert too, as this is one answer and not a ranking. Stacked at accessibility sizes, as a park's row.
+/// danger alert too, as this is one answer and not a ranking, then how to get there where a car does not simply drive in. Stacked at accessibility sizes, as a park's row.
 struct ShowerRow: View {
     @Environment(VisionModel.self) private var model
     @Environment(\.visionPalette) private var palette
@@ -80,6 +80,8 @@ struct ShowerRow: View {
                 if !lines.isEmpty {
                     VStack(alignment: .leading, spacing: 4) { ForEach(lines, id: \.self) { VisionCaution(line: $0).font(.caption) } }
                 }
+                // Drawn as well as spoken (`ShowerPlan.Row.spoken`), as on the iPhone's shower page.
+                GettingThere(park: row.park, font: .caption)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
@@ -135,6 +137,7 @@ private struct ShowerPreview: View {
 #Preview("Shower: a closure at the only park") { ShowerPreview("2026-12-13", parks: ["jotr"], alert: "closure") }
 #Preview("Shower: a danger alert") { ShowerPreview("2026-12-13", parks: ["jotr"], alert: "danger") }
 #Preview("Shower: a park that closes at night") { ShowerPreview("2026-12-13", parks: ["whsa"]) }
+#Preview("Shower: a park reached by boat or plane") { ShowerPreview("2026-12-13", parks: ["drto"], cover: 10) }
 #Preview("Shower: nowhere, a bright Moon (April Lyrids)") { ShowerPreview("2027-04-18") }
 #Preview("Shower: none close, no section") { ShowerPreview("2027-02-20") }
 #Preview("Shower: largest accessibility size") { ShowerPreview("2026-12-13", cover: 10).dynamicTypeSize(.accessibility5) }

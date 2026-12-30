@@ -48,7 +48,7 @@ extension PlanModel {
         // Another screen may have asked for the same answer meanwhile, or the places have changed.
         guard !Task.isCancelled, rankingKey==key, currentShower(only,from)==nil else { return }
         guard let plan=showerPlan(pool,only:only,viewing:viewing) else { showersKept[Self.slot(only,from)]=nil; return }
-        showersKept[Self.slot(only,from)]=ShowerInReach(reach:reach,key:key,plan:plan,weighed:pool.count,inReach:all.count,expires:Self.expiry(of:plan))
+        showersKept[Self.slot(only,from)]=ShowerInReach(reach:reach,key:key,plan:plan,weighed:pool.count,inReach:all.count,expires:ShowerPlanner.expiry(of:plan))
     }
     /// Keeps the answer current while a screen shows it: true darkness ends before sunrise turns the night over, and
     /// from then on tonight is no answer. Run in a screen's `task(id:)` with `rankingKey`. `later`: for the page that
@@ -103,10 +103,5 @@ extension PlanModel {
         for coming in ShowerPlanner.returns(at:present) where only == nil ? coming.peak<=horizon : coming.shower.code==only {
             await prepareNights(places,from:{ park in park.date(WhatsUp.peakNight(coming.peak,calendar:park.calendar),addingDays:-1) },count:3)
         }
-    }
-    /// The first moment a night of tonight's in the plan is over, read as the planner reads it.
-    private static func expiry(of plan:ShowerPlan)->Date {
-        (plan.rows.map(\.night)+plan.misses.map(\.night)).filter { $0.id==$0.park.currentNight(at:plan.now) }
-            .map { $0.sky.darkEnd ?? $0.sky.sunrise ?? $0.sky.end }.filter { $0>plan.now }.min() ?? .distantFuture
     }
 }

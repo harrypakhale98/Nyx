@@ -6049,6 +6049,42 @@
         }
       }
     },
+    "%lld of %lld places": {
+      "comment": "Over the Parks list while a filter narrows it: how many places it lists, of all that Nyx knows. A place is a park, a dark-sky place or a spot the person saved.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld von %lld Orten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld places"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de %lld lugares"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld lieux sur %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lldか所中%1$lldか所"
+          }
+        }
+      }
+    },
     "%lld of 30 min": {
       "extractionState": "manual",
       "localizations": {
@@ -19899,6 +19935,42 @@
         }
       }
     },
+    "Clouds at your saved spots is off in Your privacy, so this night rests on the Moon, the darkness and the usual clouds.": {
+      "comment": "“Clouds at your saved spots” is the switch's name in Your privacy, worded as there.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Wolken an deinen gespeicherten Plätzen“ ist unter „Deine Privatsphäre“ ausgeschaltet, daher beruht diese Nacht auf dem Mond, der Dunkelheit und der üblichen Bewölkung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clouds at your saved spots is off in Your privacy, so this night rests on the Moon, the darkness and the usual clouds."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nubes en tus sitios guardados está desactivado en Tu privacidad, así que esta noche se basa en la Luna, la oscuridad y la nubosidad habitual."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuages à vos endroits enregistrés est désactivé dans Votre vie privée, donc cette nuit-là repose sur la Lune, l’obscurité et la nébulosité habituelle."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「あなたのプライバシー」で「保存したスポットの雲」がオフになっているため、この夜は月、暗さ、平年の雲量にもとづきます。"
+          }
+        }
+      }
+    },
     "Clouds from %@": {
       "extractionState": "manual",
       "localizations": {
@@ -27705,37 +27777,37 @@
         }
       }
     },
-    "Finds the best night ahead at a park or dark-sky place, or across your saved places, using Nyx's on-device darkness score. A closure in the last park update counts against a park. Clouds count only where a cached forecast reaches.": {
+    "Finds the best night ahead at a park or dark-sky place, or across your saved places, using Nyx's on-device darkness score. A closure in the last park update counts against a park. Past the forecast, a place's usual clouds count where they are known.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Findet die beste kommende Nacht in einem Park oder Dunkelort oder unter deinen gespeicherten Orten, mit dem auf dem Gerät berechneten Dunkelheitswert von Nyx. Eine Sperrung in der letzten Meldung des Parks zählt gegen einen Park. Wolken zählen nur, soweit eine gespeicherte Vorhersage reicht."
+            "value": "Findet die beste kommende Nacht in einem Park oder Dunkelort oder unter deinen gespeicherten Orten, mit dem auf dem Gerät berechneten Dunkelheitswert von Nyx. Eine Sperrung in der letzten Meldung des Parks zählt gegen einen Park. Jenseits der Vorhersage zählt die übliche Bewölkung des Ortes, wo sie bekannt ist."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finds the best night ahead at a park or dark-sky place, or across your saved places, using Nyx's on-device darkness score. A closure in the last park update counts against a park. Clouds count only where a cached forecast reaches."
+            "value": "Finds the best night ahead at a park or dark-sky place, or across your saved places, using Nyx's on-device darkness score. A closure in the last park update counts against a park. Past the forecast, a place's usual clouds count where they are known."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encuentra la mejor noche próxima en un parque o lugar de cielo oscuro, o entre tus lugares guardados, con el índice de oscuridad que Nyx calcula en el dispositivo. Un cierre en la última actualización del parque cuenta en contra de ese parque. Las nubes solo cuentan hasta donde llega un pronóstico guardado."
+            "value": "Encuentra la mejor noche próxima en un parque o lugar de cielo oscuro, o entre tus lugares guardados, con el índice de oscuridad que Nyx calcula en el dispositivo. Un cierre en la última actualización del parque cuenta en contra de ese parque. Más allá del pronóstico cuenta la nubosidad habitual del lugar, donde se conoce."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trouve la meilleure nuit à venir dans un parc ou un site de ciel étoilé, ou parmi vos lieux enregistrés, avec l’indice d’obscurité que Nyx calcule sur l’appareil. Une fermeture dans la dernière mise à jour du parc compte contre ce parc. Les nuages ne comptent que là où une prévision en cache existe."
+            "value": "Trouve la meilleure nuit à venir dans un parc ou un site de ciel étoilé, ou parmi vos lieux enregistrés, avec l’indice d’obscurité que Nyx calcule sur l’appareil. Une fermeture dans la dernière mise à jour du parc compte contre ce parc. Au-delà de la prévision, c’est la nébulosité habituelle du lieu qui compte, là où elle est connue."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nyxがデバイス上で計算する暗さスコアを使って、公園や暗い空の場所、または保存した場所の中から、この先いちばんよい夜を探します。最新の公園情報に閉鎖があると、その公園は不利になります。雲は、保存済みの予報が届く範囲でだけ計算に入ります。"
+            "value": "Nyxがデバイス上で計算する暗さスコアを使って、公園や暗い空の場所、または保存した場所の中から、この先いちばんよい夜を探します。最新の公園情報に閉鎖があると、その公園は不利になります。予報より先の夜は、わかっている場所ではその場所の平年の雲量で計算します。"
           }
         }
       }
@@ -28806,37 +28878,37 @@
         }
       }
     },
-    "For Nyx on Apple Watch, this iPhone hands the watch your saved places, your starting point (a park or a town, never your location), the place Tonight shows, your night vision setting, which services are off, and the latest forecasts and park alerts. They go straight from one device to the other. The watch makes no network requests.": {
+    "For Nyx on Apple Watch, this iPhone hands the watch your saved places, your starting point (a park or a town, never your location), the place Tonight shows, your night vision settings, which services are off, the latest cloud, smoke and aurora forecasts, the range of scores the forecast models allow, park closures and safety alerts, and pictures of the Moon. They go straight from one device to the other. The watch makes no network requests.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Für Nyx auf der Apple Watch übergibt dieses iPhone der Uhr deine gespeicherten Orte, deinen Ausgangspunkt (ein Park oder eine Stadt, nie deinen Standort), den Ort, den „Heute Nacht“ zeigt, deine Einstellung für die Nachtsicht, welche Dienste ausgeschaltet sind, sowie die neuesten Vorhersagen und Parkhinweise. Sie gehen direkt von einem Gerät zum anderen. Die Uhr stellt keine Netzwerkanfragen."
+            "value": "Für Nyx auf der Apple Watch übergibt dieses iPhone der Uhr deine gespeicherten Orte, deinen Ausgangspunkt (ein Park oder eine Stadt, nie deinen Standort), den Ort, den „Heute Nacht“ zeigt, deine Einstellungen für die Nachtsicht, welche Dienste ausgeschaltet sind, die neuesten Vorhersagen für Wolken, Rauch und Polarlicht, die Spanne der Werte, die die Vorhersagemodelle zulassen, Sperrungen und Sicherheitshinweise der Parks sowie Bilder des Mondes. Sie gehen direkt von einem Gerät zum anderen. Die Uhr stellt keine Netzwerkanfragen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "For Nyx on Apple Watch, this iPhone hands the watch your saved places, your starting point (a park or a town, never your location), the place Tonight shows, your night vision setting, which services are off, and the latest forecasts and park alerts. They go straight from one device to the other. The watch makes no network requests."
+            "value": "For Nyx on Apple Watch, this iPhone hands the watch your saved places, your starting point (a park or a town, never your location), the place Tonight shows, your night vision settings, which services are off, the latest cloud, smoke and aurora forecasts, the range of scores the forecast models allow, park closures and safety alerts, and pictures of the Moon. They go straight from one device to the other. The watch makes no network requests."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para Nyx en el Apple Watch, este iPhone le pasa al reloj tus lugares guardados, tu punto de partida (un parque o una ciudad, nunca tu ubicación), el lugar que muestra Esta noche, tu ajuste de visión nocturna, qué servicios están desactivados y los últimos pronósticos y alertas de los parques. Van directamente de un dispositivo al otro. El reloj no hace solicitudes de red."
+            "value": "Para Nyx en el Apple Watch, este iPhone le pasa al reloj tus lugares guardados, tu punto de partida (un parque o una ciudad, nunca tu ubicación), el lugar que muestra Esta noche, tus ajustes de visión nocturna, qué servicios están desactivados, los últimos pronósticos de nubes, humo y auroras, el rango de índices que permiten los modelos de pronóstico, los cierres y las alertas de seguridad de los parques, e imágenes de la Luna. Van directamente de un dispositivo al otro. El reloj no hace solicitudes de red."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour Nyx sur l’Apple Watch, cet iPhone transmet à la montre vos lieux enregistrés, votre point de départ (un parc ou une ville, jamais votre position), le lieu qu’affiche « Ce soir », votre réglage de vision nocturne, les services désactivés, ainsi que les dernières prévisions et alertes des parcs. Ces données vont directement d’un appareil à l’autre. La montre n’envoie aucune requête réseau."
+            "value": "Pour Nyx sur l’Apple Watch, cet iPhone transmet à la montre vos lieux enregistrés, votre point de départ (un parc ou une ville, jamais votre position), le lieu qu’affiche « Ce soir », vos réglages de vision nocturne, les services désactivés, les dernières prévisions de nuages, de fumée et d’aurores, la fourchette d’indices que permettent les modèles de prévision, les fermetures et alertes de sécurité des parcs, ainsi que des images de la Lune. Ces données vont directement d’un appareil à l’autre. La montre n’envoie aucune requête réseau."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple WatchのNyxのために、このiPhoneは、保存した場所、出発地（公園または町。あなたの位置情報ではありません）、「今夜」に表示中の場所、ナイトビジョンの設定、オフにしているサービス、最新の予報と公園のアラートをウォッチに渡します。これらはデバイス間で直接送られます。ウォッチがネットワークにリクエストを送ることはありません。"
+            "value": "Apple WatchのNyxのために、このiPhoneは、保存した場所、出発地（公園または町。あなたの位置情報ではありません）、「今夜」に表示中の場所、ナイトビジョンの設定、オフにしているサービス、雲・煙・オーロラの最新の予報、予報モデルから考えられるスコアの幅、公園の閉鎖と安全に関するアラート、月の画像をウォッチに渡します。これらはデバイス間で直接送られます。ウォッチがネットワークにリクエストを送ることはありません。"
           }
         }
       }
@@ -29122,37 +29194,37 @@
         }
       }
     },
-    "For the next seven days, Nyx also asks three independent forecast models (NOAA's GFS, ECMWF's IFS and DWD's ICON) for the same hours of true darkness. When their averages are within 15 points of cloud cover they agree; within 35 they roughly agree; beyond that they disagree, and the time river draws the range of scores they allow. The score itself uses Open-Meteo's best-match forecast; on a tie, closer model agreement ranks first. Cloud layers, the coldest hour, dew risk (air within 2 °C of its dew point) and the strongest gust come from the same seven-day forecast. So do rain and snow (named when some hour's chance reaches 25%), thunderstorms and fog (from the forecast's weather codes; fog in particular is hard to forecast, so it reads \"possible\"), and the water vapor above a place: under 10 kg/m², with no haze and a cloudless sky, the air is called very dry, which usually means faint stars stand out well. Visibility is a coarse model value and appears only as a haze hint. None of these change the score.": {
+    "For the next seven days, Nyx also asks three independent forecast models (NOAA's GFS, ECMWF's IFS and DWD's ICON) for the same hours of true darkness. When their averages are within 15 points of cloud cover they agree; within 35 they roughly agree; beyond that they disagree. Unless they agree, Nyx draws the range of scores they allow. The score itself uses Open-Meteo's best-match forecast. Cloud layers, the coldest hour, dew risk (air within 2 °C of its dew point) and the strongest gust come from the same seven-day forecast. So do rain and snow (named when some hour's chance reaches 25%), thunderstorms and fog (from the forecast's weather codes; fog in particular is hard to forecast, so it reads \"possible\"), and the water vapor above a place: under 10 kg/m², with no haze and a cloudless sky, the air is called very dry, which usually means faint stars stand out well. Visibility is a coarse model value and appears only as a haze hint. Of all these, only the cloud layers can change the score, and only at Haleakalā, where it counts mid and high cloud alone.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Für die nächsten sieben Tage fragt Nyx außerdem drei unabhängige Vorhersagemodelle (GFS der NOAA, IFS des ECMWF und ICON des DWD) für dieselben Stunden echter Dunkelheit ab. Liegen ihre Mittelwerte innerhalb von 15 Prozentpunkten Bewölkung, stimmen sie überein; innerhalb von 35 stimmen sie ungefähr überein; darüber hinaus weichen sie voneinander ab, und der Zeitstrom zeigt die Spanne der Werte, die sie zulassen. Der Wert selbst nutzt die Best-Match-Vorhersage von Open-Meteo; bei Gleichstand steht die engere Übereinstimmung der Modelle vorn. Wolkenschichten, die kälteste Stunde, Taugefahr (Luft innerhalb von 2 °C ihres Taupunkts) und die stärkste Böe stammen aus derselben Siebentagesvorhersage. Ebenso Regen und Schnee (genannt, sobald die Wahrscheinlichkeit einer Stunde 25 % erreicht), Gewitter und Nebel (aus den Wettercodes der Vorhersage; Nebel ist besonders schwer vorherzusagen und heißt daher „möglich“) sowie der Wasserdampf über einem Ort: Unter 10 kg/m², ohne Dunst und bei wolkenlosem Himmel gilt die Luft als sehr trocken, was meist bedeutet, dass schwache Sterne gut hervortreten. Die Sichtweite ist ein grober Modellwert und erscheint nur als Hinweis auf Dunst. Nichts davon ändert den Wert."
+            "value": "Für die nächsten sieben Tage fragt Nyx außerdem drei unabhängige Vorhersagemodelle (GFS der NOAA, IFS des ECMWF und ICON des DWD) für dieselben Stunden echter Dunkelheit ab. Liegen ihre Mittelwerte innerhalb von 15 Prozentpunkten Bewölkung, stimmen sie überein; innerhalb von 35 stimmen sie ungefähr überein; darüber hinaus weichen sie voneinander ab. Außer wenn sie übereinstimmen, zeichnet Nyx die Spanne der Werte, die sie zulassen. Der Wert selbst nutzt die Best-Match-Vorhersage von Open-Meteo. Wolkenschichten, die kälteste Stunde, Taugefahr (Luft innerhalb von 2 °C ihres Taupunkts) und die stärkste Böe stammen aus derselben Siebentagesvorhersage. Ebenso Regen und Schnee (genannt, sobald die Wahrscheinlichkeit einer Stunde 25 % erreicht), Gewitter und Nebel (aus den Wettercodes der Vorhersage; Nebel ist besonders schwer vorherzusagen und heißt daher „möglich“) sowie der Wasserdampf über einem Ort: Unter 10 kg/m², ohne Dunst und bei wolkenlosem Himmel gilt die Luft als sehr trocken, was meist bedeutet, dass schwache Sterne gut hervortreten. Die Sichtweite ist ein grober Modellwert und erscheint nur als Hinweis auf Dunst. Von alldem können nur die Wolkenschichten den Wert ändern, und nur am Haleakalā, wo er nur mittelhohe und hohe Wolken zählt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "For the next seven days, Nyx also asks three independent forecast models (NOAA's GFS, ECMWF's IFS and DWD's ICON) for the same hours of true darkness. When their averages are within 15 points of cloud cover they agree; within 35 they roughly agree; beyond that they disagree, and the time river draws the range of scores they allow. The score itself uses Open-Meteo's best-match forecast; on a tie, closer model agreement ranks first. Cloud layers, the coldest hour, dew risk (air within 2 °C of its dew point) and the strongest gust come from the same seven-day forecast. So do rain and snow (named when some hour's chance reaches 25%), thunderstorms and fog (from the forecast's weather codes; fog in particular is hard to forecast, so it reads \"possible\"), and the water vapor above a place: under 10 kg/m², with no haze and a cloudless sky, the air is called very dry, which usually means faint stars stand out well. Visibility is a coarse model value and appears only as a haze hint. None of these change the score."
+            "value": "For the next seven days, Nyx also asks three independent forecast models (NOAA's GFS, ECMWF's IFS and DWD's ICON) for the same hours of true darkness. When their averages are within 15 points of cloud cover they agree; within 35 they roughly agree; beyond that they disagree. Unless they agree, Nyx draws the range of scores they allow. The score itself uses Open-Meteo's best-match forecast. Cloud layers, the coldest hour, dew risk (air within 2 °C of its dew point) and the strongest gust come from the same seven-day forecast. So do rain and snow (named when some hour's chance reaches 25%), thunderstorms and fog (from the forecast's weather codes; fog in particular is hard to forecast, so it reads \"possible\"), and the water vapor above a place: under 10 kg/m², with no haze and a cloudless sky, the air is called very dry, which usually means faint stars stand out well. Visibility is a coarse model value and appears only as a haze hint. Of all these, only the cloud layers can change the score, and only at Haleakalā, where it counts mid and high cloud alone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Durante los próximos siete días, Nyx también consulta tres modelos de pronóstico independientes (GFS de NOAA, IFS de ECMWF e ICON de DWD) para las mismas horas de oscuridad total. Si sus promedios están a 15 puntos de nubosidad o menos, coinciden; a 35 o menos, casi coinciden; con más diferencia, discrepan, y el río del tiempo dibuja el rango de índices que permiten. El índice usa el pronóstico de mejor ajuste de Open-Meteo; en caso de empate, queda primero la mayor coincidencia entre modelos. Las capas de nubes, la hora más fría, el riesgo de rocío (aire a menos de 2 °C de su punto de rocío) y la ráfaga más fuerte provienen del mismo pronóstico de siete días. También la lluvia y la nieve (se nombran cuando la probabilidad de alguna hora llega al 25 %), las tormentas eléctricas y la niebla (según los códigos de tiempo del pronóstico; la niebla es especialmente difícil de pronosticar, por eso se indica como “posible”) y el vapor de agua sobre el lugar: por debajo de 10 kg/m², sin bruma y con el cielo despejado, el aire se considera muy seco, lo que suele significar que las estrellas débiles se ven bien. La visibilidad es un valor aproximado del modelo y solo aparece como indicio de bruma. Nada de esto cambia el índice."
+            "value": "Durante los próximos siete días, Nyx también consulta tres modelos de pronóstico independientes (GFS de NOAA, IFS de ECMWF e ICON de DWD) para las mismas horas de oscuridad total. Si sus promedios están a 15 puntos de nubosidad o menos, coinciden; a 35 o menos, casi coinciden; con más diferencia, discrepan. Salvo cuando coinciden, Nyx dibuja el rango de índices que permiten. El índice usa el pronóstico de mejor ajuste de Open-Meteo. Las capas de nubes, la hora más fría, el riesgo de rocío (aire a menos de 2 °C de su punto de rocío) y la ráfaga más fuerte provienen del mismo pronóstico de siete días. También la lluvia y la nieve (se nombran cuando la probabilidad de alguna hora llega al 25 %), las tormentas eléctricas y la niebla (según los códigos de tiempo del pronóstico; la niebla es especialmente difícil de pronosticar, por eso se indica como “posible”) y el vapor de agua sobre el lugar: por debajo de 10 kg/m², sin bruma y con el cielo despejado, el aire se considera muy seco, lo que suele significar que las estrellas débiles se ven bien. La visibilidad es un valor aproximado del modelo y solo aparece como indicio de bruma. De todo esto, solo las capas de nubes pueden cambiar el índice, y solo en Haleakalā, donde cuenta únicamente las nubes medias y altas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour les sept prochains jours, Nyx interroge aussi trois modèles de prévision indépendants (GFS de la NOAA, IFS de l’ECMWF et ICON du DWD) sur les mêmes heures d’obscurité totale. Quand leurs moyennes sont à moins de 15 points de couverture nuageuse, ils concordent ; à moins de 35, ils concordent à peu près ; au-delà, ils divergent, et la rivière du temps dessine la fourchette d’indices qu’ils permettent. L’indice lui-même utilise la prévision best match d’Open-Meteo ; en cas d’égalité, la meilleure concordance entre modèles passe en premier. Les couches nuageuses, l’heure la plus froide, le risque de rosée (air à moins de 2 °C de son point de rosée) et la plus forte rafale viennent de la même prévision à sept jours. Il en va de même pour la pluie et la neige (signalées quand le risque d’une heure atteint 25 %), les orages et le brouillard (d’après les codes météo de la prévision ; le brouillard est particulièrement difficile à prévoir, il est donc dit « possible »), et la vapeur d’eau au-dessus d’un lieu : sous 10 kg/m², sans brume et par ciel dégagé, l’air est dit très sec, ce qui signifie en général que les étoiles faibles ressortent bien. La visibilité est une valeur grossière du modèle et n’apparaît que comme indice de brume. Rien de tout cela ne modifie l’indice."
+            "value": "Pour les sept prochains jours, Nyx interroge aussi trois modèles de prévision indépendants (GFS de la NOAA, IFS de l’ECMWF et ICON du DWD) sur les mêmes heures d’obscurité totale. Quand leurs moyennes sont à moins de 15 points de couverture nuageuse, ils concordent ; à moins de 35, ils concordent à peu près ; au-delà, ils divergent. Sauf quand ils concordent, Nyx dessine la fourchette d’indices qu’ils permettent. L’indice lui-même utilise la prévision best match d’Open-Meteo. Les couches nuageuses, l’heure la plus froide, le risque de rosée (air à moins de 2 °C de son point de rosée) et la plus forte rafale viennent de la même prévision à sept jours. Il en va de même pour la pluie et la neige (signalées quand le risque d’une heure atteint 25 %), les orages et le brouillard (d’après les codes météo de la prévision ; le brouillard est particulièrement difficile à prévoir, il est donc dit « possible »), et la vapeur d’eau au-dessus d’un lieu : sous 10 kg/m², sans brume et par ciel dégagé, l’air est dit très sec, ce qui signifie en général que les étoiles faibles ressortent bien. La visibilité est une valeur grossière du modèle et n’apparaît que comme indice de brume. De tout cela, seules les couches nuageuses peuvent modifier l’indice, et seulement à Haleakalā, où il ne compte que les nuages moyens et hauts."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この先7日間については、3つの独立した予報モデル（NOAAのGFS、ECMWFのIFS、DWDのICON）にも同じ完全に暗い時間帯について問い合わせます。雲量の平均の差が15ポイント以内なら一致、35以内ならほぼ一致、それを超えると不一致とし、時の川にはモデルから考えられるスコアの幅を描きます。スコア自体にはOpen-Meteoの最適予報を使い、同点の場合はモデルの一致度が高い夜を上位にします。雲の層、最も冷え込む時刻、夜露のリスク（気温と露点の差が2 °C以内）、最大瞬間風速も同じ7日間の予報によります。雨と雪（ある時刻の確率が25%に達したときに表示）、雷雨と霧（予報の天気コードによる。霧は特に予報が難しいため「可能性あり」と表示）、その場所の上空の水蒸気量も同じ予報によります。水蒸気量が10 kg/m²未満で、もやがなく雲もない場合は「とても乾いた空気」とし、暗い星がよく見えることが多い状態です。視程は粗いモデル値で、もやの目安としてだけ表示します。これらはどれもスコアを変えません。"
+            "value": "この先7日間については、3つの独立した予報モデル（NOAAのGFS、ECMWFのIFS、DWDのICON）にも同じ完全に暗い時間帯について問い合わせます。雲量の平均の差が15ポイント以内なら一致、35以内ならほぼ一致、それを超えると不一致とします。一致する場合を除き、モデルから考えられるスコアの幅を描きます。スコア自体にはOpen-Meteoの最適予報を使います。雲の層、最も冷え込む時刻、夜露のリスク（気温と露点の差が2 °C以内）、最大瞬間風速も同じ7日間の予報によります。雨と雪（ある時刻の確率が25%に達したときに表示）、雷雨と霧（予報の天気コードによる。霧は特に予報が難しいため「可能性あり」と表示）、その場所の上空の水蒸気量も同じ予報によります。水蒸気量が10 kg/m²未満で、もやがなく雲もない場合は「とても乾いた空気」とし、暗い星がよく見えることが多い状態です。視程は粗いモデル値で、もやの目安としてだけ表示します。このうちスコアを変えることがあるのは雲の層だけで、それも中層雲と上層雲だけを数えるHaleakalāに限ります。"
           }
         }
       }
@@ -45359,6 +45431,41 @@
         }
       }
     },
+    "No places in this sky": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Orte unter diesem Himmel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No places in this sky"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay lugares bajo este cielo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun lieu sous ce ciel"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この空の下に場所はありません"
+          }
+        }
+      }
+    },
     "No recent forecast": {
       "extractionState": "manual",
       "localizations": {
@@ -53489,37 +53596,37 @@
         }
       }
     },
-    "Parks with darker skies in NASA's satellite night lights come first, then the night whose four parts add up to more before a cap, then more of true darkness with the Moon down, then longer true darkness.": {
+    "Parks with darker skies in NASA's satellite night lights come first, then the night whose four parts add up to more before a cap, then more of true darkness with the Moon down, then longer true darkness, then closer agreement between the forecast models, then the surer forecast, then the earlier night.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zuerst kommen Parks mit dunklerem Himmel in den NASA-Satellitendaten der Nachtlichter, dann die Nacht, deren vier Teile vor einer Grenze zusammen mehr ergeben, dann die mit mehr echter Dunkelheit bei untergegangenem Mond, dann die mit längerer echter Dunkelheit."
+            "value": "Zuerst kommen Parks mit dunklerem Himmel in den NASA-Satellitendaten der Nachtlichter, dann die Nacht, deren vier Teile vor einer Grenze zusammen mehr ergeben, dann die mit mehr echter Dunkelheit bei untergegangenem Mond, dann die mit längerer echter Dunkelheit, dann die, bei der die Vorhersagemodelle besser übereinstimmen, dann die mit der sichereren Vorhersage, dann die frühere Nacht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parks with darker skies in NASA's satellite night lights come first, then the night whose four parts add up to more before a cap, then more of true darkness with the Moon down, then longer true darkness."
+            "value": "Parks with darker skies in NASA's satellite night lights come first, then the night whose four parts add up to more before a cap, then more of true darkness with the Moon down, then longer true darkness, then closer agreement between the forecast models, then the surer forecast, then the earlier night."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Van primero los parques con cielos más oscuros en las luces nocturnas satelitales de la NASA, después la noche cuyas cuatro partes suman más antes de aplicar un límite, luego la que tiene más oscuridad total con la Luna oculta y, por último, la de oscuridad total más larga."
+            "value": "Van primero los parques con cielos más oscuros en las luces nocturnas satelitales de la NASA, después la noche cuyas cuatro partes suman más antes de aplicar un límite, luego la que tiene más oscuridad total con la Luna oculta, luego la de oscuridad total más larga, luego la de mayor coincidencia entre los modelos de pronóstico, luego la de pronóstico más seguro y, por último, la noche más cercana."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les parcs au ciel le plus noir selon les lumières nocturnes satellite de la NASA passent en premier, puis la nuit dont les quatre composantes totalisent davantage avant tout plafond, puis celle qui offre le plus d’obscurité totale sans la Lune, puis celle à l’obscurité totale la plus longue."
+            "value": "Les parcs au ciel le plus noir selon les lumières nocturnes satellite de la NASA passent en premier, puis la nuit dont les quatre composantes totalisent davantage avant tout plafond, puis celle qui offre le plus d’obscurité totale sans la Lune, puis celle à l’obscurité totale la plus longue, puis celle où les modèles de prévision concordent le mieux, puis celle dont la prévision est la plus sûre, puis la nuit la plus proche."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "NASAの衛星による夜間光で空がより暗い公園を先にし、次に上限をかける前の4つの要素の合計が大きい夜、その次に月が沈んでいる完全に暗い時間が長い夜、最後に完全に暗い時間が長い夜の順に並べます。"
+            "value": "NASAの衛星による夜間光で空がより暗い公園を先にし、次に上限をかける前の4つの要素の合計が大きい夜、その次に月が沈んでいる完全に暗い時間が長い夜、その次に完全に暗い時間が長い夜、予報モデルの一致度が高い夜、より確かな予報のある夜、最後に日付の早い夜の順に並べます。"
           }
         }
       }
@@ -65609,37 +65716,37 @@
         }
       }
     },
-    "Step-free notes come from each park's accessibility pages on nps.gov, retrieved October 5, 2026. A spot is marked only where an official page says so, and each note shows the sentence it rests on and a link to the page, which opens in Safari. Spots without an official statement show nothing. Night access, gates and seasonal closures are not covered. Conditions change; check with the park.": {
+    "Step-free notes come from pages on nps.gov, most often the park's own accessibility page, retrieved October 5, 2026. A spot is marked only where an official page says so, and each note shows the sentence it rests on and a link to the page, which opens in Safari. Spots without an official statement show nothing. Night access, gates and seasonal closures are not covered. Conditions change; check with the park.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Hinweise zu stufenlosem Zugang stammen von den Barrierefreiheitsseiten der einzelnen Parks auf nps.gov, abgerufen am 5. Oktober 2026. Ein Platz wird nur markiert, wo eine offizielle Seite das sagt, und jeder Hinweis zeigt den Satz, auf dem er beruht, und einen Link zur Seite, der sich in Safari öffnet. Plätze ohne offizielle Angabe zeigen nichts. Nächtlicher Zugang, Tore und saisonale Sperrungen sind nicht erfasst. Bedingungen ändern sich; frag beim Park nach."
+            "value": "Die Hinweise zu stufenlosem Zugang stammen von Seiten auf nps.gov, meist von der Seite des jeweiligen Parks zur Barrierefreiheit, abgerufen am 5. Oktober 2026. Ein Platz wird nur markiert, wo eine offizielle Seite das sagt, und jeder Hinweis zeigt den Satz, auf dem er beruht, und einen Link zur Seite, der sich in Safari öffnet. Plätze ohne offizielle Angabe zeigen nichts. Nächtlicher Zugang, Tore und saisonale Sperrungen sind nicht erfasst. Bedingungen ändern sich; frag beim Park nach."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Step-free notes come from each park's accessibility pages on nps.gov, retrieved October 5, 2026. A spot is marked only where an official page says so, and each note shows the sentence it rests on and a link to the page, which opens in Safari. Spots without an official statement show nothing. Night access, gates and seasonal closures are not covered. Conditions change; check with the park."
+            "value": "Step-free notes come from pages on nps.gov, most often the park's own accessibility page, retrieved October 5, 2026. A spot is marked only where an official page says so, and each note shows the sentence it rests on and a link to the page, which opens in Safari. Spots without an official statement show nothing. Night access, gates and seasonal closures are not covered. Conditions change; check with the park."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las notas sobre acceso sin escalones vienen de las páginas de accesibilidad de cada parque en nps.gov, consultadas el 5 de octubre de 2026. Un punto solo se marca cuando una página oficial lo dice, y cada nota muestra la frase en la que se basa y un enlace a la página, que se abre en Safari. Los puntos sin una declaración oficial no muestran nada. No se cubren el acceso nocturno, los portones ni los cierres de temporada. Las condiciones cambian; consulta con el parque."
+            "value": "Las notas sobre acceso sin escalones vienen de páginas de nps.gov, casi siempre la página de accesibilidad del propio parque, consultadas el 5 de octubre de 2026. Un punto solo se marca cuando una página oficial lo dice, y cada nota muestra la frase en la que se basa y un enlace a la página, que se abre en Safari. Los puntos sin una declaración oficial no muestran nada. No se cubren el acceso nocturno, los portones ni los cierres de temporada. Las condiciones cambian; consulta con el parque."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les notes d’accès sans marches viennent des pages d’accessibilité de chaque parc sur nps.gov, consultées le 5 octobre 2026. Un point n’est marqué que là où une page officielle le dit, et chaque note montre la phrase sur laquelle elle repose et un lien vers la page, qui s’ouvre dans Safari. Les points sans déclaration officielle n’affichent rien. L’accès de nuit, les barrières et les fermetures saisonnières ne sont pas couverts. Les conditions changent ; renseignez-vous auprès du parc."
+            "value": "Les notes d’accès sans marches viennent de pages de nps.gov, le plus souvent la page d’accessibilité du parc, consultées le 5 octobre 2026. Un point n’est marqué que là où une page officielle le dit, et chaque note montre la phrase sur laquelle elle repose et un lien vers la page, qui s’ouvre dans Safari. Les points sans déclaration officielle n’affichent rien. L’accès de nuit, les barrières et les fermetures saisonnières ne sont pas couverts. Les conditions changent ; renseignez-vous auprès du parc."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "段差なしの情報は、nps.govにある各公園のアクセシビリティのページから、2026年10月5日に取得したものです。公式ページにそう記載されている場所だけに印を付け、それぞれの情報には根拠となる文と、Safariで開くページへのリンクを示しています。公式の記載がないスポットには何も表示しません。夜間のアクセス、ゲート、季節ごとの閉鎖は対象外です。状況は変わります。公園に確認してください。"
+            "value": "段差なしの情報は、nps.govのページ（多くは各公園のアクセシビリティのページ）から、2026年10月5日に取得したものです。公式ページにそう記載されている場所だけに印を付け、それぞれの情報には根拠となる文と、Safariで開くページへのリンクを示しています。公式の記載がないスポットには何も表示しません。夜間のアクセス、ゲート、季節ごとの閉鎖は対象外です。状況は変わります。公園に確認してください。"
           }
         }
       }
@@ -77013,37 +77120,37 @@
         }
       }
     },
-    "Turning updates off prevents new requests. Previously cached data remains available. Moon, twilight, Plan, saved places and the journal work offline.": {
+    "Turning cloud forecasts off stops new requests. The last forecast stays on this device and counts less as it ages, then a place's usual clouds take over. Turning smoke and haze off removes the smoke forecast, and scores say smoke is not counted. Turning park alerts and programs off stops new requests; closures already here stay beside the score. Turning the aurora forecast off removes it from this device. Moon, twilight, Plan, saved places and the journal work offline.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn du Aktualisierungen ausschaltest, werden keine neuen Anfragen gestellt. Bereits gespeicherte Daten bleiben verfügbar. Mond, Dämmerung, „Planen“, gespeicherte Orte und das Journal funktionieren offline."
+            "value": "Wenn du Wolkenvorhersagen ausschaltest, werden keine neuen Anfragen gestellt. Die letzte Vorhersage bleibt auf diesem Gerät und zählt mit zunehmendem Alter weniger, dann übernimmt die übliche Bewölkung des Ortes. Wenn du Rauch und Dunst ausschaltest, wird die Rauchvorhersage entfernt, und die Werte sagen, dass Rauch nicht berücksichtigt wird. Wenn du Parkhinweise und Programme ausschaltest, werden keine neuen Anfragen gestellt; bereits vorhandene Sperrungen bleiben neben dem Wert. Wenn du die Polarlichtvorhersage ausschaltest, wird sie von diesem Gerät entfernt. Mond, Dämmerung, „Planen“, gespeicherte Orte und das Journal funktionieren offline."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turning updates off prevents new requests. Previously cached data remains available. Moon, twilight, Plan, saved places and the journal work offline."
+            "value": "Turning cloud forecasts off stops new requests. The last forecast stays on this device and counts less as it ages, then a place's usual clouds take over. Turning smoke and haze off removes the smoke forecast, and scores say smoke is not counted. Turning park alerts and programs off stops new requests; closures already here stay beside the score. Turning the aurora forecast off removes it from this device. Moon, twilight, Plan, saved places and the journal work offline."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desactivar las actualizaciones evita nuevas solicitudes. Los datos guardados antes siguen disponibles. La Luna, el crepúsculo, Planear, los lugares guardados y el diario funcionan sin conexión."
+            "value": "Al desactivar los pronósticos de nubes se detienen las solicitudes nuevas. El último pronóstico se queda en este dispositivo y cuenta menos con el tiempo; después rige la nubosidad habitual del lugar. Al desactivar humo y bruma se borra el pronóstico de humo, y los índices indican que no se cuenta el humo. Al desactivar las alertas y programas del parque se detienen las solicitudes nuevas; los cierres que ya están aquí siguen junto al índice. Al desactivar el pronóstico de auroras se borra de este dispositivo. La Luna, el crepúsculo, Planear, los lugares guardados y el diario funcionan sin conexión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Désactiver les mises à jour empêche toute nouvelle requête. Les données déjà en cache restent disponibles. La Lune, le crépuscule, Planifier, les lieux enregistrés et le journal fonctionnent hors ligne."
+            "value": "Désactiver les prévisions de nuages arrête les nouvelles requêtes. La dernière prévision reste sur cet appareil et compte de moins en moins en vieillissant, puis la nébulosité habituelle du lieu prend le relais. Désactiver la fumée et la brume supprime la prévision de fumée, et les indices précisent que la fumée n’est pas comptée. Désactiver les alertes et programmes du parc arrête les nouvelles requêtes ; les fermetures déjà présentes restent à côté de l’indice. Désactiver la prévision d’aurores la supprime de cet appareil. La Lune, le crépuscule, Planifier, les lieux enregistrés et le journal fonctionnent hors ligne."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "更新をオフにすると、新しいリクエストは送信されません。保存済みのデータは引き続き使えます。月、薄明、計画、保存した場所、ジャーナルはオフラインでも使えます。"
+            "value": "雲予報をオフにすると、新しいリクエストは止まります。最後の予報はこのデバイスに残り、古くなるにつれて影響が小さくなり、その後はその場所の平年の雲量に切り替わります。煙ともやをオフにすると煙の予報は削除され、スコアには煙を考慮していないと表示されます。公園のアラートとプログラムをオフにすると新しいリクエストは止まりますが、すでにある閉鎖情報はスコアの横に残ります。オーロラ予報をオフにすると、このデバイスから削除されます。月、薄明、計画、保存した場所、ジャーナルはオフラインでも使えます。"
           }
         }
       }
@@ -80215,37 +80322,37 @@
         }
       }
     },
-    "What's up names up to three deep-sky objects best placed that night, at least 30° up in true darkness, from a list of 44 naked-eye and binocular objects of both hemispheres: positions and magnitudes from Wikidata, checked against SIMBAD, the Harris globular cluster catalog and the SEDS Messier pages. Faint galaxies and nebulae are offered only under a Bortle 4 sky or darker with the Moon down, and under a Moon more than a quarter lit only objects brighter than magnitude 4 (star clusters 5.5). \"Visible to the eye too\" follows the darkest sky class J. E. Bortle gave each object (class 4 where he named none), with the Moon down.": {
+    "What's up names up to three deep-sky objects best placed that night, at least 30° up in true darkness, from a list of 42 naked-eye and binocular objects of both hemispheres: positions and magnitudes from Wikidata, checked against SIMBAD, the Harris globular cluster catalog and the SEDS Messier pages. Faint galaxies and nebulae are offered only under a Bortle 4 sky or darker with the Moon down, and under a Moon more than a quarter lit only objects brighter than magnitude 4 (star clusters 5.5). \"Visible to the eye too\" follows the darkest sky class J. E. Bortle gave each object (class 4 where he named none), with the Moon down.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Am Himmel“ nennt bis zu drei Deep-Sky-Objekte, die in dieser Nacht am besten stehen, mindestens 30° hoch in echter Dunkelheit, aus einer Liste von 44 Objekten für bloßes Auge und Fernglas aus beiden Hemisphären: Positionen und Helligkeiten aus Wikidata, geprüft mit SIMBAD, dem Harris-Katalog der Kugelsternhaufen und den Messier-Seiten von SEDS. Schwache Galaxien und Nebel werden nur unter einem Himmel der Bortle-Klasse 4 oder dunkler bei untergegangenem Mond angeboten, und bei einem Mond, der mehr als zu einem Viertel beleuchtet ist, nur Objekte heller als Größenklasse 4 (Sternhaufen 5,5). „Auch mit bloßem Auge sichtbar“ folgt der dunkelsten Himmelsklasse, die J. E. Bortle für jedes Objekt angab (Klasse 4, wo er keine nannte), bei untergegangenem Mond."
+            "value": "„Am Himmel“ nennt bis zu drei Deep-Sky-Objekte, die in dieser Nacht am besten stehen, mindestens 30° hoch in echter Dunkelheit, aus einer Liste von 42 Objekten für bloßes Auge und Fernglas aus beiden Hemisphären: Positionen und Helligkeiten aus Wikidata, geprüft mit SIMBAD, dem Harris-Katalog der Kugelsternhaufen und den Messier-Seiten von SEDS. Schwache Galaxien und Nebel werden nur unter einem Himmel der Bortle-Klasse 4 oder dunkler bei untergegangenem Mond angeboten, und bei einem Mond, der mehr als zu einem Viertel beleuchtet ist, nur Objekte heller als Größenklasse 4 (Sternhaufen 5,5). „Auch mit bloßem Auge sichtbar“ folgt der dunkelsten Himmelsklasse, die J. E. Bortle für jedes Objekt angab (Klasse 4, wo er keine nannte), bei untergegangenem Mond."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What's up names up to three deep-sky objects best placed that night, at least 30° up in true darkness, from a list of 44 naked-eye and binocular objects of both hemispheres: positions and magnitudes from Wikidata, checked against SIMBAD, the Harris globular cluster catalog and the SEDS Messier pages. Faint galaxies and nebulae are offered only under a Bortle 4 sky or darker with the Moon down, and under a Moon more than a quarter lit only objects brighter than magnitude 4 (star clusters 5.5). \"Visible to the eye too\" follows the darkest sky class J. E. Bortle gave each object (class 4 where he named none), with the Moon down."
+            "value": "What's up names up to three deep-sky objects best placed that night, at least 30° up in true darkness, from a list of 42 naked-eye and binocular objects of both hemispheres: positions and magnitudes from Wikidata, checked against SIMBAD, the Harris globular cluster catalog and the SEDS Messier pages. Faint galaxies and nebulae are offered only under a Bortle 4 sky or darker with the Moon down, and under a Moon more than a quarter lit only objects brighter than magnitude 4 (star clusters 5.5). \"Visible to the eye too\" follows the darkest sky class J. E. Bortle gave each object (class 4 where he named none), with the Moon down."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En el cielo nombra hasta tres objetos de cielo profundo bien situados esa noche, al menos a 30° de altura durante la oscuridad total, de una lista de 44 objetos visibles a simple vista o con prismáticos en ambos hemisferios: posiciones y magnitudes de Wikidata, comprobadas con SIMBAD, el catálogo de cúmulos globulares de Harris y las páginas Messier de SEDS. Las galaxias y nebulosas débiles solo se proponen con un cielo de Bortle 4 o más oscuro y la Luna oculta, y con una Luna iluminada más de un cuarto solo objetos más brillantes que la magnitud 4 (cúmulos estelares, 5.5). “También visible a simple vista” sigue la clase de cielo más oscura que J. E. Bortle indicó para cada objeto (clase 4 donde no indicó ninguna), con la Luna oculta."
+            "value": "En el cielo nombra hasta tres objetos de cielo profundo bien situados esa noche, al menos a 30° de altura durante la oscuridad total, de una lista de 42 objetos visibles a simple vista o con prismáticos en ambos hemisferios: posiciones y magnitudes de Wikidata, comprobadas con SIMBAD, el catálogo de cúmulos globulares de Harris y las páginas Messier de SEDS. Las galaxias y nebulosas débiles solo se proponen con un cielo de Bortle 4 o más oscuro y la Luna oculta, y con una Luna iluminada más de un cuarto solo objetos más brillantes que la magnitud 4 (cúmulos estelares, 5.5). “También visible a simple vista” sigue la clase de cielo más oscura que J. E. Bortle indicó para cada objeto (clase 4 donde no indicó ninguna), con la Luna oculta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Dans le ciel » nomme jusqu’à trois objets du ciel profond les mieux placés cette nuit-là, à au moins 30° de hauteur pendant l’obscurité totale, parmi une liste de 44 objets visibles à l’œil nu ou aux jumelles des deux hémisphères : positions et magnitudes de Wikidata, vérifiées avec SIMBAD, le catalogue des amas globulaires de Harris et les pages Messier de SEDS. Les galaxies et nébuleuses faibles ne sont proposées que sous un ciel de Bortle 4 ou plus sombre, Lune couchée, et sous une Lune éclairée à plus d’un quart, seulement les objets plus brillants que la magnitude 4 (amas d’étoiles 5,5). « Visible aussi à l’œil nu » suit la classe de ciel la plus sombre que J. E. Bortle a donnée pour chaque objet (classe 4 quand il n’en a pas donné), Lune couchée."
+            "value": "« Dans le ciel » nomme jusqu’à trois objets du ciel profond les mieux placés cette nuit-là, à au moins 30° de hauteur pendant l’obscurité totale, parmi une liste de 42 objets visibles à l’œil nu ou aux jumelles des deux hémisphères : positions et magnitudes de Wikidata, vérifiées avec SIMBAD, le catalogue des amas globulaires de Harris et les pages Messier de SEDS. Les galaxies et nébuleuses faibles ne sont proposées que sous un ciel de Bortle 4 ou plus sombre, Lune couchée, et sous une Lune éclairée à plus d’un quart, seulement les objets plus brillants que la magnitude 4 (amas d’étoiles 5,5). « Visible aussi à l’œil nu » suit la classe de ciel la plus sombre que J. E. Bortle a donnée pour chaque objet (classe 4 quand il n’en a pas donné), Lune couchée."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "「空に見えるもの」では、その夜に見やすい位置にある星雲・星団などを最大3つ挙げます。完全に暗い時間帯に高度30°以上にあるもので、両半球の肉眼や双眼鏡で見える44天体のリストから選びます。位置と等級はWikidataによるもので、SIMBAD、Harrisの球状星団カタログ、SEDSのメシエ天体のページで確認しています。暗い銀河や星雲は、ボートル4以下の暗い空で月が沈んでいるときだけ挙げ、4分の1以上照らされた月があるときは4等級より明るい天体（星団は5.5等級）だけにしています。「肉眼でも見えます」は、J. E. ボートルが各天体について示した最も明るい空のクラス（示していない場合はクラス4）に基づき、月が沈んでいるときに表示します。"
+            "value": "「空に見えるもの」では、その夜に見やすい位置にある星雲・星団などを最大3つ挙げます。完全に暗い時間帯に高度30°以上にあるもので、両半球の肉眼や双眼鏡で見える42天体のリストから選びます。位置と等級はWikidataによるもので、SIMBAD、Harrisの球状星団カタログ、SEDSのメシエ天体のページで確認しています。暗い銀河や星雲は、ボートル4以下の暗い空で月が沈んでいるときだけ挙げ、4分の1以上照らされた月があるときは4等級より明るい天体（星団は5.5等級）だけにしています。「肉眼でも見えます」は、J. E. ボートルが各天体について示した最も明るい空のクラス（示していない場合はクラス4）に基づき、月が沈んでいるときに表示します。"
           }
         }
       }
@@ -88836,31 +88943,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Milchstraße finden\n\nDie Milchstraße ist unsere eigene Galaxie, von innen gesehen: ein Lichtband aus unzähligen fernen Sternen, durchzogen von dunklen Staubbändern. Ihr hellster Teil, das galaktische Zentrum, liegt in Richtung der Sternbilder Schütze und Skorpion. Wie gut du es siehst, hängt von vier Dingen ab, die Nyx schon abwägt: einem dunklen Ort, einem dunklen Mond, klarer Luft und genug echter Dunkelheit.\n\nAm meisten zählt die Jahreszeit, und dazu, wo du auf der Erde stehst. Das helle Zentrum liegt weit im Süden des Himmels, im Dezember nahe der Sonnenbahn, deshalb geht es im Dezember und Januar überall im Tageslicht unter. Nördlich des Äquators geht es ab etwa März vor der Morgendämmerung auf, steht in den Nächten von Juni, Juli und August am höchsten am Südhimmel und sinkt im Oktober bald nach der Abenddämmerung in den Südwesten. Hoch steigt es dort nie: etwa 20 bis 30° im Südwesten der USA, in Südspanien oder in Japan, kaum 10° in Deutschland oder Südengland, und im größten Teil Alaskas und im Norden Skandinaviens kommt es nie über den Horizont.\n\nSüdlich des Äquators steht dasselbe Zentrum hoch. Im südlichen Afrika, in Australien oder in Chile zieht es in den Nächten von Juni, Juli und August, dem Südwinter, fast direkt über dich hinweg, und es steht etwa von März bis Oktober am Nachthimmel. In Amerikanisch-Samoa steigt es auf etwa 75°. In den übrigen Monaten wölbt sich das schwächere Band trotzdem über den Himmel, im Norden an Kassiopeia und Orion vorbei, im Süden an Orion und dem Kreuz des Südens, und auch das lohnt eine dunkle Nacht.\n\nDer Mond entscheidet, welche Nächte die Fahrt wert sind. Ein heller Mond überstrahlt den schwachen Schein, selbst im dunkelsten Park. Such nach Nächten nahe dem Neumond oder nach Nächten, in denen der Mond früh untergeht oder spät aufgeht und Stunden echter Dunkelheit lässt. Jeder Wert unter „Planen“ zählt das Mondlicht schon mit, und jenseits der Vorhersagen sind die Nächte mit Ring jene nahe dem Neumond mit dem wenigsten Mondlicht. Die helleren Abschnitte im Himmelsbogen zeigen, wann der Mond am Himmel steht.\n\nGib deinen Augen Zeit. Die volle Dunkeladaptation dauert zwanzig bis dreißig Minuten, und ein Blick auf einen hellen Bildschirm macht viel davon zunichte. Schalte Nachtsicht ein, verringere die Bildschirmhelligkeit und nutze auf dem Weg ein schwaches rotes Licht.\n\nNördlich des Äquators schau tief nach Süden und wähle einen Ort mit freiem Südhorizont: eine Wüstenebene, einen Aussichtspunkt auf einem Bergkamm, ein Seeufer. Klippen, Bäume und Canyonwände können den hellsten Teil selbst unter klarem, dunklem Himmel verbergen. Südlich des Äquators schau nach oben: Im Winter steht das Zentrum hoch über dir, wo es kaum etwas verdecken kann. Dunst und Waldbrandrauch dämpfen es so sicher wie Wolken, und das ist ein Grund, warum keine Vorhersage versprechen kann, was du sehen wirst.\n\nFotos zeigen mehr Farbe und Details, als das Auge sehen kann. Für das Auge ist die Milchstraße ein weicher, silbriger Fluss mit dunkleren Lücken. Das ist keine Enttäuschung. Es ist das Echte: Licht, das Tausende von Jahren unterwegs war, um dich zu erreichen."
+            "value": "Die Milchstraße finden\n\nDie Milchstraße ist unsere eigene Galaxie, von innen gesehen: ein Lichtband aus unzähligen fernen Sternen, durchzogen von dunklen Staubbändern. Ihr hellster Teil, das galaktische Zentrum, liegt in Richtung der Sternbilder Schütze und Skorpion. Wie gut du es siehst, hängt von vier Dingen ab, die Nyx schon abwägt: einem dunklen Ort, einem dunklen Mond, klarer Luft und genug echter Dunkelheit.\n\nAm meisten zählt die Jahreszeit, und dazu, wo du auf der Erde stehst. Das helle Zentrum liegt weit im Süden des Himmels, im Dezember nahe der Sonnenbahn, deshalb geht es im Dezember und fast den ganzen Januar überall im Tageslicht unter. Nördlich des Äquators geht es ab etwa Februar vor der Morgendämmerung auf, weiter nördlich erst später im Jahr, steht in den Nächten von Juni, Juli und August am höchsten am Südhimmel und sinkt im Oktober bald nach der Abenddämmerung in den Südwesten. Hoch steigt es dort nie: etwa 20 bis 30° im Südwesten der USA, in Südspanien oder in Japan, kaum 10° in Deutschland oder Südengland, und im größten Teil Alaskas und im Norden Skandinaviens kommt es nie über den Horizont.\n\nSüdlich des Äquators steht dasselbe Zentrum hoch. Im südlichen Afrika, in Australien oder in Chile zieht es in den Nächten von Juni, Juli und August, dem Südwinter, fast direkt über dich hinweg, und es steht etwa von Ende Januar bis Anfang November am Nachthimmel. In Amerikanisch-Samoa steigt es auf etwa 75°. In den übrigen Monaten wölbt sich das schwächere Band trotzdem über den Himmel, im Norden an Kassiopeia und Orion vorbei, im Süden an Orion und dem Kreuz des Südens, und auch das lohnt eine dunkle Nacht.\n\nDer Mond entscheidet, welche Nächte die Fahrt wert sind. Ein heller Mond überstrahlt den schwachen Schein, selbst im dunkelsten Park. Such nach Nächten nahe dem Neumond oder nach Nächten, in denen der Mond früh untergeht oder spät aufgeht und Stunden echter Dunkelheit lässt. Jeder Wert unter „Planen“ zählt das Mondlicht schon mit, und jenseits der Vorhersagen sind die Nächte mit Ring jene nahe dem Neumond mit dem wenigsten Mondlicht. Die helleren Abschnitte im Himmelsbogen zeigen, wann der Mond am Himmel steht.\n\nGib deinen Augen Zeit. Die volle Dunkeladaptation dauert zwanzig bis dreißig Minuten, und ein Blick auf einen hellen Bildschirm macht viel davon zunichte. Schalte Nachtsicht ein, verringere die Bildschirmhelligkeit und nutze auf dem Weg ein schwaches rotes Licht.\n\nNördlich des Äquators schau tief nach Süden und wähle einen Ort mit freiem Südhorizont: eine Wüstenebene, einen Aussichtspunkt auf einem Bergkamm, ein Seeufer. Klippen, Bäume und Canyonwände können den hellsten Teil selbst unter klarem, dunklem Himmel verbergen. Südlich des Äquators schau nach oben: Im Winter steht das Zentrum hoch über dir, wo es kaum etwas verdecken kann. Dunst und Waldbrandrauch dämpfen es so sicher wie Wolken, und das ist ein Grund, warum keine Vorhersage versprechen kann, was du sehen wirst.\n\nFotos zeigen mehr Farbe und Details, als das Auge sehen kann. Für das Auge ist die Milchstraße ein weicher, silbriger Fluss mit dunkleren Lücken. Das ist keine Enttäuschung. Es ist das Echte: Licht, das Tausende von Jahren unterwegs war, um dich zu erreichen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finding the Milky Way\n\nThe Milky Way is our own galaxy seen from the inside: a band of light from countless distant stars, crossed by dark lanes of dust. Its brightest part, the galactic center, lies toward the constellations Sagittarius and Scorpius. Seeing it well depends on four things Nyx already weighs: a dark site, a dark Moon, clear air and enough true darkness.\n\nSeason matters most, and so does where you stand on Earth. The bright center lies far to the south in the sky, near the Sun's path in December, so in December and January it is lost in daylight everywhere. North of the equator it rises before dawn from about March, stands highest in the southern sky on June, July and August nights, and sinks into the southwest soon after dusk by October. It never climbs far there: about 20 to 30° up from the American Southwest, southern Spain or Japan, barely 10° from Germany or southern England, and from most of Alaska and northern Scandinavia it never clears the horizon.\n\nSouth of the equator the same center rides high. From southern Africa, Australia or Chile it passes nearly overhead on June, July and August nights, the southern winter, and it is in the night sky from about March to October. In American Samoa it climbs to about 75°. In the other months the fainter band still arches across the sky, past Cassiopeia and Orion in the north and past Orion and the Southern Cross in the south, and it rewards a dark night too.\n\nThe Moon decides which nights are worth the drive. A bright Moon washes out the faint glow, even at the darkest park. Look for nights near the new moon, or nights when the Moon sets early or rises late and leaves hours of true darkness. Every score in Plan already counts the moonlight, and past the forecasts the ringed nights are the ones near the new moon with the least of it. The lighter stretches of the sky arc show when the Moon is up.\n\nGive your eyes time. Full dark adaptation takes twenty to thirty minutes, and one glance at a bright screen undoes much of it. Turn on night vision, lower your screen brightness, and use a dim red light on the trail.\n\nNorth of the equator, look low and to the south, and choose a place with an open southern horizon: a desert flat, a ridgeline overlook, a lake shore. Cliffs, trees and canyon walls can hide the brightest part even under a clear, dark sky. South of the equator, look up: in winter the center stands overhead, where little can hide it. Haze and wildfire smoke dim it as surely as clouds do, which is one reason no forecast can promise what you will see.\n\nPhotographs show more color and detail than the eye can. To the eye, the Milky Way is a soft, silvery river with darker gaps. That is not a disappointment. It is the real thing: light that has traveled for thousands of years to reach you."
+            "value": "Finding the Milky Way\n\nThe Milky Way is our own galaxy seen from the inside: a band of light from countless distant stars, crossed by dark lanes of dust. Its brightest part, the galactic center, lies toward the constellations Sagittarius and Scorpius. Seeing it well depends on four things Nyx already weighs: a dark site, a dark Moon, clear air and enough true darkness.\n\nSeason matters most, and so does where you stand on Earth. The bright center lies far to the south in the sky, near the Sun's path in December, so in December and most of January it is lost in daylight everywhere. North of the equator it rises before dawn from about February, later the farther north you are, stands highest in the southern sky on June, July and August nights, and sinks into the southwest soon after dusk by October. It never climbs far there: about 20 to 30° up from the American Southwest, southern Spain or Japan, barely 10° from Germany or southern England, and from most of Alaska and northern Scandinavia it never clears the horizon.\n\nSouth of the equator the same center rides high. From southern Africa, Australia or Chile it passes nearly overhead on June, July and August nights, the southern winter, and it is in the night sky from about the end of January to early November. In American Samoa it climbs to about 75°. In the other months the fainter band still arches across the sky, past Cassiopeia and Orion in the north and past Orion and the Southern Cross in the south, and it rewards a dark night too.\n\nThe Moon decides which nights are worth the drive. A bright Moon washes out the faint glow, even at the darkest park. Look for nights near the new moon, or nights when the Moon sets early or rises late and leaves hours of true darkness. Every score in Plan already counts the moonlight, and past the forecasts the ringed nights are the ones near the new moon with the least of it. The lighter stretches of the sky arc show when the Moon is up.\n\nGive your eyes time. Full dark adaptation takes twenty to thirty minutes, and one glance at a bright screen undoes much of it. Turn on night vision, lower your screen brightness, and use a dim red light on the trail.\n\nNorth of the equator, look low and to the south, and choose a place with an open southern horizon: a desert flat, a ridgeline overlook, a lake shore. Cliffs, trees and canyon walls can hide the brightest part even under a clear, dark sky. South of the equator, look up: in winter the center stands overhead, where little can hide it. Haze and wildfire smoke dim it as surely as clouds do, which is one reason no forecast can promise what you will see.\n\nPhotographs show more color and detail than the eye can. To the eye, the Milky Way is a soft, silvery river with darker gaps. That is not a disappointment. It is the real thing: light that has traveled for thousands of years to reach you."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encontrar la Vía Láctea\n\nLa Vía Láctea es nuestra propia galaxia vista desde dentro: una banda de luz de incontables estrellas lejanas, cruzada por franjas oscuras de polvo. Su parte más brillante, el centro galáctico, está en dirección a las constelaciones de Sagitario y Escorpio. Verla bien depende de cuatro cosas que Nyx ya pondera: un lugar oscuro, una Luna oscura, aire limpio y suficiente oscuridad total.\n\nLa temporada es lo que más importa, y también el lugar de la Tierra donde estás. El centro brillante queda muy al sur en el cielo, cerca del camino del Sol en diciembre, así que en diciembre y enero se pierde en la luz del día en todas partes. Al norte del ecuador sale antes del amanecer desde marzo, más o menos, alcanza su punto más alto en el cielo del sur en las noches de junio, julio y agosto, y hacia octubre se hunde en el suroeste poco después del anochecer. Ahí nunca sube mucho: unos 20 a 30° desde el suroeste de Estados Unidos, el sur de España o Japón, apenas 10° desde Alemania o el sur de Inglaterra, y desde la mayor parte de Alaska y del norte de Escandinavia nunca supera el horizonte.\n\nAl sur del ecuador, el mismo centro pasa muy alto. Desde el sur de África, Australia o Chile cruza casi por encima de tu cabeza en las noches de junio, julio y agosto, el invierno austral, y está en el cielo nocturno más o menos de marzo a octubre. En Samoa Americana sube a unos 75°. En los demás meses, la banda más tenue sigue formando un arco en el cielo, junto a Casiopea y Orión en el norte y junto a Orión y la Cruz del Sur en el sur, y también recompensa una noche oscura.\n\nLa Luna decide qué noches valen el viaje. Una Luna brillante borra el resplandor tenue, incluso en el parque más oscuro. Busca noches cerca de la luna nueva, o noches en que la Luna se pone temprano o sale tarde y deja horas de oscuridad total. Cada índice en Planear ya cuenta la luz de luna y, más allá de los pronósticos, las noches con anillo son, cerca de la luna nueva, las que menos tienen. Los tramos más claros del arco del cielo muestran cuándo está la Luna en el cielo.\n\nDale tiempo a tus ojos. La adaptación completa a la oscuridad toma de veinte a treinta minutos, y una mirada a una pantalla brillante deshace buena parte de ella. Activa la visión nocturna, baja el brillo de la pantalla y usa una luz roja tenue en el sendero.\n\nAl norte del ecuador, mira hacia el sur, cerca del horizonte, y elige un lugar con el horizonte sur despejado: una planicie desértica, un mirador en una cresta, la orilla de un lago. Los acantilados, los árboles y las paredes de los cañones pueden ocultar la parte más brillante incluso bajo un cielo despejado y oscuro. Al sur del ecuador, mira hacia arriba: en invierno el centro está sobre tu cabeza, donde poco puede taparlo. La bruma y el humo de los incendios forestales la atenúan tanto como las nubes, y esa es una de las razones por las que ningún pronóstico puede prometer lo que verás.\n\nLas fotografías muestran más color y detalle de lo que ve el ojo. A simple vista, la Vía Láctea es un río suave y plateado con huecos más oscuros. Eso no es una decepción. Es lo real: luz que ha viajado durante miles de años para llegar hasta ti."
+            "value": "Encontrar la Vía Láctea\n\nLa Vía Láctea es nuestra propia galaxia vista desde dentro: una banda de luz de incontables estrellas lejanas, cruzada por franjas oscuras de polvo. Su parte más brillante, el centro galáctico, está en dirección a las constelaciones de Sagitario y Escorpio. Verla bien depende de cuatro cosas que Nyx ya pondera: un lugar oscuro, una Luna oscura, aire limpio y suficiente oscuridad total.\n\nLa temporada es lo que más importa, y también el lugar de la Tierra donde estás. El centro brillante queda muy al sur en el cielo, cerca del camino del Sol en diciembre, así que en diciembre y casi todo enero se pierde en la luz del día en todas partes. Al norte del ecuador sale antes del amanecer desde febrero, más o menos, y más tarde cuanto más al norte estés, alcanza su punto más alto en el cielo del sur en las noches de junio, julio y agosto, y hacia octubre se hunde en el suroeste poco después del anochecer. Ahí nunca sube mucho: unos 20 a 30° desde el suroeste de Estados Unidos, el sur de España o Japón, apenas 10° desde Alemania o el sur de Inglaterra, y desde la mayor parte de Alaska y del norte de Escandinavia nunca supera el horizonte.\n\nAl sur del ecuador, el mismo centro pasa muy alto. Desde el sur de África, Australia o Chile cruza casi por encima de tu cabeza en las noches de junio, julio y agosto, el invierno austral, y está en el cielo nocturno más o menos de fines de enero a principios de noviembre. En Samoa Americana sube a unos 75°. En los demás meses, la banda más tenue sigue formando un arco en el cielo, junto a Casiopea y Orión en el norte y junto a Orión y la Cruz del Sur en el sur, y también recompensa una noche oscura.\n\nLa Luna decide qué noches valen el viaje. Una Luna brillante borra el resplandor tenue, incluso en el parque más oscuro. Busca noches cerca de la luna nueva, o noches en que la Luna se pone temprano o sale tarde y deja horas de oscuridad total. Cada índice en Planear ya cuenta la luz de luna y, más allá de los pronósticos, las noches con anillo son, cerca de la luna nueva, las que menos tienen. Los tramos más claros del arco del cielo muestran cuándo está la Luna en el cielo.\n\nDale tiempo a tus ojos. La adaptación completa a la oscuridad toma de veinte a treinta minutos, y una mirada a una pantalla brillante deshace buena parte de ella. Activa la visión nocturna, baja el brillo de la pantalla y usa una luz roja tenue en el sendero.\n\nAl norte del ecuador, mira hacia el sur, cerca del horizonte, y elige un lugar con el horizonte sur despejado: una planicie desértica, un mirador en una cresta, la orilla de un lago. Los acantilados, los árboles y las paredes de los cañones pueden ocultar la parte más brillante incluso bajo un cielo despejado y oscuro. Al sur del ecuador, mira hacia arriba: en invierno el centro está sobre tu cabeza, donde poco puede taparlo. La bruma y el humo de los incendios forestales la atenúan tanto como las nubes, y esa es una de las razones por las que ningún pronóstico puede prometer lo que verás.\n\nLas fotografías muestran más color y detalle de lo que ve el ojo. A simple vista, la Vía Láctea es un río suave y plateado con huecos más oscuros. Eso no es una decepción. Es lo real: luz que ha viajado durante miles de años para llegar hasta ti."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trouver la Voie lactée\n\nLa Voie lactée, c’est notre propre galaxie vue de l’intérieur : une bande de lumière faite d’innombrables étoiles lointaines, traversée de sombres traînées de poussière. Sa partie la plus brillante, le centre galactique, se trouve vers les constellations du Sagittaire et du Scorpion. La voir bien dépend de quatre choses que Nyx prend déjà en compte : un site sombre, une Lune absente, un air limpide et assez d’obscurité totale.\n\nLa saison compte plus que tout, et l’endroit où vous vous trouvez sur Terre aussi. Le centre brillant se situe loin au sud dans le ciel, près de la course du Soleil en décembre : en décembre et en janvier, il se perd donc partout dans la lumière du jour. Au nord de l’équateur, il se lève avant l’aube à partir de mars environ, culmine dans le ciel sud les nuits de juin, juillet et août, et plonge vers le sud-ouest peu après le crépuscule en octobre. Il n’y monte jamais très haut : environ 20 à 30° depuis le sud-ouest des États-Unis, le sud de l’Espagne ou le Japon, à peine 10° depuis l’Allemagne ou le sud de l’Angleterre, et depuis la plus grande partie de l’Alaska et du nord de la Scandinavie, il ne dépasse jamais l’horizon.\n\nAu sud de l’équateur, ce même centre passe très haut. Depuis l’Afrique australe, l’Australie ou le Chili, il passe presque au zénith les nuits de juin, juillet et août, l’hiver austral, et il est présent dans le ciel nocturne de mars à octobre environ. Aux Samoa américaines, il monte à environ 75°. Les autres mois, la bande plus pâle s’étire encore à travers le ciel, près de Cassiopée et d’Orion au nord, près d’Orion et de la Croix du Sud au sud, et elle récompense elle aussi une nuit noire.\n\nC’est la Lune qui décide des nuits qui valent le trajet. Une Lune brillante efface la lueur pâle, même dans le parc le plus sombre. Cherchez les nuits proches de la nouvelle lune, ou celles où la Lune se couche tôt ou se lève tard et laisse des heures d’obscurité totale. Chaque indice dans Planifier compte déjà le clair de lune et, au-delà des prévisions, les nuits cerclées sont, près de la nouvelle lune, celles qui en ont le moins. Les passages plus clairs de l’arc du ciel montrent quand la Lune est levée.\n\nLaissez du temps à vos yeux. Une adaptation complète à l’obscurité prend vingt à trente minutes, et un seul coup d’œil à un écran lumineux en défait une bonne partie. Activez la vision nocturne, baissez la luminosité de votre écran et utilisez une faible lumière rouge sur le sentier.\n\nAu nord de l’équateur, regardez bas vers le sud et choisissez un endroit à l’horizon sud dégagé : une plaine désertique, un belvédère sur une crête, la rive d’un lac. Falaises, arbres et parois de canyon peuvent cacher la partie la plus brillante, même sous un ciel dégagé et sombre. Au sud de l’équateur, levez les yeux : en hiver, le centre se tient au zénith, là où peu de choses peuvent le cacher. La brume et la fumée des incendies l’atténuent aussi sûrement que les nuages, et c’est l’une des raisons pour lesquelles aucune prévision ne peut promettre ce que vous verrez.\n\nLes photographies montrent plus de couleurs et de détails que l’œil. À l’œil nu, la Voie lactée est une douce rivière argentée, coupée de zones plus sombres. Ce n’est pas une déception. C’est la chose elle-même : une lumière qui a voyagé pendant des milliers d’années pour vous atteindre."
+            "value": "Trouver la Voie lactée\n\nLa Voie lactée, c’est notre propre galaxie vue de l’intérieur : une bande de lumière faite d’innombrables étoiles lointaines, traversée de sombres traînées de poussière. Sa partie la plus brillante, le centre galactique, se trouve vers les constellations du Sagittaire et du Scorpion. La voir bien dépend de quatre choses que Nyx prend déjà en compte : un site sombre, une Lune absente, un air limpide et assez d’obscurité totale.\n\nLa saison compte plus que tout, et l’endroit où vous vous trouvez sur Terre aussi. Le centre brillant se situe loin au sud dans le ciel, près de la course du Soleil en décembre : en décembre et presque tout janvier, il se perd donc partout dans la lumière du jour. Au nord de l’équateur, il se lève avant l’aube à partir de février environ, plus tard dans l’année à mesure que l’on va vers le nord, culmine dans le ciel sud les nuits de juin, juillet et août, et plonge vers le sud-ouest peu après le crépuscule en octobre. Il n’y monte jamais très haut : environ 20 à 30° depuis le sud-ouest des États-Unis, le sud de l’Espagne ou le Japon, à peine 10° depuis l’Allemagne ou le sud de l’Angleterre, et depuis la plus grande partie de l’Alaska et du nord de la Scandinavie, il ne dépasse jamais l’horizon.\n\nAu sud de l’équateur, ce même centre passe très haut. Depuis l’Afrique australe, l’Australie ou le Chili, il passe presque au zénith les nuits de juin, juillet et août, l’hiver austral, et il est présent dans le ciel nocturne de la fin janvier au début novembre environ. Aux Samoa américaines, il monte à environ 75°. Les autres mois, la bande plus pâle s’étire encore à travers le ciel, près de Cassiopée et d’Orion au nord, près d’Orion et de la Croix du Sud au sud, et elle récompense elle aussi une nuit noire.\n\nC’est la Lune qui décide des nuits qui valent le trajet. Une Lune brillante efface la lueur pâle, même dans le parc le plus sombre. Cherchez les nuits proches de la nouvelle lune, ou celles où la Lune se couche tôt ou se lève tard et laisse des heures d’obscurité totale. Chaque indice dans Planifier compte déjà le clair de lune et, au-delà des prévisions, les nuits cerclées sont, près de la nouvelle lune, celles qui en ont le moins. Les passages plus clairs de l’arc du ciel montrent quand la Lune est levée.\n\nLaissez du temps à vos yeux. Une adaptation complète à l’obscurité prend vingt à trente minutes, et un seul coup d’œil à un écran lumineux en défait une bonne partie. Activez la vision nocturne, baissez la luminosité de votre écran et utilisez une faible lumière rouge sur le sentier.\n\nAu nord de l’équateur, regardez bas vers le sud et choisissez un endroit à l’horizon sud dégagé : une plaine désertique, un belvédère sur une crête, la rive d’un lac. Falaises, arbres et parois de canyon peuvent cacher la partie la plus brillante, même sous un ciel dégagé et sombre. Au sud de l’équateur, levez les yeux : en hiver, le centre se tient au zénith, là où peu de choses peuvent le cacher. La brume et la fumée des incendies l’atténuent aussi sûrement que les nuages, et c’est l’une des raisons pour lesquelles aucune prévision ne peut promettre ce que vous verrez.\n\nLes photographies montrent plus de couleurs et de détails que l’œil. À l’œil nu, la Voie lactée est une douce rivière argentée, coupée de zones plus sombres. Ce n’est pas une déception. C’est la chose elle-même : une lumière qui a voyagé pendant des milliers d’années pour vous atteindre."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "天の川を見つける\n\n天の川は、私たちの銀河を内側から見た姿です。数えきれないほどの遠い星の光が帯になり、ちりの暗い筋がそこを横切っています。最も明るい部分である銀河の中心は、いて座とさそり座の方向にあります。よく見えるかどうかは、Nyxがすでに考慮している4つのこと、つまり暗い場所、暗い月、澄んだ空気、そして十分な完全に暗い時間で決まります。\n\nいちばん大切なのは季節で、地球上のどこに立っているかも大切です。明るい中心部は空のずっと南、12月に太陽が通る道の近くにあるため、12月と1月にはどこでも昼の光にまぎれて見えません。赤道より北では、3月ごろから夜明け前に昇り始め、6月、7月、8月の夜に南の空で最も高くなり、10月には夕暮れ後まもなく南西に沈んでいきます。北半球ではあまり高く昇りません。米国南西部、スペイン南部、日本からは高度20〜30°ほど、ドイツやイングランド南部からはやっと10°ほどで、アラスカの大部分やスカンジナビア北部からは地平線の上に出ません。\n\n赤道より南では、同じ中心部が高く昇ります。アフリカ南部、オーストラリア、チリからは、南半球の冬にあたる6月、7月、8月の夜にほぼ天頂を通り、3月ごろから10月ごろまで夜空に見えます。アメリカ領サモアでは高度約75°まで昇ります。ほかの月にも、より淡い天の川の帯が空にアーチを描きます。北ではカシオペヤ座とオリオン座のそばを、南ではオリオン座と南十字星のそばを通り、こちらも暗い夜には見る価値があります。\n\n遠くまで車を走らせる価値のある夜を決めるのは月です。明るい月は、どんなに暗い公園でも、かすかな光をかき消してしまいます。新月に近い夜か、月が早く沈むか遅く昇って、完全に暗い時間が何時間も残る夜を探しましょう。「計画」のスコアには月明かりがすでに含まれていて、予報の範囲より先では、リングの付いた夜が、新月に近い夜のうち月明かりの最も少ない夜です。空の弧の明るい部分は、月が出ている時間帯を示します。\n\n目に時間をあげましょう。暗さに完全に慣れるには20〜30分かかり、明るい画面を一度見ただけでその多くが元に戻ってしまいます。ナイトビジョンをオンにして画面の明るさを下げ、山道では暗い赤い光を使ってください。\n\n赤道より北では、南の低い空を見ます。南の地平線が開けた場所を選びましょう。砂漠の平地、稜線の展望台、湖の岸辺などです。崖や木や峡谷の壁は、雲のない暗い空の下でも、いちばん明るい部分を隠してしまうことがあります。赤道より南では、上を見上げます。冬には中心部が頭上にあり、それを隠すものはほとんどありません。もやや山火事の煙は、雲と同じように確実に天の川を暗くします。どんな予報でも、何が見えるかを約束できない理由の一つです。\n\n写真には、目で見るより多くの色と細部が写ります。目で見る天の川は、やわらかな銀色の川で、ところどころに暗いすき間があります。それはがっかりすることではありません。それこそが本物です。何千年もかけてあなたのもとに届いた光なのです。"
+            "value": "天の川を見つける\n\n天の川は、私たちの銀河を内側から見た姿です。数えきれないほどの遠い星の光が帯になり、ちりの暗い筋がそこを横切っています。最も明るい部分である銀河の中心は、いて座とさそり座の方向にあります。よく見えるかどうかは、Nyxがすでに考慮している4つのこと、つまり暗い場所、暗い月、澄んだ空気、そして十分な完全に暗い時間で決まります。\n\nいちばん大切なのは季節で、地球上のどこに立っているかも大切です。明るい中心部は空のずっと南、12月に太陽が通る道の近くにあるため、12月と、1月のほとんどの間は、どこでも昼の光にまぎれて見えません。赤道より北では、2月ごろから（北へ行くほど遅く）夜明け前に昇り始め、6月、7月、8月の夜に南の空で最も高くなり、10月には夕暮れ後まもなく南西に沈んでいきます。北半球ではあまり高く昇りません。米国南西部、スペイン南部、日本からは高度20〜30°ほど、ドイツやイングランド南部からはやっと10°ほどで、アラスカの大部分やスカンジナビア北部からは地平線の上に出ません。\n\n赤道より南では、同じ中心部が高く昇ります。アフリカ南部、オーストラリア、チリからは、南半球の冬にあたる6月、7月、8月の夜にほぼ天頂を通り、1月の終わりごろから11月の初めごろまで夜空に見えます。アメリカ領サモアでは高度約75°まで昇ります。ほかの月にも、より淡い天の川の帯が空にアーチを描きます。北ではカシオペヤ座とオリオン座のそばを、南ではオリオン座と南十字星のそばを通り、こちらも暗い夜には見る価値があります。\n\n遠くまで車を走らせる価値のある夜を決めるのは月です。明るい月は、どんなに暗い公園でも、かすかな光をかき消してしまいます。新月に近い夜か、月が早く沈むか遅く昇って、完全に暗い時間が何時間も残る夜を探しましょう。「計画」のスコアには月明かりがすでに含まれていて、予報の範囲より先では、リングの付いた夜が、新月に近い夜のうち月明かりの最も少ない夜です。空の弧の明るい部分は、月が出ている時間帯を示します。\n\n目に時間をあげましょう。暗さに完全に慣れるには20〜30分かかり、明るい画面を一度見ただけでその多くが元に戻ってしまいます。ナイトビジョンをオンにして画面の明るさを下げ、山道では暗い赤い光を使ってください。\n\n赤道より北では、南の低い空を見ます。南の地平線が開けた場所を選びましょう。砂漠の平地、稜線の展望台、湖の岸辺などです。崖や木や峡谷の壁は、雲のない暗い空の下でも、いちばん明るい部分を隠してしまうことがあります。赤道より南では、上を見上げます。冬には中心部が頭上にあり、それを隠すものはほとんどありません。もやや山火事の煙は、雲と同じように確実に天の川を暗くします。どんな予報でも、何が見えるかを約束できない理由の一つです。\n\n写真には、目で見るより多くの色と細部が写ります。目で見る天の川は、やわらかな銀色の川で、ところどころに暗いすき間があります。それはがっかりすることではありません。それこそが本物です。何千年もかけてあなたのもとに届いた光なのです。"
           }
         }
       }
@@ -94661,6 +94768,1301 @@
           "stringUnit": {
             "state": "translated",
             "value": "星"
+          }
+        }
+      }
+    },
+    "step.The page also describes paved, flat routes from the parking lot to the visitor center. It is an older page that mentions work in 2017, so check with the park.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite beschreibt auch befestigte, ebene Wege vom Parkplatz zum Besucherzentrum. Sie ist älter und erwähnt Arbeiten aus dem Jahr 2017, also frag beim Park nach."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also describes paved, flat routes from the parking lot to the visitor center. It is an older page that mentions work in 2017, so check with the park."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también describe rutas pavimentadas y planas del estacionamiento al centro de visitantes. Es una página antigua que menciona obras de 2017, así que consulta con el parque."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page décrit aussi des chemins revêtus et plats du parking au centre d’accueil. Elle est ancienne et mentionne des travaux de 2017 : renseignez-vous auprès du parc."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、駐車場からビジターセンターまで舗装された平らな道があるとも書かれています。2017年の工事に触れている古いページなので、公園に確認してください。"
+          }
+        }
+      }
+    },
+    "step.The page also lists 2 accessible parking spaces. There are no restrooms on site.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite nennt auch 2 barrierefreie Parkplätze. Toiletten gibt es vor Ort nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also lists 2 accessible parking spaces. There are no restrooms on site."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también menciona 2 lugares de estacionamiento accesibles. No hay baños en el lugar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page mentionne aussi 2 places de stationnement accessibles. Il n’y a pas de toilettes sur place."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、障害者用駐車スペースが2台分あるとも書かれています。現地にトイレはありません。"
+          }
+        }
+      }
+    },
+    "step.The page also lists 2 standard accessible spaces at the trailhead. The loop trail is 0.4 miles long, and boulders may overhang it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite nennt auch 2 barrierefreie Standardparkplätze am Beginn des Weges. Der Rundweg ist 0,4 Meilen lang, und Felsblöcke können darüber hinausragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also lists 2 standard accessible spaces at the trailhead. The loop trail is 0.4 miles long, and boulders may overhang it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también menciona 2 lugares accesibles estándar al inicio del sendero. El sendero circular mide 0.4 millas, y puede haber rocas que sobresalen sobre él."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page mentionne aussi 2 places accessibles standard au départ du sentier. La boucle fait 0,4 mile, et des rochers peuvent la surplomber."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、トレイルの入口に標準の障害者用駐車スペースが2台分あるとも書かれています。周回トレイルは0.4マイルで、大きな岩が道の上に張り出していることがあります。"
+          }
+        }
+      }
+    },
+    "step.The page also lists 4 accessible parking spaces with curb cuts and 2 accessible vault toilets. The path to the dunes is rocky and uneven.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite nennt auch 4 barrierefreie Parkplätze mit abgesenktem Bordstein und 2 barrierefreie Trockentoiletten. Der Weg zu den Dünen ist steinig und uneben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also lists 4 accessible parking spaces with curb cuts and 2 accessible vault toilets. The path to the dunes is rocky and uneven."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también menciona 4 lugares de estacionamiento accesibles con rampas en la acera y 2 baños secos accesibles. El camino a las dunas es rocoso e irregular."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page mentionne aussi 4 places de stationnement accessibles avec trottoir abaissé et 2 toilettes sèches accessibles. Le chemin vers les dunes est rocailleux et inégal."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、縁石に切り下げのある障害者用駐車スペースが4台分、バリアフリーの汲み取り式トイレが2つあるとも書かれています。砂丘への道は石が多く、平らではありません。"
+          }
+        }
+      }
+    },
+    "step.The page also lists accessible parking at the Astronomy Amphitheater picnic area.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite nennt auch barrierefreies Parken am Picknickbereich des Astronomy Amphitheater."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also lists accessible parking at the Astronomy Amphitheater picnic area."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también menciona estacionamiento accesible en el área de picnic de Astronomy Amphitheater."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page mentionne aussi un stationnement accessible à l’aire de pique-nique d’Astronomy Amphitheater."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、Astronomy Amphitheaterのピクニックエリアに障害者用駐車場があるとも書かれています。"
+          }
+        }
+      }
+    },
+    "step.The page also lists the amenity \"Wheelchair Accessible\", and the park's accessibility page lists accessible vault toilets at Sotol Vista.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite nennt auch das Merkmal „Wheelchair Accessible“ (rollstuhlgerecht), und die Seite des Parks zur Barrierefreiheit nennt barrierefreie Trockentoiletten am Sotol Vista."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also lists the amenity \"Wheelchair Accessible\", and the park's accessibility page lists accessible vault toilets at Sotol Vista."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también incluye el servicio “Wheelchair Accessible” (accesible en silla de ruedas), y la página de accesibilidad del parque menciona baños secos accesibles en Sotol Vista."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page indique aussi l’équipement « Wheelchair Accessible » (accessible en fauteuil roulant), et la page d’accessibilité du parc mentionne des toilettes sèches accessibles à Sotol Vista."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページの設備欄には「Wheelchair Accessible」（車いす対応）ともあり、公園のアクセシビリティのページには、Sotol Vistaにバリアフリーの汲み取り式トイレがあると書かれています。"
+          }
+        }
+      }
+    },
+    "step.The page also lists vault toilets with grab bars. None of the picnic tables or grills are accessible.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite nennt auch Trockentoiletten mit Haltegriffen. Keiner der Picknicktische oder Grills ist barrierefrei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also lists vault toilets with grab bars. None of the picnic tables or grills are accessible."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también menciona baños secos con barras de apoyo. Ninguna de las mesas de picnic ni de las parrillas es accesible."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page mentionne aussi des toilettes sèches avec barres d’appui. Aucune des tables de pique-nique ni aucun des grils n’est accessible."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、手すり付きの汲み取り式トイレがあるとも書かれています。ピクニックテーブルとグリルに、バリアフリーのものはありません。"
+          }
+        }
+      }
+    },
+    "step.The page also says Loomis Museum has a wheelchair-accessible west entrance, with accessible restrooms in Loomis Plaza. The lake paths are dirt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Seite steht auch, dass das Loomis Museum einen rollstuhlgerechten Westeingang hat, mit barrierefreien Toiletten an der Loomis Plaza. Die Wege am See sind unbefestigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also says Loomis Museum has a wheelchair-accessible west entrance, with accessible restrooms in Loomis Plaza. The lake paths are dirt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también dice que Loomis Museum tiene una entrada oeste accesible en silla de ruedas, con baños accesibles en Loomis Plaza. Los caminos del lago son de tierra."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page dit aussi que Loomis Museum a une entrée ouest accessible en fauteuil roulant, avec des toilettes accessibles à Loomis Plaza. Les chemins du lac sont en terre."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、Loomis Museumの西入口は車いすで利用でき、Loomis Plazaにバリアフリーのトイレがあるとも書かれています。湖の周りの道は未舗装です。"
+          }
+        }
+      }
+    },
+    "step.The page also says that most picnic sites are on a rocky shoreline with uneven footing and ground.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Seite steht auch, dass die meisten Picknickplätze an einer felsigen Küste mit unebenem Boden liegen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also says that most picnic sites are on a rocky shoreline with uneven footing and ground."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también dice que la mayoría de los sitios de picnic están en una costa rocosa, con piso y terreno irregulares."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page dit aussi que la plupart des aires de pique-nique sont sur un rivage rocheux, au sol inégal."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、ピクニック場所の多くが、足場と地面の平らでない岩の多い海岸にあるとも書かれています。"
+          }
+        }
+      }
+    },
+    "step.The page also says the 500-yard path from the parking lot is made of large, uneven stones.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Seite steht auch, dass der 500 Yards lange Weg vom Parkplatz aus großen, unebenen Steinen besteht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also says the 500-yard path from the parking lot is made of large, uneven stones."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también dice que el camino de 500 yardas desde el estacionamiento es de piedras grandes e irregulares."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page dit aussi que le chemin de 500 yards depuis le parking est fait de grosses pierres inégales."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、駐車場からの500ヤードの道は、大きくて平らでない石でできているとも書かれています。"
+          }
+        }
+      }
+    },
+    "step.The page also says the parking lot is paved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Seite steht auch, dass der Parkplatz befestigt ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also says the parking lot is paved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también dice que el estacionamiento está pavimentado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page dit aussi que le parking est revêtu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、駐車場は舗装されているとも書かれています。"
+          }
+        }
+      }
+    },
+    "step.The page also says the path to the overlook is paved, with a maximum slope along it of 6 to 13%.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Seite steht auch, dass der Weg zum Aussichtspunkt befestigt ist, mit einer maximalen Längsneigung von 6 bis 13 %."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also says the path to the overlook is paved, with a maximum slope along it of 6 to 13%."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también dice que el camino al mirador está pavimentado, con una pendiente máxima a lo largo de él de 6 a 13%."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page dit aussi que le chemin vers le belvédère est revêtu, avec une pente maximale dans le sens de la marche de 6 à 13 %."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、展望台への道は舗装されていて、進行方向の最大勾配は6〜13%とも書かれています。"
+          }
+        }
+      }
+    },
+    "step.The page also says the restrooms have wheelchair-accessible stalls, and there is an elevator to the second level.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Seite steht auch, dass die Toiletten rollstuhlgerechte Kabinen haben und ein Aufzug zur zweiten Ebene führt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also says the restrooms have wheelchair-accessible stalls, and there is an elevator to the second level."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también dice que los baños tienen cabinas accesibles en silla de ruedas y que hay un elevador al segundo nivel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page dit aussi que les toilettes ont des cabines accessibles en fauteuil roulant et qu’un ascenseur mène au deuxième niveau."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、トイレに車いす用の個室があり、2階へのエレベーターがあるとも書かれています。"
+          }
+        }
+      }
+    },
+    "step.The page also says there are accessible parking spaces at the Moro Rock parking lot.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Seite steht auch, dass es auf dem Parkplatz am Moro Rock barrierefreie Stellplätze gibt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also says there are accessible parking spaces at the Moro Rock parking lot."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también dice que hay lugares accesibles en el estacionamiento de Moro Rock."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page dit aussi qu’il y a des places accessibles au parking de Moro Rock."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、Moro Rockの駐車場に障害者用駐車スペースがあるとも書かれています。"
+          }
+        }
+      }
+    },
+    "step.The page also says wheelchair users may need assistance to reach the center and the amphitheater.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Seite steht auch, dass Menschen im Rollstuhl auf dem Weg zum Zentrum und zum Amphitheater Hilfe brauchen können."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page also says wheelchair users may need assistance to reach the center and the amphitheater."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página también dice que las personas en silla de ruedas pueden necesitar ayuda para llegar al centro y al anfiteatro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page dit aussi que les personnes en fauteuil roulant peuvent avoir besoin d’aide pour rejoindre le centre et l’amphithéâtre."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じページには、車いすの方は、センターや円形劇場まで行くのに介助が必要な場合があるとも書かれています。"
+          }
+        }
+      }
+    },
+    "step.The page dates from 2020.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite stammt aus dem Jahr 2020."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page dates from 2020."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página es de 2020."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page date de 2020."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このページは2020年のものです。"
+          }
+        }
+      }
+    },
+    "step.The page lists Buck Hill among its wheelchair-accessible pullouts. The climb to the top has stairs, and the top is the stargazing view.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite zählt Buck Hill zu den rollstuhlgerechten Haltebuchten. Der Aufstieg zum Gipfel hat Treppen, und der Gipfel ist der Platz zum Sternebeobachten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page lists Buck Hill among its wheelchair-accessible pullouts. The climb to the top has stairs, and the top is the stargazing view."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página incluye Buck Hill entre sus apartaderos accesibles en silla de ruedas. La subida a la cima tiene escaleras, y la cima es el lugar para ver las estrellas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page compte Buck Hill parmi ses aires d’arrêt accessibles en fauteuil roulant. La montée au sommet comporte des escaliers, et c’est du sommet qu’on observe les étoiles."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページでは、Buck Hillは車いす対応の路肩駐車スペースの1つに挙げられています。頂上への登りには階段があり、星を見る場所は頂上です。"
+          }
+        }
+      }
+    },
+    "step.The page lists Mahogany Hammock Trail among the wheelchair-accessible trails under 3/4 mile. The sentence is about the trail, not the parking lot.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite führt den Mahogany Hammock Trail unter den rollstuhlgerechten Wegen mit weniger als einer Dreiviertelmeile Länge auf. Der Satz bezieht sich auf den Weg, nicht auf den Parkplatz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page lists Mahogany Hammock Trail among the wheelchair-accessible trails under 3/4 mile. The sentence is about the trail, not the parking lot."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página incluye Mahogany Hammock Trail entre los senderos de menos de 3/4 de milla accesibles en silla de ruedas. La frase se refiere al sendero, no al estacionamiento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page compte Mahogany Hammock Trail parmi les sentiers de moins de 3/4 de mile accessibles en fauteuil roulant. La phrase concerne le sentier, pas le parking."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページでは、Mahogany Hammock Trailは4分の3マイル未満の車いす対応トレイルの一覧に入っています。この文はトレイルについてのもので、駐車場についてのものではありません。"
+          }
+        }
+      }
+    },
+    "step.The page lists this among its accessible overlooks. It does not say the whole way is step-free.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite zählt ihn zu den barrierefreien Aussichtspunkten. Sie sagt nicht, dass der ganze Weg stufenlos ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page lists this among its accessible overlooks. It does not say the whole way is step-free."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página lo incluye entre sus miradores accesibles. No dice que todo el recorrido sea sin escalones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page le compte parmi ses belvédères accessibles. Elle ne dit pas que tout le trajet est sans marches."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページでは、バリアフリーの展望台の1つに挙げられています。全行程に段差がないとは書かれていません。"
+          }
+        }
+      }
+    },
+    "step.The page lists this overlook under \"These overlooks are accessible for people using a wheelchair.\" It also lists the restroom at Chasm View as accessible.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite führt diesen Aussichtspunkt unter „These overlooks are accessible for people using a wheelchair.“ (Aussichtspunkte, die mit dem Rollstuhl zugänglich sind) auf. Auch die Toilette am Chasm View ist dort als barrierefrei genannt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page lists this overlook under \"These overlooks are accessible for people using a wheelchair.\" It also lists the restroom at Chasm View as accessible."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página incluye este mirador bajo “These overlooks are accessible for people using a wheelchair.” (miradores accesibles para personas en silla de ruedas). También indica que el baño de Chasm View es accesible."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page range ce belvédère sous « These overlooks are accessible for people using a wheelchair. » (belvédères accessibles en fauteuil roulant). Elle indique aussi que les toilettes de Chasm View sont accessibles."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページでは、この展望台は「These overlooks are accessible for people using a wheelchair.」（車いすで利用できる展望台）の項目に挙げられています。Chasm Viewのトイレもバリアフリーとされています。"
+          }
+        }
+      }
+    },
+    "step.The page lists this overlook under \"These overlooks are accessible for people using a wheelchair.\" It also says that a paved sidewalk leads from the parking lot to the geology talk site, and that all toilets at Island in the Sky are accessible.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite führt diesen Aussichtspunkt unter „These overlooks are accessible for people using a wheelchair.“ (Aussichtspunkte, die mit dem Rollstuhl zugänglich sind) auf. Dort steht auch, dass ein befestigter Gehweg vom Parkplatz zum Ort der Geologievorträge führt und dass alle Toiletten in Island in the Sky barrierefrei sind."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page lists this overlook under \"These overlooks are accessible for people using a wheelchair.\" It also says that a paved sidewalk leads from the parking lot to the geology talk site, and that all toilets at Island in the Sky are accessible."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página incluye este mirador bajo “These overlooks are accessible for people using a wheelchair.” (miradores accesibles para personas en silla de ruedas). También dice que una acera pavimentada lleva del estacionamiento al lugar de las charlas de geología, y que todos los baños de Island in the Sky son accesibles."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page range ce belvédère sous « These overlooks are accessible for people using a wheelchair. » (belvédères accessibles en fauteuil roulant). Elle dit aussi qu’un trottoir revêtu mène du parking au lieu des causeries de géologie, et que toutes les toilettes d’Island in the Sky sont accessibles."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページでは、この展望台は「These overlooks are accessible for people using a wheelchair.」（車いすで利用できる展望台）の項目に挙げられています。駐車場から地質の解説が行われる場所まで舗装された歩道があり、Island in the Skyのトイレはすべてバリアフリーだとも書かれています。"
+          }
+        }
+      }
+    },
+    "step.The page lists this under \"Accessible Trails\". It does not describe the surface.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite führt dies unter „Accessible Trails“ (barrierefreie Wege) auf. Den Belag beschreibt sie nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page lists this under \"Accessible Trails\". It does not describe the surface."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página lo incluye bajo “Accessible Trails” (senderos accesibles). No describe la superficie."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page le range sous « Accessible Trails » (sentiers accessibles). Elle ne décrit pas le revêtement."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページでは「Accessible Trails」（バリアフリーのトレイル）の項目に挙げられています。路面についての説明はありません。"
+          }
+        }
+      }
+    },
+    "step.The page was last updated in 2017.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Seite wurde zuletzt 2017 aktualisiert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The page was last updated in 2017."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página se actualizó por última vez en 2017."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page a été mise à jour pour la dernière fois en 2017."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このページの最終更新は2017年です。"
+          }
+        }
+      }
+    },
+    "step.The park says the restrooms at Sunset Point are accessible with assistance.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laut Park sind die Toiletten am Sunset Point mit Hilfe zugänglich."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The park says the restrooms at Sunset Point are accessible with assistance."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El parque dice que los baños de Sunset Point son accesibles con ayuda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le parc indique que les toilettes de Sunset Point sont accessibles avec de l’aide."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公園によると、Sunset Pointのトイレは介助があれば利用できます。"
+          }
+        }
+      }
+    },
+    "step.The park's night-sky page says the constellation hike on the Elk Mountain trail is not wheelchair accessible, because the trail is steep and rocky.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der Seite des Parks zum Nachthimmel steht, dass die Sternbildwanderung auf dem Elk-Mountain-Weg nicht rollstuhlgerecht ist, weil der Weg steil und steinig ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The park's night-sky page says the constellation hike on the Elk Mountain trail is not wheelchair accessible, because the trail is steep and rocky."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La página del parque sobre el cielo nocturno dice que la caminata de las constelaciones por el sendero de Elk Mountain no es accesible en silla de ruedas, porque el sendero es empinado y rocoso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page du parc sur le ciel nocturne dit que la randonnée des constellations sur le sentier d’Elk Mountain n’est pas accessible en fauteuil roulant, car le sentier est raide et rocailleux."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公園の夜空のページには、Elk Mountainのトレイルを歩く星座ハイクは、道が急で石が多いため車いすでは参加できないと書かれています。"
+          }
+        }
+      }
+    },
+    "step.The promenade is described as a 3/4-mile paved walk with uneven surfaces and a grade of less than 5%.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Promenade wird als befestigter Weg von einer Dreiviertelmeile mit unebenem Belag und weniger als 5 % Steigung beschrieben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The promenade is described as a 3/4-mile paved walk with uneven surfaces and a grade of less than 5%."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El paseo se describe como un camino pavimentado de 3/4 de milla, con superficies irregulares y una pendiente de menos del 5%."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La promenade est décrite comme un chemin revêtu de 3/4 de mile, au sol inégal, avec une pente de moins de 5 %."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遊歩道は、長さ4分の3マイルの舗装された道で、路面に凹凸があり、勾配は5%未満と説明されています。"
+          }
+        }
+      }
+    },
+    "step.The sentence is about four restrooms, and the one at Sunset View is among them. The overlook itself is not described.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Satz bezieht sich auf vier Toiletten, und die am Sunset View ist eine davon. Der Aussichtspunkt selbst wird nicht beschrieben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sentence is about four restrooms, and the one at Sunset View is among them. The overlook itself is not described."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La frase se refiere a cuatro baños, y el de Sunset View es uno de ellos. El mirador en sí no se describe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La phrase concerne quatre toilettes, dont celles de Sunset View. Le belvédère lui-même n’est pas décrit."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この文は4か所のトイレについてのもので、Sunset Viewのトイレはその1つです。展望台そのものについての説明はありません。"
+          }
+        }
+      }
+    },
+    "step.The sentence is about the Big Meadows amphitheater, not the whole meadow area.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Satz bezieht sich auf das Amphitheater von Big Meadows, nicht auf das ganze Wiesengelände."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sentence is about the Big Meadows amphitheater, not the whole meadow area."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La frase se refiere al anfiteatro de Big Meadows, no a toda la zona de la pradera."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La phrase concerne l’amphithéâtre de Big Meadows, pas toute la prairie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この文はBig Meadowsの円形劇場についてのもので、草原全体についてのものではありません。"
+          }
+        }
+      }
+    },
+    "step.The sentence is about the first viewing point. The page also says the boardwalk to the lower overlook is not accessible (178 steps).": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Satz bezieht sich auf den ersten Aussichtspunkt. Auf der Seite steht auch, dass der Holzsteg zum unteren Aussichtspunkt nicht barrierefrei ist (178 Stufen)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sentence is about the first viewing point. The page also says the boardwalk to the lower overlook is not accessible (178 steps)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La frase se refiere al primer punto de observación. La página también dice que la pasarela al mirador inferior no es accesible (178 escalones)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La phrase concerne le premier point de vue. La page dit aussi que la passerelle vers le belvédère inférieur n’est pas accessible (178 marches)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この文は、最初の展望地点についてのものです。同じページには、下の展望台への木道はバリアフリーではない（178段）とも書かれています。"
+          }
+        }
+      }
+    },
+    "step.The sentence is about the lodge buildings and the entrance.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Satz bezieht sich auf die Gebäude der Lodge und den Eingang."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sentence is about the lodge buildings and the entrance."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La frase se refiere a los edificios del hotel y a la entrada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La phrase concerne les bâtiments du lodge et l’entrée."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この文は、ロッジの建物と入口についてのものです。"
+          }
+        }
+      }
+    },
+    "step.The sentence is about the picnic area. The page says nothing about the viewpoint itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Satz bezieht sich auf den Picknickbereich. Zum Aussichtspunkt selbst sagt die Seite nichts."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sentence is about the picnic area. The page says nothing about the viewpoint itself."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La frase se refiere al área de picnic. La página no dice nada sobre el mirador en sí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La phrase concerne l’aire de pique-nique. La page ne dit rien du point de vue lui-même."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この文はピクニックエリアについてのものです。展望地点そのものについては、ページに記載がありません。"
+          }
+        }
+      }
+    },
+    "step.The sentence is about the visitor center building. The bus loop and fields are not described.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Satz bezieht sich auf das Gebäude des Besucherzentrums. Die Busschleife und die Wiesen werden nicht beschrieben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sentence is about the visitor center building. The bus loop and fields are not described."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La frase se refiere al edificio del centro de visitantes. La zona de autobuses y los campos no se describen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La phrase concerne le bâtiment du centre d’accueil. La boucle des bus et les prés ne sont pas décrits."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この文はビジターセンターの建物についてのものです。バス乗り場と野原についての説明はありません。"
+          }
+        }
+      }
+    },
+    "step.The sentence is about the visitor center. The observatory pad is not described.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Satz bezieht sich auf das Besucherzentrum. Die Plattform des Observatoriums wird nicht beschrieben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sentence is about the visitor center. The observatory pad is not described."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La frase se refiere al centro de visitantes. La plataforma del observatorio no se describe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La phrase concerne le centre d’accueil. La plateforme de l’observatoire n’est pas décrite."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この文はビジターセンターについてのものです。天文台のある場所についての説明はありません。"
+          }
+        }
+      }
+    },
+    "step.The sentence is about the visitor center. The upper parking lot is not described.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Satz bezieht sich auf das Besucherzentrum. Der obere Parkplatz wird nicht beschrieben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sentence is about the visitor center. The upper parking lot is not described."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La frase se refiere al centro de visitantes. El estacionamiento superior no se describe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La phrase concerne le centre d’accueil. Le parking supérieur n’est pas décrit."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この文はビジターセンターについてのものです。上の駐車場についての説明はありません。"
+          }
+        }
+      }
+    },
+    "step.This is about the accessible section of Bench Trail, which the page calls \"recently hardened and graded\".": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das bezieht sich auf den barrierefreien Abschnitt des Bench Trail, den die Seite „recently hardened and graded“ (kürzlich befestigt und eingeebnet) nennt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is about the accessible section of Bench Trail, which the page calls \"recently hardened and graded\"."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se refiere al tramo accesible de Bench Trail, que la página describe como “recently hardened and graded” (compactado y nivelado hace poco)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il s’agit de la partie accessible de Bench Trail, que la page dit « recently hardened and graded » (récemment stabilisée et nivelée)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これはBench Trailのバリアフリー区間についてのもので、ページでは「recently hardened and graded」（最近、路面を固めて平らにした）と説明されています。"
+          }
+        }
+      }
+    },
+    "step.This is the list of amenities on the Park Service page for Mather Point. The page also says there is no parking right at Mather Point. The lots around the visitor center are a short walk away.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist die Liste der Ausstattung auf der Seite des National Park Service zum Mather Point. Dort steht auch, dass es direkt am Mather Point keine Parkplätze gibt. Die Parkplätze rund um das Besucherzentrum sind einen kurzen Fußweg entfernt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is the list of amenities on the Park Service page for Mather Point. The page also says there is no parking right at Mather Point. The lots around the visitor center are a short walk away."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta es la lista de servicios de la página del National Park Service sobre Mather Point. La página también dice que no hay estacionamiento en Mather Point mismo. Los estacionamientos alrededor del centro de visitantes quedan a una caminata corta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est la liste des équipements de la page du National Park Service sur Mather Point. La page dit aussi qu’on ne peut pas se garer à Mather Point même. Les parkings autour du centre d’accueil sont à quelques minutes à pied."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これは、National Park ServiceのMather Pointのページにある設備の一覧です。同じページには、Mather Pointのすぐそばに駐車場はないとも書かれています。ビジターセンター周辺の駐車場から歩いてすぐです。"
+          }
+        }
+      }
+    },
+    "step.This is the list of amenities on the Park Service page for the beach, dated 2021. The park notes that beach access ramps can wash out in storms.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist die Liste der Ausstattung auf der Seite des National Park Service zum Strand, Stand 2021. Der Park weist darauf hin, dass Stürme die Rampen zum Strand wegspülen können."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is the list of amenities on the Park Service page for the beach, dated 2021. The park notes that beach access ramps can wash out in storms."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta es la lista de servicios de la página del National Park Service sobre la playa, con fecha de 2021. El parque advierte que las tormentas pueden llevarse las rampas de acceso a la playa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est la liste des équipements de la page du National Park Service sur la plage, datée de 2021. Le parc signale que les tempêtes peuvent emporter les rampes d’accès à la plage."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これは、National Park Serviceのこのビーチのページ（2021年付）にある設備の一覧です。公園によると、ビーチへのスロープは嵐で流されることがあります。"
           }
         }
       }

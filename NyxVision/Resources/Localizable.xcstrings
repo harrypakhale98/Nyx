@@ -8087,41 +8087,6 @@
         }
       }
     },
-    "Milky Way core, washed out by the Moon": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Milchstraßenzentrum, vom Mond überstrahlt"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Milky Way core, washed out by the Moon"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Núcleo de la Vía Láctea, opacado por la Luna"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cœur de la Voie lactée, délavé par la Lune"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "天の川の中心部（月明かりでかすんでいる）"
-          }
-        }
-      }
-    },
     "Milky Way core: up in true darkness from %@ to %@": {
       "extractionState": "manual",
       "localizations": {
@@ -12466,6 +12431,41 @@
         }
       }
     },
+    "Partial: part of the Moon in Earth's darkest shadow.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partiell: Ein Teil des Mondes liegt im dunkelsten Schatten der Erde."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partial: part of the Moon in Earth's darkest shadow."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parcial: parte de la Luna en la sombra más oscura de la Tierra."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partielle : une partie de la Lune dans l’ombre la plus sombre de la Terre."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分食：月の一部が地球の最も濃い影に入ります。"
+          }
+        }
+      }
+    },
     "Penumbral lunar eclipse": {
       "extractionState": "manual",
       "localizations": {
@@ -12497,6 +12497,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "半影月食"
+          }
+        }
+      }
+    },
+    "Penumbral: the Moon dims slightly; easy to miss.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halbschatten: Der Mond wird etwas dunkler; leicht zu übersehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penumbral: the Moon dims slightly; easy to miss."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penumbral: la Luna se oscurece un poco; es fácil no notarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par la pénombre : la Lune s’assombrit à peine ; facile à manquer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半影食：月がわずかに暗くなります。気づきにくい食です。"
           }
         }
       }
@@ -17476,6 +17511,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "皆既食"
+          }
+        }
+      }
+    },
+    "Totality: the whole Moon in Earth's shadow, often a deep red.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totalität: der ganze Mond im Erdschatten, oft tiefrot."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totality: the whole Moon in Earth's shadow, often a deep red."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totalidad: toda la Luna en la sombra de la Tierra, a menudo de un rojo intenso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totalité : toute la Lune dans l’ombre de la Terre, souvent d’un rouge profond."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "皆既食：月全体が地球の影に入り、深い赤色になることがよくあります。"
           }
         }
       }

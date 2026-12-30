@@ -15,9 +15,11 @@ struct WhatsUpPage: View {
     /// What's up with the park and night it was worked out for (`key`): another park's sky is never
     /// shown while this one's is being worked out.
     @State private var worked: (key: String, value: WhatsUp)?
-    /// The park, the night and the aurora forecast it was worked out with: a new forecast redoes it.
-    private func key(_ night: Night) -> String {
-        "\(night.park.id)-\(Int(night.id.timeIntervalSince1970))-\(Int(store.context?.aurora?.updated.timeIntervalSince1970 ?? 0))"
+    private func key(_ night: Night) -> String { Self.key(night, aurora: store.context?.aurora, now: now) }
+    /// The park, the night and the aurora forecast it was worked out with: a new forecast redoes it, and so does
+    /// the one it holds growing too old to use (`AuroraOutlook.usable`), as on the iPhone, so its line goes then.
+    nonisolated static func key(_ night: Night, aurora: AuroraOutlook?, now: Date) -> String {
+        "\(night.park.id)-\(Int(night.id.timeIntervalSince1970))-\(Int(aurora?.updated.timeIntervalSince1970 ?? 0))-\(aurora?.usable(now: now) == true)"
     }
     var body: some View {
         ScrollView {
@@ -85,7 +87,7 @@ struct WhatsUpPage: View {
     }
     /// A quieter thing in the sky, one line: "October Draconids · about 2 an hour".
     private func mention(_ item: WhatsUp.Item) -> some View {
-        Text(verbatim: [item.title, item.value ?? item.note].compactMap { $0 }.joined(separator: " · "))
+        Text(verbatim: WhatsUp.mentionLine(item, gloss: nil))
             .font(.caption2).foregroundStyle(palette.muted).fixedSize(horizontal: false, vertical: true).nonEssential()
             .accessibilityLabel(Text(item.spoken))
     }

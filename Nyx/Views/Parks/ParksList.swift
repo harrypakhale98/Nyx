@@ -134,7 +134,7 @@ struct ParksView: View {
         let others:[CountryGroup]=groups.filter { $0.code != own?.code }
         let savedParks:[Park]=showsSavedSection ? model.parks.filter { p in saved.contains { $0.parkID==p.id } } : []
         let savedListed:[Park]=showsSavedSection ? savedParks+savedWorld : []
-        let line:String=countLine(listed:listedCount(abroad:abroad,shown:shown,groups:groups,found:found,savedWorld:savedWorld))
+        let line:String=countLine(abroad:abroad,parks:shown.count,places:spots.count+found.count+(savedOnly ? savedWorld.count : 0),groups:groups)
         let eyebrow:LocalizedStringKey=byScore && !abroad ? "Darkest tonight first" : "\(line)"
         let nothing:Bool=isEmpty(shown:shown,spots:spots,found:found,savedWorld:savedWorld,groups:groups,abroad:abroad)
         // The places whose rows are drawn, as `sections` draws them, for the star key's one question.
@@ -158,7 +158,7 @@ struct ParksView: View {
                     // "Saved places only" with nothing saved: no name or filter would find a park, so say how to save one.
                     if Self.empty(savedOnly:savedOnly,nothingSaved:saved.isEmpty) == .noneSaved {
                         CalmState(symbol:"bookmark",title:"No saved places yet",message:"Open a park and tap the bookmark at the top of its page. Saved places appear here.")
-                    } else { CalmState(symbol:"sparkle.magnifyingglass",title:"No parks in this sky",message:narrowed ? "Try another name or widen your filters." : "Try another name.") }
+                    } else { CalmState(symbol:"sparkle.magnifyingglass",title:Self.emptyTitle(stepFreeOnly:stepFreeOnly),message:narrowed ? "Try another name or widen your filters." : "Try another name.") }
                 }
                 else { sections(shown:shown,spots:spots,found:found,savedWorld:savedWorld,savedListed:savedListed,groups:groups,own:own,others:others,abroad:abroad) }
                 if let note { estimateLine(note) }
@@ -295,7 +295,7 @@ struct ParksView: View {
             let rows=shown.filter { p in !(showsSavedSection && saved.contains { $0.parkID==p.id }) }
             // By score only, and not where saved places abroad follow the parks under the same heading.
             let last=byScore && !(savedOnly && !savedWorld.isEmpty) ? NightPlanner.partedAtNight(rows) { $0 }.last.first?.id : nil
-            if !spots.isEmpty || showsSavedSection || (!fromUS && !found.isEmpty) { Eyebrow(text:"US national parks") }
+            if !spots.isEmpty || showsSavedSection || (!fromUS && !found.isEmpty) { Eyebrow(text:Self.heading(savedAbroad:savedOnly && !savedWorld.isEmpty)) }
             LazyVStack(spacing:0) {
                 ForEach(rows) { p in if p.id==last { ListedLastHeading() }; link(p); Divider().overlay(palette.rule) }
                 if savedOnly { ForEach(savedWorld) { p in worldRow(p) } }
@@ -339,23 +339,23 @@ struct ParksView: View {
     /// Why the list is empty: nothing saved under "Saved places only", else a search or filters that match nothing.
     enum Empty { case search, noneSaved }
     static func empty(savedOnly:Bool,nothingSaved:Bool)->Empty { savedOnly && nothingSaved ? .noneSaved : .search }
+    /// The search and the filters reach every place Nyx can look up; step-free viewing, only the national parks.
+    static func emptyTitle(stepFreeOnly:Bool)->LocalizedStringKey { stepFreeOnly ? "No parks in this sky" : "No places in this sky" }
+    /// The heading over the national parks; under "Saved places only" with places abroad among them, over all that is saved.
+    static func heading(savedAbroad:Bool)->LocalizedStringKey { savedAbroad ? "Saved for later" : "US national parks" }
     /// Nothing to list: the calm empty state instead.
     private func isEmpty(shown:[Park],spots:[Park],found:[Park],savedWorld:[Park],groups:[CountryGroup],abroad:Bool)->Bool {
         guard shown.isEmpty, spots.isEmpty, found.isEmpty else { return false }
         if savedOnly, !savedWorld.isEmpty { return false }
         return abroad ? groups.isEmpty : true
     }
-    /// How many places the list shows, for the eyebrow while a filter narrows it.
-    private func listedCount(abroad:Bool,shown:[Park],groups:[CountryGroup],found:[Park],savedWorld:[Park])->Int {
-        if abroad { return groups.reduce(0) { $0+$1.places.count } }
-        guard worldShown, homeCountry != "US" else { return shown.count }
-        return shown.count+found.count+(savedOnly ? savedWorld.count : 0)
-    }
     /// The eyebrow's count: the 63 parks from a US starting point, exactly as before; from anywhere
     /// else, once the catalogue is read, every place Nyx can look up ("3,422 places to look up").
-    private func countLine(listed:Int)->String {
-        let world=worldShown && homeCountry != "US"
-        return Self.countLine(shown:listed,of:world ? model.parks.count+model.catalog.count : model.parks.count,narrowed:narrowed)
+    /// `places`: the rows that are not national parks (spots, saved and found places of the world).
+    private func countLine(abroad:Bool,parks:Int,places:Int,groups:[CountryGroup])->String {
+        Self.countLine(parks:parks,places:abroad ? groups.reduce(0) { $0+$1.places.count } : places,
+                       allParks:model.parks.count,allPlaces:model.parks.count+model.catalog.count,allSpots:model.spots.count,
+                       world:worldShown && homeCountry != "US",narrowed:narrowed)
     }
     private func estimateLine(_ note:UsualCloudsNote)->some View {
         Text(note.estimate).font(.caption).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
@@ -365,9 +365,13 @@ struct ParksView: View {
     private func estimateNote(shown:[Park],own:CountryGroup?)->UsualCloudsNote? {
         UsualCloudsNote((shown+(own?.places.prefix(6) ?? [])).map { model.night($0) })
     }
-    /// The eyebrow over the list: "63 places to look up", or "12 of 63 parks" while a filter narrows it.
-    nonisolated static func countLine(shown:Int,of total:Int,narrowed:Bool)->String {
-        narrowed ? String(localized:"\(shown) of \(total) parks") : String(localized:"\(total) places to look up")
+    /// The eyebrow over the list: "63 places to look up", or while a filter narrows it every row it lists:
+    /// "12 of 63 parks" where all are national parks, "3 of 3,424 places" once one is not, or in the world's list (`world`).
+    /// The person's own spots are listed, so a narrowed total holds them too; they are nothing to look up.
+    nonisolated static func countLine(parks:Int,places:Int,allParks:Int,allPlaces:Int,allSpots:Int,world:Bool,narrowed:Bool)->String {
+        if !narrowed { return String(localized:"\(world ? allPlaces : allParks) places to look up") }
+        if world || places>0 { return String(localized:"\(parks+places) of \(allPlaces+allSpots) places",comment:"Over the Parks list while a filter narrows it: how many places it lists, of all that Nyx knows. A place is a park, a dark-sky place or a spot the person saved.") }
+        return String(localized:"\(parks) of \(allParks) parks")
     }
     struct RotorPark: Identifiable { let id: String; let label: String }
     /// One rotor stop for each park on screen that `label` names, in the order shown.
@@ -530,10 +534,11 @@ nonisolated enum WorldBrowse {
     /// turns into stars: a US park or a saved spot does; a catalogue place shows tonight's score alone (`worldRow`).
     static func drawsWeeks(_ lists:[[Park]])->Bool { lists.contains { $0.contains { !$0.isCatalogPlace } } }
     /// The country that leads: the starting city's, or a starting park's; before a starting point is
-    /// chosen, this device's region (the example park is in the US for everyone). The US when unknown.
+    /// chosen, this device's region (the example park is in the US for everyone). The US when unknown, and
+    /// for its territories (`HomeRegion`): from San Juan or Guam the national parks are not abroad.
     static func homeCountry(startChosen:Bool,place:String?,park:String?,region:String?)->String {
         let code=startChosen ? (place ?? park) : region
-        return code.map { $0.uppercased() }.flatMap { $0.count==2 ? $0 : nil } ?? "US"
+        return code.map { $0.uppercased() }.flatMap { $0.count==2 && !HomeRegion.isUS($0) ? $0 : nil } ?? "US"
     }
     /// Places by country: the home country first, then the others alphabetically by their name in the
     /// reader's language; within a country, by the name each row shows (`shownBefore`).

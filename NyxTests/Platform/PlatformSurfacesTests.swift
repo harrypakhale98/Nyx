@@ -111,6 +111,61 @@ import Testing
         let after=attributes.state(at: attributes.dusk.addingTimeInterval(60), nightVision: false, heading: true)
         #expect(after.heading == nil && after.next == attributes.milestones.first { $0.date>attributes.dusk.addingTimeInterval(60) })
     }
+    /// Gates of the Arctic on the longest and the shortest day of 2027, when the Sun neither sets nor rises: the
+    /// night still has a start and an end for its line, but no face calls either one sunset or sunrise.
+    @Test(.enabled(if: Bundle.main.preferredLocalizations.first == "en")) func aNightWithoutASunsetOrASunriseNamesNeither() throws {
+        let gaar=try park("gaar")
+        for (day, state) in [("2027-06-21", DarknessState.polarDay), ("2027-12-21", .polarNight)] {
+            let sky=try self.sky(gaar, day)
+            try #require(sky.state == state && sky.sunset == nil && sky.sunrise == nil, "\(day)")
+            let attributes=FieldActivityAttributes(night: FieldNight(park: gaar, sky: sky), score: 60, band: "Good")
+            #expect(attributes.sunset == nil && attributes.sunrise == nil && attributes.sun?.staysUp == (state == .polarDay), "\(day)")
+            // It ends when field mode says the night is over.
+            #expect(attributes.dawn == FieldNight.ends(sky) && attributes.dawn>attributes.dusk, "\(day)")
+            for minutes in stride(from: -240.0, to: attributes.dawn.timeIntervalSince(attributes.dusk)/60+30, by: 30) {
+                let at=attributes.dusk.addingTimeInterval(minutes*60)
+                for heading in [false, true] {
+                    let state=attributes.state(at: at, nightVision: false, heading: heading)
+                    let marks=[false, true].map { FieldActivityMark(attributes: attributes, state: state, isStale: $0) }
+                    let said=marks.map(\.title)+attributes.times(state, limit: FieldActivitySchedule.shown).map(\.title)+[NightStatus(attributes, at: at).line]
+                    #expect(!said.contains { $0.contains("Sunset") || $0.contains("Sunrise") }, "\(day) at \(minutes) min: \(said)")
+                    #expect(!marks.contains { $0.symbol.hasPrefix("sunrise") || $0.symbol.hasPrefix("sunset") }, "\(day) at \(minutes) min")
+                }
+            }
+            // The whole activity still travels in far less than ActivityKit's 4 KB, and comes back the same.
+            let data=try JSONEncoder().encode(attributes)
+            #expect(data.count<3500)
+            #expect(try JSONDecoder().decode(FieldActivityAttributes.self, from: data).sun == attributes.sun)
+        }
+        // Midsummer: nothing ends the night, so the faces say the Sun is up, with no time.
+        let june=FieldActivityAttributes(night: FieldNight(park: gaar, sky: try self.sky(gaar, "2027-06-21")), score: 5, band: "Poor")
+        #expect(june.ending == nil && june.allNight.title == "The Sun is up")
+        // Midwinter: true darkness begins and ends, and the dawn twilight that ends it is the last mark, once.
+        let december=FieldActivityAttributes(night: FieldNight(park: gaar, sky: try self.sky(gaar, "2027-12-21")), score: 60, band: "Good")
+        #expect(december.dusk == december.darkStart && december.dawn == december.darkEnd)
+        #expect(december.ending?.title == "Dawn twilight" && december.ending?.date == december.darkEnd)
+        let going=december.state(at: december.dusk.addingTimeInterval(-3600), nightVision: false, heading: true)
+        #expect(going.next?.title == "True darkness" && going.next?.date == december.darkStart)
+        #expect(december.times(going, limit: 3).filter { $0.date == december.darkEnd }.count == 1 && december.times(going, limit: 3).last == december.ending)
+        #expect(NightStatus(december, at: december.dusk.addingTimeInterval(-3600)).line.hasPrefix("True darkness in"))
+        // Both faces draw.
+        for attributes in [june, december] {
+            let state=attributes.state(at: attributes.dusk.addingTimeInterval(60), nightVision: false)
+            #expect(ImageRenderer(content: FieldActivityLockView(attributes: attributes, state: state, isStale: true).frame(width: 360).background(Color.black)).uiImage != nil)
+            #expect(ImageRenderer(content: FieldActivitySmallView(attributes: attributes, state: state, isStale: true).frame(width: 170, height: 84)).uiImage != nil)
+        }
+    }
+    /// On any other night nothing extra is stored, and an activity an earlier build started reads as it did.
+    @Test func anOrdinaryNightKeepsItsSunsetAndSunrise() throws {
+        let jotr=try park("jotr"), sky=try self.sky(jotr, "2026-12-13")
+        let attributes=FieldActivityAttributes(night: FieldNight(park: jotr, sky: sky), score: 94, band: "Pristine")
+        #expect(attributes.sun == nil && attributes.sunset == sky.sunset && attributes.sunrise == sky.sunrise)
+        #expect(attributes.ending?.date == sky.sunrise && attributes.ending?.symbol == "sunrise")
+        #expect(!String(decoding: try JSONEncoder().encode(attributes), as: UTF8.self).contains("\"sun\""))
+        // Sunrise stays last in the stale face's rows, after its three marks at most.
+        let state=attributes.state(at: attributes.dusk, nightVision: false), rows=attributes.times(state, limit: 3)
+        #expect(rows.last?.date == sky.sunrise && rows.count<=4 && rows.dropLast() == attributes.schedule(state).prefix(3))
+    }
     /// A crescent Moon setting in the twilight before true darkness does not end heading out early:
     /// the activity counts down to true darkness and goes stale only then, so the closure, "Tonight
     /// at …" and the sunset and true-darkness times stay on a locked phone until arrival.
@@ -313,6 +368,11 @@ import Testing
         #expect(entity.stateName == "CA" && entity.designation == "International Dark Sky Park" && entity.bortleClass == entity.bortle && entity.bortle>0)
         #expect(entity.attributeSet.keywords?.contains("Bortle \(entity.bortle)") == true)
         #expect(ParkEntity(try park("dena")).designation.isEmpty)
+        // A park in two states reads as every screen shows it; Spotlight's state field and names keep the codes.
+        let valley=try park("deva"), death=ParkEntity(valley)
+        #expect(ParkEntity.locality(state: death.state,country: death.country) == valley.statesLine && valley.statesLine == "CA · NV")
+        #expect(death.attributeSet.contentDescription?.contains("CA · NV") == true)
+        #expect(death.stateName == "CA,NV" && death.attributeSet.keywords?.contains("Nevada") == true)
     }
 
     // MARK: Handoff

@@ -414,9 +414,9 @@ struct ParkList: View {
             .onAppear { inView.insert(park.id) }
             .onDisappear { inView.remove(park.id) }
     }
-    /// Where the device's region is not the US (as the iPhone's onboarding decides its first sentence).
+    /// Where the device's region is not the US or one of its territories: there the list says it holds US parks alone.
     static var showsScope: Bool { VisionDebug.isEnabled("vision-abroad") || !inUS(Locale.current.region?.identifier) }
-    /// The United States and its territories, as on iPhone (`HomeRegion`).
+    /// The one rule for what counts as the US (`HomeRegion`), which the iPhone's Parks list and maps read too.
     nonisolated static func inUS(_ region: String?) -> Bool { HomeRegion.isUS(region) }
     /// The night the rows' scores are for, by name: the scored night itself, so the header never
     /// stands over another night's scores while a stepped-to night is being scored.

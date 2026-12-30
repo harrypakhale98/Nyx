@@ -36,6 +36,32 @@ import Testing
         let lookup=NightLookup(parks: model.parks, forecasts: [:], now: .now, others: model.catalog)
         #expect(lookup.parksNear(park: "Holbrook", radius: 100, system: .miles).contains { $0.contains("Flagstaff") })
     }
+    /// "My free nights" from abroad waits for the world catalogue, as Tonight and Best nights do: before it is read
+    /// nothing is in reach, which would be said as "No parks in reach".
+    @Test func aTripFromAbroadWaitsForTheCatalogue() async throws {
+        let model=PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora,
+                  defaults: try #require(UserDefaults(suiteName: "NightClosingReachTests-\(UUID().uuidString)")))
+        model.choose(try #require(StartingPlaces.all.first { $0.name == "Munich" && $0.countryCode == "DE" }))
+        model.radiusMeters=3*Self.hundredMiles
+        let before=try trip(model)
+        #expect(before.isEmpty && model.awaitingReach && model.rankingKey == nil && model.wholeReach == nil)
+        await model.catalogReady()
+        let after=try trip(model)
+        #expect(!model.awaitingReach && !after.isEmpty)
+    }
+    /// In the middle of the country with no national park in reach, the catalogue's places are the answer: every screen
+    /// waits for them, rather than saying a moment too soon that nothing is in reach.
+    @Test func withNoParkInReachTheAnswerWaitsForTheCatalogue() async throws {
+        let model=PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail, aurora: Offline.aurora,
+                  defaults: try #require(UserDefaults(suiteName: "NightClosingReachTests-\(UUID().uuidString)")))
+        model.choose(try #require(StartingPlaces.all.first { $0.name == "Wichita" && $0.state == "KS" }))
+        model.radiusMeters=Self.hundredMiles
+        let from=try #require(model.origin)
+        try #require(model.nearby(latitude: from.latitude, longitude: from.longitude, radiusMeters: Self.hundredMiles).isEmpty && !model.reachCrossesUSEdge(from: from))
+        #expect(model.awaitingWorld && model.wholeReach == nil && model.rankingKey == nil)
+        await model.catalogReady()
+        #expect(!model.awaitingWorld)
+    }
     /// Only White Sands lies within 100 miles of Las Cruces: the planner says why it offers nothing.
     @Test func nearLasCrucesThePlannerSaysWhy() async throws {
         let model=try await model(from: "Las Cruces", "NM"), from=try #require(model.origin)

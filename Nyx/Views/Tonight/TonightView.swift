@@ -886,7 +886,7 @@ struct TonightView: View {
         }
     }
     /// The darkest place in reach of a town or of where the person is (never of a park), when it is
-    /// plainly darker, with its best night in the next two weeks.
+    /// plainly darker, with its best night in the next `NightPlanner.horizon` nights.
     /// Its best night is left out when it is the very night "Darker on…" already names (`darker`).
     private func lightsOut(_ origin:HomeSky.Origin,darker:Night?=nil)->LightsOut.Target? {
         guard origin.source != .park else { return nil }
@@ -1246,7 +1246,7 @@ nonisolated enum TonightReach {
     /// Whether a circle of `radiusMeters` around a point leaves the US outline (`USOutline`): sampled at
     /// 36 bearings on rings at a third, two thirds and all of the radius. A coast counts as an edge.
     static func crossesUSEdge(latitude:Double,longitude:Double,radiusMeters:Double)->Bool {
-        let earth=6_371_000.0, lat=latitude * .pi/180, lon=longitude * .pi/180
+        let earth=Park.earthRadius, lat=latitude * .pi/180, lon=longitude * .pi/180
         for ring in [1.0/3,2.0/3,1] {
             let d=radiusMeters*ring/earth
             for step in 0..<36 {

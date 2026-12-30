@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Nyx for Apple Vision Pro: plan in a calm window, then stand under the sky you planned for, or
 /// set the night's Moon on the table. Everything is computed on device from bundled data; the
-/// requests are the iPhone's (cloud forecast, smoke, park alerts), each behind its switch in Your
+/// requests are the iPhone's (cloud forecast, smoke, park alerts, aurora), each behind its switch in Your
 /// privacy (`VisionModel+Forecasts`).
 @main struct NyxVisionApp: App {
     @State private var model: VisionModel

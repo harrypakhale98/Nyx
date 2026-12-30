@@ -39,6 +39,32 @@ struct VisionSkyRulesTests {
         }
     }
 
+    /// The core is named by one rule on the iPhone's Tonight's sky and Vision Pro's: dark enough, above the land toward it, under
+    /// class 5 sky glow or darker; and moonlight that leaves under a third of the band washes it out.
+    @Test func theCoreIsNamedByOneRule() {
+        func look(altitude: Double=25, sun: Double = -30, land: Double=0, bortle: Double?=2, moon: Double = -20, lit: Double=1) -> SkyDome.CoreLook {
+            SkyDome.coreLook(altitude: altitude, sunAltitude: sun, land: land, bortle: bortle, moonAltitude: moon, moonIllumination: lit)
+        }
+        #expect(look() == .seen)
+        #expect(look(altitude: -1) == .hidden && look(sun: -12) == .hidden)
+        // Behind the terrain, and clear of it.
+        #expect(look(altitude: 12, land: 15) == .hidden && look(altitude: 16, land: 15) == .seen)
+        // Class 5 still shows some of the Milky Way; from 6 there is nothing to point to. Nil counts no sky glow.
+        #expect((1...5).allSatisfy { look(bortle: Double($0)) == .seen } && (6...9).allSatisfy { look(bortle: Double($0)) == .hidden })
+        #expect(look(bortle: nil) == .seen)
+        // A full Moon high washes it out; a quarter Moon, a full one just risen or one that is down does not.
+        #expect(look(moon: 45) == .washedOut)
+        #expect(look(moon: 45, lit: 0.5) == .seen && look(moon: 0.5) == .seen && look(moon: -1) == .seen)
+        // Behind the land or under a city's glow there is nothing for the Moon to wash out.
+        #expect(look(land: 40, moon: 45) == .hidden && look(bortle: 8, moon: 45) == .hidden)
+    }
+    /// Planets are drawn and named only once the Sun is 6° down, and 2° or more up.
+    @Test func planetsWaitForTheSun() {
+        #expect(SkyDome.planetVisible(altitude: 10, sunAltitude: -6) && SkyDome.planetVisible(altitude: 10, sunAltitude: -40))
+        #expect(!SkyDome.planetVisible(altitude: 60, sunAltitude: -5.9) && !SkyDome.planetVisible(altitude: 60, sunAltitude: 20))
+        #expect(!SkyDome.planetVisible(altitude: 2, sunAltitude: -40) && !SkyDome.planetVisible(altitude: -5, sunAltitude: -40))
+    }
+
     /// VoiceOver hears the same localized note the row shows, not a fixed English one.
     @Test func spokenLinesSayTheirNote() throws {
         let deva=try park("deva")

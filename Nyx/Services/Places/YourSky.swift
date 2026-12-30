@@ -91,17 +91,15 @@ nonisolated enum SkyMap {
     /// anywhere else, the circle around it. No starting point: the lower 48.
     static func defaultRegion(origin: GeoPoint?, countryCode: String?) -> Region {
         guard let origin else { return .lower48 }
-        let american=americanCodes.contains(countryCode?.uppercased() ?? "US")
+        let american=HomeRegion.isUS(countryCode ?? "US")
         guard american else { return .around }
         return region(of:origin) ?? .around
     }
-    /// The United States and its territories, as places' country codes give them.
-    static let americanCodes: Set<String> = ["US","AS","VI","PR","GU","MP","UM"]
     /// A US place: a curated park, a catalogue place in the US or a territory, or a saved spot there
     /// (by its nearest town's country, or inside the states' outline, so a spot near the border whose
     /// nearest town lies across it still counts).
     static func isAmerican(_ place: Park) -> Bool {
-        if place.curated || americanCodes.contains(place.countryCode.uppercased()) { return true }
+        if place.curated || HomeRegion.isUS(place.countryCode) { return true }
         return place.isSavedSpot && USOutline.contains(latitude:place.latitude,longitude:place.longitude)
     }
     /// The places a map of `region` may draw. A US area's box reaches into Canada, Mexico and the

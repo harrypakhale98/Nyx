@@ -9,7 +9,8 @@ import Testing
 ///
 /// Covered: every park page's month table (true darkness on the 15th, shown to 0.1 h, "none" under
 /// 15 minutes), every shower row's Moon on every park page, the dates of each new moon in park time,
-/// Denali's run of nights without true darkness, and American Samoa (south of the equator).
+/// Denali's run of nights without true darkness, American Samoa (south of the equator), and the Milky
+/// Way core: the generator's own constants, and the season's months at nine parks.
 struct SiteVsAppTests {
     static let docs = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().appendingPathComponent("docs")
@@ -149,5 +150,52 @@ struct SiteVsAppTests {
         #expect(nights > 100, "checked \(nights) nights")
         #expect(dark(try shift(first, -2)) > 0)
         #expect(dark(try shift(last, 2)) > 0)
+    }
+
+    // MARK: The Milky Way core
+
+    /// The generator stays on this Mac (it is never committed), so a checkout without it skips the constants' test, visibly.
+    static let generator = docs.deletingLastPathComponent().appendingPathComponent("Scripts/build_site_pages.py")
+
+    /// The generator places the core where the app does and counts it up from the same height: a page's
+    /// months (below) rest on both. An older build gave 18 park pages other months than today's.
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: SiteVsAppTests.generator.path), "Scripts/build_site_pages.py is not in this checkout"))
+    func theGeneratorsCoreIsTheApps() throws {
+        let source = try String(contentsOf: Self.generator, encoding: .utf8)
+        func numbers(_ pattern: String) throws -> [Double] {
+            let match = try #require(source.firstMatch(of: try Regex(pattern).anchorsMatchLineEndings()), "not found: \(pattern)")
+            return match.output.dropFirst().compactMap { $0.substring.flatMap { Double($0) } }
+        }
+        let point = try numbers(#"^CORE_RA, CORE_DEC = (-?[0-9.]+), (-?[0-9.]+)"#), height = try numbers(#"^CORE_MIN_ALT = (-?[0-9.]+)"#)
+        try #require(point.count == 2 && height.count == 1)
+        #expect(abs(point[0] - SkyAlmanac.coreRA*180/Double.pi) < 1e-6 && abs(point[1] - SkyAlmanac.coreDec*180/Double.pi) < 1e-6, "generator \(point)")
+        #expect(height[0] == SkyAlmanac.coreMinimumAltitude)
+    }
+    /// The months each page gives the core are the app's season (`CoreSeason`): Zion from February, Acadia from March,
+    /// Olympic from April and American Samoa from January, each of which the pages once began a month late; and at Denali,
+    /// where the page says it is too low, the app finds no season. The page counts a month with any night of an hour or more,
+    /// so an edge the app puts within a day of a month's end may be told as either month (Acadia's last night is about September 1).
+    @Test func theCoreSeasonsMonthsAreTheApps() throws {
+        let said = try Regex(#"<dt>Milky Way core</dt><dd>(?:Up in true darkness|Above the horizon after dark) from ([A-Z][a-z]+) to ([A-Z][a-z]+)"#)
+        let ids: Set = ["zion", "acad", "olym", "npsa", "jotr", "deva", "hale", "mora", "dena"]
+        var checked: Set<String> = []
+        for (park, html) in try Self.pages() where ids.contains(park.id) {
+            let season = CoreSeason.find(park: park, from: try Self.day(park, month: 1, day: 1), days: 365)
+            checked.insert(park.id)
+            guard let match = html.firstMatch(of: said) else {
+                #expect(html.contains("<dt>Milky Way core</dt><dd>Too low here"), "\(park.id): no core line read")
+                #expect(season == nil, "\(park.id): the page has no season, the app \(String(describing: season))")
+                continue
+            }
+            let app = try #require(season, "\(park.id): the page has a season, the app none")
+            func months(near edge: Date) -> Set<Int> {
+                Set((-1...1).map { park.calendar.component(.month, from: park.date(edge, addingDays: $0)) })
+            }
+            let first = try #require(match.output[1].substring.flatMap { Self.months.firstIndex(of: String($0)) }) + 1
+            let last = try #require(match.output[2].substring.flatMap { Self.months.firstIndex(of: String($0)) }) + 1
+            #expect(months(near: app.start).contains(first), "\(park.id): the page begins in month \(first), the app on \(park.isoDay(app.start))")
+            #expect(months(near: app.end).contains(last), "\(park.id): the page ends in month \(last), the app on \(park.isoDay(app.end))")
+        }
+        #expect(checked == ids)
     }
 }

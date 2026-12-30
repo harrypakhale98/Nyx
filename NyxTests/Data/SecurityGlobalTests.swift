@@ -224,6 +224,17 @@ struct SecurityGlobalTests {
 
     // MARK: Ask Nyx and closures
 
+    /// Park alerts off and nothing kept: the park page, Tonight and Ask Nyx say so, as every other surface
+    /// does (`ScoreInputs.accessNote`), never that access is merely not checked.
+    @MainActor @Test func alertsOffIsSaidWhereNothingIsKept() throws {
+        let model=PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
+                            detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
+        let jotr=try park("jotr")
+        #expect(model.alertSummary(jotr) == MissingInput.unchecked(busy: false) && model.guideAccess(jotr) == MissingInput.unchecked(busy: false))
+        model.npsEnabled=false
+        #expect(model.alertSummary(jotr) == MissingInput.alertsOff && model.guideAccess(jotr) == MissingInput.alertsOff)
+    }
+
     @MainActor @Test func closuresReachTheModelAsAFixedFlag() throws {
         let model=PlanModel(weather: WeatherService(transport: StubHTTP([:]), persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
                             detail: ForecastDetailService(transport: StubHTTP([:]), persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())

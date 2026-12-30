@@ -552,6 +552,42 @@ import WidgetKit
         }
     }
 
+    // MARK: A place no longer saved
+
+    /// The face that says its place is no longer saved still turns red at dusk and back at dawn, and is asked for again.
+    @Test func anUnsavedFaceTurnsRedAtDusk() throws {
+        let jotr = try watchPark("jotr"), now = try instant("2027-03-14T19:00:00Z") // noon at Joshua Tree
+        let dusk = WristSky.place(latitude: 34.1, longitude: -116.2)
+        let night = WatchTimeline.unsaved(from: now, look: WristLook(choice: .automatic, phone: false, dusk: dusk))
+        #expect(night.entries.map(\.nightVision) == [false, true, false])
+        #expect(night.entries.allSatisfy { $0.unsaved && $0.night == nil } && night.entries.first?.date == now)
+        #expect(night.policy == .after(now.addingTimeInterval(86400)))
+        // At the same minute as a face that still follows a park.
+        let followed = WatchTimeline.entries(from: now, snapshot: SavedSkySnapshot(parks: [jotr], forecasts: [:]), look: WristLook(choice: .automatic, phone: false, dusk: dusk))
+        #expect(followed.first { $0.nightVision }?.date == night.entries.first { $0.nightVision }?.date)
+        // Before the iPhone has sent a place for dusk, by the watch's own clock: red for some of the day, not all of it.
+        let clock = WatchTimeline.unsaved(from: now, look: WristLook(choice: .automatic, phone: false))
+        Self.expectCoversTheDay(clock.entries, from: now)
+        #expect(Set(clock.entries.map(\.nightVision)) == [true, false])
+        // Any other choice holds until something changes it.
+        for choice in [PaletteChoice.standard, .red, .phone] {
+            let still = WatchTimeline.unsaved(from: now, look: WristLook(choice: choice, phone: false, dusk: dusk))
+            #expect(still.entries.count == 1 && still.policy == .never && still.entries.first?.nightVision == (choice == .red), "\(choice)")
+        }
+    }
+
+    // MARK: What's up
+
+    /// What's up is worked out again when the aurora forecast it holds grows too old to use, so the line does not outlive it.
+    @Test func whatsUpDropsAnAuroraForecastWithItsAge() throws {
+        let jotr = try watchPark("jotr"), sent = try instant("2027-03-14T19:00:00Z")
+        let night = WatchSky.night(jotr, evening: jotr.currentNight(at: sent), forecast: nil, detail: nil, now: sent)
+        let outlook = AuroraOutlook(updated: sent, periods: [.init(start: sent, kp: 8, predicted: true)])
+        let fresh = WhatsUpPage.key(night, aurora: outlook, now: sent.addingTimeInterval(60))
+        #expect(fresh == WhatsUpPage.key(night, aurora: outlook, now: sent.addingTimeInterval(AuroraOutlook.maximumAge-60)))
+        #expect(fresh != WhatsUpPage.key(night, aurora: outlook, now: sent.addingTimeInterval(AuroraOutlook.maximumAge+60)))
+    }
+
     // MARK: When a timeline ends
 
     /// A timeline whose followed place changes on its own (Tonight's pick on the iPhone, its night
@@ -574,6 +610,23 @@ import WidgetKit
         // Only `now`: asked for again in an hour, never at once.
         #expect(WatchTimeline.timeline(Array(entries.prefix(1)), now: now, until: nil).policy == .after(now.addingTimeInterval(3600)))
         #expect(WatchTimeline.timeline([WatchSkyEntry](), now: now, until: nil).policy == .after(now.addingTimeInterval(3600)))
+    }
+    /// A Moon timeline built before dawn ends a night later than it began: Joshua Tree's of 5 AM on January 16, 2027 still
+    /// gives the next rise or set at 3 AM on the 17th, as every entry of any timeline does.
+    @Test func theMoonsNextEventLastsTheWholeTimeline() throws {
+        let jotr = try watchPark("jotr"), now = try instant("2027-01-16T13:00:00Z") // 5 AM PST
+        let entries = WristTimeline.moonEntries(from: now, snapshot: SavedSkySnapshot(parks: [jotr], forecasts: [:]), look: Self.plain)
+        let late = try instant("2027-01-17T11:00:00Z") // 3 AM PST
+        try #require(entries.contains { $0.date >= late }, "the timeline ends before the hour it is asked about")
+        for entry in entries {
+            let next = try #require(entry.moon.next, "no next rise or set at \(entry.date)")
+            #expect(next.date > entry.date && next.date.timeIntervalSince(entry.date) < 26*3600, "\(entry.date): \(next)")
+            // The same event the Moon worked out for that moment alone gives.
+            #expect(next == MoonNow(at: entry.date, park: jotr).next, "\(entry.date)")
+        }
+        // The face still redraws at each rise and set of the day.
+        let day = MoonNow.events(at: jotr, around: now).map(\.date).filter { $0 > now && $0 < now.addingTimeInterval(86400) }
+        #expect(!day.isEmpty && day.allSatisfy { event in entries.contains { $0.date == event } })
     }
     /// "The Moon sets at 2:14 a.m." never ends in two periods: Spanish closes that sentence with the time.
     @MainActor @Test func theMoonSettingIsSaidWithOneFullStop() throws {

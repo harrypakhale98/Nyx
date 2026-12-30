@@ -20,11 +20,18 @@ nonisolated struct HorizonSky: Sendable {
     let galaxy: [[Point]]
     /// The Milky Way's bright centre in Sagittarius, when it is above the horizon.
     let core: Point?
+    /// How high the real terrain stands toward the core, in degrees (`SkyDome.landHeight`); the ground drawn is flat.
+    let coreLand: Double
+    /// Only those worth naming at this moment (`SkyDome.planetVisible`): none in daylight or civil twilight.
     let planets: [Mark]
     let radiant: Mark?
     let moon: Mark?
+    /// At this moment: what is drawn, and how much it washes out.
     let moonIllumination: Double
-    let moonWaxing: Bool
+    /// Which side is lit: the right while waxing, the left from the southern hemisphere, as `MoonDisc` draws it.
+    let moonLitRight: Bool
+    /// The night's own percent lit, the one figure every surface says (`MoonPhase.percentLit`).
+    let moonPercent: Int
     let domes: [Dome]
     let sunAltitude: Double
     /// The IAU's names for the brightest stars (brighter than magnitude 1.6) above the horizon,
@@ -34,6 +41,13 @@ nonisolated struct HorizonSky: Sendable {
     var figures: [(Star, Star)]=[]
     /// The Sun at least 12° down: the Milky Way and light domes are drawn only then.
     var dark: Bool { sunAltitude < -12 }
+    /// What there is to point to at the core, by the rule Vision Pro's sky shares (`SkyDome.coreLook`).
+    /// `bortle` nil: the geometry alone, with no sky glow counted.
+    func coreLook(bortle: Double?, showsMoon: Bool=true) -> SkyDome.CoreLook {
+        guard let core else { return .hidden }
+        return SkyDome.coreLook(altitude: core.altitude, sunAltitude: sunAltitude, land: coreLand, bortle: bortle,
+                                moonAltitude: showsMoon ? moon?.altitude ?? -90 : -90, moonIllumination: moonIllumination)
+    }
 }
 @MainActor final class HorizonSkies {
     static let shared=HorizonSkies()
@@ -109,13 +123,14 @@ nonisolated struct HorizonSky: Sendable {
         }
         // The galactic plane, brightest toward the core (l = 0), faintest toward the anticentre.
         var segments:[[HorizonSky.Point]]=[], current:[HorizonSky.Point]=[]
-        var core:HorizonSky.Point?
+        // The core stands where every surface points to it (Sagittarius A*, a few hundredths of a degree from l = 0).
+        let centre=horizontal(SkyAlmanac.coreRA,SkyAlmanac.coreDec)
+        let core=centre.altitude>0 ? HorizonSky.Point(altitude:centre.altitude,azimuth:centre.azimuth,brightness:1) : nil
         for step in 0...180 {
             let l=Double(step)*2*rad
             let place=Self.equatorial(l:l,b:0)
             let h=horizontal(place.ra,place.dec)
             let point=HorizonSky.Point(altitude:h.altitude,azimuth:h.azimuth,brightness:0.35+0.65*pow((1+cos(l))/2,2))
-            if step==0 && h.altitude>0 { core=point }
             if h.altitude > -10 { current.append(point) } else if !current.isEmpty { segments.append(current); current=[] }
         }
         if !current.isEmpty { segments.append(current) }
@@ -124,12 +139,12 @@ nonisolated struct HorizonSky: Sendable {
         let almanac=SkyAlmanac()
         for planet in SkyAlmanac.Planet.allCases {
             let position=almanac.position(of:planet,at:slot), h=horizontal(position.ra,position.dec)
-            if h.altitude>0 { planets.append(.init(altitude:h.altitude,azimuth:h.azimuth,name:planet.name,magnitude:position.magnitude)) }
+            if SkyDome.planetVisible(altitude:h.altitude,sunAltitude:sun) { planets.append(.init(altitude:h.altitude,azimuth:h.azimuth,name:planet.name,magnitude:position.magnitude)) }
         }
         var radiant:HorizonSky.Mark?
-        if let shower=WhatsUp.Events(park:park,sky:conditions).shower, shower.hourlyRate>=5 || shower.isPeakNight {
-            let h=horizontal(shower.shower.radiantRA*rad,shower.shower.radiantDec*rad)
-            if h.altitude>0 { radiant=HorizonSky.Mark(altitude:h.altitude,azimuth:h.azimuth,name:String(localized:"\(shower.shower.localizedName) radiant"),magnitude:0) }
+        if let shower=ShowerRadiant(WhatsUp.Events(park:park,sky:conditions).shower,sky:conditions) {
+            let h=horizontal(shower.ra,shower.dec)
+            if h.altitude>0 { radiant=HorizonSky.Mark(altitude:h.altitude,azimuth:h.azimuth,name:shower.name,magnitude:0) }
         }
         let lunar=engine.equatorial(of:.moon,at:slot), m=horizontal(lunar.ra,lunar.dec), phase=engine.moonPhase(at:slot)
         let moon:HorizonSky.Mark? = m.altitude > -0.5 ? .init(altitude:m.altitude,azimuth:m.azimuth,name:String(localized:"Moon"),magnitude:-12) : nil
@@ -157,8 +172,9 @@ nonisolated struct HorizonSky: Sendable {
             guard let a=place(line.0), let b=place(line.1), a.altitude>0, b.altitude>0 else { return nil }
             return (a,b)
         }
-        return HorizonSky(id:key,moment:slot,stars:stars,dust:dust,galaxy:segments,core:core,planets:planets,radiant:radiant,moon:moon,
-                          moonIllumination:phase.illumination,moonWaxing:phase.waxing,domes:domes,sunAltitude:sun,named:named,figures:figures)
+        return HorizonSky(id:key,moment:slot,stars:stars,dust:dust,galaxy:segments,core:core,coreLand:SkyDome.landHeight(toward:centre.azimuth,park:park),
+                          planets:planets,radiant:radiant,moon:moon,moonIllumination:phase.illumination,moonLitRight:phase.waxing != (park.latitude<0),
+                          moonPercent:conditions.moon.percentLit,domes:domes,sunAltitude:sun,named:named,figures:figures)
     }
     /// Star colours by sky, for the ink they were resolved over; let go with their sky.
     private var tintCache:[String:(ink:Color,tints:[Color])]=[:]
@@ -203,11 +219,8 @@ nonisolated struct HorizonSky: Sendable {
 nonisolated enum BortleScale {
     /// Faintest naked-eye star, for a class between 1 and 9 (fractions blend neighbours).
     static func limitingMagnitude(_ bortle:Double)->Double { 7.8-0.475*(clamped(bortle)-1) }
-    /// How much of the Milky Way's light survives: full at 1, structureless by 5, gone from 7.
-    static func milkyWay(_ bortle:Double)->Double {
-        let b=clamped(bortle)
-        return b<=7 ? max(0,pow((7-b)/6,1.3)) : 0
-    }
+    /// How much of the Milky Way's light survives: full at 1, structureless by 5, gone from 7 (shared with Vision Pro's sky).
+    static func milkyWay(_ bortle:Double)->Double { SkyDome.milkyWay(bortle:bortle) }
     /// How high the glow climbs above the horizon, in degrees.
     static func glowHeight(_ bortle:Double)->Double { let b=clamped(bortle); return b<=1 ? 0 : min(90,pow(b-1,1.55)*3.6) }
     /// How bright that glow is at the horizon, 0…1.
@@ -436,7 +449,7 @@ struct PanoramaCanvas: View {
             let r=7.0, lit=sky.moonIllumination
             context.fill(Path(ellipseIn:CGRect(x:p.x-r*5,y:p.y-r*5,width:r*10,height:r*10)),with:.radialGradient(Gradient(colors:[ink.opacity(0.18*lit),ink.opacity(0)]),center:p,startRadius:r,endRadius:r*5))
             context.fill(Path(ellipseIn:CGRect(x:p.x-r,y:p.y-r,width:2*r,height:2*r)),with:.color(Color(white:0.12)))
-            context.fill(MoonDisc.litPath(center:p,radius:r,illumination:lit,litRight:sky.moonWaxing,samples:32),with:.color(ink))
+            context.fill(MoonDisc.litPath(center:p,radius:r,illumination:lit,litRight:sky.moonLitRight,samples:32),with:.color(ink))
         }
         // The ground: everything below the horizon, dark, with a faint edge.
         var ground=Path(), edge=Path(), started=false
@@ -476,7 +489,8 @@ struct PanoramaCanvas: View {
         }
         if options.showsMoon, let moon=sky.moon, let p=frame.point(moon.altitude,moon.azimuth), frame.visible(p) { label(moon.name,at:p,gap:18) }
         for planet in sky.planets.sorted(by:{ $0.magnitude<$1.magnitude }) { if let p=frame.point(planet.altitude,planet.azimuth), frame.visible(p) { label(planet.name,at:p,gap:14) } }
-        if milkyWay>0.15, let core=sky.core, let p=frame.point(core.altitude,core.azimuth), frame.visible(p) { label(String(localized:"Milky Way core"),at:p,gap:frame.scale*0.12) }
+        // Named only where there is something to see (`SkyDome.coreLook`), and once most of the band has gathered.
+        if sky.coreLook(bortle:bortle,showsMoon:options.showsMoon) == .seen, PanoramaCanvas.milkyWayGathered(adaptation)>0.3, let core=sky.core, let p=frame.point(core.altitude,core.azimuth), frame.visible(p) { label(String(localized:"Milky Way core"),at:p,gap:frame.scale*0.12) }
         if let radiant=sky.radiant, sky.dark, let p=frame.point(radiant.altitude,radiant.azimuth), frame.visible(p) { label(radiant.name,at:p,gap:24) }
         // Then the brightest named stars, quieter than the planets, each as it arrives; as legible as
         // the planets in night vision and under Increase Contrast.
@@ -487,11 +501,12 @@ struct PanoramaCanvas: View {
         }
     }
     /// The faintest star the sky shows once eyes have adapted: the Bortle class's limit, less what
-    /// twilight and moonlight wash out.
+    /// twilight and moonlight wash out. The last bright stars go as the Sun climbs from 6° to 3° below the horizon,
+    /// where Vision Pro's go too (`SkyDome.visibility(.bright)`): from there, and in daylight, none is drawn or named.
     nonisolated static func skyLimit(sky:HorizonSky,options:PanoramaOptions)->Double {
-        let twilight=max(0,min(1,(sky.sunAltitude+18)/12))
+        let twilight=max(0,min(1,(sky.sunAltitude+18)/12)), day=max(0,min(1,(sky.sunAltitude+6)/3))
         let moonWash=options.showsMoon ? (sky.moon.map { max(0,min(1,$0.altitude/25)) } ?? 0)*sky.moonIllumination : 0
-        return (options.bortle.map(BortleScale.limitingMagnitude) ?? 6.6)-2.2*moonWash-4*twilight
+        return (options.bortle.map(BortleScale.limitingMagnitude) ?? 6.6)-2.2*moonWash-4*twilight-6*day
     }
     /// A fully arrived star name's opacity: 0.7 so planets read first, but 0.96 (the planets' own)
     /// in night vision, where the red filter would take 0.7 below 4.5:1 on black (0.92 for protan eyes), and full ink under
@@ -527,17 +542,17 @@ struct PanoramaCanvas: View {
     static func summary(sky:HorizonSky,facing:Double,park:Park,bortle:Double?,size:CGSize=CGSize(width:390,height:800))->String {
         // Closed here, not in the catalog: a time that ends in "p.m." takes no second period.
         var lines=[Sentences.end(String(localized:"Facing \(Compass.name(facing)), \(park.time(sky.moment))"))]
-        if sky.sunAltitude > -6 { lines.append(String(localized:"The Sun is barely down; the sky is still bright.")) }
+        if sky.sunAltitude > -0.833 { lines.append(Sentences.end(SkyPhase.name(sunAltitude:sky.sunAltitude))) }
+        else if sky.sunAltitude > -6 { lines.append(String(localized:"The Sun is barely down; the sky is still bright.")) }
         else if !sky.dark { lines.append(String(localized:"The sky is still in twilight.")) }
         func place(_ mark:(altitude:Double,azimuth:Double))->String {
             mark.altitude>=50 ? String(localized:"high in the \(Compass.name(mark.azimuth))")
                 : mark.altitude<15 ? String(localized:"low in the \(Compass.name(mark.azimuth))")
                 : String(localized:"partway up in the \(Compass.name(mark.azimuth))")
         }
-        if let moon=sky.moon, moon.altitude>0 { lines.append(String(localized:"The Moon, \(Int((sky.moonIllumination*100).rounded())) percent lit, \(place((moon.altitude,moon.azimuth))).")) }
+        if let moon=sky.moon, moon.altitude>0 { lines.append(String(localized:"The Moon, \(sky.moonPercent) percent lit, \(place((moon.altitude,moon.azimuth))).")) }
         for planet in sky.planets.sorted(by:{ $0.magnitude<$1.magnitude }) { lines.append(Sentences.end(Phrase.clauses([planet.name,place((planet.altitude,planet.azimuth))]))) }
-        let milkyWay=(bortle.map(BortleScale.milkyWay) ?? 0.85)*(sky.dark ? 1 : 0)
-        if milkyWay>0.15, let core=sky.core { lines.append(String(localized:"The Milky Way's core, \(place((core.altitude,core.azimuth))).")) }
+        if sky.coreLook(bortle:bortle) == .seen, let core=sky.core { lines.append(String(localized:"The Milky Way's core, \(place((core.altitude,core.azimuth))).")) }
         if let radiant=sky.radiant, sky.dark { lines.append(Sentences.end(Phrase.clauses([radiant.name,place((radiant.altitude,radiant.azimuth))]))) }
         let view=PanoramaOptions(facing:facing,bortle:bortle)
         for star in labelledStars(sky:sky,options:view,size:size) where star.magnitude<skyLimit(sky:sky,options:view) {

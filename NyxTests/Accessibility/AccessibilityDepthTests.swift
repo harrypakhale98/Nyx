@@ -80,7 +80,8 @@ import Testing
     @Test func riverChartCarriesScoresEstimatesAndModelSpread() throws {
         let jotr = try park("jotr")
         let nights = try ["2026-12-10", "2026-12-11", "2026-12-12"].enumerated().map { i, day in try night(jotr, day, clouds: i == 2 ? nil : 10) }
-        var outlook = NightOutlook(); outlook.scoreRange = 70...88
+        // Models apart: a chart shows a spread only then (`NightOutlook.apartRange`).
+        var outlook = NightOutlook(agreement: ModelAgreement(low: 10, high: 40), scoreRange: 70...88)
         let chart = NightChart.nights(nights, title: "River", outlooks: [nights[1].id: outlook], events: [nights[2].id: "Geminids peak"])
         #expect(chart.series.count == 3)
         let scores = chart.series[0]
@@ -92,6 +93,8 @@ import Testing
         #expect(chart.x.describe(1) == jotr.dayLabel(nights[1].id) && chart.y.describe(94) == "94 out of 100")
         #expect(chart.y.range == 0...100 && chart.x.range == 0...2)
         #expect(chart.summary.contains("Nights without a cloud forecast yet: 1 of 3. Those count the Moon and darkness only."))
+        outlook.agreement = ModelAgreement(low: 10, high: 20)
+        #expect(NightChart.nights(nights, title: "River", outlooks: [nights[1].id: outlook]).series.count == 1)
         // Without a spread, one series.
         #expect(NightChart.nights(nights, title: "River").series.count == 1)
         // A forecast that is missing, not still to come, is "unavailable", never "yet", as the rows say it.

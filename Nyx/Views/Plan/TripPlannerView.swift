@@ -4,7 +4,8 @@ import EventKit
 import EventKitUI
 
 /// "I'm free Oct 10–17": the best park in reach for each night, the single best night, and
-/// a line on why. Planned on this iPhone from cached forecasts and park updates; nothing is fetched.
+/// a line on why. Planned on this iPhone from the forecasts and park updates it already has: opening the
+/// page asks for any that are due, and the nights are planned again, quietly, when they arrive.
 /// Plan's second mode ("My free nights"); the choices are kept for the window while the month is open.
 struct TripPlannerView: View {
     @Environment(PlanModel.self) private var model
@@ -22,6 +23,7 @@ struct TripPlannerView: View {
     @SceneStorage("tripDrivable") private var drivableOnly=true
     @State private var choosingStart=false
     @State private var explainLocation=false
+    /// The last plan made; the page shows it through `ready`.
     @State private var plan:TripPlan?
     @State private var planning=false
     @State private var calendarStay:TripStay?
@@ -57,8 +59,14 @@ struct TripPlannerView: View {
     }
     /// What the person chose; a change is announced.
     private var choices:String { "\(TripDay(first).iso)-\(TripDay(last).iso)-\(radius)-\(maxHop)-\(weekendsOnly)-\(drivableOnly)-\(reachIdentity)" }
-    /// The choices and the data under them: new clouds, smoke or a closure plan again, quietly.
-    private var inputs:String { "\(choices)-\(model.dataRevision)" }
+    /// The world catalogue abroad or near a border, or the launch's caches, are still to come
+    /// (`PlanModel.awaitingReach`), as on Tonight and Best nights: no plan yet, rather than "No parks in reach".
+    private var waiting:Bool { model.awaitingReach }
+    /// The choices and the data under them: new clouds, smoke or a closure plan again, quietly; so do the
+    /// caches or the world catalogue arriving.
+    private var inputs:String { "\(choices)-\(model.dataRevision)-\(waiting)-\(model.catalogIsReady)" }
+    /// The plan as the page shows it: none while its places are still to come.
+    private var ready:TripPlan? { waiting ? nil : plan }
     var body: some View {
         ScrollViewReader { proxy in ScrollView {
             if wide {
@@ -66,7 +74,7 @@ struct TripPlannerView: View {
                 FoldColumns(narrow:.leading,narrowMax:420,spacing:NyxMetrics.columnGap) {
                     VStack(alignment:.leading,spacing:22) { intro; startingPoint; Panel { controls } }.frame(maxWidth:.infinity,alignment:.leading)
                     VStack(alignment:.leading,spacing:24) {
-                        if let best=plan?.best { BestNightHero(night:best.night,closure:best.closure,danger:model.danger(best.night.park),reason:best.reason) { saveFailed=true } }
+                        hero
                         results
                     }.frame(maxWidth:.infinity)
                 }.padding(NyxMetrics.pagePadding).readableColumn(WideLayout.twoColumnMaximum)
@@ -74,7 +82,7 @@ struct TripPlannerView: View {
                 VStack(alignment:.leading,spacing:24) {
                     intro
                     // The answer first; the questions that shape it just below.
-                    if let best=plan?.best { BestNightHero(night:best.night,closure:best.closure,danger:model.danger(best.night.park),reason:best.reason) { saveFailed=true } }
+                    hero
                     startingPoint
                     Panel { controls }
                     results
@@ -87,8 +95,8 @@ struct TripPlannerView: View {
         .measuringWidth($width)
         .foldSource()
         .defaultScrollAnchor(DebugScenario.isEnabled("bottom") ? .bottom : .top)
-        .background(NightBackground(seed:"trip",park:plan?.best?.night.park,night:plan?.best?.night.id))
-        .toolbar { if let plan, !plan.stops.isEmpty { ToolbarItem(placement:.topBarTrailing) {
+        .background(NightBackground(seed:"trip",park:ready?.best?.night.park,night:ready?.best?.night.id))
+        .toolbar { if let plan=ready, !plan.stops.isEmpty { ToolbarItem(placement:.topBarTrailing) {
             ShareLink(item:shareText(plan)) { Label("Share plan",systemImage:"square.and.arrow.up") }.accessibilityLabel("Share plan")
         } } }
         .modifier(StartingPointSheets(choosing:$choosingStart,explaining:$explainLocation))
@@ -115,6 +123,8 @@ struct TripPlannerView: View {
         }
         .task(id:inputs) {
             guard prepared else { return }
+            // Planned once the places are known: `inputs` changes then. Said and felt then too, not now.
+            guard !waiting else { planning=true; return }
             try? await Task.sleep(for:.milliseconds(200))
             guard !Task.isCancelled else { return }
             planning=true
@@ -138,6 +148,13 @@ struct TripPlannerView: View {
     /// One plain line on what this mode answers; Plan's bar already names the page.
     private var intro:some View {
         Text("The best park in reach for each night you are free.").font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true)
+    }
+    /// The best night of the plan, with why its park's closures are not known where they are not, as on Best nights.
+    @ViewBuilder private var hero:some View {
+        if let best=ready?.best {
+            let park=best.night.park
+            BestNightHero(night:best.night,closure:best.closure,danger:model.danger(park),unchecked:model.uncheckedNote(park),reason:best.reason) { saveFailed=true }
+        }
     }
     @ViewBuilder private var controls:some View {
         VStack(alignment:.leading,spacing:16) {
@@ -171,7 +188,7 @@ struct TripPlannerView: View {
         }
     }
     @ViewBuilder private var results:some View {
-        if let plan {
+        if let plan=ready {
             if plan.stops.isEmpty {
                 let why=plan.candidates==0 ? noPlaces : nil
                 CalmState(symbol:"moon.stars",title:why == nil || why == .closesAtNight ? "No nights to plan" : "No parks in reach",message:emptyMessage(why))
@@ -183,7 +200,7 @@ struct TripPlannerView: View {
                 } }.id("route")
                 VStack(spacing:0) {
                     // Back-to-back nights at one park are one stay: one row, one calendar event.
-                    // A park's closure and access note once, on its first stay, rather than on every row;
+                    // A park's closure, or that closures are not checked, and its access note once, on its first stay, rather than on every row;
                     // never for the best night's park, whose hero above has said both.
                     let stays=TripPlanner.stays(plan.stops).compactMap(TripStay.init), heroPark=plan.best?.night.park.id
                     let firsts=Set(stays.filter { $0.park.id != heroPark }.reduce(into:[String:String]()) { seen,stay in if seen[stay.park.id]==nil { seen[stay.park.id]=stay.id } }.values)
@@ -198,7 +215,7 @@ struct TripPlannerView: View {
                 }.font(.caption).foregroundStyle(palette.muted)
                 ShareLink(item:shareText(plan)) { Label("Share plan",systemImage:"square.and.arrow.up") }.secondaryAction()
             }
-        } else if planning || !prepared { ConstellationLoader(caption:"Planning your nights").frame(maxWidth:.infinity,minHeight:320).transition(.identity) }
+        } else if waiting || planning || !prepared { ConstellationLoader(caption:"Planning your nights").frame(maxWidth:.infinity,minHeight:320).transition(.identity) }
     }
     private var noPlaces:PlanModel.NoTripPlaces {
         guard let point else { return .nothing }
@@ -250,6 +267,9 @@ nonisolated struct TripStay: Identifiable, Sendable {
     var isBest:Bool { stops.contains(where:\.isBest) }
     /// The stay's darkest night, whose score leads the row.
     var best:TripStop? { stops.first(where:\.isBest) ?? stops.max { NightPlanner.better($1.night,$0.night) } }
+    /// What stands beside the row about getting in: a night's closure, or why closures are not known. A danger alert
+    /// stays out, as in every list; the best night's hero, the shared plan and the calendar event say it.
+    func access(unchecked:String?)->[AccessLine] { AccessLine.lines(park,closure:stops.compactMap(\.closure).first,unchecked:unchecked) }
     /// The nights whose marks the rows show ("Early look", "Cloud forecast unavailable"): each
     /// stay's leading night, so the note under the plan names no mark that no row shows.
     static func marked(_ stops:[TripStop])->[Night] { TripPlanner.stays(stops).compactMap { TripStay($0)?.best?.night } }
@@ -269,7 +289,7 @@ struct TripStayRow: View {
     let stay: TripStay
     let addToCalendar: ()->Void
     let distance: (Double)->String
-    /// Shows the park's closure and access note: on its first stay only, and on none for the best
+    /// Shows the park's closure, or that closures are not checked, and its access note: on its first stay only, and on none for the best
     /// night's park, whose hero says them (the spoken label keeps them, read row by row).
     var saysPlace=true
     var body: some View {
@@ -309,8 +329,7 @@ struct TripStayRow: View {
             // The best stay's why is the hero's, said just above it; the row keeps its place in the itinerary.
             if !stay.isBest { Text(lead.reason).font(.subheadline).foregroundStyle(palette.muted).fixedSize(horizontal:false,vertical:true) }
             if let hop=first.hopMeters, hop>1000 { Label(String(localized:"\(distance(hop)) from the night before"),systemImage:"arrow.triangle.turn.up.right.diamond").font(.caption).foregroundStyle(palette.muted) }
-            if saysPlace, let closure=stay.stops.compactMap(\.closure).first { ClosureLabel(closure) }
-            if saysPlace { AccessNoteLabel(park:park) }
+            if saysPlace { AccessLabels(lines:stay.access(unchecked:model.uncheckedNote(park))); AccessNoteLabel(park:park) }
         }
     }
     /// The dates and the best-night badge: side by side, or the badge under the dates at accessibility sizes.
@@ -339,10 +358,18 @@ struct TripStayRow: View {
         }
         parts.append(lead.reason)
         if let hop=first.hopMeters, hop>1000 { parts.append(String(localized:"\(distance(hop)) from the night before")) }
-        if let closure=stay.stops.compactMap(\.closure).first { parts.append(ClosureLine.spoken(closure)) }
+        parts+=stay.access(unchecked:model.uncheckedNote(park)).map(\.spoken)
         if let access=park.accessNote { parts.append(String(localized:"Getting there: \(access)")) }
         return Phrase.sentences(parts)
     }
+}
+#Preview("A stay • a closure, then closures not checked, AX5") {
+    let m=PlanModel()
+    let stays:[TripStay]=m.parks.prefix(2).enumerated().compactMap { i,park in
+        TripStay([TripStop(day:TripDay(.now),night:m.night(park),closure:i==0 ? "Scenic drive closed for repairs" : nil,hopMeters:nil)])
+    }
+    let rows=VStack(spacing:0) { ForEach(stays,id:\.park.id) { stay in TripStayRow(stay:stay,addToCalendar:{},distance:{ _ in "" }) } }
+    NavigationStack { ScrollView { VStack(spacing:40) { rows; rows.dynamicTypeSize(.accessibility5) }.padding(24) } }.environment(m).background(.black).preferredColorScheme(.dark)
 }
 /// The system's own event editor, filled in with the night. It runs outside Nyx: the person
 /// chooses the calendar and saves, and Nyx is never given access to read any calendar (iOS 17+).

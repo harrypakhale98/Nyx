@@ -79,8 +79,9 @@ struct CatalogSmokeTests {
         #expect(await http.urls.count == 1)
         #expect(parksSmoke.count == 2)
     }
-    /// Tonight's list asks only clouds; a place's page abroad adds its tile's smoke, never the parks'
-    /// points; switched off, nothing more is asked and the kept smoke stops counting.
+    /// Tonight's list asks only clouds, and so does a U.S. park's page of the world's places; a place's page
+    /// abroad adds its tile's smoke, never the parks' points; switched off, nothing more is asked and the kept
+    /// smoke stops counting.
     @MainActor @Test func aPlacePageAbroadAsksForItsTilesSmoke() async throws {
         let (kruger, _)=try Self.requests()
         let http=PerPointHTTP()
@@ -90,18 +91,25 @@ struct CatalogSmokeTests {
         await model.refresh([kruger], parkUpdates: false)
         #expect(await http.urls.allSatisfy { $0.host != Self.airHost })
         #expect(model.details[Self.kruger]?.air == nil)
+        // A U.S. park's page asks for the parks' smoke alone, also with a place abroad in reach (Your privacy's promise).
+        let curated=Set(model.parks.map { String($0.forecastPoint.latitude) })
+        await model.refresh(Array(model.parks.prefix(1)), parkUpdates: false, programs: true, page: true)
+        await model.refresh([kruger], parkUpdates: false)
+        let home=await http.urls.filter { $0.host == Self.airHost }
+        #expect(!home.isEmpty && home.allSatisfy { curated.isSuperset(of: Self.values($0, "latitude")) })
+        #expect(model.details[Self.kruger]?.air == nil)
 
         await model.refresh([kruger], parkUpdates: false, page: true)
-        let air=await http.urls.filter { $0.host == Self.airHost }
+        let asked=await http.urls.filter { $0.host == Self.airHost }
+        let air=asked.dropFirst(home.count)
         #expect(!air.isEmpty)
         #expect(model.details[Self.kruger]?.air != nil)
-        let curated=Set(model.parks.map { String($0.forecastPoint.latitude) })
         #expect(air.allSatisfy { curated.isDisjoint(with: Self.values($0, "latitude")) })
 
         model.smokeEnabled=false
         #expect(model.details[Self.kruger]?.air == nil)
         await model.refresh([kruger], force: true, parkUpdates: false, page: true)
-        #expect(await http.urls.filter { $0.host == Self.airHost }.count == air.count)
+        #expect(await http.urls.filter { $0.host == Self.airHost }.count == asked.count)
         #expect(model.details[Self.kruger]?.air == nil)
     }
 }

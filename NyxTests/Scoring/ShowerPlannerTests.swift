@@ -22,6 +22,38 @@ struct ShowerPlannerTests {
     private func near(_ rate: Int, _ expected: Double) -> Bool { abs(Double(rate)-expected) <= max(2, expected*0.1) }
     private func day(_ row: ShowerPlan.Row) -> String { row.park.isoDay(row.night.id) }
 
+    // MARK: When an answer is stale
+
+    /// A plan is stale from the first of tonight's nights in it to end, whichever place that is: Acadia's, hours before
+    /// Joshua Tree's, though Joshua Tree leads. Vision Pro once waited for the first row's own night. Asked again then,
+    /// the plan has moved on from Acadia's.
+    @Test func aPlanIsStaleOnceAnyOfTonightsNightsIsOver() throws {
+        let now = try date("2026-12-13T20:00:00Z"), plan = try plan(["jotr", "acad"], at: now)
+        let nights = plan.rows.map(\.night) + plan.misses.map(\.night)
+        let tonight = nights.filter { $0.id == $0.park.currentNight(at: now) }
+        try #require(Set(tonight.map(\.park.id)) == ["jotr", "acad"] && plan.rows.first?.id == "jotr", "both nights are tonight's, Joshua Tree first")
+        let maine = try #require(tonight.first { $0.park.id == "acad" }), leads = try #require(plan.rows.first?.night.sky.darkEnd)
+        let expiry = ShowerPlanner.expiry(of: plan)
+        #expect(expiry == maine.sky.darkEnd && expiry > now && expiry < leads.addingTimeInterval(-3600))
+        #expect(!ShowerPlanner.isOver(maine.sky, at: expiry.addingTimeInterval(-1)) && ShowerPlanner.isOver(maine.sky, at: expiry))
+
+        let after = try self.plan(["jotr", "acad"], at: expiry)
+        #expect(!(after.rows.map(\.night) + after.misses.map(\.night)).contains { $0.park.id == "acad" && $0.id == maine.id })
+        #expect(ShowerPlanner.expiry(of: after) > expiry)
+    }
+    /// With none of tonight's nights in it (no notable shower within reach), a plan does not go stale by a night's end.
+    @Test func aQuietPlanDoesNotGoStale() throws {
+        let quiet = try plan(["jotr", "acad"], at: try date("2027-02-10T12:00:00Z"))
+        #expect(quiet.rows.isEmpty && ShowerPlanner.expiry(of: quiet) == .distantFuture)
+    }
+    /// A night without true darkness is over at its sunrise: Denali in May.
+    @Test func aNightWithoutTrueDarknessIsOverAtSunrise() throws {
+        let dena = try park("dena"), sky = AstronomyEngine().conditions(for: dena, on: dena.evening(try date("2027-05-10T20:00:00Z")))
+        let sunrise = try #require(sky.sunrise)
+        #expect(sky.darkEnd == nil)
+        #expect(!ShowerPlanner.isOver(sky, at: sunrise.addingTimeInterval(-1)) && ShowerPlanner.isOver(sky, at: sunrise))
+    }
+
     // MARK: Which shower
 
     /// The dates and rates the IMO publishes. Eta Aquariids, Southern Delta Aquariids and Orionids have only a

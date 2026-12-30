@@ -50,7 +50,7 @@ nonisolated struct MeasuredSky: Sendable {
     func site(near latitude: Double, _ longitude: Double, park: String) -> Site? {
         sites(park).compactMap { site -> (Site, Double)? in
             guard let lat=site.latitude, let lon=site.longitude else { return nil }
-            let d=Self.distance(latitude,longitude,lat,lon)
+            let d=Park.distance(latitude,longitude,lat,lon)
             return d<=1000 ? (site,d) : nil
         }.min { $0.1<$1.1 }?.0
     }
@@ -59,12 +59,6 @@ nonisolated struct MeasuredSky: Sendable {
         let years=sites(park).flatMap(\.nights).compactMap(\.year)
         guard let first=years.min(), let last=years.max() else { return nil }
         return first...last
-    }
-    /// Metres along the surface (haversine on a 6,371 km sphere).
-    static func distance(_ lat1: Double, _ lon1: Double, _ lat2: Double, _ lon2: Double) -> Double {
-        let p1=lat1 * .pi/180, p2=lat2 * .pi/180, dp=(lat2-lat1) * .pi/180, dl=(lon2-lon1) * .pi/180
-        let h=sin(dp/2)*sin(dp/2)+cos(p1)*cos(p2)*sin(dl/2)*sin(dl/2)
-        return 2*6_371_000*asin(min(1,sqrt(h)))
     }
     /// "21.8": one decimal, as the meters show it.
     static func reading(_ sqm: Double) -> String { sqm.formatted(.number.precision(.fractionLength(1))) }

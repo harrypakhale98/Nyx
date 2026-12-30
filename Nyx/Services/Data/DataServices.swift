@@ -49,7 +49,8 @@ nonisolated extension DetailProviding {
 actor ForecastDetailService: DetailProviding {
     enum Kind: CaseIterable, Sendable {
         /// `summit`: the mid and high cloud alone (`ForecastDetail.layerRequired`), kept as the
-        /// summit's layers until a page asks for the whole layers (`scoreOnly`).
+        /// summit's layers until a page asks for the whole layers (`scoreOnly`); whole ones already
+        /// kept stay beside them (`ForecastDetail.wholeLayers`).
         case models, layers, air, summit
         var host: String { self == .air ? "air-quality-api.open-meteo.com" : "api.open-meteo.com" }
         /// How soon pulling to refresh may ask again: three hours for the forecast models (ICON
@@ -158,9 +159,7 @@ actor ForecastDetailService: DetailProviding {
     }
     /// Layers holding only what the score reads (`ForecastDetail.layerRequired`): the summit's own
     /// request (`Kind.summit`), so the whole layers a park page reads are still due.
-    static func scoreOnly(_ layers: HourlySeries?) -> Bool {
-        layers.map { $0.values.keys.allSatisfy(ForecastDetail.layerRequired.contains) } ?? false
-    }
+    static func scoreOnly(_ layers: HourlySeries?) -> Bool { ForecastDetail.scoreOnly(layers) }
     func details(for parks: [Park], kinds: Set<Kind>, force: Bool = false) async -> [String: ForecastDetail] {
         for park in parks { load(park.id) }
         // Another request is on its way (perhaps for other parks): wait for it, then decide again
@@ -344,7 +343,7 @@ actor ForecastDetailService: DetailProviding {
             if kind == .air && generation != airGeneration { continue }
             for (id, series) in fetched ?? [] {
                 var detail=memory[id] ?? ForecastDetail()
-                switch kind { case .models: detail.models=series; case .layers, .summit: detail.layers=series; case .air: detail.air=series; airCleared=false }
+                switch kind { case .models: detail.models=series; case .layers, .summit: detail.keep(layers: series); case .air: detail.air=series; airCleared=false }
                 memory[id]=detail; changed.insert(id)
             }
         }
@@ -483,7 +482,8 @@ extension ParkProviding {
 /// NOAA's Kp forecast (`AuroraOutlook`) from the Space Weather Prediction Center: one small global
 /// file (about 7 KB), asked for whole, so the request names no place and nothing about anyone. Fresh
 /// for three hours (NOAA reissues it several times a day); one request at a time; none while the
-/// service is refusing (`HostBackoff`); none at all with "Aurora forecast" off in Your privacy
+/// service is refusing (`HostBackoff`), nor right after an answer Nyx could not use
+/// (`ForecastReuse.retryable`, as for clouds and alerts); none at all with "Aurora forecast" off in Your privacy
 /// (`auroraEnabled`, enforced by `SafeHTTP` before any connection). The last good copy is kept on
 /// disk and used for a day.
 actor AuroraService {
@@ -502,9 +502,11 @@ actor AuroraService {
     /// Bumped by `forget`: a request that was out when the switch went off is dropped on arrival,
     /// never kept or written to disk.
     private var generation=0
-    /// When a request last went out: after one that failed or brought nothing readable, the next
-    /// waits an hour, however often the screens refresh.
-    private var attempted: Date?
+    /// When a request was last answered with nothing usable (a body Nyx cannot read, or a 4xx other
+    /// than 429, `HTTPStatusError.refusesRequest`), so the screens do not ask on every refresh
+    /// (`ForecastReuse.retryable`). Being offline or a redirect (a Wi-Fi sign-in page) sets nothing: the
+    /// next refresh asks. Cleared by a usable answer.
+    private var tried: Date?
     init(transport: any HTTPTransport = SafeHTTP.shared, persist: Bool = true, backoff: HostBackoff? = nil, clock: @escaping @Sendable () -> Date = { .now }) {
         self.transport=transport; self.persist=persist; self.clock=clock
         self.backoff=backoff ?? (persist ? .shared : HostBackoff(file: nil))
@@ -514,13 +516,18 @@ actor AuroraService {
         if !loaded { loaded=true; if persist, memory == nil { memory=CacheDirectory.read(AuroraOutlook.self, name: "aurora") } }
         return memory.flatMap { $0.usable(now: clock()) ? $0 : nil }
     }
+    /// The forecast already read at launch (`CachePreload`), so the file is not read twice.
+    func seed(_ stored: AuroraOutlook?) {
+        guard !loaded else { return }
+        loaded=true
+        if memory == nil { memory=stored }
+    }
     /// The forecast, asking NOAA when the copy here is stale and `network` allows it. A failed or
     /// refused request keeps the last good copy.
     func outlook(network: Bool, force: Bool=false) async -> AuroraOutlook? {
-        let current=cached()
-        let age=current.map { clock().timeIntervalSince($0.updated) } ?? .infinity
-        guard network, age>=Self.freshFor || (force && age>=Self.forcedAfter), backoff.allows(Self.host, now: clock()),
-              attempted.map({ clock().timeIntervalSince($0)>=Self.forcedAfter || Forecast.ahead($0, of: clock()) }) ?? true else { return current }
+        let current=cached(), now=clock()
+        guard network, ForecastReuse.due(current?.updated, now: now, force: force, normal: Self.freshFor, forced: Self.forcedAfter),
+              backoff.allows(Self.host, now: now), ForecastReuse.retryable(tried, now: now, force: force) else { return current }
         // A caller cancelled while it waits (a background refresh out of time) stops waiting at once
         // and returns what is kept; the request goes on and keeps its own answer (`land`).
         if let running { return await SharedRequest.value(of: running).flatMap { $0 } ?? current }
@@ -530,19 +537,19 @@ actor AuroraService {
         let asked=generation
         let task=Task<AuroraOutlook?, Never> {
             let sent=clock()
-            let fresh: AuroraOutlook?
+            let fresh: AuroraOutlook?, unusable: Bool
             do {
                 let data=try await transport.get(url, headers: [:], constrained: true)
                 backoff.succeeded(Self.host, sentAt: sent)
-                fresh=AuroraOutlook.parse(data, now: clock())
+                fresh=AuroraOutlook.parse(data, now: clock()); unusable=fresh == nil
             } catch {
                 backoff.record(error, host: Self.host, sentAt: sent, now: clock())
-                fresh=nil
+                fresh=nil; unusable=(error as? HTTPStatusError)?.refusesRequest == true
             }
-            self.land(fresh, generation: asked)
+            self.land(fresh, unusable: unusable, generation: asked)
             return fresh
         }
-        running=task; attempted=clock()
+        running=task
         let fresh=await SharedRequest.value(of: task)
         // Switched off while the request was out: nothing that arrived is kept.
         guard asked == generation else { return nil }
@@ -550,19 +557,19 @@ actor AuroraService {
     }
     /// Keeps what a request brought, whether or not its caller still waits. One sent before the
     /// switch went off (`forget`) is dropped, and leaves the request under way since alone.
-    private func land(_ fresh: AuroraOutlook?, generation asked: Int) {
+    private func land(_ fresh: AuroraOutlook?, unusable: Bool, generation asked: Int) {
         guard asked == generation else { return }
         running=nil
-        guard let fresh else { return }
-        memory=fresh
+        guard let fresh else { if unusable { tried=clock() }; return }
+        memory=fresh; tried=nil
         if persist { CacheDirectory.write(fresh, name: "aurora") }
     }
     /// "Aurora forecast" was switched off: the copy here is dropped, in memory and on disk. The
-    /// hour's wait after a request is dropped too, so switching it back on asks at once.
+    /// wait after an answer Nyx could not use is dropped too, so switching it back on asks at once.
     func forget() {
         generation+=1
         running?.cancel(); running=nil
-        memory=nil; loaded=true; attempted=nil
+        memory=nil; loaded=true; tried=nil
         if persist { CacheDirectory.remove(name: "aurora") }
     }
 }

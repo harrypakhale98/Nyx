@@ -939,6 +939,27 @@ import WidgetKit
         #expect(small.entry(at: week).shower == nil)
     }
 
+    /// A night stops counting for a shower as its true darkness ends, before the place's night turns over at sunrise: the large
+    /// widget's line moves on then, at an entry of its own (`TonightTimeline.showerMoments`), to what the planner answers everywhere else.
+    @Test func theShowerLineMovesOnAsTrueDarknessEnds() throws {
+        let jotr = try park("jotr"), start = try date("2026-12-13T20:00:00Z"), quiet = try date("2027-02-20T20:00:00Z")
+        let over = try #require(AstronomyEngine().conditions(for: jotr, on: jotr.evening(start)).darkEnd)
+        let snapshot = SavedSkySnapshot(parks: [jotr], forecasts: [:])
+        var builder = TonightTimeline(snapshot: snapshot, large: true), small = TonightTimeline(snapshot: snapshot, large: false)
+        #expect(builder.showerMoments(from: start, to: start.addingTimeInterval(86400)) == [over])
+        let before = try #require(builder.entry(at: over.addingTimeInterval(-60)).shower)
+        #expect(before.isTonight && before.shower.isPeakNight)
+        for moment in [over, over.addingTimeInterval(1800)] {
+            #expect(jotr.currentNight(at: moment) == jotr.evening(start))
+            let row = try #require(builder.entry(at: moment).shower)
+            let best = try #require(NightPlanner(forecasts: [:]).nextShower(among: [jotr], now: moment)?.recommended)
+            #expect(!row.isTonight && row.night.id == best.night.id && row.sentence == best.sentence, "\(row.sentence)")
+        }
+        // No extra entry away from a peak, nor on a widget with no shower line.
+        #expect(builder.showerMoments(from: quiet, to: quiet.addingTimeInterval(86400)).isEmpty)
+        #expect(small.showerMoments(from: start, to: start.addingTimeInterval(86400)).isEmpty)
+    }
+
     /// The shower line never sends anyone past a closure it has no room to say: a recommended place other than the one on the
     /// face, with a closure, takes no line.
     @Test func theShowerLineStandsAsideForAClosureElsewhere() throws {

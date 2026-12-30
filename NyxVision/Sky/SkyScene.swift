@@ -259,7 +259,7 @@ import UIKit
 
         // How dark the sky is: twilight, then moonlight and the park's own sky glow.
         let light = SkyTextures.Light(sunAltitude: moment.sunAltitude, skyGlow: Double(park.bortleEstimate-1)/8,
-                                      moonGlare: SkyTextures.moonGlare(illumination: moment.moonIllumination, altitude: moment.moon.altitude))
+                                      moonGlare: SkyDome.moonGlare(illumination: moment.moonIllumination, altitude: moment.moon.altitude))
         let glare = light.moonGlare
         // What the park's own light pollution leaves of the faint sky (Bortle 1 all of it, 5 about a third).
         let dark = pow(max(0.03, 1-0.12*Double(park.bortleEstimate-1)), 1.5)
@@ -277,7 +277,7 @@ import UIKit
         }
         // The Milky Way: true darkness only, washed out by moonlight in proportion to its glare (a
         // quarter Moon high takes about half of it, a full Moon nearly all) and by the park's glow.
-        let washed = 1-0.97*SkyDome.smooth(glare/0.4)
+        let washed = SkyDome.milkyWayLeft(glare: glare)
         let milkyWayLight = 0.4*SkyDome.visibility(.milkyWay, sunAltitude: moment.sunAltitude)*washed*dark*boost
         tint(milkyWay, texture: milkyWayTexture, level: SRGB.encoded(milkyWayLight), color: Self.ink(palette))
 
@@ -335,16 +335,18 @@ import UIKit
             tint(sun, texture: glowTexture, level: 1, color: palette.sky(SIMD3(1, 0.93, 0.8)))
         } else { sun.isEnabled = false }
 
-        let coreShown = moment.coreShown
+        // By the iPhone's rule (`SkyDome.coreLook`): never over the land, nor under a city's glow. Where Nyx has no
+        // terrain for a park, the skyline drawn here is its own, and the label keeps clear of that too.
+        let coreShown = moment.coreShown && moment.core.altitude > land(toward: moment.core.azimuth)
         // Moonlight can leave nothing of the band to point at: the label then says so instead of
         // naming a patch of empty, moonlit sky.
-        let coreWashed = Self.coreWashedOut(moonUp: moment.moon.up, washed: washed)
-        let coreTitle = coreWashed ? String(localized: "Milky Way core, washed out by the Moon") : moment.core.name
+        let coreWashed = moment.coreLook == .washedOut
+        let coreTitle = Phrase.clauses([moment.core.name, moment.core.note ?? ""])
         coreTarget.isEnabled = coreShown
         // Its name card, once chosen, says the name in the same place; the glow then answers VoiceOver for the label.
         let coreChosen = selected == "core"
         coreLabel.isEnabled = coreShown && !coreChosen
-        if coreChosen { coreTarget.components.set(Self.access(coreTitle, moment.core.place)) } else { coreTarget.components.remove(AccessibilityComponent.self) }
+        if coreChosen { coreTarget.components.set(Self.access(coreTitle, moment.core.position)) } else { coreTarget.components.remove(AccessibilityComponent.self) }
         if coreShown {
             coreTarget.position = Self.point(moment.core.altitude, moment.core.azimuth, facing, Self.bodyRadius)
             let face = label(coreLabel, SkyLabel(title: coreTitle, detail: nil, style: .whisper, palette: palette, typeSize: typeSize),
@@ -357,7 +359,7 @@ import UIKit
                     face.components.set(InputTargetComponent())
                     face.components.set(HoverEffectComponent())
                 }
-                face.components.set(Self.access(coreTitle, moment.core.place))
+                face.components.set(Self.access(coreTitle, moment.core.position))
             }
         }
         let meteorsDrawn = placeRadiant(plan: plan, moment: moment, facing: facing, palette: palette, typeSize: typeSize, selected: selected == "radiant", light: boost*(1-0.4*SkyDome.smooth(glare/0.7)), still: reduceMotion || dimFlashing, moving: moving)
@@ -365,7 +367,7 @@ import UIKit
         placeLines(moment: moment, palette: palette, glare: glare, clouded: clouded, on: constellations, reduceMotion: reduceMotion)
         placeClouds(cloud, light: light, palette: palette, reduceMotion: reduceMotion)
         placeCompass(facing: facing, palette: palette, typeSize: typeSize)
-        placeCard(selected: selected, moment: moment, plan: plan, facing: facing, palette: palette, typeSize: typeSize, coreWashed: coreWashed, moving: moving)
+        placeCard(selected: selected, moment: moment, plan: plan, facing: facing, palette: palette, typeSize: typeSize, moving: moving)
         let night = park.dayLabel(plan.sky.evening)
         // How the meteors are drawn, wherever any are: said through a moving clock too, so the words do not come and go.
         let meteorNote = meteorsDrawn ? MeteorSky.note(still: meteorsStill) : ""
@@ -636,10 +638,7 @@ import UIKit
         if abs(old.sunAltitude-new.sunAltitude) > 0.3 || abs(old.moonGlare-new.moonGlare) > 0.01 || old.skyGlow != new.skyGlow { return true }
         return old.sunAltitude != new.sunAltitude && (old.sunAltitude == SkyTextures.nightFloor || new.sunAltitude == SkyTextures.nightFloor)
     }
-    /// True when moonlight has washed the band out enough that a label on the core would name nothing visible.
-    nonisolated static func coreWashedOut(moonUp: Bool, washed: Double) -> Bool { moonUp && washed < 0.3 }
-
-    private func placeCard(selected: String?, moment: SkyMoment, plan: NightPlan, facing: Double, palette: VisionPalette, typeSize: DynamicTypeSize, coreWashed: Bool, moving: Bool) {
+    private func placeCard(selected: String?, moment: SkyMoment, plan: NightPlan, facing: Double, palette: VisionPalette, typeSize: DynamicTypeSize, moving: Bool) {
         if let selected, let star = lore.stars.first(where: { $0.id == selected }) {
             guard let place = horizontal(row: star.row, moment: moment, facing: facing), namedStars[star.id]?.isEnabled == true else { card.isEnabled = false; return }
             card.isEnabled = true
@@ -650,13 +649,13 @@ import UIKit
             card.components.set(Self.access(star.name, detail, activatable: false))
             return
         }
-        let bodies = [moment.moon, moment.core] + moment.planets + (radiantMark.isEnabled ? [moment.shownRadiant].compactMap { $0 } : [])
+        let bodies = [moment.moon] + (coreTarget.isEnabled ? [moment.core] : []) + moment.planets + (radiantMark.isEnabled ? [moment.shownRadiant].compactMap { $0 } : [])
         guard let selected, let body = bodies.first(where: { $0.id == selected }), body.up else { card.isEnabled = false; return }
         card.isEnabled = true
-        var detail = body.place
+        var detail = body.position
         if body.kind == .planet { detail += " · " + WhatsUp.brightness(body.magnitude) }
         if body.kind == .moon { detail += " · " + plan.sky.moon.litText }
-        if body.kind == .core { detail += " · " + (coreWashed ? String(localized: "washed out by moonlight") : String(localized: "the bright center of our galaxy")) }
+        if body.kind == .core { detail += " · " + (body.note ?? String(localized: "the bright center of our galaxy")) }
         var spoken = detail
         if body.kind == .radiant, let radiant = plan.radiant {
             // The rate and the best moment on lines of their own: they are the night's, the place the clock's. Short lines

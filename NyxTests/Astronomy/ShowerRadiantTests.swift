@@ -44,6 +44,9 @@ import simd
                 for row in plan.rows {
                     let radiant = ShowerRadiant(WhatsUp.Events(park: row.park, sky: row.night.sky).shower, sky: row.night.sky)
                     #expect(radiant?.shower == row.shower, "\(coming.shower.code) at \(row.id)")
+                    // The iPhone's arc over the row's night marks it in the same place, drift and all.
+                    let drawn = RadiantTrack(row)
+                    if let radiant { #expect(drawn.ra == radiant.ra && drawn.dec == radiant.dec, "\(coming.shower.code) at \(row.id)") }
                 }
             }
         }

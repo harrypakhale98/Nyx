@@ -40,6 +40,23 @@ import Testing
         #expect(after.basisLabel == fresh.basisLabel && after.score.value == fresh.score.value)
     }
 
+    /// A summit night a week out, with no layer forecast: past the days one would reach it counts no
+    /// clouds. At 00:00 UTC those days move on to cover it, and the kept night counts the usual
+    /// clouds, as Siri and the widget (computing afresh) do.
+    @Test func keptSummitNightFollowsTheLayersReachPastMidnightUTC() throws {
+        let model = model(), hale = try park("hale")
+        let before = Date(timeIntervalSince1970: 1_796_254_200) // 2026-12-02 23:30 UTC
+        let evening = hale.date(hale.currentNight(at: before), addingDays: 6)
+        model.presentOverride = before
+        let kept = model.night(hale, on: evening)
+        #expect(kept.usualCloud == nil && kept.score.cloudPoints == nil)
+        model.presentOverride = before.addingTimeInterval(3600)
+        let after = model.night(hale, on: evening)
+        #expect(after.usualCloud != nil && after.score.cloudPoints != nil)
+        let fresh = NightPlanner.night(park: hale, sky: after.sky, forecast: nil, detail: nil, now: before.addingTimeInterval(3600))
+        #expect(after.score.value == fresh.score.value && after.basisLabel == fresh.basisLabel)
+    }
+
     // MARK: Notes under lists in the rows' words
 
     @Test func estimateNoteSaysWhatTheRowsSay() throws {

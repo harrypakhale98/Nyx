@@ -74,4 +74,104 @@ import Testing
         #expect(model.night(last).id == model.night(last, on: last.currentNight(at: model.today)).id)
         #expect(model.watchedCatalogCount == limit+1)
     }
+
+    /// A service's switch turned back on asks at once for what is due, as on Vision Pro, not at the next refresh.
+    @Test func switchingCloudsBackOnAsksAtOnce() async throws {
+        let http=OpenMeteoEcho()
+        let model=PlanModel(weather: WeatherService(transport: http, persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
+                            detail: ForecastDetailService(transport: http, persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
+        model.weatherEnabled=false
+        await model.refreshForecasts(watching: [])
+        #expect(await http.urls.isEmpty)
+        model.weatherEnabled=true
+        let clock=ContinuousClock(), end=clock.now.advanced(by: .seconds(5))
+        while await http.urls.isEmpty, clock.now<end { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(await http.urls.first?.host == WeatherService.host)
+        // Held to here: the ask itself keeps no hold on the model.
+        #expect(model.weatherEnabled)
+    }
+    /// So does "Clouds at your saved spots": the spots' own request goes at once, and the parks' clouds, still
+    /// fresh, are not asked for again. With Cloud forecasts off it asks for nothing.
+    @Test func switchingSpotCloudsBackOnAsksAtOnce() async throws {
+        let http=OpenMeteoEcho(), place=spot(1)
+        let model=PlanModel(weather: WeatherService(transport: http, persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
+                            detail: ForecastDetailService(transport: http, persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
+        let request=try #require(SpotForecast.url(for: SpotForecast.points([place]).points))
+        model.setSpots(places: [place])
+        model.spotForecastsEnabled=false
+        await model.refreshForecasts(watching: [])
+        let before=await http.urls
+        #expect(!before.isEmpty && !before.contains(request))
+        model.spotForecastsEnabled=true
+        let clock=ContinuousClock(), end=clock.now.advanced(by: .seconds(5))
+        while await !http.urls.contains(request), clock.now<end { try? await Task.sleep(for: .milliseconds(10)) }
+        let after=await http.urls
+        #expect(after.filter { $0 == request }.count == 1)
+        #expect(after.filter { $0 == before.first }.count == 1)
+
+        let quiet=OpenMeteoEcho()
+        let off=PlanModel(weather: WeatherService(transport: quiet, persist: false), parkStore: ParkStore(transport: StubHTTP([:]), persist: false),
+                          detail: ForecastDetailService(transport: quiet, persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
+        off.setSpots(places: [place])
+        off.weatherEnabled=false; off.spotForecastsEnabled=false
+        off.spotForecastsEnabled=true
+        try? await Task.sleep(for: .milliseconds(300))
+        #expect(await quiet.urls.isEmpty)
+        #expect(model.spotForecastsEnabled && off.spotForecastsEnabled)
+    }
+    /// Waits up to five seconds for a request to `host`, and returns every one made to it.
+    private func requests(to host: String, _ urls: () async -> [URL]) async -> [URL] {
+        let clock=ContinuousClock(), end=clock.now.advanced(by: .seconds(5))
+        while await !urls().contains(where: { $0.host == host }), clock.now<end { try? await Task.sleep(for: .milliseconds(10)) }
+        return await urls().filter { $0.host == host }
+    }
+    /// So does "Park alerts": the closures a score is ranked by are asked for now, with the key in hand.
+    @Test func switchingParkAlertsBackOnAsksAtOnce() async throws {
+        let nps=StubHTTP([:])
+        let model=PlanModel(weather: Offline.weather, parkStore: ParkStore(transport: nps, persist: false),
+                            detail: Offline.detail, aurora: Offline.aurora, defaults: isolatedDefaults())
+        model.ownNPSKey={ "test" }
+        model.npsEnabled=false
+        await model.refresh([try park("jotr")])
+        #expect(await nps.urls.isEmpty)
+        model.npsEnabled=true
+        let asked=await requests(to: ParkStore.host) { await nps.urls }
+        #expect(!asked.isEmpty)
+        #expect(model.npsEnabled)
+    }
+    /// So does "Smoke and haze", once a park's page has been opened (before that, smoke waits for a page).
+    @Test func switchingSmokeBackOnAsksAtOnce() async throws {
+        let http=OpenMeteoEcho()
+        let model=PlanModel(weather: WeatherService(transport: http, persist: false), parkStore: Offline.parks,
+                            detail: ForecastDetailService(transport: http, persist: false), aurora: Offline.aurora, defaults: isolatedDefaults())
+        model.smokeEnabled=false
+        await model.refresh([try park("jotr")], parkUpdates: false, programs: true, page: true)
+        let before=await http.urls
+        #expect(!before.isEmpty && !before.contains { $0.host == NetworkService.smoke.host })
+        model.smokeEnabled=true
+        let asked=await requests(to: NetworkService.smoke.host) { await http.urls }
+        #expect(!asked.isEmpty)
+        #expect(model.smokeEnabled)
+    }
+    /// So does "Aurora forecast".
+    @Test func switchingAuroraBackOnAsksAtOnce() async throws {
+        let noaa=StubHTTP([:])
+        let model=PlanModel(weather: Offline.weather, parkStore: Offline.parks, detail: Offline.detail,
+                            aurora: AuroraService(transport: noaa, persist: false), defaults: isolatedDefaults())
+        model.auroraEnabled=false
+        await model.refreshForecasts(watching: [])
+        #expect(await noaa.urls.isEmpty)
+        model.auroraEnabled=true
+        let asked=await requests(to: AuroraService.host) { await noaa.urls }
+        #expect(!asked.isEmpty)
+        #expect(model.auroraEnabled)
+    }
+    /// Left open, Nyx asks half an hour after the last refresh, and never spins on a clock set back.
+    @Test func theHalfHourRunsFromTheLastRefresh() {
+        let now=Date(timeIntervalSince1970: 1_791_763_200)
+        #expect(PlanModel.untilNextAsk(nil, now: now) == PlanModel.refreshEvery)
+        #expect(PlanModel.untilNextAsk(now.addingTimeInterval(-600), now: now) == 1200)
+        #expect(PlanModel.untilNextAsk(now.addingTimeInterval(-7200), now: now) == 0)
+        #expect(PlanModel.untilNextAsk(now.addingTimeInterval(7200), now: now) == PlanModel.refreshEvery)
+    }
 }

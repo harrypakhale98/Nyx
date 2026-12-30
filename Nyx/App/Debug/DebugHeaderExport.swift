@@ -31,7 +31,7 @@ import UniformTypeIdentifiers
         if let name=DebugScenario.text("-nyx-export-universal") { universal(model,name:name); return }
         guard let name=DebugScenario.text("-nyx-export-header"), let park=model.home else { return }
         let night=model.night(park)
-        let window=SkyAlmanac.nightWindow(night.sky)
+        let window=SkyDome.span(for:night.sky)
         let minutes=DebugScenario.number("-nyx-header-minutes") ?? TonightSkyView.defaultMinutes(night.sky)
         let sky=HorizonSkies.shared.sky(park:park,night:night.id,at:window.start.addingTimeInterval(minutes*60))
         let options=PanoramaOptions(facing:DebugScenario.number("-nyx-header-facing") ?? 184,
@@ -52,7 +52,7 @@ import UniformTypeIdentifiers
     private static func universal(_ model:PlanModel,name:String) {
         guard let park=model.home else { return }
         let night=model.night(park)
-        let window=SkyAlmanac.nightWindow(night.sky)
+        let window=SkyDome.span(for:night.sky)
         let minutes=DebugScenario.number("-nyx-header-minutes") ?? TonightSkyView.defaultMinutes(night.sky)
         let sky=HorizonSkies.shared.sky(park:park,night:night.id,at:window.start.addingTimeInterval(minutes*60))
         let options=PanoramaOptions(facing:DebugScenario.number("-nyx-header-facing") ?? 184,

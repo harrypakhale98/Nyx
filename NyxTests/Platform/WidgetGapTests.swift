@@ -18,7 +18,8 @@ struct WidgetGapTests {
             .map { line in line.range(of: "//").map { line[..<$0.lowerBound] } ?? line }.joined(separator: "\n")
         let moments = ["duskWindows": "a promising dusk begins or ends",
                        "turnovers": "a park's night turns over at its sunrise",
-                       "ageMoments": "a forecast turns 36 hours old"]
+                       "ageMoments": "a forecast turns 36 hours old",
+                       "showerMoments": "a night is over for a meteor shower as its true darkness ends"]
         for (call, change) in moments.sorted(by: { $0.key < $1.key }) {
             #expect(body.contains("builder.\(call)("), "the Tonight widget has no entry when \(change): its timeline never asks for \(call)")
         }

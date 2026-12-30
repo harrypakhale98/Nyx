@@ -79,6 +79,21 @@ struct WatchTests {
         }
     }
 
+    /// Dark from within a minute of the night's edge is no crossing, on the wrist as in the iPhone's field night.
+    @Test func edgesOfAPolarNightAreJudgedAsOnIPhone() throws {
+        let gates = try park("gaar")
+        let december = try #require(gates.calendar.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 12)))
+        let real = AstronomyEngine().conditions(for: gates, on: december)
+        for (seconds, listed) in [(0.0, false), (30, false), (90, true)] {
+            let start = real.evening.addingTimeInterval(seconds), end = real.end.addingTimeInterval(-seconds)
+            let sky = SkyConditions(evening: real.evening, end: real.end, sunset: nil, sunrise: nil, civilDusk: nil, nauticalDusk: nil, darkStart: start, darkEnd: end,
+                                    state: real.state, moon: real.moon, moonrise: nil, moonset: nil, moonBelowFraction: 1, darkHours: end.timeIntervalSince(start)/3600,
+                                    moonlight: 0, lowestSun: nil)
+            let wrist = Set(NightMilestone.list(for: sky).map(\.kind)), phone = Set(FieldNight(park: gates, sky: sky).milestones.map(\.kind))
+            #expect(wrist.contains(.darkStart) == listed && wrist.contains(.darkEnd) == listed, "\(seconds)")
+            #expect(phone.contains(.darkness) == listed && phone.contains(.dawn) == listed, "\(seconds)")
+        }
+    }
     @Test func polarNightsHaveNoInventedEdges() throws {
         let engine = AstronomyEngine()
         // Denali in June: no true darkness, so no dusk or dawn milestone and the night is twilight at most.

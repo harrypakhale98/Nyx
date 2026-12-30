@@ -86,7 +86,8 @@ struct TonightSkyView: View {
     private static var debugPose: SkyCompass.Pose? {
         DebugScenario.number("-nyx-sky-follow").map { SkyCompass.Pose(azimuth:$0,altitude:DebugScenario.number("-nyx-sky-follow-up") ?? 30) }
     }
-    private var window: DateInterval { SkyAlmanac.nightWindow(night.sky) }
+    /// The night the slider moves through, as Vision Pro's does (`SkyDome.span`).
+    private var window: DateInterval { SkyDome.span(for:night.sky) }
     /// `previewLanded` opens on the landed sentence, for its preview.
     private let previewLanded: Bool
     init(night:Night,isTonight:Bool=true,previewLanded:Bool=false,fixedPose:SkyCompass.Pose?=nil) {
@@ -104,7 +105,7 @@ struct TonightSkyView: View {
     /// Minutes after the night's start that the view opens at: the middle of true darkness, else
     /// the middle of the night.
     nonisolated static func defaultMinutes(_ sky:SkyConditions)->Double {
-        let window=SkyAlmanac.nightWindow(sky)
+        let window=SkyDome.span(for:sky)
         let middle:Date
         if let start=sky.darkStart, let end=sky.darkEnd, end>start { middle=start.addingTimeInterval(end.timeIntervalSince(start)/2) }
         else { middle=window.start.addingTimeInterval(window.duration/2) }
@@ -270,7 +271,8 @@ struct TonightSkyView: View {
                     .fixedSize(horizontal:false,vertical:true).accessibilityHidden(true)
             }
             // Visual only: VoiceOver hears the sky's summary, unchanged.
-            if captionShown && revealAllowed && !large {
+            // No stars are drawn in a bright sky (a midnight sun), so there is nothing for the eyes to adapt to.
+            if captionShown && revealAllowed && !large && HorizonSkies.shared.sky(park:park,night:night.id,at:moment).sunAltitude <= -6 {
                 // One slot: the landing sentence crossfades over the caption, never under it.
                 ZStack(alignment:.topLeading) {
                     if landedNaturally {
@@ -392,9 +394,10 @@ struct TonightSkyView: View {
             .accessibilityLabel(String(localized:"Face \(name)"))
             .accessibilityAddTraits(facingIt ? .isSelected : [])
     }
-    /// `SkyPhase`'s words; the slider's sunset and sunrise ends read "Twilight", never "The Sun is up".
+    /// `SkyPhase`'s words; the slider's sunset and sunrise ends read "Twilight", never "The Sun is up". A night
+    /// with no sunset or sunrise has no such ends: it says what the Sun does, as VoiceOver and Vision Pro do.
     private func phase(_ sky:HorizonSky)->String {
-        sky.sunAltitude > -6 ? String(localized:"Twilight") : SkyPhase.name(sunAltitude:sky.sunAltitude)
+        night.sky.sunset != nil && night.sky.sunrise != nil && sky.sunAltitude > -6 ? String(localized:"Twilight") : SkyPhase.name(sunAltitude:sky.sunAltitude)
     }
     /// Facing is kept unwrapped (370° is 10°): the projection is trigonometry and `Compass.name`
     /// normalises, so a turn across north animates the short way instead of spinning back.
@@ -577,7 +580,7 @@ struct SkyWindowCard: View {
     var isTonight=true
     let open: ()->Void
     /// The moment the window shows: where the full sky opens (`TonightSkyView.defaultMinutes`).
-    nonisolated static func moment(_ sky:SkyConditions)->Date { SkyAlmanac.nightWindow(sky).start.addingTimeInterval(TonightSkyView.defaultMinutes(sky)*60) }
+    nonisolated static func moment(_ sky:SkyConditions)->Date { SkyDome.span(for:sky).start.addingTimeInterval(TonightSkyView.defaultMinutes(sky)*60) }
     var body: some View {
         let sky=HorizonSkies.shared.sky(park:night.park,night:night.id,at:Self.moment(night.sky))
         let shape=RoundedRectangle(cornerRadius:NyxMetrics.heroRadius)
@@ -660,7 +663,8 @@ struct BortleFigure: View {
             if let park {
                 // Never more than 45% of the visible height, so the picture stays in view above the
                 // slider while it is dragged (a landscape iPhone, accessibility sizes).
-                PanoramaCanvas(sky:Self.sky(park),options:Self.options(park,bortle:level))
+                // In Alaska the winter night: July there has no true darkness, so no class would show its stars.
+                PanoramaCanvas(sky:CityLightFigure.sky(park),options:Self.options(park,bortle:level))
                     .containerRelativeFrame(.vertical) { length,_ in min(260,(length*0.45).rounded()) }
                     .clipShape(RoundedRectangle(cornerRadius:NyxMetrics.rowRadius,style:.continuous))
                     .nyxCard(radius:NyxMetrics.rowRadius)

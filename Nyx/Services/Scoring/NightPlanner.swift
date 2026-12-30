@@ -42,7 +42,10 @@ nonisolated struct NightPlanner: Sendable {
     /// **Smoke.** The aerosol forecast's average over the window, whenever it covers it (it can
     /// only lower a score, so its age never hides it); kept on the night (`aerosol`) so the
     /// outlook's smoke words always describe the smoke the score used. **Ties.** The three models'
-    /// cloud spread. `now` decides only whether the model spread is recent enough to describe (`Forecast.recentFor`).
+    /// cloud spread. **`now`** is the real clock. It never changes what a forecast or smoke that covers the night
+    /// counts for. It decides whether the model spread is recent enough to describe (`Forecast.recentFor`), whether a
+    /// summit's night with no layers is past the days they reach (`pastLayers`, so whether its usual clouds count),
+    /// and whether a night without a forecast is "not yet" or "unavailable" (`beyondForecast`).
     static func night(park: Park, sky: SkyConditions, forecast: Forecast?, detail: ForecastDetail?, now: Date,
                       climate: CloudClimate = .shared, scoring: any ScoreProviding = ScoreEngine()) -> Night {
         let window = sky.cloudWindow
