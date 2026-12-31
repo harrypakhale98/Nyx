@@ -17970,37 +17970,37 @@
         }
       }
     },
-    "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Capitol Reef, Cuyahoga Valley and Denali, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20).": {
+    "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Arches, Capitol Reef, Cuyahoga Valley, Denali, Joshua Tree, New River Gorge, Shenandoah, Wind Cave and Zion, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20).": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Übliche Nachttemperaturen: enthält veränderte Informationen des Copernicus Climate Change Service (2026): ERA5, 2015 bis 2024, CC BY 4.0. In Capitol Reef, Cuyahoga Valley und Denali aus dem Research Data Archive des NSF NCAR gelesen (DOI 10.5065/BH6N-5N20)."
+            "value": "Übliche Nachttemperaturen: enthält veränderte Informationen des Copernicus Climate Change Service (2026): ERA5, 2015 bis 2024, CC BY 4.0. In Arches, Capitol Reef, Cuyahoga Valley, Denali, Joshua Tree, New River Gorge, Shenandoah, Wind Cave und Zion aus dem Research Data Archive des NSF NCAR gelesen (DOI 10.5065/BH6N-5N20)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Capitol Reef, Cuyahoga Valley and Denali, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20)."
+            "value": "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Arches, Capitol Reef, Cuyahoga Valley, Denali, Joshua Tree, New River Gorge, Shenandoah, Wind Cave and Zion, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temperaturas habituales de noche: contiene información modificada del Copernicus Climate Change Service (2026): ERA5, de 2015 a 2024, CC BY 4.0. En Capitol Reef, Cuyahoga Valley y Denali, leído del Research Data Archive de NSF NCAR (DOI 10.5065/BH6N-5N20)."
+            "value": "Temperaturas habituales de noche: contiene información modificada del Copernicus Climate Change Service (2026): ERA5, de 2015 a 2024, CC BY 4.0. En Arches, Capitol Reef, Cuyahoga Valley, Denali, Joshua Tree, New River Gorge, Shenandoah, Wind Cave y Zion, leído del Research Data Archive de NSF NCAR (DOI 10.5065/BH6N-5N20)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Températures nocturnes habituelles : contient des informations modifiées du Copernicus Climate Change Service (2026) : ERA5, de 2015 à 2024, CC BY 4.0. À Capitol Reef, Cuyahoga Valley et Denali, lu dans le Research Data Archive du NSF NCAR (DOI 10.5065/BH6N-5N20)."
+            "value": "Températures nocturnes habituelles : contient des informations modifiées du Copernicus Climate Change Service (2026) : ERA5, de 2015 à 2024, CC BY 4.0. À Arches, Capitol Reef, Cuyahoga Valley, Denali, Joshua Tree, New River Gorge, Shenandoah, Wind Cave et Zion, lu dans le Research Data Archive du NSF NCAR (DOI 10.5065/BH6N-5N20)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "夜のふだんの気温：Copernicus Climate Change Serviceの情報（2026）を加工して含みます。ERA5、2015〜2024年、CC BY 4.0。Capitol Reef、Cuyahoga Valley、Denaliでは、NSF NCARのResearch Data Archive（DOI 10.5065/BH6N-5N20）から読み取っています。"
+            "value": "夜のふだんの気温：Copernicus Climate Change Serviceの情報（2026）を加工して含みます。ERA5、2015〜2024年、CC BY 4.0。Arches、Capitol Reef、Cuyahoga Valley、Denali、Joshua Tree、New River Gorge、Shenandoah、Wind Cave、Zionでは、NSF NCARのResearch Data Archive（DOI 10.5065/BH6N-5N20）から読み取っています。"
           }
         }
       }

@@ -39,6 +39,29 @@ struct BundledDataAgreementTests {
         #expect(kept.isDisjoint(with: withheld) && kept.union(withheld) == parks)
     }
 
+    /// The app's credit names every park whose temperatures the file's `source` says were read from NSF NCAR's
+    /// copy of ERA5, and no other (CC BY 4.0), in every language of both catalogs.
+    @Test func theCreditNamesTheParksReadFromNCAR() throws {
+        let source = try #require(try Self.object("night-climate.json")["source"] as? String)
+        let read = TestData.parks.filter { source.contains($0.name) }
+        try #require(!read.isEmpty)
+        let root = Self.resources.deletingLastPathComponent().deletingLastPathComponent()
+        for path in ["Nyx/Resources/Localizable.xcstrings", "NyxVision/Resources/Localizable.xcstrings"] {
+            let catalog = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent(path))) as? [String: Any])
+            let strings = try #require(catalog["strings"] as? [String: [String: Any]])
+            let keys = strings.keys.filter { $0.hasPrefix("Usual night temperatures:") && $0.contains("NSF NCAR") }
+            try #require(keys.count == 1, "\(path): \(keys)")
+            let languages = try #require(strings[keys[0]]?["localizations"] as? [String: [String: [String: String]]])
+            #expect(languages.count == 5, "\(path): \(languages.keys.sorted())")
+            for (language, unit) in languages {
+                let line = try #require(unit["stringUnit"]?["value"])
+                for park in TestData.parks {
+                    #expect(line.contains(park.shortName) == source.contains(park.name), "\(path), \(language): \(park.shortName)")
+                }
+            }
+        }
+    }
+
     // MARK: Towns
 
     /// Letters alone: "Ciudad Juárez" and "ciudad juarez" are one town.

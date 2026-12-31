@@ -309,7 +309,7 @@ nonisolated enum Credits {
                 Line(text: String(localized: "Cloud forecasts and the three forecast models: Open-Meteo, CC BY 4.0."), devices: .all),
                 Line(text: String(localized: "Smoke and haze: contains modified Copernicus Atmosphere Monitoring Service information (2026), via Open-Meteo."), devices: .all),
                 Line(text: String(localized: "Usual clouds: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, Hersbach et al. 2020, CC BY 4.0."), devices: .all),
-                Line(text: String(localized: "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Capitol Reef, Cuyahoga Valley and Denali, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20)."), devices: [.phone, .vision]),
+                Line(text: String(localized: "Usual night temperatures: contains modified Copernicus Climate Change Service information (2026): ERA5, 2015 to 2024, CC BY 4.0. At Arches, Capitol Reef, Cuyahoga Valley, Denali, Joshua Tree, New River Gorge, Shenandoah, Wind Cave and Zion, read from the NSF NCAR Research Data Archive (DOI 10.5065/BH6N-5N20)."), devices: [.phone, .vision]),
                 Line(text: String(localized: "Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains."), devices: .all),
             ]
             case .sky: [
