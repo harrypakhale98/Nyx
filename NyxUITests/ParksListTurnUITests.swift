@@ -26,7 +26,8 @@ final class ParksListTurnUITests:XCTestCase {
         XCTAssertTrue(app.buttons.matching(NSPredicate(format:"label CONTAINS %@",Self.row)).firstMatch.waitForExistence(timeout:30),"No parks")
         for (reading,next) in [(UIDeviceOrientation.landscapeLeft,UIDeviceOrientation.portrait),(.portrait,.landscapeLeft),(.landscapeLeft,.portrait)] {
             turn(reading)
-            let before=try scroll()
+            try scroll()
+            let before=try tuck()
             turn(next)
             let after=try rest()
             XCTAssertEqual(after.name,before.name,"Turned from \(reading.rawValue): \(before) became \(after)")
@@ -46,15 +47,27 @@ final class ParksListTurnUITests:XCTestCase {
         wait(for:[turned],timeout:15)
     }
     /// A person's drag up the list and its end, away from the row now at the top.
-    private func scroll() throws -> Top {
+    private func scroll() throws {
         let start=try rest(), list=app.coordinate(withNormalizedOffset:.zero), window=app.frame
         let x=app.searchFields.firstMatch.frame.midX
         list.withOffset(CGVector(dx:x,dy:window.height*0.8)).press(forDuration:0.05,thenDragTo:list.withOffset(CGVector(dx:x,dy:window.height*0.45)),withVelocity:.default,thenHoldForDuration:0.2)
         let top=try rest()
         XCTAssertNotEqual(top.name,start.name,"The list did not scroll, so this test proves nothing")
-        return top
     }
-    /// The first row showing under the list's bar, read until two readings in a row agree.
+    /// Nudges the list up until the row above the one being read is nearly all hidden behind the search field,
+    /// the case that once brought that hidden row back after a turn (`ParksView.rowToKeep`).
+    private func tuck() throws -> Top {
+        let list=app.coordinate(withNormalizedOffset:.zero), window=app.frame
+        let x=app.searchFields.firstMatch.frame.midX
+        for _ in 0..<15 {
+            let top=try rest()
+            if (4...36).contains(top.offset) { return top }
+            list.withOffset(CGVector(dx:x,dy:window.height*0.6)).press(forDuration:0.05,thenDragTo:list.withOffset(CGVector(dx:x,dy:window.height*0.6-37)),withVelocity:.slow,thenHoldForDuration:0.2)
+        }
+        XCTFail("No row came to rest just under the search field")
+        return try rest()
+    }
+    /// The row being read: the first at least half showing under the list's bar, read until two readings in a row agree.
     private func rest() throws -> Top {
         var last:Top?
         for _ in 0..<40 {
@@ -75,9 +88,10 @@ final class ParksListTurnUITests:XCTestCase {
         }
         walk(tree)
         guard !field.isNull else { return nil }
-        let edge=field.maxY+8
-        // A row of the list's own column, with more than a sliver of it below the bar.
-        return rows.filter { $0.frame.midX>field.minX && $0.frame.midX<field.maxX && $0.frame.maxY>edge+8 }.min { $0.frame.minY<$1.frame.minY }
+        // Just under the search field, where a scroll to a row puts its top.
+        let edge=field.maxY+10
+        // A row of the list's own column, with at least half of it below the bar.
+        return rows.filter { $0.frame.midX>field.minX && $0.frame.midX<field.maxX && $0.frame.midY>edge }.min { $0.frame.minY<$1.frame.minY }
             .map { Top(name:String($0.label.prefix(while:{ $0 != "." })),offset:(($0.frame.minY-edge)).rounded(),width:$0.frame.width.rounded()) }
     }
 }

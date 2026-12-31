@@ -76,7 +76,7 @@ struct ParksTab: View {
             if split && !showsMap {
                 let column=ParksTab.listColumn(atFold:listAtFold,returningFlat:returningFlat)
                 NavigationSplitView(columnVisibility:$columnVisibility) {
-                    ParksView(selection:Binding(get:{ shown },set:{ selection=$0 }),narrowing:$narrowing,position:$listPosition)
+                    ParksView(selection:Binding(get:{ shown },set:{ selection=$0 }),narrowing:$narrowing,position:$listPosition,windowWidth:width)
                         .onGeometryChange(for:Double.self) { $0.frame(in:.global).minX.rounded() } action:{ listMinX=$0 }
                         .onGeometryChange(for:Double.self) { $0.size.width.rounded() } action:{ listWidthSeen=$0 }
                         .modifier(listRefresh).toolbar { mapToggle }.tabRootToolbar()
@@ -109,7 +109,7 @@ struct ParksTab: View {
                                 .modifier(RefreshKey { await model.refresh(model.parks,force:true) })
                                 .navigationDestination(for:Park.self) { park in ParkDetailView(park:park) }
                                 .transition(.opacity)
-                        } else { ParksView(narrowing:$narrowing,position:$listPosition).modifier(listRefresh).transition(.opacity) }
+                        } else { ParksView(narrowing:$narrowing,position:$listPosition,windowWidth:width).modifier(listRefresh).transition(.opacity) }
                     }.toolbar { mapToggle }.tabRootToolbar()
                 }.transition(.opacity)
             }

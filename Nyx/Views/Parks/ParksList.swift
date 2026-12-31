@@ -37,6 +37,8 @@ struct ParksView: View {
     /// Where the list is scrolled, by the park row at its top: the tab's too, so the stack that replaces
     /// the split (or the split the stack) opens at the same park.
     var position: Binding<ScrollPosition>?=nil
+    /// The tab's width (`ParksTab`): it changes on every turn, the list column's own only on some.
+    var windowWidth=0.0
     @State private var ownPosition=ScrollPosition(idType:String.self)
     private var scroll:Binding<ScrollPosition> { position ?? $ownPosition }
     /// The list is at its top, and its scroll has settled (no finger on it, nothing still moving): the
@@ -48,10 +50,15 @@ struct ParksView: View {
     /// The park row at the list's top when its scroll last came to rest, put back when the window's width
     /// changes (`keepRow`). On iPad a turn moves the tabs between the top of the window and the sidebar,
     /// which changes the list's top inset; left to itself the list kept its offset, and the row being read
-    /// slid under the search field. Width only: a programmatic scroll can collapse the bar's search field
-    /// and change the list's height and inset, so answering those too fed back into itself and kept the main
-    /// thread busy (the iPad audit hung); a scroll never changes the width.
+    /// slid under the search field. Widths only, the list's and the window's: a programmatic scroll can
+    /// collapse the bar's search field and change the list's height and inset, so answering those too fed
+    /// back into itself and kept the main thread busy (the iPad audit hung); a scroll never changes a width.
     @State private var restingTop:String?
+    /// Where the park rows sit in the list's content, and which are showing, for `rowToKeep`. Not observed:
+    /// a row reporting never redraws the list.
+    private final class RowPlaces { var frames:[String:CGRect]=[:]; var showing:[String]=[] }
+    @State private var rowPlaces=RowPlaces()
+    nonisolated private static let contentSpace="parksList"
     private var search:String { state.wrappedValue.search }
     private var darkOnly:Bool { state.wrappedValue.darkOnly }
     private var stepFreeOnly:Bool { state.wrappedValue.stepFreeOnly }
@@ -166,6 +173,7 @@ struct ParksView: View {
             // A filter or the sort settles the rows on the shared spring (at once under Reduce Motion: rows would travel); typing in search stays instant.
             .animation(reduceMotion ? nil : NyxMotion.spring,value:[darkOnly,stepFreeOnly,savedOnly,byScore])
             .padding(NyxMetrics.pagePadding).readableColumn()
+            .coordinateSpace(.named(Self.contentSpace))
             .background { SearchEnder(request:commands?.sheetRequest?.id) }
             // VoiceOver rotors: jump straight to the parks with a closure alert, or a Pristine sky tonight.
             // The rows already on screen only: a rotor never scores the whole world.
@@ -181,11 +189,15 @@ struct ParksView: View {
         // is above it). Only the person's scroll: a list just built, still at zero, keeps the park it was handed.
         // Once the scroll settles there, so a drag under way is never interrupted.
         .onScrollGeometryChange(for:Bool.self) { $0.contentOffset.y+$0.contentInsets.top<=1 } action:{ _,top in atTop=top; keepTop(top:top,settled:settled) }
-        .onScrollPhaseChange { _,phase in
+        .onScrollTargetVisibilityChange(idType:String.self) { rowPlaces.showing=$0 }
+        .onScrollPhaseChange { _,phase,context in
             settled = phase == .idle; keepTop(top:atTop,settled:phase == .idle)
-            if phase == .idle { restingTop=atTop ? nil : scroll.wrappedValue.viewID(type:String.self) }
+            guard phase == .idle else { return }
+            let edge=context.geometry.contentOffset.y+context.geometry.contentInsets.top
+            restingTop=atTop ? nil : scroll.wrappedValue.viewID(type:String.self).map { Self.rowToKeep($0,showing:rowPlaces.showing,frames:rowPlaces.frames,edge:edge) }
         }
         .onGeometryChange(for:Double.self) { ($0.size.width*2).rounded()/2 } action:{ old,new in keepRow(from:old,to:new) }
+        .onChange(of:windowWidth) { old,new in keepRow(from:old,to:new) }
         .restsDecorationWhileScrolling()
         .background(NightBackground(veil:0.45)).navigationTitle("Parks").navigationBarTitleDisplayMode(.inline)
             .modifier(SystemSearch(text:state.search,focused:$searchFocused,prompt:searchPrompt,enabled:!searchInPage))
@@ -203,6 +215,19 @@ struct ParksView: View {
     private func keepRow(from old:Double,to new:Double) {
         guard Self.keepsRow(oldWidth:old,newWidth:new,settled:settled,refreshing:refreshing), let restingTop else { return }
         scroll.wrappedValue.scrollTo(id:restingTop,anchor:.top)
+    }
+    /// The row to put back after a width change: SwiftUI's pick for the top row (`top`), unless half of it or
+    /// more is above `edge`, where the list's bars end. SwiftUI counts what is behind the search field as
+    /// showing but scrolls a row to below it, so a row all but hidden there came back whole. Then the highest
+    /// row `showing` that is more than half below. `frames` and `edge` are in the list's content.
+    nonisolated static func rowToKeep(_ top:String,showing:[String],frames:[String:CGRect],edge:Double)->String {
+        guard let frame=frames[top], frame.midY<=edge else { return top }
+        let below=showing.compactMap { id in frames[id].map { (id:id,frame:$0) } }.filter { $0.frame.midY>edge }
+        return below.min { $0.frame.minY<$1.frame.minY }?.id ?? top
+    }
+    /// A row the list's position can be kept by: it reports where it sits in the list's content.
+    private func placed(_ row:some View,id:String)->some View {
+        row.onGeometryChange(for:CGRect.self) { $0.frame(in:.named(Self.contentSpace)) } action:{ rowPlaces.frames[id]=$0 }
     }
     /// Whether a width change puts the resting row back: a real change (half a point or more), with the
     /// scroll at rest and no refresh under way.
@@ -277,7 +302,7 @@ struct ParksView: View {
     @ViewBuilder private func abroadSections(own:CountryGroup?,others:[CountryGroup])->some View {
         if let own {
             Eyebrow(text:"\(own.name)")
-            LazyVStack(spacing:0) { ForEach(own.places) { p in worldRow(p) } }.scrollTargetLayout()
+            LazyVStack(spacing:0) { ForEach(own.places) { p in placed(worldRow(p),id:p.id) } }.scrollTargetLayout()
         }
         if !others.isEmpty {
             Eyebrow(text:"Around the world")
@@ -297,8 +322,8 @@ struct ParksView: View {
             let last=byScore && !(savedOnly && !savedWorld.isEmpty) ? NightPlanner.partedAtNight(rows) { $0 }.last.first?.id : nil
             if !spots.isEmpty || showsSavedSection || (!fromUS && !found.isEmpty) { Eyebrow(text:Self.heading(savedAbroad:savedOnly && !savedWorld.isEmpty)) }
             LazyVStack(spacing:0) {
-                ForEach(rows) { p in if p.id==last { ListedLastHeading() }; link(p); Divider().overlay(palette.rule) }
-                if savedOnly { ForEach(savedWorld) { p in worldRow(p) } }
+                ForEach(rows) { p in if p.id==last { ListedLastHeading() }; placed(link(p),id:p.id); Divider().overlay(palette.rule) }
+                if savedOnly { ForEach(savedWorld) { p in placed(worldRow(p),id:p.id) } }
             }
             // The rows the list's position is kept by (`position`).
             .scrollTargetLayout()

@@ -303,6 +303,19 @@ import Testing
         #expect(!ParksView.keepsRow(oldWidth:834,newWidth:1194,settled:false,refreshing:false))
         #expect(!ParksView.keepsRow(oldWidth:834,newWidth:1194,settled:true,refreshing:true))
     }
+    /// A row all but hidden behind the search field is not the one put back after a turn.
+    @Test func theRowPutBackIsTheOneBeingRead() {
+        let frames=["above":CGRect(x:0,y:0,width:342,height:120),"read":CGRect(x:0,y:120,width:342,height:120),"next":CGRect(x:0,y:240,width:342,height:120)]
+        let showing=["next","above","read"]
+        // Six points of the row above still show below the bar.
+        #expect(ParksView.rowToKeep("above",showing:showing,frames:frames,edge:114)=="read")
+        // Most of it shows: SwiftUI's pick stands.
+        #expect(ParksView.rowToKeep("above",showing:showing,frames:frames,edge:40)=="above")
+        #expect(ParksView.rowToKeep("read",showing:showing,frames:frames,edge:122)=="read")
+        // Nothing known about where rows sit: the pick stands.
+        #expect(ParksView.rowToKeep("above",showing:showing,frames:[:],edge:114)=="above")
+        #expect(ParksView.rowToKeep("above",showing:[],frames:frames,edge:114)=="above")
+    }
     /// A best night outside the ring always says why, for either kind of stretch, in words true of
     /// what its score rests on; one inside the ring needs no reason.
     @Test func aBestNightOutsideTheRingSaysWhy() throws {
